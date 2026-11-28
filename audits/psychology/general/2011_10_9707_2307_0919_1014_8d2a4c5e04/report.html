@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Dimensionalizing Cultures: The Hofstede Model in Context</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Dimensionalizing Cultures: The Hofstede Model in Context</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_9707_2307_0919_1014_8d2a4c5e04</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Geert H. Hofstede</div><div class="meta-item"><span class="meta-label">Year</span>2011</div><div class="meta-item"><span class="meta-label">Venue</span>Online Readings in Psychology and Culture</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.9707/2307-0919.1014</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Narrative review and synthesis of ecological factor-analytic and cross-national survey studies (IBM matched-sample survey, Chinese Value Survey, World Values Survey, and organizational culture studies)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-hydrogen-medium</code><br><code>reviewer</code>: <code>gemini-4-neon-high</code><br><code>meta_reviewer</code>: <code>gemini-4-neon-high</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-11-28 22:59:00 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section: Empirical Approaches and the Hofstede Dimensions (pp. 5-8); Section: The Hofstede Dimensions in a nutshell (pp. 9-16)]</span>: Country-level (ecological) factor analysis of matched-sample survey data (initially 32 values questions across 40 countries from &gt;100,000 IBM questionnaires in &gt;50 countries), subsequently extended via Bond&#x27;s Chinese Value Survey and Minkov&#x27;s World Values Survey analyses, identifies six statistically distinct dimensions of national culture: Power Distance, Uncertainty Avoidance, Individualism/Collectivism, Masculinity/Femininity, Long/Short Term Orientation, and Indulgence/Restraint.<blockquote>Factor analyzing a matrix of 32 values questions for initially 40 countries, I found these values to cluster very differently from what was found at the individual level.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section: Empirical Approaches and the Hofstede Dimensions (pp. 7-8)]</span>: The Hofstede national culture dimensions show enduring external validity across &gt;400 significant correlations with independent studies and correlate with country-level Big Five personality norms, though national wealth (GNP per capita) correlates with Individualism and small Power Distance and must be controlled for.<blockquote>For example, 55% of country differences on Neuroticism can be explained by a combination of Uncertainty Avoidance and Masculinity, and 39% of country differences on Extraversion by Individualism alone (Hofstede &amp; McCrae, 2004).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section: Empirical Approaches and the Hofstede Dimensions (p. 6); Section: Other Applications of the Dimensional Paradigm (pp. 16-17)]</span>: Societal-level cultural dimensions are distinct from individual-level personality or value differences; conflating levels of aggregation leads to interpretive errors, as seen in more than half of 180 reviewed studies using Hofstede&#x27;s work and in individual-level individualism reviews affected by uncontrolled acquiescence bias.<blockquote>From 180 studies using my work reviewed by Kirkman, Lowe, and Gibson (2006), more than half failed to distinguish between societal culture level and individual level differences, which led to numerous errors of interpretation and application.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section: Other Applications of the Dimensional Paradigm (pp. 17-18)]</span>: Alternative large-scale cross-national dimensional frameworks—specifically GLOBE&#x27;s 18 dimensions (~17,000 managers in ~1,000 organizations across ~60 societies) and Trompenaars&#x27; 7 conceptual dimensions (~9,000 questionnaires)—empirically reduce to factor structures aligned with the original Hofstede dimensions.<blockquote>The results show that in spite of a very different approach, the massive body of GLOBE data still reflected the structure of the original Hofstede model.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section: Introduction (p. 2); Section: Dimensions of Organizational Cultures (pp. 19-21)]</span>: Organizational cultures differ from national cultures by residing primarily in shared perceptions of daily practices rather than values, and are described by six independent practice dimensions identified across 20 work organizations in the Netherlands and Denmark.<blockquote>This study found large differences among units in perceptions of daily practices but only modest differences in values, beyond those due to such basic facts as nationality, education, gender and age group.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">False statistical claims that ecological factor analysis stability is independent of case count and remains valid with fewer cases than variables</h3></div><div class="ticket-meta">ID: <code>tkt_b594593525a0</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-neon-high</code></div><p><strong>Summary:</strong> On page 6, the paper asserts as a general methodological rule that in ecological factor analysis &#x27;the number of cases does not need to be (much) larger than the number of variables&#x27;, that &#x27;stability of the results ... does not depend on the number of cases, but on the number of individuals whose scores were aggregated into these cases&#x27;, and that ecological factor analysis &#x27;may even be performed on matrices with fewer cases than variables.&#x27; Both claims are mathematically false. First, even with infinite individuals per case (eliminating all within-case aggregation error), between-case sampling variance of the ecological covariance/correlation matrix remains O(1/(K-1)) and is governed by the number of aggregate cases K, not the number of individuals m. Second, whenever K &lt;= p (fewer cases than variables), the centered K x p ecological matrix has rank at most K - 1 &lt; p, making the p x p sample correlation matrix R strictly singular (det(R) = 0, with at least p - K + 1 identically zero eigenvalues). Standard factor-analytic estimators requiring R^{-1} (ML, GLS, Image FA, SMC-initialized PAF) are mathematically undefined, and eigenvector/PCA decompositions suffer severe finite-sample eigenvalue inflation and factor-loading instability regardless of how many individuals are aggregated per case. This fallacy directly underlies the paper&#x27;s methodological defense of small-K ecological factor analyses (initially K = 40 countries across p = 32 items in the IBM study, and K = 20 organizational units across many interview-derived items in Hofstede et al., 1990).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section: Empirical Approaches and the Hofstede Dimensions, p. 6</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Ecological factor analysis differs from the factor analysis of individual scores in that a usual caution no longer applies: the number of cases does not need to be (much) larger than the number of variables. The stability of the results of an ecological factor analysis does not depend on the number of cases, but on the number of individuals whose scores were aggregated into these cases. Ecological factor analysis may even be performed on matrices with fewer cases than variables.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section: Empirical Approaches and the Hofstede Dimensions, p. 6</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Factor analyzing a matrix of 32 values questions for initially 40 countries, I found these values to cluster very differently from what was found at the individual level.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section: Dimensions of Organizational Cultures, p. 19</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Qualitative and quantitative data were collected in twenty work organizations or parts of organizations in the Netherlands and Denmark.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1. Two-level variance decomposition (SymPy exact derivation): Let Y_{ki} = mu_k + eps_{ki} for aggregate cases k = 1,...,K and individuals i = 1,...,m per case across p variables, with between-case covariance Cov(mu_k) = Sigma_B and within-case covariance Cov(eps_{ki}) = Sigma_W (independent of mu_k). The case mean vector Ybar_k = mu_k + epsbar_k has covariance Sigma_Ybar = Sigma_B + (1/m)*Sigma_W. For Gaussian mu_k and eps_{ki}, the ecological sample covariance matrix S_K over K cases satisfies (K-1)*S_K ~ Wishart_p(K-1, Sigma_Ybar), so Var((S_K)_{ab}) = [(Sigma_B,aa + Sigma_W,aa/m)*(Sigma_B,bb + Sigma_W,bb/m) + (Sigma_B,ab + Sigma_W,ab/m)^2] / (K - 1). Taking the limit m -&gt; oo (infinite individuals aggregated per case, zero within-case measurement error) gives lim_{m-&gt;oo} Var((S_K)_{ab}) = (Sigma_B,aa*Sigma_B,bb + Sigma_B,ab^2)/(K - 1) &gt; 0, with d/dK = -(Sigma_B,aa*Sigma_B,bb + Sigma_B,ab^2)/(K - 1)^2 &lt; 0. Hence ecological covariance/correlation stability depends directly on K and does not vanish as m -&gt; oo.
+2. Rank deficiency and singularity for K &lt;= p: Centering any K x p matrix of ecological means (even exact population means at m = oo) removes at least one degree of freedom, so rank(Ybar_centered) &lt;= min(K - 1, p). When K &lt;= p, the p x p sample correlation matrix R_K has rank(R_K) &lt;= K - 1 &lt; p, det(R_K) = 0, and at least p - K + 1 eigenvalues identically equal to 0. Verified numerically at m = oo: for (K, p) = (20, 32), rank(R) = 19 with 13 zero eigenvalues; for (20, 60), rank(R) = 19 with 41 zero eigenvalues; Cholesky factorization fails in all K &lt;= p cases, rendering ML, GLS, and SMC-initialized PAF mathematically undefined.
+3. Monte Carlo verification (200 replications, p = 32, ICC = 0.20): (a) Under a null between-case model Sigma_B = I_32 (true off-diagonal r = 0, true eigenvalues = 1.0), at K = 20 increasing m from 100 -&gt; 10,000 -&gt; oo leaves off-diagonal r RMSE fixed at 0.2288 -&gt; 0.2294 -&gt; 0.2295 (matching theoretical 1/sqrt(K-1) = 0.2294) and mean largest spurious eigenvalue fixed at 4.47-4.48; only increasing K (K = 40 -&gt; RMSE 0.160, max eig 3.20; K = 200 -&gt; RMSE 0.071, max eig 1.83) reduces sampling error. (b) Under a true 4-factor ecological model (8 items/factor, lambda = 0.65), Procrustes-aligned factor recovery (mean Tucker congruence phi and loading RMSE) at K = 20 stalls below fair similarity regardless of m (m=100: phi=0.8371, RMSE=0.2095; m=10,000: phi=0.8454, RMSE=0.2055; m=oo: phi=0.8432, RMSE=0.2067), whereas increasing K to 40 (phi=0.9239-0.9283, RMSE=0.1386-0.1402) and 200 (phi=0.9851-0.9864, RMSE=0.0637-0.0644) drives recovery toward 1.0.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_ecological_fa.py</code></pre><p><strong>Observed summary:</strong> SymPy confirmed lim_{m-&gt;oo} Var((S_K)_ab) = (Sigma_B_aa*Sigma_B_bb + Sigma_B_ab^2)/(K-1); exact rank checks confirmed rank(R)=K-1&lt;p, p-K+1 zero eigenvalues, det(R)=0, and ML Cholesky failure for K&lt;=p at m=oo; Monte Carlo (p=32, ICC=0.2, 200 reps) showed K=20 null max eigenvalue=4.47 and r RMSE=0.2295 at m=oo (identical to m=100), and 4-factor Tucker phi=0.8432 at (K=20, m=oo) vs 0.9851 at (K=200, m=100).</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-neon-high</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>On page 6, the paper asserts as a general methodological rule that in ecological factor analysis &#x27;the number of cases does not need to be (much) larger than the number of variables&#x27;, that &#x27;stability of the results ... does not depend on the number of cases, but on the number of individuals whose scores were aggregated into these cases&#x27;, and that ecological factor analysis &#x27;may even be performed on matrices with fewer cases than variables.&#x27; Both claims are mathematically false. First, even with infinite individuals per case (eliminating all within-case aggregation error), between-case sampling variance of the ecological covariance/correlation matrix remains O(1/(K-1)) and is governed by the number of aggregate cases K, not the number of individuals m. Second, whenever K &lt;= p (fewer cases than variables), the centered K x p ecological matrix has rank at most K - 1 &lt; p, making the p x p sample correlation matrix R strictly singular (det(R) = 0, with at least p - K + 1 identically zero eigenvalues). Standard factor-analytic estimators requiring R^{-1} (ML, GLS, Image FA, SMC-initialized PAF) are mathematically undefined, and eigenvector/PCA decompositions suffer severe finite-sample eigenvalue inflation and factor-loading instability regardless of how many individuals are aggregated per case. This fallacy directly underlies the paper&#x27;s methodological defense of small-K ecological factor analyses (initially K = 40 countries across p = 32 items in the IBM study, and K = 20 organizational units across many interview-derived items in Hofstede et al., 1990).</p><div class="anchor-block"><div class="muted"><strong>Section: Empirical Approaches and the Hofstede Dimensions, p. 6</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Ecological factor analysis differs from the factor analysis of individual scores in that a usual caution no longer applies: the number of cases does not need to be (much) larger than the number of variables. The stability of the results of an ecological factor analysis does not depend on the number of cases, but on the number of individuals whose scores were aggregated into these cases. Ecological factor analysis may even be performed on matrices with fewer cases than variables.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section: Empirical Approaches and the Hofstede Dimensions, p. 6</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Factor analyzing a matrix of 32 values questions for initially 40 countries, I found these values to cluster very differently from what was found at the individual level.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section: Dimensions of Organizational Cultures, p. 19</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Qualitative and quantitative data were collected in twenty work organizations or parts of organizations in the Netherlands and Denmark.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_ecological_fa.py</code></pre><p><strong>Observed summary:</strong> SymPy confirmed lim_{m-&gt;oo} Var((S_K)_ab) = (Sigma_B_aa*Sigma_B_bb + Sigma_B_ab^2)/(K-1); exact rank checks confirmed rank(R)=K-1&lt;p, p-K+1 zero eigenvalues, det(R)=0, and ML Cholesky failure for K&lt;=p at m=oo; Monte Carlo (p=32, ICC=0.2, 200 reps) showed K=20 null max eigenvalue=4.47 and r RMSE=0.2295 at m=oo (identical to m=100), and 4-factor Tucker phi=0.8432 at (K=20, m=oo) vs 0.9851 at (K=200, m=100).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-neon-high</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified as a genuine mathematical and statistical error with no valid defense anywhere in the paper (all 26 pages of raw/paper.pdf, parsed/paper.md, Tables 1-6, references, and the p. 26 footnote were checked). First, every verbatim anchor cited by the Reviewer matches parsed/paper.md and raw/paper.pdf exactly, and the Reviewer&#x27;s script (verify_ecological_fa.py) runs cleanly and is mathematically sound: under a two-level ecological model Y_{ki} = mu_k + eps_{ki}, the Wishart variance of sample ecological covariances has a strictly positive, K-dependent limit (Sigma_B,aa*Sigma_B,bb + Sigma_B,ab^2)/(K - 1) as m -&gt; oo, and whenever K &lt;= p the centered K x p ecological matrix has rank at most K - 1 &lt; p, rendering the p x p correlation matrix strictly singular (det(R) = 0, at least p - K + 1 zero eigenvalues) and making R^{-1}-dependent estimators (ML, GLS, Image FA, SMC-initialized PAF) mathematically undefined. Second, adversarial red-teaming against the strongest possible steel-man defenses fails to rescue Hofstede&#x27;s p. 6 claim: (a) Even under a strictly fixed-K finite-population framing (resampling only m individuals within the exact same K fixed countries), symbolic derivation and Monte Carlo verification (meta_verify_ecological_fa.py) prove that Var(S_hat_aa | M) = 2*v_W*(2*m*v_B + v_W)/(m^2*(K - 1)), which still depends inversely on K - 1; (b) Even at m = oo (zero within-case aggregation error) and using iterative PAF (which does not invert R), factor recovery for a 4-factor model (p = 32, lambda = 0.65) still stalls at K = 20 (mean Tucker phi = 0.8311, RMSE = 0.2043) vs. K = 40 (phi = 0.9225) and K = 200 (phi = 0.9848), while leave-one-case-out jackknife stability at m = oo exhibits severe loading shifts at K = 20 (mean worst-case |delta loading| = 0.5086, worst-case phi = 0.9228) versus K = 200 (0.0295, phi = 0.9998); and (c) under the Marchenko-Pastur law, null eigenvalue inflation for p/(K - 1) = 32/19 reaches (1 + sqrt(32/19))^2 = 5.280 purely as a function of p/(K - 1), independent of m. Third, while Hofstede notes on p. 20 that the 20 organizational units from two countries are &#x27;too narrow to consider them as universally valid and sufficient,&#x27; that caveat addresses geographic and organizational breadth rather than retracting or qualifying the false general statistical rule stated on p. 6. Both the violation_type (&#x27;math_derivation_error&#x27;) and severity (&#x27;medium&#x27;) are well-calibrated for this narrative overview article.</p><div class="anchor-block"><div class="muted"><strong>Section: Empirical Approaches and the Hofstede Dimensions, p. 6</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Ecological factor analysis differs from the factor analysis of individual scores in that a usual caution no longer applies: the number of cases does not need to be (much) larger than the number of variables. The stability of the results of an ecological factor analysis does not depend on the number of cases, but on the number of individuals whose scores were aggregated into these cases. Ecological factor analysis may even be performed on matrices with fewer cases than variables.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section: Dimensions of Organizational Cultures, p. 20</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>These six dimensions can be used as a framework to describe organization cultures, but their research base in twenty units from two countries is too narrow to consider them as universally valid and sufficient.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python meta_verify_ecological_fa.py</code></pre><p><strong>Observed summary:</strong> Confirmed fixed-K conditional variance Var(S_hat_aa | M) = 2*v_W*(2*m*v_B + v_W)/(m^2*(K - 1)) still depends on K (MC rel_err=0.065%); at m=oo, iterative PAF Tucker phi=0.8311 and LOO max |delta loading|=0.5086 at K=20 vs phi=0.9848 and max |delta loading|=0.0295 at K=200; Marchenko-Pastur upper null edge for p/(K-1)=32/19 is 5.280 independent of m.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

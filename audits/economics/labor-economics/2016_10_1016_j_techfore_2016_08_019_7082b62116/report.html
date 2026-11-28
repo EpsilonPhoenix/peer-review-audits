@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: The future of employment: How susceptible are jobs to computerisation?</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: The future of employment: How susceptible are jobs to computerisation?</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1016_j_techfore_2016_08_019_7082b62116</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Carl Benedikt Frey, Michael A. Osborne</div><div class="meta-item"><span class="meta-label">Year</span>2016</div><div class="meta-item"><span class="meta-label">Venue</span>Technological Forecasting and Social Change</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1016/j.techfore.2016.08.019</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Predictive and descriptive occupational classification using a Gaussian process (GP) classifier with exponentiated quadratic covariance (trained on 70 hand-labelled occupations with 9 O*NET bottleneck variables) extrapolated to 702 6-digit SOC occupations linked to 2010 BLS employment, wage, and educational attainment data; no causal identification strategy (forward-looking technological susceptibility estimation).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-hydrogen-medium</code><br><code>reviewer</code>: <code>gemini-4-neon-high</code><br><code>meta_reviewer</code>: <code>gemini-4-neon-high</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-11-28 23:19:15 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section 5 (Employment in the twenty-first century), pp. 39-41, Figure 3; Conclusions, p. 48]</span>: 47 percent of total US employment (covering 138.44 million jobs across 702 detailed 6-digit SOC occupations in 2010 BLS data) falls in the high-risk category (probability of computerisation &gt;= 0.7), with 19 percent in medium risk (0.3-0.7) and 33 percent in low risk (&lt; 0.3).<blockquote>According to our estimate, 47 percent of total us employ-
+ment is in the high risk category, meaning that associated occupations are
+potentially automatable over some unspeciﬁed number of years, perhaps
+a decade or two.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Section 5 (Employment in the twenty-first century), pp. 44-45, Figure 4; Conclusions, p. 48]</span>: Median occupational wages and educational attainment (share of workers with a bachelor&#x27;s degree or higher) exhibit a strong negative relationship with an occupation&#x27;s probability of computerisation, implying a truncation of recent labour market polarisation as computerisation substitutes primarily for low-skill and low-wage jobs.<blockquote>Figure
+4 reveals that both wages and educational attainment exhibit a strong neg-
+ative relationship with the probability of computerisation. We note that
+this prediction implies a truncation in the current trend towards labour
+market polarization, with growing employment in high and low-wage oc-
+cupations, accompanied by a hollowing-out of middle-income jobs.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4.2 (Classification method), pp. 36-38, Table 2]</span>: The Gaussian process classifier with an exponentiated quadratic covariance kernel accurately reproduces expert hand-labels on held-out occupations (AUC = 0.894, log-likelihood = -163.3) averaged over 100 random 50/50 train-test splits of the 70 hand-labelled occupations, outperforming rational quadratic (AUC = 0.893) and linear logit regression (AUC = 0.827).<blockquote>The
+exponentiated quadratic model returns (narrowly) the best performance
+of the three (clearly outperforming the linear model corresponding to lo-
+gistic regression), and was hence selected for the remainder of our testing.
+Note that its auc score of nearly 0.9 represents accurate classiﬁcation:</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 4.1 &amp; Section 5, pp. 35, 42-44, Table 1 and Table 3]</span>: Occupational computerisation risk is structured by three engineering bottleneck dimensions captured by 9 O*NET variables: low-risk occupations score substantially higher on creative and social intelligence (e.g., Originality 51±6.5 vs. 32±5.6; Social perceptiveness 51±7.9 vs. 37±5.5; Persuasion 48±7.1 vs. 32±7.8), whereas medium-risk occupations exhibit relatively high perception and manipulation requirements (e.g., Cramped work space 37±26 vs. 19±15 in low risk).<blockquote>More speciﬁcally, the com-
+puterisation of occupations in the medium risk category will mainly depend
+on perception and manipulation challenges. This is evident from Table
+III, showing that the “manual dexterity”, “ﬁnger dexterity” and “cramped
+work space” variables exhibit relatively high values in the medium risk
+category.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Equations (5)–(7) state noiseless GP regression predictive equations instead of GP classification</h3></div><div class="ticket-meta">ID: <code>tkt_28165b899489</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-neon-high</code></div><p><strong>Summary:</strong> In Section 4.2, the paper specifies binary labels y in {0, 1} linked to a latent Gaussian process f via the non-Gaussian logistic likelihood Eq. (3), yet states in Eqs. (5)–(7) that p(f_* | x_*, D) is exact Gaussian with noiseless GP regression mean K(x_*, X) K(X, X)^{-1} y and variance K(x_*, x_*) - K(x_*, X) K(X, X)^{-1} K(X, x_*). With a logistic likelihood, p(f_* | x_*, D) is strictly non-Gaussian, and Eqs. (6)–(7) are neither exact nor the Expectation Propagation (EP) approximation (which replaces y and K^{-1} with iteratively fitted site parameters mu_tilde and (K + Sigma_tilde)^{-1}). Evaluated at any training occupation, Eqs. (5)–(7) collapse to a Dirac delta at f_* = y_i, forcing P(y_*=1) = 0.5000 for all y_i = 0 training occupations and 0.7311 for all y_i = 1 training occupations—directly contradicting the paper&#x27;s Appendix probabilities (spanning 0.0042 to 0.99 on the 70 training occupations, including 0.94 for y=0 Waiters and Waitresses).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 35, Eq. (3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Given the value of the
+discriminant f∗at a test point x
+∗, we assume that the probability for the
+class label is given by the logistic
+(3)
+P(y∗= 1 | f∗) =
+1
+1 + exp(−f∗),
+and P(y∗= 0 | f∗) = 1 −P(y∗= 1 | f∗).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 36, Eqs. (6)-(7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>where
+m(f∗| x
+∗, D) = K(x
+∗, X)K(X, X)−1y
+(6)
+V (f∗| x
+∗, D) = K(x
+∗, x∗) −K(x
+∗, X)K(X, X)−1K(X, x
+∗) .
+(7)
+Inferring the label posterior p(y∗| x
+∗, D) is complicated by the non-
+Gaussian form of the logistic (3).
+In order to eﬀect inference, we use
+the approximate Expectation Propagation algorithm (Minka, 2001).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix Table 4, Rank 15 (p. 62)</strong> (<code>appendix</code> &middot; <code>parsed/tables/table_4.json</code>)</div><blockquote>15. | 0.0042 0 | 29-1060 | Physicians and Surgeons</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix Table 17, Rank 592 (p. 75)</strong> (<code>appendix</code> &middot; <code>parsed/tables/table_17.json</code>)</div><blockquote>592. | 0.94 0 | 35-3031 | Waiters and Waitresses</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1. Non-Gaussianity of posterior: Under the zero-mean GP prior p(f|K) = N(0, K) (Eq. 4) and logistic likelihood P(y_i=1|f_i) = 1/(1+exp(-f_i)) (Eq. 3), for n=1 with y=1, log p(f|y=1,K) = -f^2/(2k) - log(1+exp(-f)) + const. Its third derivative is d^3/df^3 log p(f|y=1,K) = exp(f)*(exp(f)-1)/(1+exp(f))^3, which equals 0.090858 != 0 at f=1. Because the third derivative does not vanish identically, p(f|D) and hence p(f_*|x_*,D) are strictly non-Gaussian, contradicting Eq. (5).
+2. Conflation with noiseless GP regression: Eqs. (6)–(7) are the exact predictive mean and variance of noiseless GP regression y = f(x) (Rasmussen &amp; Williams 2006, Eq. 2.19), not GP classification. Under Expectation Propagation (Rasmussen &amp; Williams 2006, Sec. 3.6, Eqs. 3.51–3.61), the Gaussian approximation q(f_*|x_*,D) has mean K(x_*,X)(K+Sigma_tilde)^{-1} mu_tilde and variance K(x_*,x_*) - K(x_*,X)(K+Sigma_tilde)^{-1} K(X,x_*), where diagonal site variance Sigma_tilde &gt; 0 and site mean mu_tilde in R^{70} are fitted iteratively.
+3. Contradiction at training points: For any training occupation x_* = x_i in X, K(x_i, X) = e_i^T K(X,X), so Eqs. (6)–(7) yield m(f_*|x_i,D) = e_i^T K K^{-1} y = y_i and V(f_*|x_i,D) = K_ii - K_ii = 0. Substituting f_* = y_i into Eq. (3) or Eq. (8) forces P(y_*=1|x_i,D) = 1/(1+exp(0)) = 0.5000 for all 33 hand-labelled y_i=0 occupations and 1/(1+exp(-1)) = 0.7311 for all 37 hand-labelled y_i=1 occupations. In contrast, Appendix Tables 4–20 report probabilities spanning [0.0042, 0.94] for y_i=0 (e.g., Physicians and Surgeons 0.0042, Waiters and Waitresses 0.94) and [0.38, 0.99] for y_i=1 (e.g., Insurance Underwriters 0.99). While the GPML toolbox (infEP) likely implemented EP correctly in computation, no code is supplied and the paper&#x27;s stated classification equations are mathematically invalid.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_gp_equations.py</code></pre><p><strong>Observed summary:</strong> SymPy confirms d^3/df^3 log p(f|y=1,K) = 0.090858 != 0 at f=1 (non-Gaussian), Eqs. (6)-(7) give m=y_i and V=0 at training points (forcing P=0.5000 for y=0 and P=0.7311 for y=1), contradicting the 70 Appendix training probabilities spanning [0.0042, 0.94] for y=0 and [0.38, 0.99] for y=1.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-neon-high</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Section 4.2, the paper specifies binary labels y in {0, 1} linked to a latent Gaussian process f via the non-Gaussian logistic likelihood Eq. (3), yet states in Eqs. (5)–(7) that p(f_* | x_*, D) is exact Gaussian with noiseless GP regression mean K(x_*, X) K(X, X)^{-1} y and variance K(x_*, x_*) - K(x_*, X) K(X, X)^{-1} K(X, x_*). With a logistic likelihood, p(f_* | x_*, D) is strictly non-Gaussian, and Eqs. (6)–(7) are neither exact nor the Expectation Propagation (EP) approximation (which replaces y and K^{-1} with iteratively fitted site parameters mu_tilde and (K + Sigma_tilde)^{-1}). Evaluated at any training occupation, Eqs. (5)–(7) collapse to a Dirac delta at f_* = y_i, forcing P(y_*=1) = 0.5000 for all y_i = 0 training occupations and 0.7311 for all y_i = 1 training occupations—directly contradicting the paper&#x27;s Appendix probabilities (spanning 0.0042 to 0.99 on the 70 training occupations, including 0.94 for y=0 Waiters and Waitresses).</p><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 35, Eq. (3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Given the value of the
+discriminant f∗at a test point x
+∗, we assume that the probability for the
+class label is given by the logistic
+(3)
+P(y∗= 1 | f∗) =
+1
+1 + exp(−f∗),
+and P(y∗= 0 | f∗) = 1 −P(y∗= 1 | f∗).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 36, Eqs. (6)-(7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>where
+m(f∗| x
+∗, D) = K(x
+∗, X)K(X, X)−1y
+(6)
+V (f∗| x
+∗, D) = K(x
+∗, x∗) −K(x
+∗, X)K(X, X)−1K(X, x
+∗) .
+(7)
+Inferring the label posterior p(y∗| x
+∗, D) is complicated by the non-
+Gaussian form of the logistic (3).
+In order to eﬀect inference, we use
+the approximate Expectation Propagation algorithm (Minka, 2001).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix Table 4, Rank 15 (p. 62)</strong> (<code>appendix</code> &middot; <code>parsed/tables/table_4.json</code>)</div><blockquote>15. | 0.0042 0 | 29-1060 | Physicians and Surgeons</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix Table 17, Rank 592 (p. 75)</strong> (<code>appendix</code> &middot; <code>parsed/tables/table_17.json</code>)</div><blockquote>592. | 0.94 0 | 35-3031 | Waiters and Waitresses</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_gp_equations.py</code></pre><p><strong>Observed summary:</strong> SymPy confirms d^3/df^3 log p(f|y=1,K) = 0.090858 != 0 at f=1 (non-Gaussian), Eqs. (6)-(7) give m=y_i and V=0 at training points (forcing P=0.5000 for y=0 and P=0.7311 for y=1), contradicting the 70 Appendix training probabilities spanning [0.0042, 0.94] for y=0 and [0.38, 0.99] for y=1.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-neon-high</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against both parsed/paper.md and visual inspection of raw/paper.pdf (printed pp. 35–37, PDF pp. 36–38; Appendix pp. 61 &amp; 74, PDF pp. 62 &amp; 75), with no clarifying footnote, limitation, or appendix qualification anywhere in the paper. Immediately after defining D = (X, y) with binary labels y in {0, 1}^70 and the non-Gaussian logistic likelihood Eq. (3), the paper asserts exact Gaussian predictive equations p(f_* | x_*, D) = N(f_*; m, V) in Eq. (5) with noiseless GP regression mean m = K(x_*, X) K(X, X)^{-1} y (Eq. 6) and variance V = K(x_*, x_*) - K(x_*, X) K(X, X)^{-1} K(X, x_*) (Eq. 7). Even reading the following sentence on Expectation Propagation charitably as governing the actual GPML computation, Eqs. (5)–(7) remain mathematically incorrect as stated: (1) under a zero-mean GP prior Eq. (4) and logistic likelihood Eq. (3), p(f | D) and p(f_* | x_*, D) are strictly non-Gaussian (d^3/df^3 log p(f | y=1, K) = 0.090858 != 0 at f=1); (2) Eqs. (6)–(7) are neither the exact posterior nor the EP Gaussian approximation q(f_* | x_*, D), which replaces y and K(X, X)^{-1} with iteratively fitted site parameters mu_tilde and (K(X, X) + Sigma_tilde)^{-1}; and (3) symbolic evaluation on a general 3x3 covariance matrix confirms that at any training point x_i in X, Eqs. (6)–(7) collapse to m = y_i and V = 0, forcing P(y_* = 1 | x_i, D) = 0.5000 for all y_i = 0 training occupations and 0.7311 for all y_i = 1 training occupations—contradicting both p. 35 (&#x27;For f_* &gt; 0, y_* = 1 is more probable&#x27;) and the 70 Appendix training occupations (33 y=0 spanning [0.0042, 0.94], including Physicians and Surgeons at 0.0042 and Waiters and Waitresses at 0.94; 37 y=1 spanning [0.38, 0.99]). The Reviewer&#x27;s &#x27;medium&#x27; severity and explicit caveat that GPML infEP likely executed EP properly in code are accurate and well-calibrated.</p><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), printed p. 36 (PDF p. 37), Eqs. (6)-(7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>where
+m(f∗| x
+∗, D) = K(x
+∗, X)K(X, X)−1y
+(6)
+V (f∗| x
+∗, D) = K(x
+∗, x∗) −K(x
+∗, X)K(X, X)−1K(X, x
+∗) .
+(7)
+Inferring the label posterior p(y∗| x
+∗, D) is complicated by the non-
+Gaussian form of the logistic (3).
+In order to eﬀect inference, we use
+the approximate Expectation Propagation algorithm (Minka, 2001).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix Table 17, Rank 592 (PDF p. 75)</strong> (<code>appendix</code> &middot; <code>parsed/tables/table_17.json</code>)</div><blockquote>592. | 0.94 0 | 35-3031 | Waiters and Waitresses</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python meta_verify_r2.py</code></pre><p><strong>Observed summary:</strong> Symbolic 3x3 SymPy check confirmed Eqs. (6)-(7) collapse to m=y_i, V=0 at every training point (forcing P=0.5000 for y=0 and 0.7311 for y=1) and d^3/df^3 log p(f|y=1,K) = 0.090858 != 0 at f=1; all 702 Appendix occupations and 70 training labels verified (y=0 in [0.0042, 0.94], y=1 in [0.38, 0.99]).</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 2 test log-likelihoods (−163.3 to −205.0) are irreconcilable with the stated 50/50 validation splits of N = 70</h3></div><div class="ticket-meta">ID: <code>tkt_91c7d3fcd72d</code> &middot; Violation: <code>impossible_statistic</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-neon-high</code></div><p><strong>Summary:</strong> Section 4.2 states that the three classifiers were validated across 100 random 50/50 train-test splits of the N = 70 hand-labelled dataset (n_test = 35 per split), with the average AUC and test log-likelihood tabulated in Table 2. However, Table 2 reports log-likelihoods of −163.3 (exponentiated quadratic, AUC 0.894), −163.7 (rational quadratic, AUC 0.893), and −205.0 (linear logit, AUC 0.827). Interpreted literally as averages over n_test = 35, these correspond to −4.67 to −5.86 nats per test occupation (geometric mean probability 0.29%–0.94% on the true class—6.7x to 8.5x worse than a 50/50 coin flip at −24.26, and worse than predicting 0.99 on the wrong class for all 35 points at −161.18). Conversely, interpreting Table 2 as the sum across all 100 splits (3,500 test evaluations) is mathematically impossible under natural log (or log2) given the reported AUCs, violating the distribution-free Jensen lower bound on negative log-likelihood. Dividing Table 2&#x27;s values by 10 (−16.33, −16.37, −20.50) aligns tightly with calibrated classifiers at those AUCs on n_test = 35, indicating an undocumented factor-of-10 scaling or aggregation error.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 35</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Our training data is D = (X, y
+),
+where X ∈R70×9 is a matrix of variables and y
+∈{0, 1}70 gives the as-
+sociated labels.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 36</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>To validate these classiﬁers, we randomly selected a reduced
+training set of half the available data D; the remaining data formed a test
+set. On this test set, we evaluated how closely the algorithm’s classiﬁca-
+tions matched the hand labels according to two metrics (see e.g. Mur-
+phy (2012)): the area under the receiver operating characteristic curve
+(auc), which is equal to one for a perfect classiﬁer, and one half for a</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 37</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>completely random classiﬁer, and the log-likelihood, which should ideally
+be high. This experiment was repeated for one hundred random selec-
+tions of training set, and the average results tabulated in Table 2.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, p. 37 (PDF p. 38)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| classifier model | auc | log-likelihood |
+| --- | --- | --- |
+| exponentiated quadratic | 0.894 | −163.3 |
+| rational quadratic | 0.893 | −163.7 |
+| linear (logit regression) | 0.827 | −205.0 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1. Sample size and label counts: Section 4.2 defines N = 70 hand-labelled occupations (confirmed in Appendix Tables 4–20: exactly 70 labelled occupations, with 37 labelled 1 and 33 labelled 0; pi_1 = 37/70, H(pi_1) = 0.69151 nats). Each 50/50 split yields n_test = 35 test occupations.
+2. Literal average over 100 splits (n_test = 35): A random coin flip (p = 0.5) achieves LL = 35 * ln(0.5) = -24.26 nats (-35.0 in log2; -10.54 in log10). Table 2&#x27;s -163.3, -163.7, and -205.0 imply -4.666, -4.677, and -5.857 nats/obs (geometric mean true-class probabilities of 0.0094, 0.0093, and 0.0029)—6.73x, 6.75x, and 8.45x worse than random guessing. By comparison, the paper&#x27;s full GP predictions across all 702 Appendix occupations span [0.0028, 0.99], with in-sample total LL = -17.16 across all 70 labelled occupations (-0.245/obs, AUC = 0.9636). Even predicting 0.99 on the wrong class for all 35 test occupations yields 35 * ln(0.01) = -161.18, still less negative than every entry in Table 2.
+3. Sum over 100 splits (N = 3,500 test evaluations) is mathematically impossible: For any binary classifier with class prevalence pi_1 = 37/70 and mean AUC A_bar, the lower convex envelope of minimum average negative log-likelihood is f**(A) = (1 - A) * H(pi_1), so by Jensen&#x27;s inequality across arbitrary splits LL_sum &lt;= -3500 * (1 - A_bar) * H(pi_1). This gives strict upper bounds of -256.55 nats for AUC = 0.894 (uniform-AUC bound -595.46; log2 bound -370.13), -258.97 nats for AUC = 0.893 (uniform-AUC -599.49), and -418.71 nats for AUC = 0.827 (uniform-AUC -839.89). All three Table 2 values (-163.3, -163.7, -205.0) strictly violate these mathematical bounds.
+4. Factor-of-10 signature: Dividing Table 2&#x27;s log-likelihoods by 10 gives -16.33, -16.37, and -20.50 (-0.467, -0.468, -0.586 nats/obs on n_test = 35), matching Bayes-optimal calibrated binormal classifiers at AUCs 0.894, 0.893, and 0.827 (-14.36, -14.42, -17.86 on n_test = 35) at a consistent ratio of 1.135–1.148 across all three models.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_table2_ll.py</code></pre><p><strong>Observed summary:</strong> Verified 702 Appendix occupations (prob range [0.0028, 0.99]) and 70 hand-labels (37 ones, 33 zeros; in-sample LL=-17.16, AUC=0.9636). On n_test=35, Table 2 LL (-163.3 to -205.0) is 6.73x-8.45x worse than coin flip (-24.26) and worse than 35 errors at p=0.99 (-161.18); on n=3500, all three violate exact Jensen upper bounds (-256.55, -258.97, -418.71). Divided by 10, ratios to Bayes-optimal binormal n=35 LL are 1.138, 1.135, 1.148.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-neon-high</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 4.2 states that the three classifiers were validated across 100 random 50/50 train-test splits of the N = 70 hand-labelled dataset (n_test = 35 per split), with the average AUC and test log-likelihood tabulated in Table 2. However, Table 2 reports log-likelihoods of −163.3 (exponentiated quadratic, AUC 0.894), −163.7 (rational quadratic, AUC 0.893), and −205.0 (linear logit, AUC 0.827). Interpreted literally as averages over n_test = 35, these correspond to −4.67 to −5.86 nats per test occupation (geometric mean probability 0.29%–0.94% on the true class—6.7x to 8.5x worse than a 50/50 coin flip at −24.26, and worse than predicting 0.99 on the wrong class for all 35 points at −161.18). Conversely, interpreting Table 2 as the sum across all 100 splits (3,500 test evaluations) is mathematically impossible under natural log (or log2) given the reported AUCs, violating the distribution-free Jensen lower bound on negative log-likelihood. Dividing Table 2&#x27;s values by 10 (−16.33, −16.37, −20.50) aligns tightly with calibrated classifiers at those AUCs on n_test = 35, indicating an undocumented factor-of-10 scaling or aggregation error.</p><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 35</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Our training data is D = (X, y
+),
+where X ∈R70×9 is a matrix of variables and y
+∈{0, 1}70 gives the as-
+sociated labels.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 36</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>To validate these classiﬁers, we randomly selected a reduced
+training set of half the available data D; the remaining data formed a test
+set. On this test set, we evaluated how closely the algorithm’s classiﬁca-
+tions matched the hand labels according to two metrics (see e.g. Mur-
+phy (2012)): the area under the receiver operating characteristic curve
+(auc), which is equal to one for a perfect classiﬁer, and one half for a</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Classification method), p. 37</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>completely random classiﬁer, and the log-likelihood, which should ideally
+be high. This experiment was repeated for one hundred random selec-
+tions of training set, and the average results tabulated in Table 2.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, p. 37 (PDF p. 38)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| classifier model | auc | log-likelihood |
+| --- | --- | --- |
+| exponentiated quadratic | 0.894 | −163.3 |
+| rational quadratic | 0.893 | −163.7 |
+| linear (logit regression) | 0.827 | −205.0 |</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_table2_ll.py</code></pre><p><strong>Observed summary:</strong> Verified 702 Appendix occupations (prob range [0.0028, 0.99]) and 70 hand-labels (37 ones, 33 zeros; in-sample LL=-17.16, AUC=0.9636). On n_test=35, Table 2 LL (-163.3 to -205.0) is 6.73x-8.45x worse than coin flip (-24.26) and worse than 35 errors at p=0.99 (-161.18); on n=3500, all three violate exact Jensen upper bounds (-256.55, -258.97, -418.71). Divided by 10, ratios to Bayes-optimal binormal n=35 LL are 1.138, 1.135, 1.148.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-neon-high</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently stress-tested against every conceivable benign explanation (overconfident GP/logit miscalibration on n_test = 35, natural-log/log2/log10 scaling, summed vs. averaged splits, hypergeometric split-to-split class-imbalance variation, marginal training likelihood, and PDF typesetting inspection of printed pp. 36–37 / PDF pp. 37–38 and p. 45 / PDF p. 46). None reconciles Table 2&#x27;s values (−163.3, −163.7, −205.0) with the stated protocol of 100 random 50/50 splits of N = 70 (confirmed verbatim both on p. 36–37 and p. 45, with no explanatory footnote). Specifically: (1) As a literal average over 100 splits of n_test = 35, −163.3 to −205.0 imply −4.67 to −5.86 nats/obs (6.73x–8.45x worse than a 50/50 coin flip at −24.26, and worse than predicting 0.99 on the wrong class for all 35 test points at −161.18). Direct simulation of Gauss-Hermite EP GP classification across signal scales sf in [1, 50] confirms predictive variance integration keeps n_test = 35 test LL calibrated near −18 to −22 nats, and the paper&#x27;s own full GP produces probabilities strictly in [0.0028, 0.99] across all 702 occupations (in-sample LL = −17.16 on all 70 labels). (2) As a sum over all 100 splits (3,500 test evaluations), exact multi-bin SLSQP optimization and the distribution-free Jensen lower convex envelope strictly bound natural-log LL_sum &lt;= −256.55, −258.97, −418.71 at fixed pi_1 = 37/70 (and &lt;= −253.84, −256.24, −414.29 even after accounting for hypergeometric split-to-split imbalance E[H(K/35)] = 0.684213); under uniform AUC across splits even log10 bounds (−258.60, −260.36, −364.76) are strictly violated. (3) Dividing all three entries by 10 (−16.33, −16.37, −20.50) yields remarkably consistent ratios of 1.138, 1.135, and 1.148 to Bayes-optimal calibrated binormal n_test = 35 log-likelihoods (−14.36, −14.42, −17.86), confirming an undocumented factor-of-10 scaling/aggregation error (e.g., summing 10 splits or dividing a 100-split sum by 10 rather than 100). Medium severity is appropriate because the relative model ranking is preserved while the reported magnitudes are impossible under the stated validation protocol.</p><div class="anchor-block"><div class="muted"><strong>Table 2, printed p. 37 (PDF p. 38)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| classifier model | auc | log-likelihood |
+| --- | --- | --- |
+| exponentiated quadratic | 0.894 | −163.3 |
+| rational quadratic | 0.893 | −163.7 |
+| linear (logit regression) | 0.827 | −205.0 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, printed p. 45 (PDF p. 46)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Our ﬁndings were robust to the choice of the 70 occupations that formed
+our training data. This was conﬁrmed by the experimental results tabu-
+lated in Table 2: a gp classiﬁer trained on half of the training data was
+demonstrably able to accurately predict the labels of the other half, over
+one hundred diﬀerent partitions. That these predictions are accurate for
+many possible partitions of the training set suggests that slight modiﬁca-
+tions to this set are unlikely to lead to substantially diﬀerent results on
+the entire dataset.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python meta_verify_r2.py</code></pre><p><strong>Observed summary:</strong> Verified all 702 Appendix occupations (monotonic, unique SOCs) and 70 labels (37 ones, 33 zeros; in-sample LL=-17.16, AUC=0.9636). Confirmed Table 2 LLs (-163.3, -163.7, -205.0) are worse than 35 errors at p=0.99 (-161.18) on n=35, strictly violate exact hypergeometric-adjusted Jensen natural-log upper bounds (-253.84, -256.24, -414.29) and uniform-AUC log10 upper bounds (-258.60, -260.36, -364.76) on n=3500, and match 10x calibrated n=35 binormal LLs at ratios 1.138, 1.135, 1.148.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

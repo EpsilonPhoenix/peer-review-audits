@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: The behaviour change wheel: A new method for characterising and designing behaviour change interventions</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: The behaviour change wheel: A new method for characterising and designing behaviour change interventions</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1186_1748_5908_6_42_b63757ab4c</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Susan Michie, Maartje Marieke van Stralen, Robert West</div><div class="meta-item"><span class="meta-label">Year</span>2011</div><div class="meta-item"><span class="meta-label">Venue</span>Implementation Science</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1186/1748-5908-6-42</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Systematic literature review and expert consultation to inventory existing behaviour change intervention frameworks, conceptual synthesis into the COM-B / Behaviour Change Wheel (BCW) framework, and inter-rater reliability testing (percentage agreement) on two public health policy documents.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-hydrogen-medium</code><br><code>reviewer</code>: <code>gemini-4-neon-high</code><br><code>meta_reviewer</code>: <code>gemini-4-neon-high</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-11-28 22:56:57 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Results (Systematic literature review of existing frameworks, pp. 4-5); Table 1]</span>: A systematic literature search (1,267 database articles, 8 included) and expert consultation (17 articles, 11 included) identified 19 behaviour change intervention frameworks, from which 9 intervention functions and 7 policy categories were extracted with 88% inter-rater reliability.<blockquote>With this in mind, scrutiny of the frameworks yielded a set of nine intervention functions and seven policy categories that were included in at least one framework.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Results (Systematic literature review of existing frameworks, p. 5)]</span>: None of the 19 existing frameworks covered all 9 intervention functions and 7 policy categories (failing comprehensiveness); only 3 met the criterion of coherence, and 7 were explicitly linked to an overarching model of behaviour.<blockquote>Only three frameworks met the criterion of coherence. Seven were explicitly linked to an overarching model of behaviour.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Methods &amp; Results (Development of a new framework, pp. 3-5, 8-9); Tables 1-3]</span>: The authors constructed the Behaviour Change Wheel (BCW), linking a 6-component COM-B behaviour system (physical and psychological capability, physical and social opportunity, reflective and automatic motivation) to the 9 intervention functions and 7 policy categories.<blockquote>This led to a framework that met the third criterion of linkage with an overarching model of behaviour change (Tables 2 and 3).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Methods (Test the reliability of the framework, p. 4) &amp; Results (Testing the reliability of the new framework, p. 5)]</span>: When applied by the authors to classify public health policy documents, the BCW achieved 88% initial inter-rater agreement on the 24 components of the 2010 English Tobacco Control Strategy and 79% inter-rater agreement on the 21 components of the 2006 NICE Obesity Guidance.<blockquote>The inter-rater agreement for the NICE Obesity Guidance was 79%.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Results (Testing the reliability of the new framework, p. 5)]</span>: When tested by external practitioners on the 24 components of the 2010 English Tobacco Control Strategy against the authors&#x27; consensus &#x27;gold standard&#x27;, percentage agreement was 85% for the Department of Health implementation lead and 75% for a tobacco researcher.<blockquote>The percentage agreement between the identified components and the ‘gold standard’ was 85%</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 0)</h2>
+<p class="muted">No confirmed flaws (<code>CONSENSUS_FLAW</code>).</p>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

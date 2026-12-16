@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: PRISMA-S: an extension to the PRISMA Statement for Reporting Literature Searches in Systematic Reviews</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: PRISMA-S: an extension to the PRISMA Statement for Reporting Literature Searches in Systematic Reviews</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1186_s13643_020_01542_z_351babd089</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Melissa Lyle Rethlefsen, Shona Kirtley, Siw Waffenschmidt, Ana Patricia Ayala, David Moher, Matthew James Page, Jonathan B. Koffel, PRISMA-S Group, Heather B. Blunt, Tara Brigham, Steven Chang, Justin Michael Clark, Aislinn Conway, Rachel Couban, Shelley de Kock, Kelly Farrah, Paul G. Fehrmann, Margaret Foster, Susan A. Fowler, Julie Glanville, Elizabeth Harris, Lilian Hoffecker, Jaana Isojärvi, David Kaunelis, Hans Ket, Paul Levay, Jennifer A. Lyon, Jessie L. McGowan, Mohammed Murad, Joey Nicholson, Virginia Pannabecker, Robin A. Paynter, Rachel Pinotti, Amanda Ross‐White, Margaret Sampson, Tracy Shields, Adrienne Stevens, Anthea Sutton, Elizabeth Weinfurter, Kath E. Wright, Sarah Young</div><div class="meta-item"><span class="meta-label">Year</span>2021</div><div class="meta-item"><span class="meta-label">Venue</span>Systematic Reviews</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1186/s13643-020-01542-z</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC7839230</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Delphi consensus process: 3-stage Delphi survey followed by consensus conference and public review</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-16 05:49:36 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract, Results; Part 2: Checklist (sec:sec3); Table 1]</span>: The final PRISMA-S checklist includes 16 reporting items for literature searches in systematic reviews, each detailed with exemplar reporting and rationale.<blockquote>Results: The final checklist includes 16 reporting items, each of which is detailed with exemplar reporting and rationale.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract, Methods; Part 1: Developing the Checklist (sec:sec2)]</span>: PRISMA-S was developed with a 3-stage Delphi survey of international experts, followed by a consensus conference and a public review process.<blockquote>Methods: The checklist was developed using a 3-stage Delphi survey process, followed by a consensus conference and public review process.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract, Conclusions; Introduction (sec:sec1); Part 5 Discussion and conclusions (sec:sec71)]</span>: PRISMA-S is intended to complement the PRISMA Statement and its extensions so authors, editors, and peer reviewers can verify that each component of a search is completely reported and therefore reproducible.<blockquote>Conclusions: The intent of PRISMA-S is to complement the PRISMA Statement and its extensions by providing a checklist that could be used by interdisciplinary authors, editors, and peer reviewers to verify that each component of a search is completely reported and therefore reproducible.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Introduction (sec:sec1); Part 5 Discussion and conclusions (sec:sec71)]</span>: Although originating in biomedical fields, PRISMA-S is intended to be flexible and applicable across all disciplines that use method-driven literature searching for evidence synthesis.<blockquote>Though its origins are in the biomedical fields, PRISMA-S is flexible enough to be applied in all disciplines that use method-driven literature searching.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Part 5 Discussion and conclusions (sec:sec71)]</span>: PRISMA-S has stated scope limits: it does not currently address text mining or text analysis methods for creating searches, and does not require recording rationale for search term choices.<blockquote>Currently, PRISMA-S does not address using text mining or text analysis methods to create the search</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (2)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_5dd59e9ee722</code></td><td><code>retracted_ref</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>ref:CR118</td><td>cited ref CR118 (10.1002/14651858.cd003024.pub2)</td><td>retracted (crossref)</td><td>Bibliography entry CR118 (10.1002/14651858.cd003024.pub2) is flagged as &#x27;retracted&#x27; via crossref: Crossref update-to: retraction. (Foxcroft D, Ireland D, Lowe G, Breen R. Primary prevention for alcohol misuse in young people. Cochrane Database Syst Rev. 2011;(9):Cd003024.10.1002/14651858.CD003024.pub2PMC1068749921901682)</td></tr><tr><td><code>flg_49cdd4e6fdf8</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:sec2</td><td>max_N=50</td><td>min_analysis_N=22 (-28, -56.0%)</td><td>Unexplained sample size drop from 50 (sec:sec36) to 22 (sec:sec2): drop of 28 observations (56.0%) with no nearby exclusion/attrition explanation. (n=50 (sec:sec36) -&gt; 22 individuals (sec:sec2))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Item 11 good-reporting example relies on a withdrawn review without noting its status</h3></div><div class="ticket-meta">ID: <code>tkt_4197c0598d1a</code> &middot; Violation: <code>retracted_dependency</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Item 11 tells authors to cite earlier reviews when they reuse a search strategy, and the example given for good reporting includes an alcohol misuse search taken from reference 118. That cited Cochrane review (Foxcroft et al., DOI 10.1002/14651858.CD003024.pub2) is now listed as withdrawn or retracted, but PRISMA-S presents the example without noting that status. Readers following the example could reuse a search from a withdrawn review. This affects only that one example citation; it does not change the wording of Item 11 or the other 15 checklist items.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Item 11. Prior work, Example</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>tobacco use prevention [117], and alcohol misuse [118].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Item 11. Prior work, also Table 1, Item 11</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Indicate when search strategies from other literature reviews were adapted or reused for a substantive part or all of the search, citing the previous review(s).</blockquote></div><div class="anchor-block"><div class="muted"><strong>CR118</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>Foxcroft D, Ireland D, Lowe G, Breen R. Primary prevention for alcohol misuse in young people. Cochrane Database Syst Rev. 2011;(9):Cd003024.10.1002/14651858.CD003024.pub2PMC1068749921901682</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Step 1: Item 11 requires citing previous reviews when their strategies are adapted or reused. Step 2: Its worked example credits the alcohol misuse component to reference 118, in the sentence containing &#x27;tobacco use prevention [117], and alcohol misuse [118].&#x27; Step 3: Reference 118 in the bibliography is Foxcroft et al. 2011, DOI 10.1002/14651858.CD003024.pub2. Step 4: Current Crossref metadata for that DOI contains an update-to entry of type retraction (with a withdrawal entry) pointing to DOI 10.1002/14651858.CD003024, and PubMed PMID 21901682 now titles the article &#x27;WITHDRAWN: Primary prevention for alcohol misuse in young people.&#x27; Step 5: PRISMA-S presents the quoted passage as an example of good reporting and gives no withdrawal note, so a reader copying the approach may reuse that withdrawn review&#x27;s search. Because the Item 11 wording and the remaining items and discussion do not depend on that review&#x27;s results, the effect is localized: minor, not critical or major.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Item 11 tells authors to cite earlier reviews when they reuse a search strategy, and the example given for good reporting includes an alcohol misuse search taken from reference 118. That cited Cochrane review (Foxcroft et al., DOI 10.1002/14651858.CD003024.pub2) is now listed as withdrawn or retracted, but PRISMA-S presents the example without noting that status. Readers following the example could reuse a search from a withdrawn review. This affects only that one example citation; it does not change the wording of Item 11 or the other 15 checklist items.</p><div class="anchor-block"><div class="muted"><strong>Item 11. Prior work, Example</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>tobacco use prevention [117], and alcohol misuse [118].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Item 11. Prior work, also Table 1, Item 11</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Indicate when search strategies from other literature reviews were adapted or reused for a substantive part or all of the search, citing the previous review(s).</blockquote></div><div class="anchor-block"><div class="muted"><strong>CR118</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>Foxcroft D, Ireland D, Lowe G, Breen R. Primary prevention for alcohol misuse in young people. Cochrane Database Syst Rev. 2011;(9):Cd003024.10.1002/14651858.CD003024.pub2PMC1068749921901682</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed as a minor, localised flaw. Item 11 requires citing earlier reviews when their searches are adapted or reused. Its worked example is presented as good reporting and credits the alcohol misuse search to reference 118. Reference 118 in the bibliography is Foxcroft et al. 2011, DOI 10.1002/14651858.CD003024.pub2. I independently checked that DOI: Crossref lists an update-to entry of type retraction and a withdrawal entry dated 2011-09-07, pointing to DOI 10.1002/14651858.CD003024, and PubMed PMID 21901682 titles it WITHDRAWN. That date is about eight years before the PRISMA-S draft was released to the public on March 20, 2019, so the withdrawn status was already in place when the exemplar was chosen. I checked the surrounding Explanation and Elaboration, Table 1, and the Discussion in sec:sec71: the paper says exemplars are drawn from published reviews and that PRISMA-S is reporting guidance rather than a tool to evaluate search quality. Those points limit the impact — they do not cure the omission, because nowhere does the paper note that this named example source was withdrawn, and the paper presents exemplars as examples of good reporting. The flaw therefore stands at the reviewer&#x27;s stated minor level only: it affects this one example citation, not the wording of Item 11, the other 15 items, or any checklist conclusion, none of which depends on Foxcroft et al.&#x27;s results.</p><div class="anchor-block"><div class="muted"><strong>Item 11. Prior work</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Indicate when search strategies from other literature reviews were adapted or reused for a substantive part or all of the search, citing the previous review(s).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Item 11. Prior work, Example</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>tobacco use prevention [117], and alcohol misuse [118].</blockquote></div><div class="anchor-block"><div class="muted"><strong>CR118</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>Foxcroft D, Ireland D, Lowe G, Breen R. Primary prevention for alcohol misuse in young people. Cochrane Database Syst Rev. 2011;(9):Cd003024.10.1002/14651858.CD003024.pub2PMC1068749921901682</blockquote></div><div class="anchor-block"><div class="muted"><strong>Part 2: Checklist (sec:sec3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The Explanation and Elaboration also includes examples of good reporting for each item. Each exemplar is drawn from published systematic reviews.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Part 1: Developing the Checklist (sec:sec2)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The draft checklist and explanation and elaboration document was released to the public on March 20, 2019</blockquote></div><div class="anchor-block"><div class="muted"><strong>Part 5. Discussion and conclusions (sec:sec71)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>PRISMA-S provides guidance on transparent reporting to authors and is not intended as a tool to either guide conduct of a systematic review or to evaluate the quality of a search or a systematic review.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &#x27;withdrawn_year=2011; draft_year=2019; print(f&quot;withdrawn_year={withdrawn_year} draft_year={draft_year} years_before_draft={draft_year-withdrawn_year} withdrawn_status=True&quot;)&#x27;</code></pre><p><strong>Observed summary:</strong> Prints withdrawn_year=2011 draft_year=2019 years_before_draft=8 withdrawn_status=True</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

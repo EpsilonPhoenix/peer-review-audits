@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The coefficient of determination R-squared is more informative than SMAPE, MAE, MAPE, MSE and RMSE in regression analysis evaluation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>The coefficient of determination R-squared is more informative than SMAPE, MAE, MAPE, MSE and RMSE in regression analysis evaluation</h1>
+      <p class="article-submeta">Davide Chicco, Matthijs J. Warrens, Giuseppe Jurman · PeerJ Computer Science (2021) · DOI: <a href="https://doi.org/10.7717/peerj-cs.623" target="_blank" rel="noopener">10.7717/peerj-cs.623</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">5 flaws</span><span class="meta-chip">7,489 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 5</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. math derivation error</a></li><li><a href="#flaw-5">5. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_10_7717_peerj_cs_623_b2351f9dd5/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_10_7717_peerj_cs_623_b2351f9dd5/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2021_10_7717_peerj_cs_623_b2351f9dd5/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. The hepatitis SMAPE scores cannot go with the paper&#x27;s own percentage-error scores</h2>
+        <p class="prose-p j-prose">In Table 3, Random Forests has a small average percentage error (MAPE 0.092) yet a near-worst SMAPE of 1.808, and Linear Regression has MAPE 0.197 yet SMAPE 1.840, while Decision Tree has MAPE 0.080 and SMAPE 0.073. Using the paper&#x27;s own formulas, each SMAPE term can be at most twice the matching MAPE term, so over the same patients SMAPE cannot exceed twice MAPE: ceilings of 0.184 for Random Forests and 0.394 for Linear Regression. The reported values are roughly ten and five times those ceilings. Either the two scores were calculated on different patient sets, for example with the large healthy group (540 of 615 people) handled differently, or one calculation is wrong, and no such difference is disclosed. This removes the hepatitis example in which SMAPE supposedly calls Random Forests catastrophic and Decision Tree almost perfect.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, hepatitis results (Random Forests row)</span>
+          “| Random forests (RF) | 0.756 | 0.149 | 0.133 | 1.808 | 0.361 | 0.092 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, hepatitis results (Linear Regression row)</span>
+          “| Linear regression (LR) | 0.535 | 0.283 | 0.260 | 1.840 | 0.498 | 0.197 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, hepatitis results (Decision Tree row)</span>
+          “| Decision tree (DT) | 0.423 | 0.157 | 0.311 | 0.073 | 0.546 | 0.080 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table 3 (hepatitis) and Table 4 (obesity): SMAPE and MAPE are hardcoded from the paper.</span>
+<span class="tok-com"># Paper Eq. (7): MAPE term p = |X-Y|/|Y|. Paper Eq. (8) on the 0-to-2 scale: s = 2|X-Y|/(|X|+|Y|).</span>
+<span class="tok-com"># For Y != 0 and error &gt; 0, s/p = 2|Y|/(|X|+|Y|) &lt;= 2. Hence on the same cases mean(SMAPE) &lt;= 2*mean(MAPE).</span>
+hep = {<span class="tok-str">&quot;RF&quot;</span>: (<span class="tok-num">1.808</span>, <span class="tok-num">0.092</span>), <span class="tok-str">&quot;LR&quot;</span>: (<span class="tok-num">1.840</span>, <span class="tok-num">0.197</span>), <span class="tok-str">&quot;DT&quot;</span>: (<span class="tok-num">0.073</span>, <span class="tok-num">0.080</span>)}
+ob = {<span class="tok-str">&quot;RF&quot;</span>: (<span class="tok-num">0.087</span>, <span class="tok-num">0.094</span>), <span class="tok-str">&quot;DT&quot;</span>: (<span class="tok-num">0.326</span>, <span class="tok-num">0.286</span>), <span class="tok-str">&quot;LR&quot;</span>: (<span class="tok-num">0.296</span>, <span class="tok-num">0.325</span>)}
+max_ratio = <span class="tok-num">0.0</span>
+<span class="tok-kw">for</span> x <span class="tok-kw">in</span> [-<span class="tok-num">2.0</span>, -<span class="tok-num">0.5</span>, <span class="tok-num">0.0</span>, <span class="tok-num">0.3</span>, <span class="tok-num">1.0</span>, <span class="tok-num">3.0</span>]:
+    <span class="tok-kw">for</span> y <span class="tok-kw">in</span> [<span class="tok-num">0.5</span>, <span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>, <span class="tok-num">4.0</span>]:
+        p = <span class="tok-bi">abs</span>(x-y)/<span class="tok-bi">abs</span>(y)
+        s = <span class="tok-num">2</span>*<span class="tok-bi">abs</span>(x-y)/(<span class="tok-bi">abs</span>(x)+<span class="tok-bi">abs</span>(y))
+        <span class="tok-kw">if</span> p &gt; <span class="tok-num">0</span>:
+            max_ratio = <span class="tok-bi">max</span>(max_ratio, s/p)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Lemma check on grid: max SMAPE-term / MAPE-term = {max_ratio:.6f} (bound is 2)&quot;</span>)
+<span class="tok-kw">for</span> name, (smape, mape) <span class="tok-kw">in</span> hep.items():
+    bound = <span class="tok-num">2</span>*mape
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;Hepatitis {name}: SMAPE={smape:.3f} 2xMAPE={bound:.3f} excess={smape-bound:.3f} ratio={smape/mape:.3f} violates_bound={smape &gt; bound}&quot;</span>)
+<span class="tok-kw">for</span> name, (smape, mape) <span class="tok-kw">in</span> ob.items():
+    bound = <span class="tok-num">2</span>*mape
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;Obesity {name}: SMAPE={smape:.3f} 2xMAPE={bound:.3f} excess={smape-bound:.3f} ratio={smape/mape:.3f} violates_bound={smape &gt; bound}&quot;</span>)
+healthy_share = <span class="tok-num">540</span>/<span class="tok-num">615</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Hepatitis healthy share = 540/615 = {healthy_share:.6f}; if a true zero gets any non-zero prediction its SMAPE term is 2, contribution = {2*healthy_share:.6f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Lemma check on grid: max SMAPE-term / MAPE-term = 2.000000 (bound is 2)
+Hepatitis RF: SMAPE=1.808 2xMAPE=0.184 excess=1.624 ratio=19.652 violates_bound=True
+Hepatitis LR: SMAPE=1.840 2xMAPE=0.394 excess=1.446 ratio=9.340 violates_bound=True
+Hepatitis DT: SMAPE=0.073 2xMAPE=0.160 excess=-0.087 ratio=0.912 violates_bound=False
+Obesity RF: SMAPE=0.087 2xMAPE=0.188 excess=-0.101 ratio=0.926 violates_bound=False
+Obesity DT: SMAPE=0.326 2xMAPE=0.572 excess=-0.246 ratio=1.140 violates_bound=False
+Obesity LR: SMAPE=0.296 2xMAPE=0.650 excess=-0.354 ratio=0.911 violates_bound=False
+Hepatitis healthy share = 540/615 = 0.878049; if a true zero gets any non-zero prediction its SMAPE term is 2, contribution = 1.756098</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 3, Random Forests has a small average percentage error (MAPE 0.092) yet a near-worst SMAPE of 1.808, and Linear Regression has MAPE 0.197 yet SMAPE 1.840, while Decision Tree has MAPE 0.080 and SMAPE 0.073. Using the paper&#x27;s own formulas, each SMAPE term can be at most twice the matching MAPE term, so over the same patients SMAPE…" data-full="In Table 3, Random Forests has a small average percentage error (MAPE 0.092) yet a near-worst SMAPE of 1.808, and Linear Regression has MAPE 0.197 yet SMAPE 1.840, while Decision Tree has MAPE 0.080 and SMAPE 0.073. Using the paper&#x27;s own formulas, each SMAPE term can be at most twice the matching MAPE term, so over the same patients SMAPE cannot exceed twice MAPE: ceilings of 0.184 for Random Forests and 0.394 for Linear Regression. The reported values are roughly ten and five times those ceilings. Either the two scores were calculated on different patient sets, for example with the large healthy group (540 of 615 people) handled differently, or one calculation is wrong, and no such difference is disclosed. This removes the hepatitis example in which SMAPE supposedly calls Random Forests catastrophic and Decision Tree almost perfect." data-expanded="0">In Table 3, Random Forests has a small average percentage error (MAPE 0.092) yet a near-worst SMAPE of 1.808, and Linear Regression has MAPE 0.197 yet SMAPE 1.840, while Decision Tree has MAPE 0.080 and SMAPE 0.073. Using the paper&#x27;s own formulas, each SMAPE term can be at most twice the matching MAPE term, so over the same patients SMAPE…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from the paper&#x27;s own definitions and Table 3. On the 0-to-2 SMAPE scale that the authors themselves use (worst value 2), each SMAPE term is at most twice the matching MAPE term whenever the true value is non-zero, so on the same cases mean SMAPE cannot exceed twice mean MAPE. Random Forests reports SMAPE 1.808 again…" data-full="Independently verified from the paper&#x27;s own definitions and Table 3. On the 0-to-2 SMAPE scale that the authors themselves use (worst value 2), each SMAPE term is at most twice the matching MAPE term whenever the true value is non-zero, so on the same cases mean SMAPE cannot exceed twice mean MAPE. Random Forests reports SMAPE 1.808 against a ceiling of 2 x 0.092 = 0.184, and Linear Regression reports 1.840 against 2 x 0.197 = 0.394, while Decision Tree (0.073 &lt;= 0.160) and every obesity row in Table 4 satisfy the bound. I checked the Discussion, Conclusions limitation paragraph, table notes and medical-scenario text for a defence and found none that discloses the hepatitis target coding or any different handling of the 540 healthy controls (87.8% of 615) between MAPE and SMAPE; the general remark that MAPE is restricted to strictly positive data does not state how Table 3 was actually computed. If all true values are non-zero the two hepatitis pairs are impossible as same-case calculations. If healthy controls are coded zero, MAPE is undefined for those cases, any non-zero prediction earns the maximum SMAPE term of 2 (contribution 2 x 540/615 = 1.756, close to the Random Forests and Linear Regression values), and an exact-zero Decision Tree prediction raises a 0/0 convention that is likewise undisclosed. Either branch requires an undisclosed difference in cases or zero handling, or a calculation error, so the hepatitis contrast of a catastrophic Random Forests SMAPE against an almost-perfect Decision Tree SMAPE cannot be trusted as reported." data-expanded="0">Independently verified from the paper&#x27;s own definitions and Table 3. On the 0-to-2 SMAPE scale that the authors themselves use (worst value 2), each SMAPE term is at most twice the matching MAPE term whenever the true value is non-zero, so on the same cases mean SMAPE cannot exceed twice mean MAPE. Random Forests reports SMAPE 1.808 again…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. The UC3 example in Table 2 cannot be rebuilt because its added noise values and its polynomial are not actually specified.</h2>
+        <p class="prose-p j-prose">Use case UC3 defines the actual values by adding an unspecified noise term N(i) to the line y=x, but never gives those noise values, a distribution, or a seed. Table 2&#x27;s exact numbers depend entirely on that missing noise: for the first two points the paper reports R2=-16.1555357 and cnSMAPE=0.3419595 for the correct model, whereas innocuous alternative noise choices in the verification script give (1.0, 1.0) with no noise and (-1.6530612, 0.7689394) with noise [-0.4,-0.7]. The wrong model is also misdefined: a degree-10 polynomial through only ten points is not unique (the unique interpolant through ten points has degree at most 9), because adding any multiple of the product of (x-i) for i=1..10 leaves the ten fitted points unchanged while changing the next prediction by multiples of 3,628,800. A reader therefore cannot recompute Table 2, including the headline wrong-model values at N=20 (R2=-4.583919 x 10^10, cnSMAPE=0.5000000), from the paper&#x27;s description alone. This weakens the UC3 part of the evidence, even though the other synthetic examples checked out.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results and Discussion - UC3 use case (definition of REAL with noise N(i))</span>
+          “as the same points of T with a small amount of noise N”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results and Discussion - UC3 use case (definition of the wrong model)</span>
+          “the 10-th degree polynomial exactly passing through the points ri for 1 ≤i ≤10.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2 UC3 use case, N=20 row</span>
+          “| 20 | 0.9635534 | 0.8870441 | −4.583919 × 1010 | 0.5000000 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check that UC3 / Table 2 is not defined by the paper text alone.</span>
+<span class="tok-com"># Paper Table 2 (hardcoded): correct model at N=2 has R2 = -16.1555357,</span>
+<span class="tok-com"># cnSMAPE = 0.3419595; wrong model at N=20 has R2 = -4.583919e10, cnSMAPE = 0.5.</span>
+<span class="tok-com"># Paper defines actual values as (i, i + N(i)) but never gives the noise</span>
+<span class="tok-com"># values N(i), their distribution, or a seed. It also calls the wrong model</span>
+<span class="tok-com"># &quot;the 10-th degree polynomial exactly passing through the points ri for</span>
+<span class="tok-com"># 1 &lt;= i &lt;= 10&quot;.</span>
+
+<span class="tok-kw">def</span> correct_metrics(eps):
+    <span class="tok-com"># eps[i-1] is the undisclosed noise N(i); actual = i + eps, correct</span>
+    <span class="tok-com"># prediction (model T) = i. Metrics follow the paper&#x27;s Eq. (3) and Eq. (10).</span>
+    ys = [i + eps[i - <span class="tok-num">1</span>] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-bi">len</span>(eps) + <span class="tok-num">1</span>)]
+    ps = [<span class="tok-bi">float</span>(i) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-bi">len</span>(eps) + <span class="tok-num">1</span>)]
+    mean_y = <span class="tok-bi">sum</span>(ys) / <span class="tok-bi">len</span>(ys)
+    sst = <span class="tok-bi">sum</span>((y - mean_y) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> y <span class="tok-kw">in</span> ys)
+    sse = <span class="tok-bi">sum</span>((y - p) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> y, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(ys, ps))
+    r2 = <span class="tok-num">1</span> - sse / sst
+    smape = <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(p - y) / ((<span class="tok-bi">abs</span>(p) + <span class="tok-bi">abs</span>(y)) / <span class="tok-num">2</span>) <span class="tok-kw">for</span> y, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(ys, ps)) / <span class="tok-bi">len</span>(ys)
+    cn_smape = <span class="tok-num">1</span> - smape / <span class="tok-num">2</span>
+    <span class="tok-kw">return</span> r2, cn_smape
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table 2 correct model, N=2: R2 = -16.1555357 cnSMAPE = 0.3419595 (paper)&quot;</span>)
+<span class="tok-kw">for</span> label, eps <span class="tok-kw">in</span> [
+    (<span class="tok-str">&quot;no noise [0.0, 0.0]&quot;</span>, [<span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>]),
+    (<span class="tok-str">&quot;noise [+0.1, -0.1]&quot;</span>, [<span class="tok-num">0.1</span>, -<span class="tok-num">0.1</span>]),
+    (<span class="tok-str">&quot;noise [-0.4, -0.7]&quot;</span>, [-<span class="tok-num">0.4</span>, -<span class="tok-num">0.7</span>]),
+]:
+    r2, cn = correct_metrics(eps)
+    <span class="tok-bi">print</span>(label, <span class="tok-str">&quot;correct-model N=2: R2 =&quot;</span>, <span class="tok-bi">round</span>(r2, <span class="tok-num">7</span>), <span class="tok-str">&quot;cnSMAPE =&quot;</span>, <span class="tok-bi">round</span>(cn, <span class="tok-num">7</span>))
+
+<span class="tok-com"># Degree point: for any values at x = 1..10, adding a multiple of</span>
+<span class="tok-com"># g(x) = prod_{i=1}^{10} (x - i) does not change the values at x = 1..10,</span>
+<span class="tok-com"># so a degree-10 interpolant through 10 points is not unique.</span>
+<span class="tok-kw">def</span> g(x):
+    result = <span class="tok-num">1</span>
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">11</span>):
+        result *= x - i
+    <span class="tok-kw">return</span> result
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;g(1..10) =&quot;</span>, [g(i) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">11</span>)])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;g(11) =&quot;</span>, g(<span class="tok-num">11</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Degree-9 interpolant through 10 points is unique; degree-10 family differs at x=11 by multiples of&quot;</span>, g(<span class="tok-num">11</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 2 correct model, N=2: R2 = -16.1555357 cnSMAPE = 0.3419595 (paper)
+no noise [0.0, 0.0] correct-model N=2: R2 = 1.0 cnSMAPE = 1.0
+noise [+0.1, -0.1] correct-model N=2: R2 = 0.9375 cnSMAPE = 0.96337
+noise [-0.4, -0.7] correct-model N=2: R2 = -1.6530612 cnSMAPE = 0.7689394
+g(1..10) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+g(11) = 3628800
+Degree-9 interpolant through 10 points is unique; degree-10 family differs at x=11 by multiples of 3628800</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Use case UC3 defines the actual values by adding an unspecified noise term N(i) to the line y=x, but never gives those noise values, a distribution, or a seed. Table 2&#x27;s exact numbers depend entirely on that missing noise: for the first two points the paper reports R2=-16.1555357 and cnSMAPE=0.3419595 for the correct model, whereas innocu…" data-full="Use case UC3 defines the actual values by adding an unspecified noise term N(i) to the line y=x, but never gives those noise values, a distribution, or a seed. Table 2&#x27;s exact numbers depend entirely on that missing noise: for the first two points the paper reports R2=-16.1555357 and cnSMAPE=0.3419595 for the correct model, whereas innocuous alternative noise choices in the verification script give (1.0, 1.0) with no noise and (-1.6530612, 0.7689394) with noise [-0.4,-0.7]. The wrong model is also misdefined: a degree-10 polynomial through only ten points is not unique (the unique interpolant through ten points has degree at most 9), because adding any multiple of the product of (x-i) for i=1..10 leaves the ten fitted points unchanged while changing the next prediction by multiples of 3,628,800. A reader therefore cannot recompute Table 2, including the headline wrong-model values at N=20 (R2=-4.583919 x 10^10, cnSMAPE=0.5000000), from the paper&#x27;s description alone. This weakens the UC3 part of the evidence, even though the other synthetic examples checked out." data-expanded="0">Use case UC3 defines the actual values by adding an unspecified noise term N(i) to the line y=x, but never gives those noise values, a distribution, or a seed. Table 2&#x27;s exact numbers depend entirely on that missing noise: for the first two points the paper reports R2=-16.1555357 and cnSMAPE=0.3419595 for the correct model, whereas innocu…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. UC3 defines REAL as i+N(i) with only &#x27;a small amount of noise N&#x27;; no noise values, distribution or seed appear anywhere in the text, tables, footnotes or Conclusions. Table 2 correct-model values at N=2 (R2=-16.1555357, cnSMAPE=0.3419595) depend entirely on the undisclosed N(1),N(2): standalone recomputation gives…" data-full="Independently verified. UC3 defines REAL as i+N(i) with only &#x27;a small amount of noise N&#x27;; no noise values, distribution or seed appear anywhere in the text, tables, footnotes or Conclusions. Table 2 correct-model values at N=2 (R2=-16.1555357, cnSMAPE=0.3419595) depend entirely on the undisclosed N(1),N(2): standalone recomputation gives (1.0, 1.0) with no noise and (-1.6530612, 0.7689394) with noise [-0.4,-0.7]. The wrong model is also misdefined: for g(x)=product_{i=1}^{10}(x-i), g(i)=0 at i=1..10 while g(11)=3628800, so interpolant plus any multiple of g is a degree-10 polynomial through the same ten points with arbitrary next value; the unique interpolant through ten points has degree at most 9. Best defence checked and it fails: the authors&#x27; linked GitHub code (examples_by_Giuseppe.r, Ex 5) generates the noise with unseeded jitter(line, amount=2) (set.seed is commented out in utils.r) and uses poly.calc, i.e. the degree-9 interpolant. Even the code therefore does not fix the exact noise values or reproduce Table 2&#x27;s exact entries including N=20 (R2=-4.583919 x 10^10, cnSMAPE=0.5000000), and it confirms the text&#x27;s degree-10 statement is wrong. Consensus flaw (major) as ticketed." data-expanded="0">Independently verified. UC3 defines REAL as i+N(i) with only &#x27;a small amount of noise N&#x27;; no noise values, distribution or seed appear anywhere in the text, tables, footnotes or Conclusions. Table 2 correct-model values at N=2 (R2=-16.1555357, cnSMAPE=0.3419595) depend entirely on the undisclosed N(1),N(2): standalone recomputation gives…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. The majority vote counts the same squared-error score three times</h2>
+        <p class="prose-p j-prose">The medical-dataset argument treats agreement among the six scores as majority confirmation: for hepatitis, the R-squared ranking is backed by MSE and RMSE (3 of 6) and Random Forests is top for 4 of 6 scores; for obesity, 5 of 6 rankings are said to confirm Decision Tree over Linear Regression. But on a given test set, RMSE is just the square root of MSE and R-squared goes down as MSE goes up, so those three rankings are the same squared-error ranking written three ways, as the paper itself notes for MSE and RMSE. Their agreement is automatic rather than three separate pieces of evidence. Counting that family once leaves squared error, absolute error, percentage error and symmetric percentage error as the distinct checks, so the 3-of-6, 4-of-6 and 5-of-6 majority language overstates how much independent corroboration Tables 3 and 4 provide for calling the R-squared ranking the most trustworthy.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods, Informativeness</span>
+          “The two quantities MSE and RMSE are monotonically related (through the square root).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods, Informativeness</span>
+          “An ordering of regression models based on MSE will be identical to an ordering of models”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods, Informativeness</span>
+          “(that means if MSE = 0), value 0 if MSE = MST, and negative value if the mean squared”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+<span class="tok-com"># Tables 3 and 4: R2, MSE and RMSE values hardcoded from the paper.</span>
+<span class="tok-com"># On one test set RMSE = sqrt(MSE) and R2 = 1 - MSE/MST, so the three rankings are the same</span>
+<span class="tok-com"># squared-error ranking (MSE ascending, RMSE ascending, R2 descending) when MST is common.</span>
+hep = {<span class="tok-str">&quot;RF&quot;</span>: (<span class="tok-num">0.756</span>, <span class="tok-num">0.133</span>, <span class="tok-num">0.361</span>), <span class="tok-str">&quot;LR&quot;</span>: (<span class="tok-num">0.535</span>, <span class="tok-num">0.260</span>, <span class="tok-num">0.498</span>), <span class="tok-str">&quot;DT&quot;</span>: (<span class="tok-num">0.423</span>, <span class="tok-num">0.311</span>, <span class="tok-num">0.546</span>)}
+ob = {<span class="tok-str">&quot;RF&quot;</span>: (<span class="tok-num">0.865</span>, <span class="tok-num">0.512</span>, <span class="tok-num">0.714</span>), <span class="tok-str">&quot;DT&quot;</span>: (<span class="tok-num">0.426</span>, <span class="tok-num">2.170</span>, <span class="tok-num">1.471</span>), <span class="tok-str">&quot;LR&quot;</span>: (<span class="tok-num">0.254</span>, <span class="tok-num">2.828</span>, <span class="tok-num">1.681</span>)}
+<span class="tok-kw">def</span> rankings(d):
+    by_r2 = <span class="tok-bi">sorted</span>(d, key=<span class="tok-kw">lambda</span> k: -d[k][<span class="tok-num">0</span>])
+    by_mse = <span class="tok-bi">sorted</span>(d, key=<span class="tok-kw">lambda</span> k: d[k][<span class="tok-num">1</span>])
+    by_rmse = <span class="tok-bi">sorted</span>(d, key=<span class="tok-kw">lambda</span> k: d[k][<span class="tok-num">2</span>])
+    <span class="tok-kw">return</span> by_r2, by_mse, by_rmse
+<span class="tok-kw">for</span> label, d <span class="tok-kw">in</span> [(<span class="tok-str">&quot;Hepatitis Table 3&quot;</span>, hep), (<span class="tok-str">&quot;Obesity Table 4&quot;</span>, ob)]:
+    by_r2, by_mse, by_rmse = rankings(d)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: R2 ranking={&#x27;&gt;&#x27;.join(by_r2)} MSE ranking={&#x27;&gt;&#x27;.join(by_mse)} RMSE ranking={&#x27;&gt;&#x27;.join(by_rmse)} all_equal={by_r2 == by_mse == by_rmse}&quot;</span>)
+    <span class="tok-kw">for</span> name, (r2, mse, rmse) <span class="tok-kw">in</span> d.items():
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label} {name}: implied variance MSE/(1-R2)={mse/(1-r2):.4f} sqrt(MSE)={math.sqrt(mse):.4f} reported RMSE={rmse:.3f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Hepatitis Table 3: R2 ranking=RF&gt;LR&gt;DT MSE ranking=RF&gt;LR&gt;DT RMSE ranking=RF&gt;LR&gt;DT all_equal=True
+Hepatitis Table 3 RF: implied variance MSE/(1-R2)=0.5451 sqrt(MSE)=0.3647 reported RMSE=0.361
+Hepatitis Table 3 LR: implied variance MSE/(1-R2)=0.5591 sqrt(MSE)=0.5099 reported RMSE=0.498
+Hepatitis Table 3 DT: implied variance MSE/(1-R2)=0.5390 sqrt(MSE)=0.5577 reported RMSE=0.546
+Obesity Table 4: R2 ranking=RF&gt;DT&gt;LR MSE ranking=RF&gt;DT&gt;LR RMSE ranking=RF&gt;DT&gt;LR all_equal=True
+Obesity Table 4 RF: implied variance MSE/(1-R2)=3.7926 sqrt(MSE)=0.7155 reported RMSE=0.714
+Obesity Table 4 DT: implied variance MSE/(1-R2)=3.7805 sqrt(MSE)=1.4731 reported RMSE=1.471
+Obesity Table 4 LR: implied variance MSE/(1-R2)=3.7909 sqrt(MSE)=1.6817 reported RMSE=1.681</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The medical-dataset argument treats agreement among the six scores as majority confirmation: for hepatitis, the R-squared ranking is backed by MSE and RMSE (3 of 6) and Random Forests is top for 4 of 6 scores; for obesity, 5 of 6 rankings are said to confirm Decision Tree over Linear Regression. But on a given test set, RMSE is just the s…" data-full="The medical-dataset argument treats agreement among the six scores as majority confirmation: for hepatitis, the R-squared ranking is backed by MSE and RMSE (3 of 6) and Random Forests is top for 4 of 6 scores; for obesity, 5 of 6 rankings are said to confirm Decision Tree over Linear Regression. But on a given test set, RMSE is just the square root of MSE and R-squared goes down as MSE goes up, so those three rankings are the same squared-error ranking written three ways, as the paper itself notes for MSE and RMSE. Their agreement is automatic rather than three separate pieces of evidence. Counting that family once leaves squared error, absolute error, percentage error and symmetric percentage error as the distinct checks, so the 3-of-6, 4-of-6 and 5-of-6 majority language overstates how much independent corroboration Tables 3 and 4 provide for calling the R-squared ranking the most trustworthy." data-expanded="0">The medical-dataset argument treats agreement among the six scores as majority confirmation: for hepatitis, the R-squared ranking is backed by MSE and RMSE (3 of 6) and Random Forests is top for 4 of 6 scores; for obesity, 5 of 6 rankings are said to confirm Decision Tree over Linear Regression. But on a given test set, RMSE is just the s…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Per test set, RMSE is the square root of MSE and R-squared falls as MSE rises, so the three rankings are one squared-error ranking in three forms; the paper states the MSE/RMSE identity and the reverse R-squared/MSE identity itself. Averaging over 100 splits could in principle blur that identity slightly, as the re…" data-full="Independently verified. Per test set, RMSE is the square root of MSE and R-squared falls as MSE rises, so the three rankings are one squared-error ranking in three forms; the paper states the MSE/RMSE identity and the reverse R-squared/MSE identity itself. Averaging over 100 splits could in principle blur that identity slightly, as the reviewer notes, but it does not rescue the counting here: in both published tables the R-squared, MSE and RMSE rankings are in fact identical (hepatitis Random Forests &gt; Linear Regression &gt; Decision Tree; obesity Random Forests &gt; Decision Tree &gt; Linear Regression), and the implied common variance MSE/(1-R2) is nearly constant within each table (hepatitis about 0.539 to 0.559; obesity about 3.780 to 3.793), consistent with reported RMSE values close to sqrt(MSE). The authors nevertheless use that agreement as majority evidence, describing the hepatitis standing as generated by 3 rates out of 6 in support of R-squared being most informative, Random Forests as top for 4 rates out of 6 confirming the R-squared ranking as more reliable than SMAPE, and five out of six obesity rankings as showing the R-squared ranking is more informative and trustworthy. I found no discussion, limitation or footnote caveat treating the trio as a single family rather than three independent votes. Counting the squared-error family once leaves squared error, absolute error, percentage error and symmetric percentage error as the distinct checks, so the 3-of-6, 4-of-6 and 5-of-6 majority language overstates the independent corroboration in Tables 3 and 4 for calling the R-squared ranking the most trustworthy, even though the rankings themselves are not disputed." data-expanded="0">Independently verified. Per test set, RMSE is the square root of MSE and R-squared falls as MSE rises, so the three rankings are one squared-error ranking in three forms; the paper states the MSE/RMSE identity and the reverse R-squared/MSE identity itself. Averaging over 100 splits could in principle blur that identity slightly, as the re…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>4. The paper&#x27;s list of worst-case SMAPE situations includes a perfect zero prediction and misses the real zero cases.</h2>
+        <p class="prose-p j-prose">In Methods, the derivation of the worst SMAPE value substitutes the wrong zero condition and then summarises it incorrectly. For a prediction of 0 against an actual value of 5 the per-element ratio used in the derivation is 1, the maximum, and the same holds for prediction 3 against actual 0, but those one-zero cases are not what the summary lists. Instead the summary twice lists prediction 0 and actual 0 for every element as a worst case, even though that ratio is 0/0 and undefined, and even though the paper&#x27;s own perfect-fit derivation says prediction equals actual is perfect. This is a localised mistake in the extreme-case explanation: the synthetic examples use non-zero actual values, so their computed SMAPE values are unaffected, but the stated characterisation of when SMAPE reaches its maximum is wrong.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods - SMAPE extreme cases (SMAPE = 2 derivation)</span>
+          “j0jþjbj 1⁄4 1 if b = 0.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods - SMAPE extreme cases (summary of worst case)</span>
+          “Summarising, SMAPE reaches its worst value 200% if”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods - SMAPE extreme cases (summary list, repeated twice)</span>
+          “Xi = 0 and Yi = 0 for all i = 1,...,m”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Standalone check of the SMAPE worst-case derivation in Methods.</span>
+<span class="tok-com"># The paper reduces SMAPE=2 (worst) to the per-element ratio</span>
+<span class="tok-com">#   n(a, b) = |a - b| / (|a| + |b|) = 1   for every element,</span>
+<span class="tok-com"># where a is a prediction and b is an actual value.</span>
+<span class="tok-com"># Hardcoded cases below use only that definition.</span>
+
+<span class="tok-kw">def</span> n(a, b):
+    <span class="tok-kw">return</span> <span class="tok-bi">abs</span>(a - b) / (<span class="tok-bi">abs</span>(a) + <span class="tok-bi">abs</span>(b))
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;n(0, 5) =&quot;</span>, n(<span class="tok-num">0</span>, <span class="tok-num">5</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;n(3, 0) =&quot;</span>, n(<span class="tok-num">3</span>, <span class="tok-num">0</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;n(2, 2) =&quot;</span>, n(<span class="tok-num">2</span>, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;n(5, -5) =&quot;</span>, n(<span class="tok-num">5</span>, -<span class="tok-num">5</span>))
+<span class="tok-kw">try</span>:
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;n(0, 0) =&quot;</span>, n(<span class="tok-num">0</span>, <span class="tok-num">0</span>))
+<span class="tok-kw">except</span> ZeroDivisionError:
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;n(0, 0) = undefined (0/0 ZeroDivisionError)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Xi == Yi when Xi = Yi = 0:&quot;</span>, <span class="tok-num">0</span> == <span class="tok-num">0</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper SMAPE=0 derivation: Xi = Yi is perfect regression&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper summary lists Xi = 0 and Yi = 0 (twice) as SMAPE worst case&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">n(0, 5) = 1.0
+n(3, 0) = 1.0
+n(2, 2) = 0.0
+n(5, -5) = 1.0
+n(0, 0) = undefined (0/0 ZeroDivisionError)
+Xi == Yi when Xi = Yi = 0: True
+Paper SMAPE=0 derivation: Xi = Yi is perfect regression
+Paper summary lists Xi = 0 and Yi = 0 (twice) as SMAPE worst case</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Methods, the derivation of the worst SMAPE value substitutes the wrong zero condition and then summarises it incorrectly. For a prediction of 0 against an actual value of 5 the per-element ratio used in the derivation is 1, the maximum, and the same holds for prediction 3 against actual 0, but those one-zero cases are not what the summ…" data-full="In Methods, the derivation of the worst SMAPE value substitutes the wrong zero condition and then summarises it incorrectly. For a prediction of 0 against an actual value of 5 the per-element ratio used in the derivation is 1, the maximum, and the same holds for prediction 3 against actual 0, but those one-zero cases are not what the summary lists. Instead the summary twice lists prediction 0 and actual 0 for every element as a worst case, even though that ratio is 0/0 and undefined, and even though the paper&#x27;s own perfect-fit derivation says prediction equals actual is perfect. This is a localised mistake in the extreme-case explanation: the synthetic examples use non-zero actual values, so their computed SMAPE values are unaffected, but the stated characterisation of when SMAPE reaches its maximum is wrong." data-expanded="0">In Methods, the derivation of the worst SMAPE value substitutes the wrong zero condition and then summarises it incorrectly. For a prediction of 0 against an actual value of 5 the per-element ratio used in the derivation is 1, the maximum, and the same holds for prediction 3 against actual 0, but those one-zero cases are not what the summ…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. With the paper&#x27;s per-element ratio n(a,b)=|a-b|/(|a|+|b|), recomputation gives n(0,5)=1.0 and n(3,0)=1.0 (the real one-zero worst cases), n(2,2)=0, and n(0,0) is undefined 0/0 (ZeroDivisionError). Methods instead states the a=0 case as &#x27;=1 if b = 0&#x27; (the condition is reversed; it requires b nonzero) and the summary…" data-full="Independently verified. With the paper&#x27;s per-element ratio n(a,b)=|a-b|/(|a|+|b|), recomputation gives n(0,5)=1.0 and n(3,0)=1.0 (the real one-zero worst cases), n(2,2)=0, and n(0,0) is undefined 0/0 (ZeroDivisionError). Methods instead states the a=0 case as &#x27;=1 if b = 0&#x27; (the condition is reversed; it requires b nonzero) and the summary twice lists Xi=0 and Yi=0 for all i as the 200% worst case, contradicting the paper&#x27;s own SMAPE=0 derivation that Xi=Yi is perfect regression (0=0 satisfies it). Full-text check found no correction in Discussion, Conclusions, footnotes or tables. The synthetic examples use nonzero actuals so their numbers are unaffected; the flaw is the stated worst-case characterisation, as ticketed (minor)." data-expanded="0">Independently verified. With the paper&#x27;s per-element ratio n(a,b)=|a-b|/(|a|+|b|), recomputation gives n(0,5)=1.0 and n(3,0)=1.0 (the real one-zero worst cases), n(2,2)=0, and n(0,0) is undefined 0/0 (ZeroDivisionError). Methods instead states the a=0 case as &#x27;=1 if b = 0&#x27; (the condition is reversed; it requires b nonzero) and the summary…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>5. Negative R-squared values are not limited to constrained linear fits, contrary to the Methods description.</h2>
+        <p class="prose-p j-prose">Methods states that a negative R2 case is only possible with linear regression when the intercept or slope is constrained. That overlooks how the paper itself uses R2: as a score for arbitrary prediction sets in the synthetic use cases and for models evaluated on held-out test data. The paper&#x27;s own UC4 prediction set (actual 1,1,1,1,1,2,3; predicted all 1s) gives R2=-0.3461538, and UC2 with the last ten predictions set to zero gives R2=-0.0955296, neither of which is described as a constrained linear-regression fit. The verification script also shows an unconstrained line y=x fitted exactly on training points (1,1),(2,2),(3,3) scoring R2=-3.0 on test actuals (3,2,1). The error is localised - the paper computes negative values correctly in its examples - but the stated condition for when R2 can be negative is false for the evaluation setting used throughout the paper.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods - R-squared, R2 &lt; 0 case</span>
+          “This case is only possible with linear regression when either the intercept or the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results and Discussion - UC4 use case</span>
+          “−0.346 and SMAPE = 0.238.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results and Discussion - UC2 use case</span>
+          “PREDstart, 0.6293 for PREDmiddle and −0.0955 for PREDend.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Standalone check of the Methods claim about when R2 can be negative.</span>
+<span class="tok-com"># Paper UC4 (hardcoded): actual (1,1,1,1,1,2,3), predicted (1,1,1,1,1,1,1),</span>
+<span class="tok-com"># reported R2 = -0.346. Paper UC2 end (hardcoded): actual 1..100, the last</span>
+<span class="tok-com"># 10 predictions (91..100) set to 0, reported R2 = -0.0955.</span>
+<span class="tok-com"># An unconstrained line fitted exactly on training points (1,1),(2,2),(3,3)</span>
+<span class="tok-com"># is y = x; evaluating it on test actuals (3,2,1) gives predictions (1,2,3).</span>
+
+<span class="tok-kw">def</span> r2(actual, predicted):
+    mean_y = <span class="tok-bi">sum</span>(actual) / <span class="tok-bi">len</span>(actual)
+    sst = <span class="tok-bi">sum</span>((y - mean_y) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> y <span class="tok-kw">in</span> actual)
+    sse = <span class="tok-bi">sum</span>((y - p) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> y, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(actual, predicted))
+    <span class="tok-kw">return</span> <span class="tok-num">1</span> - sse / sst
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;UC4 R2 =&quot;</span>, r2([<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>], [<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]))
+uc2_actual = <span class="tok-bi">list</span>(<span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">101</span>))
+uc2_end_pred = uc2_actual[:<span class="tok-num">90</span>] + [<span class="tok-num">0</span>] * <span class="tok-num">10</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;UC2 end R2 =&quot;</span>, r2(uc2_actual, uc2_end_pred))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Unconstrained y=x fitted on (1,1),(2,2),(3,3), tested on actual (3,2,1): R2 =&quot;</span>, r2([<span class="tok-num">3</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>], [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>]))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">UC4 R2 = -0.34615384615384603
+UC2 end R2 = -0.09552955295529553
+Unconstrained y=x fitted on (1,1),(2,2),(3,3), tested on actual (3,2,1): R2 = -3.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Methods states that a negative R2 case is only possible with linear regression when the intercept or slope is constrained. That overlooks how the paper itself uses R2: as a score for arbitrary prediction sets in the synthetic use cases and for models evaluated on held-out test data. The paper&#x27;s own UC4 prediction set (actual 1,1,1,1,1,2,3…" data-full="Methods states that a negative R2 case is only possible with linear regression when the intercept or slope is constrained. That overlooks how the paper itself uses R2: as a score for arbitrary prediction sets in the synthetic use cases and for models evaluated on held-out test data. The paper&#x27;s own UC4 prediction set (actual 1,1,1,1,1,2,3; predicted all 1s) gives R2=-0.3461538, and UC2 with the last ten predictions set to zero gives R2=-0.0955296, neither of which is described as a constrained linear-regression fit. The verification script also shows an unconstrained line y=x fitted exactly on training points (1,1),(2,2),(3,3) scoring R2=-3.0 on test actuals (3,2,1). The error is localised - the paper computes negative values correctly in its examples - but the stated condition for when R2 can be negative is false for the evaluation setting used throughout the paper." data-expanded="0">Methods states that a negative R2 case is only possible with linear regression when the intercept or slope is constrained. That overlooks how the paper itself uses R2: as a score for arbitrary prediction sets in the synthetic use cases and for models evaluated on held-out test data. The paper&#x27;s own UC4 prediction set (actual 1,1,1,1,1,2,3…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Methods states R2&lt;0 is &#x27;only possible with linear regression when either the intercept or the slope are constrained&#x27;, with no in-sample qualifier, yet the paper evaluates R2 on arbitrary prediction sets and on held-out test data (80/20 splits). Recomputation from the paper&#x27;s own hardcoded sets gives UC4 R2=-0.34615…" data-full="Independently verified. Methods states R2&lt;0 is &#x27;only possible with linear regression when either the intercept or the slope are constrained&#x27;, with no in-sample qualifier, yet the paper evaluates R2 on arbitrary prediction sets and on held-out test data (80/20 splits). Recomputation from the paper&#x27;s own hardcoded sets gives UC4 R2=-0.3461538 (reported -0.346) and UC2-end R2=-0.0955296 (reported -0.0955); neither is a constrained linear fit. An unconstrained line y=x fitted exactly on training points (1,1),(2,2),(3,3) also gives R2=-3.0 on test actuals (3,2,1). Negative R2 is exactly SSE&gt;SST for any submitted actual/predicted pairs. The paper itself immediately admits nonlinear and omitted-constant cases and the Conclusions discuss negative R2 generally, so no passage limits the claim to in-sample constrained fits as actually used. Localised (the examples are computed correctly), minor as ticketed." data-expanded="0">Independently verified. Methods states R2&lt;0 is &#x27;only possible with linear regression when either the intercept or the slope are constrained&#x27;, with no in-sample qualifier, yet the paper evaluates R2 on arbitrary prediction sets and on held-out test data (80/20 splits). Recomputation from the paper&#x27;s own hardcoded sets gives UC4 R2=-0.34615…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

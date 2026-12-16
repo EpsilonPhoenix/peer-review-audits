@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative AI at Work — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Generative AI at Work</h1>
+      <p class="article-submeta">Erik Brynjolfsson, Danielle Li, Lindsey Raymond · The Quarterly Journal of Economics (2025) · DOI: <a href="https://doi.org/10.1093/qje/qjae044" target="_blank" rel="noopener">10.1093/qje/qjae044</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">8 flaws</span><span class="meta-chip">3,027 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 8</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. identification flaw</a></li><li><a href="#flaw-5">5. identification flaw</a></li><li><a href="#flaw-6">6. undisclosed exclusion</a></li><li><a href="#flaw-7">7. table arithmetic error</a></li><li><a href="#flaw-8">8. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/labor-economics/2025_10_1093_qje_qjae044_9f91112624/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/labor-economics/2025_10_1093_qje_qjae044_9f91112624/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/labor-economics/2025_10_1093_qje_qjae044_9f91112624/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The attrition drop could reflect giving AI to workers already likely to stay</h2>
+        <p class="prose-p j-prose">The paper reports that workers leave 8.68 percentage points less often after AI access (Appendix Table A.11). That comparison is not within the same worker over time: it cannot include worker fixed effects, months before access for eventually treated workers are dropped, and managers chose who was onboarded and when. The authors themselves warn that the firm may have given AI to workers deemed more likely to stay. Because each worker&#x27;s underlying likelihood of staying is not held constant, selecting likely stayers for AI can appear as an AI effect even if AI changed nothing. A simple zero-effect example in the verification script produces a spurious gap close to the reported size, so the 8.7-point figure should not be read as a clean causal retention effect.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3, Attrition</span>
+          “unable to include agent fixed effects because attrition only occurs once per worker.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3, Attrition</span>
+          “experience attrition by construction (they must survive to be treated in the future), and control for”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3, Attrition</span>
+          “overstate the impact of AI access on attrition if, for example, the firm is more likely to give AI”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Appendix Table A.11 reports -0.0868 with DV mean 0.288. Zero-effect illustration, same tenure for everyone.</span>
+<span class="tok-com"># Two equal-sized types: likely stayers leave monthly with probability 0.10; likely leavers with probability 0.50.</span>
+<span class="tok-com"># Managers give AI to 60% of likely stayers and 40% of likely leavers. True AI effect is zero by construction.</span>
+stayer_hazard = <span class="tok-num">0.10</span>
+prone_hazard = <span class="tok-num">0.50</span>
+treat_stayer = <span class="tok-num">0.60</span>
+treat_prone = <span class="tok-num">0.40</span>
+treated_hazard = (<span class="tok-num">0.5</span> * treat_stayer * stayer_hazard + <span class="tok-num">0.5</span> * treat_prone * prone_hazard) / (<span class="tok-num">0.5</span> * treat_stayer + <span class="tok-num">0.5</span> * treat_prone)
+never_hazard = (<span class="tok-num">0.5</span> * (<span class="tok-num">1</span> - treat_stayer) * stayer_hazard + <span class="tok-num">0.5</span> * (<span class="tok-num">1</span> - treat_prone) * prone_hazard) / (<span class="tok-num">0.5</span> * (<span class="tok-num">1</span> - treat_stayer) + <span class="tok-num">0.5</span> * (<span class="tok-num">1</span> - treat_prone))
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;treated hazard = {treated_hazard:.4f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;never-treated hazard = {never_hazard:.4f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;spurious difference with zero true effect = {treated_hazard - never_hazard:.4f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;overall hazard = {(treated_hazard + never_hazard) / 2:.4f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;reported Appendix Table A.11 estimate = -0.0868&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">treated hazard = 0.2600
+never-treated hazard = 0.3400
+spurious difference with zero true effect = -0.0800
+overall hazard = 0.3000
+reported Appendix Table A.11 estimate = -0.0868</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper reports that workers leave 8.68 percentage points less often after AI access (Appendix Table A.11). That comparison is not within the same worker over time: it cannot include worker fixed effects, months before access for eventually treated workers are dropped, and managers chose who was onboarded and when. The authors themselve…" data-full="The paper reports that workers leave 8.68 percentage points less often after AI access (Appendix Table A.11). That comparison is not within the same worker over time: it cannot include worker fixed effects, months before access for eventually treated workers are dropped, and managers chose who was onboarded and when. The authors themselves warn that the firm may have given AI to workers deemed more likely to stay. Because each worker&#x27;s underlying likelihood of staying is not held constant, selecting likely stayers for AI can appear as an AI effect even if AI changed nothing. A simple zero-effect example in the verification script produces a spurious gap close to the reported size, so the 8.7-point figure should not be read as a clean causal retention effect." data-expanded="0">The paper reports that workers leave 8.68 percentage points less often after AI access (Appendix Table A.11). That comparison is not within the same worker over time: it cannot include worker fixed effects, months before access for eventually treated workers are dropped, and managers chose who was onboarded and when. The authors themselve…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed as a major identification weakness. Appendix A.3.5 Equation 7 includes year-month, tenure, location and company controls but no agent fixed effects, and pre-treatment observations for treated agents are dropped, so every treated agent-month remaining is post-access and there is no within-agent pre/post contrast that can absorb a…" data-full="Confirmed as a major identification weakness. Appendix A.3.5 Equation 7 includes year-month, tenure, location and company controls but no agent fixed effects, and pre-treatment observations for treated agents are dropped, so every treated agent-month remaining is post-access and there is no within-agent pre/post contrast that can absorb a permanent propensity to stay. Managers chose onboarding, and the authors themselves state the estimate may overstate the effect if AI was given to agents deemed more likely to stay; that disclosure corroborates the selection channel rather than curing it. The reported -0.0868 (DV mean 0.288) is also exactly the size a zero-effect selection example can produce: with equal-sized types leaving at 0.10 and 0.50 per month and managers treating 60% of likely stayers but only 40% of likely leavers, the treated hazard is 0.2600 and the never-treated hazard is 0.3400, a spurious -0.0800 gap. The Section 6.3 text still presents magnitudes (about 10 points, a 40% fall for newer agents) before the caution, so the 8.7-point figure is not separated from survivor/manager selection into treatment." data-expanded="0">Confirmed as a major identification weakness. Appendix A.3.5 Equation 7 includes year-month, tenure, location and company controls but no agent fixed effects, and pre-treatment observations for treated agents are dropped, so every treated agent-month remaining is post-access and there is no within-agent pre/post contrast that can absorb a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. The skill-versus-experience comparison does not actually separate skill from experience</h2>
+        <p class="prose-p j-prose">The paper says its regressions isolate the distinct roles of skill and experience. In fact, the skill analysis controls only for tenure level, and the tenure analysis controls only for skill level at AI access in the same way; neither analysis also allows the AI effect to vary by the other dimension. A control that applies equally before and after AI cannot remove a difference that only appears after AI starts. The tenure column also falls from 12,295 to 8,148 worker-months (a 33.7% drop) with no stated sample restriction, even though the appendix says skill at AI is undefined for never-treated workers. The reported skill and tenure gradients may therefore partly be the same underlying pattern counted twice.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2.2, closing paragraph on separating skill and experience</span>
+          “are designed to isolate the distinct roles of skill and experience (e.g. our skill regressions control”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2.2, closing paragraph on separating skill and experience</span>
+          “for experience and vice versa). This suggests that even within the same task, access to AI systems”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.3.1, skill specification controls</span>
+          “– Xit is a set of time-varying controls, specifically fixed effects for agent tenure in months.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Appendix Table A.6 (skill/tenure heterogeneity): Observations 12,295 (skill) vs 8,148 (tenure).</span>
+<span class="tok-com"># Appendix A.3.2: tenure specification includes skill-at-AI fixed effects that are time-invariant,</span>
+<span class="tok-com"># while the regression also includes agent fixed effects. Demo below (illustrative structure, not paper data):</span>
+<span class="tok-com"># 6 agents, each in exactly one of 3 skill groups (2 agents per group). Skill dummies are sums of agent dummies.</span>
+skill_n = <span class="tok-num">12295</span>
+tenure_n = <span class="tok-num">8148</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;skill-column N = {skill_n}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;tenure-column N = {tenure_n}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;dropped = {skill_n - tenure_n} ({(skill_n - tenure_n) / skill_n * 100:.1f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;DV mean changes 2.176 -&gt; 2.284; difference = {2.284 - 2.176:.3f}&quot;</span>)
+
+<span class="tok-kw">def</span> rank(mat):
+    m = [row[:] <span class="tok-kw">for</span> row <span class="tok-kw">in</span> mat]
+    rows, cols = <span class="tok-bi">len</span>(m), <span class="tok-bi">len</span>(m[<span class="tok-num">0</span>])
+    r = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> c <span class="tok-kw">in</span> <span class="tok-bi">range</span>(cols):
+        piv = <span class="tok-bi">max</span>(<span class="tok-bi">range</span>(r, rows), key=<span class="tok-kw">lambda</span> i: <span class="tok-bi">abs</span>(m[i][c])) <span class="tok-kw">if</span> r &lt; rows <span class="tok-kw">else</span> <span class="tok-kw">None</span>
+        <span class="tok-kw">if</span> piv <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">or</span> <span class="tok-bi">abs</span>(m[piv][c]) &lt; <span class="tok-num">1e-9</span>:
+            <span class="tok-kw">continue</span>
+        m[r], m[piv] = m[piv], m[r]
+        pv = m[r][c]
+        m[r] = [x / pv <span class="tok-kw">for</span> x <span class="tok-kw">in</span> m[r]]
+        <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(rows):
+            <span class="tok-kw">if</span> i != r <span class="tok-kw">and</span> <span class="tok-bi">abs</span>(m[i][c]) &gt; <span class="tok-num">1e-12</span>:
+                f = m[i][c]
+                m[i] = [a - f * b <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(m[i], m[r])]
+        r += <span class="tok-num">1</span>
+        <span class="tok-kw">if</span> r == rows:
+            <span class="tok-kw">break</span>
+    <span class="tok-kw">return</span> r
+
+agent_dummies = [[<span class="tok-num">1.0</span> <span class="tok-kw">if</span> i == j <span class="tok-kw">else</span> <span class="tok-num">0.0</span> <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">6</span>)] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">6</span>)]
+skill_dummies = []
+<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">6</span>):
+    row = [<span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>]
+    row[i // <span class="tok-num">2</span>] = <span class="tok-num">1.0</span>
+    skill_dummies.append(row)
+combined = [a + s <span class="tok-kw">for</span> a, s <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(agent_dummies, skill_dummies)]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rank(agent dummies) = {rank(agent_dummies)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rank(agent + skill dummies) = {rank(combined)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;skill dummies add no rank beyond agent dummies: time-invariant skill FE is absorbed by agent FE&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">skill-column N = 12295
+tenure-column N = 8148
+dropped = 4147 (33.7%)
+DV mean changes 2.176 -&gt; 2.284; difference = 0.108
+rank(agent dummies) = 6
+rank(agent + skill dummies) = 6
+skill dummies add no rank beyond agent dummies: time-invariant skill FE is absorbed by agent FE</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper says its regressions isolate the distinct roles of skill and experience. In fact, the skill analysis controls only for tenure level, and the tenure analysis controls only for skill level at AI access in the same way; neither analysis also allows the AI effect to vary by the other dimension. A control that applies equally before…" data-full="The paper says its regressions isolate the distinct roles of skill and experience. In fact, the skill analysis controls only for tenure level, and the tenure analysis controls only for skill level at AI access in the same way; neither analysis also allows the AI effect to vary by the other dimension. A control that applies equally before and after AI cannot remove a difference that only appears after AI starts. The tenure column also falls from 12,295 to 8,148 worker-months (a 33.7% drop) with no stated sample restriction, even though the appendix says skill at AI is undefined for never-treated workers. The reported skill and tenure gradients may therefore partly be the same underlying pattern counted twice." data-expanded="0">The paper says its regressions isolate the distinct roles of skill and experience. In fact, the skill analysis controls only for tenure level, and the tenure analysis controls only for skill level at AI access in the same way; neither analysis also allows the AI effect to vary by the other dimension. A control that applies equally before…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Appendix A.3.1-A.3.2 and Table A.6. The skill specification interacts AI access only with skill quintile and adds tenure-month fixed effects as a main effect; the tenure specification interacts AI access only with tenure-at-AI and adds skill-at-AI fixed effects that the appendix calls time-invariant (hence also a…" data-full="Independently verified in Appendix A.3.1-A.3.2 and Table A.6. The skill specification interacts AI access only with skill quintile and adds tenure-month fixed effects as a main effect; the tenure specification interacts AI access only with tenure-at-AI and adds skill-at-AI fixed effects that the appendix calls time-invariant (hence also absorbed by agent fixed effects). Neither specification includes an AI-by-the-other-dimension interaction and no joint skill-by-tenure model is reported anywhere in the text. A main-effect control cannot remove post-access effect differences that vary by the other dimension, especially as skill (previous-quarter performance) and tenure are correlated. The authors&#x27; own sentence claims the regressions isolate the distinct roles. Secondary point: Table A.6 falls from 12,295 to 8,148 observations (4,147 fewer, 33.7%) with DV mean 2.176 to 2.284; Appendix A.3.2 saying skill-at-AI is not defined for control workers hints at a restricted comparison sample, but the table notes never state that sample restriction, and that hint does not cure the interaction flaw." data-expanded="0">Independently verified in Appendix A.3.1-A.3.2 and Table A.6. The skill specification interacts AI access only with skill quintile and adds tenure-month fixed effects as a main effect; the tenure specification interacts AI access only with tenure-at-AI and adds skill-at-AI fixed effects that the appendix calls time-invariant (hence also a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. The bounce-back check would look the same even if bounce-back were causing the skill pattern</h2>
+        <p class="prose-p j-prose">Workers are put into skill groups using their performance just before AI, using the same speed, resolution and satisfaction measures that make up the outcome, and the paper then checks for bounce-back by plotting raw resolutions per hour over time for three broad groups. It argues that because all three lines rise, there is no strong evidence of bounce-back. That check cannot show this: the paper&#x27;s own experience curves show never-treated workers rising from about 1.8 to 2.5 resolutions per hour with experience alone, so rising raw lines are expected even if a low group bounces back and a high group falls back relative to trend. The three-group plot also pools the fourth quintile (gain 0.261) with the fifth (gain 0.015, not significant), hiding the flat top quintile. The text and appendix also describe the skill window differently (month prior versus previous quarter), which matters for how much short-term noise is in the grouping.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.2, skill index components</span>
+          “We construct an agent skill index that incorporates call handling speed, issue resolution rates, and customer satisfaction.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.2, skill quintile timing</span>
+          “then categorize agents into quintiles based on their average skill index from the previous quarter.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2.1, skill timing described as month prior</span>
+          “our skill index, measured in the month prior to AI-access. To isolate the impact of worker skill,”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Appendix Table A.6: Q1 (lowest skill) 0.527 (0.049); Q4 0.261 (0.055); Q5 (highest) 0.015 (0.065).</span>
+<span class="tok-com"># Section 4.2.3 experience curves: never-treated workers rise from about 1.8 to about 2.5 resolutions/hour with experience alone.</span>
+<span class="tok-com"># Appendix Figure A.9 check uses skill terciles, not quintiles.</span>
+<span class="tok-kw">import</span> math
+
+<span class="tok-kw">def</span> p_two_sided(t):
+    <span class="tok-kw">return</span> math.erfc(<span class="tok-bi">abs</span>(t) / math.sqrt(<span class="tok-num">2</span>))
+
+q1, se1 = <span class="tok-num">0.527</span>, <span class="tok-num">0.049</span>
+q4, se4 = <span class="tok-num">0.261</span>, <span class="tok-num">0.055</span>
+q5, se5 = <span class="tok-num">0.015</span>, <span class="tok-num">0.065</span>
+diff = q1 - q5
+se_diff = math.sqrt(se1**<span class="tok-num">2</span> + se5**<span class="tok-num">2</span>)  <span class="tok-com"># independence approximation; covariance not reported</span>
+t = diff / se_diff
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Q1-Q5 difference = {diff:.3f}, approx SE (independence) = {se_diff:.4f}, t = {t:.2f}, p = {p_two_sided(t):.3g}&quot;</span>)
+<span class="tok-com"># Illustrative pooling only: if effects were uniform inside Q4, the top tercile (66.7th-100th percentile)</span>
+<span class="tok-com"># spans 13.3 points of Q4 and 20 points of Q5.</span>
+top_tercile = (<span class="tok-num">13.333</span> * q4 + <span class="tok-num">20.0</span> * q5) / <span class="tok-num">33.333</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Q4 effect = {q4:.3f}, Q5 effect = {q5:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;illustrative top-tercile pooled effect (uniform within Q4) = {top_tercile:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;never-treated raw rise with experience alone: 2.5 - 1.8 = {2.5 - 1.8:.1f} resolutions/hour&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;raw event-time lines can therefore rise for every tercile even with bounce-back plus experience growth&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Q1-Q5 difference = 0.512, approx SE (independence) = 0.0814, t = 6.29, p = 3.18e-10
+Q4 effect = 0.261, Q5 effect = 0.015
+illustrative top-tercile pooled effect (uniform within Q4) = 0.113
+never-treated raw rise with experience alone: 2.5 - 1.8 = 0.7 resolutions/hour
+raw event-time lines can therefore rise for every tercile even with bounce-back plus experience growth</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Workers are put into skill groups using their performance just before AI, using the same speed, resolution and satisfaction measures that make up the outcome, and the paper then checks for bounce-back by plotting raw resolutions per hour over time for three broad groups. It argues that because all three lines rise, there is no strong evid…" data-full="Workers are put into skill groups using their performance just before AI, using the same speed, resolution and satisfaction measures that make up the outcome, and the paper then checks for bounce-back by plotting raw resolutions per hour over time for three broad groups. It argues that because all three lines rise, there is no strong evidence of bounce-back. That check cannot show this: the paper&#x27;s own experience curves show never-treated workers rising from about 1.8 to 2.5 resolutions per hour with experience alone, so rising raw lines are expected even if a low group bounces back and a high group falls back relative to trend. The three-group plot also pools the fourth quintile (gain 0.261) with the fifth (gain 0.015, not significant), hiding the flat top quintile. The text and appendix also describe the skill window differently (month prior versus previous quarter), which matters for how much short-term noise is in the grouping." data-expanded="0">Workers are put into skill groups using their performance just before AI, using the same speed, resolution and satisfaction measures that make up the outcome, and the paper then checks for bounce-back by plotting raw resolutions per hour over time for three broad groups. It argues that because all three lines rise, there is no strong evid…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Skill quintiles are built from pre-access rankings of handle time, resolution and satisfaction (the same components as the outcome), described in Appendix A.2.2 as the previous-quarter average but in Section 4.2.1 as measured in the month prior; averaging over a quarter reduces but does not eliminate transitory sho…" data-full="Independently verified. Skill quintiles are built from pre-access rankings of handle time, resolution and satisfaction (the same components as the outcome), described in Appendix A.2.2 as the previous-quarter average but in Section 4.2.1 as measured in the month prior; averaging over a quarter reduces but does not eliminate transitory shocks. The stated check in Section 4.2.1/Figure A.9 plots raw resolutions per hour by skill tercile and expects top-tercile agents to show decreased performance if bounce-back were operating. That prediction ignores the paper&#x27;s own Section 4.2.3 experience curves: never-treated workers rise from about 1.8 to about 2.5 resolutions per hour (+0.7) with experience alone, so all raw lines can rise while low groups rebound and high groups fall back relative to trend. The tercile plot also pools Q4 (0.261) with Q5 (0.015, n.s.), an illustrative pooled top-tercile effect of about 0.113 masking the flat top quintile. This does not prove the whole Q1-Q5 gap (0.512) is bounce-back; it proves the paper&#x27;s check cannot rule a bounce-back component out, and no lagged-skill or never-treated placebo classification is reported." data-expanded="0">Independently verified. Skill quintiles are built from pre-access rankings of handle time, resolution and satisfaction (the same components as the outcome), described in Appendix A.2.2 as the previous-quarter average but in Section 4.2.1 as measured in the month prior; averaging over a quarter reduces but does not eliminate transitory sho…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>4. Chats during outages were already getting slower before workers got AI, undermining the learning test</h2>
+        <p class="prose-p j-prose">The learning claim rests on chats handled during AI outages after adoption, compared with before adoption. In Appendix Table A.8 those outage samples already show large, statistically strong increases in chat duration before adoption (high-adherence sample: 8 of 9 pre-period estimates significant at the 1% level, averaging +2.70 minutes), whereas the non-outage sample shows none. A test whose &#x27;before&#x27; period is already on a different path cannot cleanly identify learning from the &#x27;after&#x27; drop. The text also says benefits appear after three months and that high-adherence workers improve rapidly during outages, but pooled outage lag 3 is insignificant and lag 5 is positive, and high-adherence lag 2 is essentially zero. Two low-adherence early lags are printed as 0.000 with no standard error at all. The authors note outages are rare and not necessarily random, but the published learning conclusion goes beyond what this table can support.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 introduction, outage learning claim</span>
+          “even when recommendations are unavailable. These outage-period gains are more pronounced for workers with more prior exposure to AI assistance, and especially those who had been following AI”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.2, caveat that outages are rare and not necessarily random</span>
+          “duration). Because AI outages are rare and not necessarily random, this may reflect differences in”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.2, claim that outages after three months are handled faster</span>
+          “the chat much more quickly than their pre-adoption baseline. Yet, if an outage occurs after three months of exposure to AI recommendations, workers handle the chat faster—even though they are”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Appendix Table A.8 (chat duration, minutes). Columns: (1) Non-Outage, (2) AI Outages, (3) Outages High Receptivity, (4) Outages Low Receptivity.</span>
+<span class="tok-com"># Leads are pre-adoption coefficients (lead10 to lead2, as printed). Lags are post-adoption.</span>
+<span class="tok-kw">import</span> math
+
+<span class="tok-kw">def</span> p_two_sided(t):
+    <span class="tok-kw">return</span> math.erfc(<span class="tok-bi">abs</span>(t) / math.sqrt(<span class="tok-num">2</span>))
+
+non_leads = [(<span class="tok-num">0.684</span>,<span class="tok-num">0.550</span>),(<span class="tok-num">0.549</span>,<span class="tok-num">0.529</span>),(-<span class="tok-num">0.222</span>,<span class="tok-num">0.479</span>),(-<span class="tok-num">0.302</span>,<span class="tok-num">0.470</span>),(<span class="tok-num">0.874</span>,<span class="tok-num">0.463</span>),(<span class="tok-num">0.439</span>,<span class="tok-num">0.389</span>),(<span class="tok-num">0.415</span>,<span class="tok-num">0.336</span>),(<span class="tok-num">0.135</span>,<span class="tok-num">0.305</span>),(-<span class="tok-num">0.146</span>,<span class="tok-num">0.248</span>)]
+outage_leads = [(<span class="tok-num">2.085</span>,<span class="tok-num">0.581</span>),(<span class="tok-num">2.126</span>,<span class="tok-num">0.551</span>),(<span class="tok-num">1.410</span>,<span class="tok-num">0.504</span>),(<span class="tok-num">1.267</span>,<span class="tok-num">0.486</span>),(<span class="tok-num">2.204</span>,<span class="tok-num">0.468</span>),(<span class="tok-num">1.444</span>,<span class="tok-num">0.378</span>),(<span class="tok-num">1.052</span>,<span class="tok-num">0.321</span>),(<span class="tok-num">0.343</span>,<span class="tok-num">0.297</span>),(-<span class="tok-num">0.209</span>,<span class="tok-num">0.247</span>)]
+high_leads = [(<span class="tok-num">3.391</span>,<span class="tok-num">0.880</span>),(<span class="tok-num">4.056</span>,<span class="tok-num">0.890</span>),(<span class="tok-num">3.239</span>,<span class="tok-num">0.771</span>),(<span class="tok-num">2.354</span>,<span class="tok-num">0.798</span>),(<span class="tok-num">4.081</span>,<span class="tok-num">0.786</span>),(<span class="tok-num">2.953</span>,<span class="tok-num">0.591</span>),(<span class="tok-num">2.222</span>,<span class="tok-num">0.471</span>),(<span class="tok-num">1.314</span>,<span class="tok-num">0.482</span>),(<span class="tok-num">0.723</span>,<span class="tok-num">0.411</span>)]
+
+<span class="tok-kw">for</span> name, arr <span class="tok-kw">in</span> [(<span class="tok-str">&quot;non-outage&quot;</span>, non_leads), (<span class="tok-str">&quot;outage pooled&quot;</span>, outage_leads), (<span class="tok-str">&quot;outage high-adherence&quot;</span>, high_leads)]:
+    ts = [c / s <span class="tok-kw">for</span> c, s <span class="tok-kw">in</span> arr]
+    n1 = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> t <span class="tok-kw">in</span> ts <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(t) &gt; <span class="tok-num">2.576</span>)
+    mean_lead = <span class="tok-bi">sum</span>(c <span class="tok-kw">for</span> c, s <span class="tok-kw">in</span> arr) / <span class="tok-bi">len</span>(arr)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: mean lead (lead10-lead2) = {mean_lead:.3f} minutes; leads with |t|&gt;2.576: {n1}/9&quot;</span>)
+
+outage_lags0_5 = [(-<span class="tok-num">3.471</span>,<span class="tok-num">3.713</span>),(-<span class="tok-num">2.420</span>,<span class="tok-num">3.242</span>),(<span class="tok-num">0.767</span>,<span class="tok-num">3.112</span>),(-<span class="tok-num">2.851</span>,<span class="tok-num">2.663</span>),(-<span class="tok-num">2.423</span>,<span class="tok-num">1.442</span>),(<span class="tok-num">0.838</span>,<span class="tok-num">1.744</span>)]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;outage pooled lags 0-5:&quot;</span>)
+<span class="tok-kw">for</span> i, (c, s) <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(outage_lags0_5):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  lag{i}: coef {c:.3f}, t = {c/s:.2f}, p = {p_two_sided(c/s):.3f}&quot;</span>)
+
+high_lags0_5 = [(-<span class="tok-num">5.236</span>,<span class="tok-num">3.732</span>),(-<span class="tok-num">6.699</span>,<span class="tok-num">4.052</span>),(-<span class="tok-num">0.201</span>,<span class="tok-num">3.858</span>),(-<span class="tok-num">2.677</span>,<span class="tok-num">3.915</span>),(-<span class="tok-num">4.011</span>,<span class="tok-num">2.015</span>),(<span class="tok-num">0.695</span>,<span class="tok-num">2.042</span>)]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;outage high-adherence lags 0-5:&quot;</span>)
+<span class="tok-kw">for</span> i, (c, s) <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(high_lags0_5):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  lag{i}: coef {c:.3f}, t = {c/s:.2f}, p = {p_two_sided(c/s):.3f}&quot;</span>)
+
+low_lag0 = (<span class="tok-num">9.410</span>, <span class="tok-num">3.564</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;outage low-adherence lag0: coef {low_lag0[0]:.3f}, t = {low_lag0[0]/low_lag0[1]:.2f}, p = {p_two_sided(low_lag0[0]/low_lag0[1]):.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;outage low-adherence lag1 and lag2 are printed as 0.000 with standard error (.) - no t-statistic exists&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">non-outage: mean lead (lead10-lead2) = 0.270 minutes; leads with |t|&gt;2.576: 0/9
+outage pooled: mean lead (lead10-lead2) = 1.302 minutes; leads with |t|&gt;2.576: 7/9
+outage high-adherence: mean lead (lead10-lead2) = 2.704 minutes; leads with |t|&gt;2.576: 8/9
+outage pooled lags 0-5:
+  lag0: coef -3.471, t = -0.93, p = 0.350
+  lag1: coef -2.420, t = -0.75, p = 0.455
+  lag2: coef 0.767, t = 0.25, p = 0.805
+  lag3: coef -2.851, t = -1.07, p = 0.284
+  lag4: coef -2.423, t = -1.68, p = 0.093
+  lag5: coef 0.838, t = 0.48, p = 0.631
+outage high-adherence lags 0-5:
+  lag0: coef -5.236, t = -1.40, p = 0.161
+  lag1: coef -6.699, t = -1.65, p = 0.098
+  lag2: coef -0.201, t = -0.05, p = 0.958
+  lag3: coef -2.677, t = -0.68, p = 0.494
+  lag4: coef -4.011, t = -1.99, p = 0.047
+  lag5: coef 0.695, t = 0.34, p = 0.734
+outage low-adherence lag0: coef 9.410, t = 2.64, p = 0.008
+outage low-adherence lag1 and lag2 are printed as 0.000 with standard error (.) - no t-statistic exists</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The learning claim rests on chats handled during AI outages after adoption, compared with before adoption. In Appendix Table A.8 those outage samples already show large, statistically strong increases in chat duration before adoption (high-adherence sample: 8 of 9 pre-period estimates significant at the 1% level, averaging +2.70 minutes),…" data-full="The learning claim rests on chats handled during AI outages after adoption, compared with before adoption. In Appendix Table A.8 those outage samples already show large, statistically strong increases in chat duration before adoption (high-adherence sample: 8 of 9 pre-period estimates significant at the 1% level, averaging +2.70 minutes), whereas the non-outage sample shows none. A test whose &#x27;before&#x27; period is already on a different path cannot cleanly identify learning from the &#x27;after&#x27; drop. The text also says benefits appear after three months and that high-adherence workers improve rapidly during outages, but pooled outage lag 3 is insignificant and lag 5 is positive, and high-adherence lag 2 is essentially zero. Two low-adherence early lags are printed as 0.000 with no standard error at all. The authors note outages are rare and not necessarily random, but the published learning conclusion goes beyond what this table can support." data-expanded="0">The learning claim rests on chats handled during AI outages after adoption, compared with before adoption. In Appendix Table A.8 those outage samples already show large, statistically strong increases in chat duration before adoption (high-adherence sample: 8 of 9 pre-period estimates significant at the 1% level, averaging +2.70 minutes),…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed Appendix Table A.8 (t = coef/SE, normal approximation). Pre-access leads (lead10-lead2): non-outage mean +0.270 minutes with 0/9 at |t|&gt;2.576; pooled outage mean +1.302 with 7/9; high-adherence outage mean +2.704 with 8/9 (e.g. lead9 4.056, SE 0.890). The exact samples used for the outage learning test are therefo…" data-full="Independently recomputed Appendix Table A.8 (t = coef/SE, normal approximation). Pre-access leads (lead10-lead2): non-outage mean +0.270 minutes with 0/9 at |t|&gt;2.576; pooled outage mean +1.302 with 7/9; high-adherence outage mean +2.704 with 8/9 (e.g. lead9 4.056, SE 0.890). The exact samples used for the outage learning test are therefore already on a different pre-path, contaminating the before/after contrast. Early post lags also do not match the text timeline: pooled outage lag3 -2.851 (p=0.284) and lag5 +0.838 (p=0.631); high-adherence lag0 p=0.161, lag2 -0.201 (p=0.958), lag3 p=0.494, lag5 +0.695 (p=0.734) (lag4 is borderline, p=0.047, but the lags 0-5 pattern is not significant and rapid). Low-adherence lag0 is +9.410 (SE 3.564, p=0.008), an increase, and lag1/lag2 are printed as 0.000 with (.) standard errors. The authors&#x27; caveat that outages are rare and not necessarily random acknowledges chat-type differences but never addresses these leads or the timeline, while the introduction/conclusion still claim durable learning after exposure. The caveat is partial and does not cure the flaw." data-expanded="0">Independently recomputed Appendix Table A.8 (t = coef/SE, normal approximation). Pre-access leads (lead10-lead2): non-outage mean +0.270 minutes with 0/9 at |t|&gt;2.576; pooled outage mean +1.302 with 7/9; high-adherence outage mean +2.704 with 8/9 (e.g. lead9 4.056, SE 0.890). The exact samples used for the outage learning test are therefo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>5. Fluency scores may be grading the AI&#x27;s own writing in the worker&#x27;s messages, not the worker&#x27;s English</h2>
+        <p class="prose-p j-prose">Fluency is scored by asking an AI judge to grade only the worker&#x27;s messages. After AI access, those messages often contain the AI&#x27;s own suggested wording: adherence means copying the AI text or entering highly similar text, and average adherence is 38%. A higher score can therefore mean the worker sent better-written AI text, not that the worker&#x27;s own unaided English improved; the paper never separates copied from original writing and does not report fluency during outages, when no suggestions arrive. The check meant to validate the AI judge is also weak: 100 conversations, only average scores compared (4.29 vs 4.22, p = 0.22; 4.31 vs 4.40, p = 0.12), with no agreement or correlation reported. &#x27;Not significantly different&#x27; on 100 cases is compatible with judge bias of roughly 0.11 to 0.20 points (script), the same order as the reported 0.24-0.25 effects.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 introduction, claim that AI improves workers&#x27; English language skills</span>
+          “In addition, we also show that AI assistance improves workers’ English language skills, with the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.1, adherence defined by copying AI text</span>
+          “company considers an agent to have adhered when they either directly copy the AI’s proposed text”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.5, fluency prompt scores only agent text</span>
+          “that only includes what the customer service agent writes to the customer. Based on”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Appendix A.2.5 validation: native fluency LLM 4.29 vs human 4.22 (diff +0.07, p=0.22, n=100);</span>
+<span class="tok-com"># comprehensibility LLM 4.31 vs human 4.40 (diff -0.09, p=0.12, n=100).</span>
+<span class="tok-com"># Fluency table (end of paper): pooled effects native 0.250, comprehensibility 0.241.</span>
+<span class="tok-com"># Back-calculation uses a normal approximation to the reported two-sided p-values (test type not stated).</span>
+<span class="tok-kw">from</span> statistics <span class="tok-kw">import</span> NormalDist
+
+zcrit = NormalDist().inv_cdf(<span class="tok-num">0.975</span>)
+<span class="tok-kw">for</span> name, diff_llm_minus_human, p, effect <span class="tok-kw">in</span> [
+    (<span class="tok-str">&quot;native fluency&quot;</span>, <span class="tok-num">4.29</span> - <span class="tok-num">4.22</span>, <span class="tok-num">0.22</span>, <span class="tok-num">0.250</span>),
+    (<span class="tok-str">&quot;comprehensibility&quot;</span>, <span class="tok-num">4.31</span> - <span class="tok-num">4.40</span>, <span class="tok-num">0.12</span>, <span class="tok-num">0.241</span>),
+]:
+    z = NormalDist().inv_cdf(<span class="tok-num">1</span> - p / <span class="tok-num">2</span>)
+    se = <span class="tok-bi">abs</span>(diff_llm_minus_human) / z
+    lo = diff_llm_minus_human - zcrit * se
+    hi = diff_llm_minus_human + zcrit * se
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: diff = {diff_llm_minus_human:+.2f}, approx SE = {se:.3f}, approx 95% CI = [{lo:.3f}, {hi:.3f}]&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  widest CI endpoint as share of reported effect {effect:.3f}: {max(abs(lo), abs(hi)) / effect * 100:.0f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;average adherence (share of AI suggestions copied/highly similar) reported in Section 5.1 = 38%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;fluency prompt scores only agent-written text, which after AI access includes copied AI wording&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">native fluency: diff = +0.07, approx SE = 0.057, approx 95% CI = [-0.042, 0.182]
+  widest CI endpoint as share of reported effect 0.250: 73%
+comprehensibility: diff = -0.09, approx SE = 0.058, approx 95% CI = [-0.203, 0.023]
+  widest CI endpoint as share of reported effect 0.241: 84%
+average adherence (share of AI suggestions copied/highly similar) reported in Section 5.1 = 38%
+fluency prompt scores only agent-written text, which after AI access includes copied AI wording</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Fluency is scored by asking an AI judge to grade only the worker&#x27;s messages. After AI access, those messages often contain the AI&#x27;s own suggested wording: adherence means copying the AI text or entering highly similar text, and average adherence is 38%. A higher score can therefore mean the worker sent better-written AI text, not that the…" data-full="Fluency is scored by asking an AI judge to grade only the worker&#x27;s messages. After AI access, those messages often contain the AI&#x27;s own suggested wording: adherence means copying the AI text or entering highly similar text, and average adherence is 38%. A higher score can therefore mean the worker sent better-written AI text, not that the worker&#x27;s own unaided English improved; the paper never separates copied from original writing and does not report fluency during outages, when no suggestions arrive. The check meant to validate the AI judge is also weak: 100 conversations, only average scores compared (4.29 vs 4.22, p = 0.22; 4.31 vs 4.40, p = 0.12), with no agreement or correlation reported. &#x27;Not significantly different&#x27; on 100 cases is compatible with judge bias of roughly 0.11 to 0.20 points (script), the same order as the reported 0.24-0.25 effects." data-expanded="0">Fluency is scored by asking an AI judge to grade only the worker&#x27;s messages. After AI access, those messages often contain the AI&#x27;s own suggested wording: adherence means copying the AI text or entering highly similar text, and average adherence is 38%. A higher score can therefore mean the worker sent better-written AI text, not that the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The fluency prompt scores only text the agent sends to the customer, while adherence is defined as directly copying the AI&#x27;s proposed text or entering highly similar content, with average adherence 38%. Post-access sent text is therefore a mixture of the worker&#x27;s own writing and copied AI wording, yet Section 5 des…" data-full="Independently verified. The fluency prompt scores only text the agent sends to the customer, while adherence is defined as directly copying the AI&#x27;s proposed text or entering highly similar content, with average adherence 38%. Post-access sent text is therefore a mixture of the worker&#x27;s own writing and copied AI wording, yet Section 5 describes the result as improved workers&#x27; English language skills and Section 5.4.1 as improved worker ability, and the paper never separates copied from original text nor scores unaided writing during outages. The +0.250/+0.241 effects thus identify assisted-output quality, not unaided worker English. The validation is means-only on n=100 with no agreement, correlation or equivalence bound and no stated pre/post mix: native 4.29 vs 4.22 (p=0.22) back-calculates (normal approximation, test type unstated) to about 95% CI [-0.042, 0.182], and comprehensibility 4.31 vs 4.40 (p=0.12) to about [-0.203, 0.023]; the widest endpoints are about 73% and 84% of the reported effects, so judge bias comparable to the headline gains is not ruled out." data-expanded="0">Independently verified. The fluency prompt scores only text the agent sends to the customer, while adherence is defined as directly copying the AI&#x27;s proposed text or entering highly similar content, with average adherence 38%. Post-access sent text is therefore a mixture of the worker&#x27;s own writing and copied AI wording, yet Section 5 des…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">undisclosed exclusion</span>
+        </div>
+        <h2>6. The topic study loses about three in ten chats and gives two different coverage rates</h2>
+        <p class="prose-p j-prose">Appendix A.2.6 says over 98% of conversations were classified into 53 main topics, then says 85% were classified into a topic category. The topic-frequency table uses 2,089,995 chats, about 70% of the 2,969,371 chats in the non-outage chat-duration table, a loss of roughly 30% that is nowhere reconciled; the specification note describes the dropped unsure/other topics as a &#x27;small number&#x27;. Human checking also shows the labels are noisy even on clear cases: the three human judges unanimously agree only 30% of the time, and the AI label differs from their unanimous label 13% of the time (34% against the majority label). If hard-to-classify chats are also rarer or more ambiguous topics, the rarity pattern is built from a selected, mislabelled subset.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.6, statement that over 98% were classified into 53 main topics</span>
+          “we classify over 98% of conversations into one of 53 main topics. Appendix Figure A.16 displays a”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.6, statement that 85% were classified into a topic category</span>
+          “All together, we are able to classify 85% of all conversations into a topic category. The subjects”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.3.4, note dropping unsure/other topics</span>
+          “drop the small number of topics that are classified as unsure or “other.” We also estimate a separate”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Appendix Table A.9 topic table: 2,089,995 chats. Appendix Table A.8 non-outage chat table: 2,969,371 chats.</span>
+<span class="tok-com"># Appendix A.1 total chats: 3,006,395. Appendix A.2.6 gives both 98% and 85% classification rates.</span>
+<span class="tok-com"># Human topic validation (n=100): unanimous 30%, modal 75%, discordant 25%; LLM matches unanimous 87%, modal 66%.</span>
+topic_n = <span class="tok-num">2089995</span>
+nonoutage_n = <span class="tok-num">2969371</span>
+total_n = <span class="tok-num">3006395</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;topic N / non-outage N = {topic_n / nonoutage_n * 100:.1f}% (drop {nonoutage_n - topic_n} = {(nonoutage_n-topic_n)/nonoutage_n*100:.1f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;topic N / total chats = {topic_n / total_n * 100:.1f}%&quot;</span>)
+<span class="tok-kw">for</span> rate <span class="tok-kw">in</span> (<span class="tok-num">85</span>, <span class="tok-num">98</span>):
+    expected = rate / <span class="tok-num">100</span> * nonoutage_n
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;at {rate}% of non-outage N: expected {expected:.0f}, shortfall vs topic N = {expected - topic_n:.0f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;coverage statements differ by {98 - 85} percentage points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;50 categories + &#x27;other&#x27; + &#x27;unsure&#x27; = {50 + 2}, not 53 as stated for &#x27;main topics&#x27;&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;humans unanimous on only 30% of 100; LLM differs from unanimous label on {100-87}% and from modal label on {100-66}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">topic N / non-outage N = 70.4% (drop 879376 = 29.6%)
+topic N / total chats = 69.5%
+at 85% of non-outage N: expected 2523965, shortfall vs topic N = 433970
+at 98% of non-outage N: expected 2909984, shortfall vs topic N = 819989
+coverage statements differ by 13 percentage points
+50 categories + &#x27;other&#x27; + &#x27;unsure&#x27; = 52, not 53 as stated for &#x27;main topics&#x27;
+humans unanimous on only 30% of 100; LLM differs from unanimous label on 13% and from modal label on 34%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Appendix A.2.6 says over 98% of conversations were classified into 53 main topics, then says 85% were classified into a topic category. The topic-frequency table uses 2,089,995 chats, about 70% of the 2,969,371 chats in the non-outage chat-duration table, a loss of roughly 30% that is nowhere reconciled; the specification note describes t…" data-full="Appendix A.2.6 says over 98% of conversations were classified into 53 main topics, then says 85% were classified into a topic category. The topic-frequency table uses 2,089,995 chats, about 70% of the 2,969,371 chats in the non-outage chat-duration table, a loss of roughly 30% that is nowhere reconciled; the specification note describes the dropped unsure/other topics as a &#x27;small number&#x27;. Human checking also shows the labels are noisy even on clear cases: the three human judges unanimously agree only 30% of the time, and the AI label differs from their unanimous label 13% of the time (34% against the majority label). If hard-to-classify chats are also rarer or more ambiguous topics, the rarity pattern is built from a selected, mislabelled subset." data-expanded="0">Appendix A.2.6 says over 98% of conversations were classified into 53 main topics, then says 85% were classified into a topic category. The topic-frequency table uses 2,089,995 chats, about 70% of the 2,969,371 chats in the non-outage chat-duration table, a loss of roughly 30% that is nowhere reconciled; the specification note describes t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified and recomputed. Appendix A.2.6 states both over 98% classified into one of 53 main topics and 85% classified into a topic category (13 points apart, never defined as different stages; 50 categories plus other plus unsure equals 52, not 53). The topic table uses 2,089,995 chats, which is 70.4% of the 2,969,371-chat n…" data-full="Independently verified and recomputed. Appendix A.2.6 states both over 98% classified into one of 53 main topics and 85% classified into a topic category (13 points apart, never defined as different stages; 50 categories plus other plus unsure equals 52, not 53). The topic table uses 2,089,995 chats, which is 70.4% of the 2,969,371-chat non-outage duration sample (a 29.6% shortfall) and 69.5% of all 3,006,395 chats; at the appendix&#x27;s own 85% rate one would expect about 2,523,965 chats from the non-outage base, 433,970 more than used, yet Appendix A.3.4 calls the dropped unsure/other topics a small number and no reconciliation is given. Human validation on n=100 is also weak for a 50-way rarity ranking: unanimous agreement on only 30%, modal 75%, discordant 25%; the LLM matches the unanimous label 87% of the time (differs 13%) and the modal label 66% (differs 34%). Frequency quartiles built from these labels in a selected subset are therefore exposed to exactly the exclusion and label error the rarity claim needs to avoid. Even if 98% vs 85% could conceivably denote any-label vs real-category, the paper never states that and it does not explain the sample size or the small-number description." data-expanded="0">Independently verified and recomputed. Appendix A.2.6 states both over 98% classified into one of 53 main topics and 85% classified into a topic category (13 points apart, never defined as different stages; 50 categories plus other plus unsure equals 52, not 53). The topic table uses 2,089,995 chats, which is 70.4% of the 2,969,371-chat n…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-7">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>7. Agent sentiment was called undetectable even though Table 4 marks it highly significant</h2>
+        <p class="prose-p j-prose">Section 6.1 says there is no detectable effect on agent sentiment and describes the Table 4 increase as only 0.02 points or about 1% of a standard deviation. Table 4 actually reports 0.0198 with SE 0.00599 (t = 3.306, p = 0.0009, three stars). Agent sentiment is measured from -1 to 1 with a mean of 0.896, so the largest possible standard deviation given that mean and scale is 0.444; the effect is therefore at least 4.5% of a standard deviation, not 1%. A 1% claim would imply a standard deviation of 1.980, impossible on a -1 to 1 scale. The effect is also 19.0% of the remaining headroom up to 1. This understates a secondary outcome and does not overturn the customer-sentiment result.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1, Customer Sentiment</span>
+          “In Panel B, we see no detectable effect for agent sentiment, which is already very high”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1, Customer Sentiment</span>
+          “at baseline. Column 2 of Table 4 indicates that agent sentiments increase by only 0.02 points or”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1, Customer Sentiment</span>
+          “about 1% of a standard deviation.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_7.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="7">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-7"><span class="tok-com"># Table 4 column 2: coefficient 0.0198, SE 0.00599, DV mean 0.896. Appendix A.2.7 states the sentiment scale runs from -1 to 1.</span>
+<span class="tok-kw">import</span> math
+coef = <span class="tok-num">0.0198</span>
+se = <span class="tok-num">0.00599</span>
+sentiment_mean = <span class="tok-num">0.896</span>
+lower = -<span class="tok-num">1.0</span>
+upper = <span class="tok-num">1.0</span>
+max_sd = math.sqrt((upper - sentiment_mean) * (sentiment_mean - lower))
+t_stat = coef / se
+p_value = math.erfc(<span class="tok-bi">abs</span>(t_stat) / math.sqrt(<span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;t statistic = {t_stat:.3f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;two-sided normal p-value = {p_value:.4f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;largest possible SD given mean 0.896 on a -1 to 1 scale = {max_sd:.3f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;smallest possible effect as a share of one SD = {coef / max_sd * 100:.1f}%&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;SD implied by a 1% of one SD claim = {coef / 0.01:.3f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;effect as a share of the headroom up to 1 = {coef / (1 - sentiment_mean) * 100:.1f}%&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">t statistic = 3.306
+two-sided normal p-value = 0.0009
+largest possible SD given mean 0.896 on a -1 to 1 scale = 0.444
+smallest possible effect as a share of one SD = 4.5%
+SD implied by a 1% of one SD claim = 1.980
+effect as a share of the headroom up to 1 = 19.0%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 6.1 says there is no detectable effect on agent sentiment and describes the Table 4 increase as only 0.02 points or about 1% of a standard deviation. Table 4 actually reports 0.0198 with SE 0.00599 (t = 3.306, p = 0.0009, three stars). Agent sentiment is measured from -1 to 1 with a mean of 0.896, so the largest possible standard…" data-full="Section 6.1 says there is no detectable effect on agent sentiment and describes the Table 4 increase as only 0.02 points or about 1% of a standard deviation. Table 4 actually reports 0.0198 with SE 0.00599 (t = 3.306, p = 0.0009, three stars). Agent sentiment is measured from -1 to 1 with a mean of 0.896, so the largest possible standard deviation given that mean and scale is 0.444; the effect is therefore at least 4.5% of a standard deviation, not 1%. A 1% claim would imply a standard deviation of 1.980, impossible on a -1 to 1 scale. The effect is also 19.0% of the remaining headroom up to 1. This understates a secondary outcome and does not overturn the customer-sentiment result." data-expanded="0">Section 6.1 says there is no detectable effect on agent sentiment and describes the Table 4 increase as only 0.02 points or about 1% of a standard deviation. Table 4 actually reports 0.0198 with SE 0.00599 (t = 3.306, p = 0.0009, three stars). Agent sentiment is measured from -1 to 1 with a mean of 0.896, so the largest possible standard…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed as a minor reporting error. Table 4 column 2 reports 0.0198 with SE 0.00599, so t = 3.306 (two-sided normal p about 0.0009) and the estimate carries three stars, contradicting the loose no-detectable-effect wording as presented alongside the pooled result. Decisively, the sentence explicitly ties the Table 4 increase to about 1%…" data-full="Confirmed as a minor reporting error. Table 4 column 2 reports 0.0198 with SE 0.00599, so t = 3.306 (two-sided normal p about 0.0009) and the estimate carries three stars, contradicting the loose no-detectable-effect wording as presented alongside the pooled result. Decisively, the sentence explicitly ties the Table 4 increase to about 1% of a standard deviation: on the Appendix A.2.7 scale from -1 to 1 with DV mean 0.896, the largest possible standard deviation is sqrt((1 - 0.896)(0.896 + 1)) = 0.444, so 0.0198 is at least 4.5% of one standard deviation, while a 1% claim would imply a standard deviation of 1.980, impossible for a variable bounded between -1 and 1. The effect is also 19.0% of the headroom from 0.896 to the maximum of 1. This understates a secondary outcome only and does not overturn the customer-sentiment result." data-expanded="0">Confirmed as a minor reporting error. Table 4 column 2 reports 0.0198 with SE 0.00599, so t = 3.306 (two-sided normal p about 0.0009) and the estimate carries three stars, contradicting the loose no-detectable-effect wording as presented alongside the pooled result. Decisively, the sentence explicitly ties the Table 4 increase to about 1%…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-8">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>8. The attrition table note describes a different outcome and controls than the table contains</h2>
+        <p class="prose-p j-prose">The note below Appendix Table A.11 describes results for resolutions per hour and says columns 2 and 3 include worker fixed effects, with column 3 as the preferred specification. The table itself reports whether a worker leaves that month, and its fixed-effect rows are calendar month, location, tenure and employing company, with no worker fixed-effect row. The main text and appendix specification say worker fixed effects cannot be included for attrition. A reader relying on the note would think the attrition estimates hold each worker constant, as in the main productivity estimates, which hides the selection problem in the first ticket. The estimates themselves are unchanged.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix Table A.11 notes</span>
+          “deployment on our main measure of productivity, resolutions per hour, the number of technical support problems”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix Table A.11 notes</span>
+          “3 include agent-level fixed effects, and Column 3, our preferred specification described by Equation 1, also includes”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3, Attrition</span>
+          “unable to include agent fixed effects because attrition only occurs once per worker.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_8.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="8">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-8"><span class="tok-com"># Appendix Table A.11 fixed-effect rows hard-coded from the table: Year Month, Location, Agent Tenure, Agent Company. No Agent FE row is listed.</span>
+fe_rows = [<span class="tok-str">&#x27;Year Month FE&#x27;</span>, <span class="tok-str">&#x27;Location FE&#x27;</span>, <span class="tok-str">&#x27;Agent Tenure FE&#x27;</span>, <span class="tok-str">&#x27;Agent Company FE&#x27;</span>]
+agent_fe_present = <span class="tok-str">&#x27;Agent FE&#x27;</span> <span class="tok-kw">in</span> fe_rows
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Appendix Table A.11 outcome = Leaves this Month&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Appendix Table A.11 note outcome = resolutions per hour&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Agent FE row present in Appendix Table A.11 = &#x27;</span> + <span class="tok-bi">str</span>(agent_fe_present))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Appendix Table A.11 note says columns 2 and 3 include agent-level fixed effects = True&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Appendix Table A.11 outcome = Leaves this Month
+Appendix Table A.11 note outcome = resolutions per hour
+Agent FE row present in Appendix Table A.11 = False
+Appendix Table A.11 note says columns 2 and 3 include agent-level fixed effects = True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The note below Appendix Table A.11 describes results for resolutions per hour and says columns 2 and 3 include worker fixed effects, with column 3 as the preferred specification. The table itself reports whether a worker leaves that month, and its fixed-effect rows are calendar month, location, tenure and employing company, with no worker…" data-full="The note below Appendix Table A.11 describes results for resolutions per hour and says columns 2 and 3 include worker fixed effects, with column 3 as the preferred specification. The table itself reports whether a worker leaves that month, and its fixed-effect rows are calendar month, location, tenure and employing company, with no worker fixed-effect row. The main text and appendix specification say worker fixed effects cannot be included for attrition. A reader relying on the note would think the attrition estimates hold each worker constant, as in the main productivity estimates, which hides the selection problem in the first ticket. The estimates themselves are unchanged." data-expanded="0">The note below Appendix Table A.11 describes results for resolutions per hour and says columns 2 and 3 include worker fixed effects, with column 3 as the preferred specification. The table itself reports whether a worker leaves that month, and its fixed-effect rows are calendar month, location, tenure and employing company, with no worker…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed as a minor table-note error. The note below Appendix Table A.11 describes the impact on resolutions per hour and states that columns 2 and 3 include agent-level fixed effects with column 3 as the preferred Equation 1 specification. The table itself is headed Leaves this Month, its fixed-effect rows are Year Month, Location, Agen…" data-full="Confirmed as a minor table-note error. The note below Appendix Table A.11 describes the impact on resolutions per hour and states that columns 2 and 3 include agent-level fixed effects with column 3 as the preferred Equation 1 specification. The table itself is headed Leaves this Month, its fixed-effect rows are Year Month, Location, Agent Tenure and Agent Company with no Agent FE row, and Section 6.3 states agent fixed effects cannot be included because attrition occurs once per worker. The note is therefore a copy-paste description of the main productivity table rather than the attrition table; a reader relying on it would wrongly believe each worker is held constant. The estimates themselves are unchanged." data-expanded="0">Confirmed as a minor table-note error. The note below Appendix Table A.11 describes the impact on resolutions per hour and states that columns 2 and 3 include agent-level fixed effects with column 3 as the preferred Equation 1 specification. The table itself is headed Leaves this Month, its fixed-effect rows are Year Month, Location, Agen…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

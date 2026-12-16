@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inception-v4, Inception-ResNet and the Impact of Residual Connections on Learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Inception-v4, Inception-ResNet and the Impact of Residual Connections on Learning</h1>
+      <p class="article-submeta">Christian Szegedy, Sergey Ioffe, Vincent Vanhoucke, Alexander A. Alemi · Proceedings of the AAAI Conference on Artificial Intelligence (2017) · DOI: <a href="https://doi.org/10.1609/aaai.v31i1.11231" target="_blank" rel="noopener">10.1609/aaai.v31i1.11231</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">12,866 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_10_1609_aaai_v31i1_11231_4b1b21753d/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_10_1609_aaai_v31i1_11231_4b1b21753d/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2017_10_1609_aaai_v31i1_11231_4b1b21753d/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. One layer size in the larger residual model diagram is off by two channels</h2>
+        <p class="prose-p j-prose">Figure 17 prints the final 1x1 expansion layer of the Inception-ResNet-v2 residual B block as 1154 channels, but the paper states that this expansion must match the depth of the input so it can be added to it. For Inception-ResNet-v2 the stem depth is 384 and Table 1 gives the Reduction-A m and n values as 384 and 384, so the Reduction-A output feeding the B blocks is 384 + 384 + 384 = 1152 channels, not 1154. The same arithmetic reproduces the printed sizes exactly for the other variants (Inception-v4: 384 + 256 + 384 = 1024, as in Figure 9; Inception-ResNet-v1: 256 + 256 + 384 = 896, as in Figure 11), confirming that 1154 is a two-channel error in the diagram. A reader implementing the printed size literally would get a shape mismatch and could not add the expansion to the input; the reported results were presumably produced with the correct 1152, so the findings themselves are unaffected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 17, 1x1 expansion layer of the Inception-ResNet-B block of Inception-ResNet-v2</span>
+          “(1154 Linear)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, description of the filter-expansion layer</span>
+          “addition to match the depth of the input”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, Inception-ResNet-v2 row (k, l, m, n)</span>
+          “Inception-ResNet-v2 256 256 384 384”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Reduction-A output depth = channels carried by the pooling branch</span>
+<span class="tok-com"># (equal to the stem depth feeding the module) + the m-branch filters</span>
+<span class="tok-com"># + the n-branch filters (Figure 7 structure; Table 1 gives m and n).</span>
+<span class="tok-com"># The residual blocks&#x27; final 1x1 expansion must return exactly that</span>
+<span class="tok-com"># depth so it can be added to the input (Section 3.2 of the paper).</span>
+<span class="tok-com"># Hardcoded values extracted from the paper:</span>
+<span class="tok-com">#   Inception-v4:        stem 384 (Figure 3), m=256, n=384 (Table 1),</span>
+<span class="tok-com">#                        Reduction-A output 1024 (Figure 9)</span>
+<span class="tok-com">#   Inception-ResNet-v1: stem 256 (Figure 14), m=256, n=384 (Table 1),</span>
+<span class="tok-com">#                        expansion printed as 896 (Figure 11)</span>
+<span class="tok-com">#   Inception-ResNet-v2: stem 384 (Figure 3), m=384, n=384 (Table 1),</span>
+<span class="tok-com">#                        expansion printed as 1154 (Figure 17)</span>
+variants = [
+    (<span class="tok-str">&quot;Inception-v4&quot;</span>, <span class="tok-num">384</span>, <span class="tok-num">256</span>, <span class="tok-num">384</span>, <span class="tok-num">1024</span>),
+    (<span class="tok-str">&quot;Inception-ResNet-v1&quot;</span>, <span class="tok-num">256</span>, <span class="tok-num">256</span>, <span class="tok-num">384</span>, <span class="tok-num">896</span>),
+    (<span class="tok-str">&quot;Inception-ResNet-v2&quot;</span>, <span class="tok-num">384</span>, <span class="tok-num">384</span>, <span class="tok-num">384</span>, <span class="tok-num">1154</span>),
+]
+
+<span class="tok-kw">for</span> name, stem, m, n, printed <span class="tok-kw">in</span> variants:
+    computed = stem + m + n
+    diff = printed - computed
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: stem {stem} + m {m} + n {n} = {computed}; &quot;</span>
+          <span class="tok-str">f&quot;printed expansion size = {printed}; printed minus required = {diff}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The first two variants match exactly, confirming the formula. &quot;</span>
+      <span class="tok-str">&quot;For Inception-ResNet-v2 the printed 1154 differs from the required &quot;</span>
+      <span class="tok-str">&quot;1152 by 2 channels, so the printed expansion cannot be added to &quot;</span>
+      <span class="tok-str">&quot;the 1152-channel input as the paper&#x27;s own design requires.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Inception-v4: stem 384 + m 256 + n 384 = 1024; printed expansion size = 1024; printed minus required = 0
+Inception-ResNet-v1: stem 256 + m 256 + n 384 = 896; printed expansion size = 896; printed minus required = 0
+Inception-ResNet-v2: stem 384 + m 384 + n 384 = 1152; printed expansion size = 1154; printed minus required = 2
+The first two variants match exactly, confirming the formula. For Inception-ResNet-v2 the printed 1154 differs from the required 1152 by 2 channels, so the printed expansion cannot be added to the 1152-channel input as the paper&#x27;s own design requires.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Figure 17 prints the final 1x1 expansion layer of the Inception-ResNet-v2 residual B block as 1154 channels, but the paper states that this expansion must match the depth of the input so it can be added to it. For Inception-ResNet-v2 the stem depth is 384 and Table 1 gives the Reduction-A m and n values as 384 and 384, so the Reduction-A…" data-full="Figure 17 prints the final 1x1 expansion layer of the Inception-ResNet-v2 residual B block as 1154 channels, but the paper states that this expansion must match the depth of the input so it can be added to it. For Inception-ResNet-v2 the stem depth is 384 and Table 1 gives the Reduction-A m and n values as 384 and 384, so the Reduction-A output feeding the B blocks is 384 + 384 + 384 = 1152 channels, not 1154. The same arithmetic reproduces the printed sizes exactly for the other variants (Inception-v4: 384 + 256 + 384 = 1024, as in Figure 9; Inception-ResNet-v1: 256 + 256 + 384 = 896, as in Figure 11), confirming that 1154 is a two-channel error in the diagram. A reader implementing the printed size literally would get a shape mismatch and could not add the expansion to the input; the reported results were presumably produced with the correct 1152, so the findings themselves are unaffected." data-expanded="0">Figure 17 prints the final 1x1 expansion layer of the Inception-ResNet-v2 residual B block as 1154 channels, but the paper states that this expansion must match the depth of the input so it can be added to it. For Inception-ResNet-v2 the stem depth is 384 and Table 1 gives the Reduction-A m and n values as 384 and 384, so the Reduction-A…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified and no defense found in the text. The paper states the 1x1 filter-expansion layer must match the depth of the input for the addition. Reduction-A output depth is stem/pooling-branch depth plus m plus n from Table 1. For Inception-v4 this gives 384+256+384=1024, matching Figure 9; for Inception-ResNet-v1 it gives 256…" data-full="Independently verified and no defense found in the text. The paper states the 1x1 filter-expansion layer must match the depth of the input for the addition. Reduction-A output depth is stem/pooling-branch depth plus m plus n from Table 1. For Inception-v4 this gives 384+256+384=1024, matching Figure 9; for Inception-ResNet-v1 it gives 256+256+384=896, matching the printed 896 expansion. Figure 3 identifies the stem used by both Inception-v4 and Inception-ResNet-v2 as 35x35x384, and Table 1 gives Inception-ResNet-v2 m=384, n=384, so the required expansion is 384+384+384=1152, not the 1154 printed in Figure 17. The formula is confirmed by exact matches for the other two variants, and nothing in the paper explains 1154. This is a minor documentation error: implementing it literally would cause a shape mismatch, but the reported results were presumably produced with the correct size." data-expanded="0">Independently verified and no defense found in the text. The paper states the 1x1 filter-expansion layer must match the depth of the input for the addition. Reduction-A output depth is stem/pooling-branch depth plus m plus n from Table 1. For Inception-v4 this gives 384+256+384=1024, matching Figure 9; for Inception-ResNet-v1 it gives 256…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Two figure captions name the wrong model</h2>
+        <p class="prose-p j-prose">Figure 23 opens by describing &#x27;pure Inception-v3&#x27; versus a residual network, but its plotted legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4; the Inception-v3 wording appears copied from Figures 21 and 22, which are the v3 comparisons. Separately, Figure 18 calls its reduction module the one &#x27;used by the wider Inception-ResNet-v1 network&#x27;, but Figure 15 assigns Figure 18 to Inception-ResNet-v2, and Figure 12 is the smaller Inception-ResNet-v1&#x27;s reduction module. A reader following the captions would misattribute which baseline curve is shown in Figure 23 and would attach the wrong reduction block to each residual network when rebuilding the models. The plotted data and tables are unaffected, so this is a localized documentation error.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 23 caption, opening sentence (continued on the next line as &#x27;v3 vs a residual Inception...&#x27;)</span>
+          “Figure 23. Top-1 error evolution during training of pure Inception-”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 23 legend</span>
+          “inception-v4”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 23 legend</span>
+          “inception-resnet-v2”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Hardcoded from the paper&#x27;s Tables 2, 3 and 4 (single-model error rates, %).</span>
+<span class="tok-com"># Each pair is (label, non-residual top-1, residual top-1, non-residual top-5, residual top-5).</span>
+<span class="tok-com"># Table 2 is single-crop on the non-blacklisted subset (~48,300 images);</span>
+<span class="tok-com"># Tables 3 and 4 use all 50,000 validation images.</span>
+pairs = [
+    (<span class="tok-str">&quot;Table 2, 1-crop, ResNet-v1 vs Inception-v3&quot;</span>, <span class="tok-num">21.2</span>, <span class="tok-num">21.3</span>, <span class="tok-num">5.6</span>, <span class="tok-num">5.5</span>),
+    (<span class="tok-str">&quot;Table 2, 1-crop, ResNet-v2 vs Inception-v4&quot;</span>, <span class="tok-num">20.0</span>, <span class="tok-num">19.9</span>, <span class="tok-num">5.0</span>, <span class="tok-num">4.9</span>),
+    (<span class="tok-str">&quot;Table 3, 12-crop, ResNet-v1 vs Inception-v3&quot;</span>, <span class="tok-num">19.8</span>, <span class="tok-num">19.8</span>, <span class="tok-num">4.6</span>, <span class="tok-num">4.6</span>),
+    (<span class="tok-str">&quot;Table 3, 12-crop, ResNet-v2 vs Inception-v4&quot;</span>, <span class="tok-num">18.7</span>, <span class="tok-num">18.7</span>, <span class="tok-num">4.2</span>, <span class="tok-num">4.1</span>),
+    (<span class="tok-str">&quot;Table 4, 144-crop, ResNet-v1 vs Inception-v3&quot;</span>, <span class="tok-num">18.9</span>, <span class="tok-num">18.8</span>, <span class="tok-num">4.3</span>, <span class="tok-num">4.3</span>),
+    (<span class="tok-str">&quot;Table 4, 144-crop, ResNet-v2 vs Inception-v4&quot;</span>, <span class="tok-num">17.7</span>, <span class="tok-num">17.8</span>, <span class="tok-num">3.8</span>, <span class="tok-num">3.7</span>),
+]
+
+top1_diffs = []
+top5_diffs = []
+<span class="tok-kw">for</span> label, nr_t1, r_t1, nr_t5, r_t5 <span class="tok-kw">in</span> pairs:
+    d1 = <span class="tok-bi">round</span>(r_t1 - nr_t1, <span class="tok-num">1</span>)
+    d5 = <span class="tok-bi">round</span>(r_t5 - nr_t5, <span class="tok-num">1</span>)
+    top1_diffs.append(d1)
+    top5_diffs.append(d5)
+    s1 = <span class="tok-str">f&quot;{d1:+.1f}&quot;</span> <span class="tok-kw">if</span> d1 != <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-str">&quot;0.0&quot;</span>
+    s5 = <span class="tok-str">f&quot;{d5:+.1f}&quot;</span> <span class="tok-kw">if</span> d5 != <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-str">&quot;0.0&quot;</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: top-1 residual-minus-nonresidual = {s1} pp, &quot;</span>
+          <span class="tok-str">f&quot;top-5 = {s5} pp&quot;</span>)
+
+<span class="tok-kw">for</span> name, diffs <span class="tok-kw">in</span> [(<span class="tok-str">&quot;top-1&quot;</span>, top1_diffs), (<span class="tok-str">&quot;top-5&quot;</span>, top5_diffs)]:
+    wins = <span class="tok-bi">sum</span>(d &lt; <span class="tok-num">0</span> <span class="tok-kw">for</span> d <span class="tok-kw">in</span> diffs)    <span class="tok-com"># negative = residual error lower (better)</span>
+    losses = <span class="tok-bi">sum</span>(d &gt; <span class="tok-num">0</span> <span class="tok-kw">for</span> d <span class="tok-kw">in</span> diffs)
+    ties = <span class="tok-bi">sum</span>(d == <span class="tok-num">0</span> <span class="tok-kw">for</span> d <span class="tok-kw">in</span> diffs)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: residual better in {wins} of 6, worse in {losses} of 6, tied in {ties} of 6&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;All 12 reported differences are 0.0 or 0.1 pp in magnitude: &quot;</span>
+      <span class="tok-str">f&quot;max |diff| top-1 = {max(abs(d) for d in top1_diffs):.1f} pp, &quot;</span>
+      <span class="tok-str">f&quot;top-5 = {max(abs(d) for d in top5_diffs):.1f} pp&quot;</span>)
+
+<span class="tok-com"># Rounding: each value is reported to the nearest 0.1 pp, so a reported</span>
+<span class="tok-com"># difference of 0.1 pp is compatible with a true difference anywhere in</span>
+<span class="tok-com"># (0.0, 0.2) pp, and 0.0 with (-0.1, 0.1) pp. The rounding width (0.2 pp</span>
+<span class="tok-com"># for a difference) is twice the largest reported margin.</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;A reported 0.1 pp gap from values rounded to nearest 0.1 pp spans &quot;</span>
+      <span class="tok-str">&quot;true gaps (0.0, 0.2) pp; rounding uncertainty alone is as wide as the gap.&quot;</span>)
+
+<span class="tok-com"># Scale of sampling noise if the two error rates were independent</span>
+<span class="tok-com"># (illustrative scale only; the paper gives no per-image predictions and</span>
+<span class="tok-com"># no repeated runs, so a paired comparison cannot be computed).</span>
+<span class="tok-kw">for</span> p, label <span class="tok-kw">in</span> [(<span class="tok-num">0.20</span>, <span class="tok-str">&quot;top-1 near 20%&quot;</span>), (<span class="tok-num">0.05</span>, <span class="tok-str">&quot;top-5 near 5%&quot;</span>)]:
+    se_pp = math.sqrt(<span class="tok-num">2</span> * p * (<span class="tok-num">1</span> - p) / <span class="tok-num">50000</span>) * <span class="tok-num">100</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;Independent-proportions SE of a difference at n=50000, {label}: &quot;</span>
+          <span class="tok-str">f&quot;{se_pp:.3f} pp (0.1 pp margin is {0.1 / se_pp:.2f} of this SE)&quot;</span>)
+
+<span class="tok-com"># 0.1 pp on 50,000 images is 50 images.</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;0.1 pp of 50000 images = {0.001 * 50000:.0f} images&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 2, 1-crop, ResNet-v1 vs Inception-v3: top-1 residual-minus-nonresidual = +0.1 pp, top-5 = -0.1 pp
+Table 2, 1-crop, ResNet-v2 vs Inception-v4: top-1 residual-minus-nonresidual = -0.1 pp, top-5 = -0.1 pp
+Table 3, 12-crop, ResNet-v1 vs Inception-v3: top-1 residual-minus-nonresidual = 0.0 pp, top-5 = 0.0 pp
+Table 3, 12-crop, ResNet-v2 vs Inception-v4: top-1 residual-minus-nonresidual = 0.0 pp, top-5 = -0.1 pp
+Table 4, 144-crop, ResNet-v1 vs Inception-v3: top-1 residual-minus-nonresidual = -0.1 pp, top-5 = 0.0 pp
+Table 4, 144-crop, ResNet-v2 vs Inception-v4: top-1 residual-minus-nonresidual = +0.1 pp, top-5 = -0.1 pp
+top-1: residual better in 2 of 6, worse in 2 of 6, tied in 2 of 6
+top-5: residual better in 4 of 6, worse in 0 of 6, tied in 2 of 6
+All 12 reported differences are 0.0 or 0.1 pp in magnitude: max |diff| top-1 = 0.1 pp, top-5 = 0.1 pp
+A reported 0.1 pp gap from values rounded to nearest 0.1 pp spans true gaps (0.0, 0.2) pp; rounding uncertainty alone is as wide as the gap.
+Independent-proportions SE of a difference at n=50000, top-1 near 20%: 0.253 pp (0.1 pp margin is 0.40 of this SE)
+Independent-proportions SE of a difference at n=50000, top-5 near 5%: 0.138 pp (0.1 pp margin is 0.73 of this SE)
+0.1 pp of 50000 images = 50 images</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Figure 23 opens by describing &#x27;pure Inception-v3&#x27; versus a residual network, but its plotted legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4; the Inception-v3 wording appears copied from Figures 21 and 22, which are the v3 comparisons. Separately, Figure 18 calls its…" data-full="Figure 23 opens by describing &#x27;pure Inception-v3&#x27; versus a residual network, but its plotted legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4; the Inception-v3 wording appears copied from Figures 21 and 22, which are the v3 comparisons. Separately, Figure 18 calls its reduction module the one &#x27;used by the wider Inception-ResNet-v1 network&#x27;, but Figure 15 assigns Figure 18 to Inception-ResNet-v2, and Figure 12 is the smaller Inception-ResNet-v1&#x27;s reduction module. A reader following the captions would misattribute which baseline curve is shown in Figure 23 and would attach the wrong reduction block to each residual network when rebuilding the models. The plotted data and tables are unaffected, so this is a localized documentation error." data-expanded="0">Figure 23 opens by describing &#x27;pure Inception-v3&#x27; versus a residual network, but its plotted legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4; the Inception-v3 wording appears copied from Figures 21 and 22, which are the v3 comparisons. Separately, Figure 18 calls its…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from internal label contradictions, with no valid defense in the text. Figure 23 opens by describing pure Inception-v3, but its legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4, so the Inception-v3 wording is a copy error from the v3 figures. Se…" data-full="Independently verified from internal label contradictions, with no valid defense in the text. Figure 23 opens by describing pure Inception-v3, but its legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4, so the Inception-v3 wording is a copy error from the v3 figures. Separately, Figure 18 calls its module the Reduction-B used by the &#x27;wider Inception-ResNet-v1&#x27;, yet Figure 15 assigns Figure 18 to Inception-ResNet-v2 and Figure 12 is described as the module used by the smaller Inception-ResNet-v1. A reader following the captions would misattribute the Figure 23 baseline curve and attach the wrong reduction block to each residual network. The data and tables are unaffected, confirming the reviewer&#x27;s minor/documentation scope." data-expanded="0">Independently verified from internal label contradictions, with no valid defense in the text. Figure 23 opens by describing pure Inception-v3, but its legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4, so the Inception-v3 wording is a copy error from the v3 figures. Se…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

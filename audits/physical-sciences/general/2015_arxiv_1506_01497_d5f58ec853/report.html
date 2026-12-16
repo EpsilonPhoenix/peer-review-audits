@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_1506_01497_d5f58ec853</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Shaoqing Ren, Kaiming He, Ross Girshick, Jian Sun</div><div class="meta-item"><span class="meta-label">Year</span>2015</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE Transactions on Pattern Analysis and Machine Intelligence</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/tpami.2016.2577031</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1506.01497</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>No causal identification strategy (not DiD/IV/RCT/RDD/OLS on observational units); algorithmic method evaluated by controlled benchmark experiments and ablation studies comparing proposal methods, backbones, feature sharing, anchors, loss weighting, and training data on PASCAL VOC 2007/2012 and MS COCO test sets, with mAP and wall-clock timing as outcomes.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-16 05:40:47 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">In Progress</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Introduction; Experiments on PASCAL VOC, timing paragraph; Table 5 (table_5)]</span>: Faster R-CNN with VGG-16 runs at 5 fps including all steps on a GPU with only 300 proposals per image, because the shared RPN adds only about 10 ms; the VGG system totals 198 ms per image and the ZF system totals 59 ms (17 fps).<blockquote>our detection system has a frame rate of 5fps (including all steps) on a GPU, while achieving state-of-the-art object detection accuracy on PASCAL VOC 2007, 2012, and MS COCO datasets with only 300 proposals per image</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Experiments on PASCAL VOC; Table 2 (table_2)]</span>: On PASCAL VOC 2007 with the ZF network, shared RPN+Fast R-CNN reaches 59.9% mAP using up to 300 test proposals, above Selective Search at 58.7% and EdgeBoxes at 58.6% (both 2000 proposals) under Fast R-CNN; unshared RPN+ZF reaches 58.7%.<blockquote>RPN with Fast R-CNN achieves competitive results, with an mAP of 59.9% while using up to 300 proposals</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Experiments on PASCAL VOC, Performance of VGG-16; Tables 3 and 6 (table_3, table_6)]</span>: On PASCAL VOC 2007 with VGG-16 trained on VOC 2007 trainval, shared RPN reaches 69.9% mAP with 300 proposals, versus 68.5% for unshared RPN+VGG and a 66.9% Selective Search baseline (68.1% using the released repository, per Table 3 footnote); training on VOC07+12 raises shared RPN+VGG to 73.2%.<blockquote>For the feature-shared variant, the result is 69.9%---better than the strong SS baseline, yet with nearly cost-free proposals.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Experiments on MS COCO; Table 11 (table_11)]</span>: On MS COCO test-dev when trained on COCO train, Faster R-CNN reaches 42.1% mAP@0.5 and 21.5% mAP@[.5,.95], which is 2.8 and 2.2 points above the paper&#x27;s own Fast R-CNN (Selective Search) implementation at 39.3% and 19.3%; training on COCO trainval reaches 42.7% and 21.9%.<blockquote>Using the COCO training set to train, Faster R-CNN has 42.1% mAP@0.5 and 21.5% mAP@[.5, .95] on the COCO test-dev set.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[From MS COCO to PASCAL VOC; Tables 3, 4 and 12 (table_3, table_4, table_12)]</span>: COCO training transfers to PASCAL VOC: a COCO-only model (no VOC data) scores 76.1% mAP on VOC 2007 test and 73.0% on VOC 2012 test, above VOC-only training (73.2% on VOC 2007 for VOC07+12); fine-tuning the COCO model on VOC raises VOC 2007 to 78.8% (+5.6 points over 73.2%) and VOC 2012 to 75.9%.<blockquote>Doing so leads to 78.8% mAP on the PASCAL VOC 2007 test set.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Shared-versus-unshared gain is attributed to proposal quality although extra training steps also change</h3></div><div class="ticket-meta">ID: <code>tkt_f76e3b749f05</code> &middot; Violation: <code>identification_flaw</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The paper compares a shared system scoring 59.9% with an unshared system scoring 58.7% on the smaller network, and 69.9% with 68.5% on VGG-16, and explains the gain as improved proposal quality from using detector-tuned features. But the unshared run stops after step 2 of the four-step training procedure, while the shared run continues through step 3, which retrains the proposal-specific layers, and step 4, which retrains the detector-specific layers again. So two things change together: features are shared and the detector gets an extra round of fine-tuning on new proposals. No test in the paper isolates proposal quality for shared versus unshared proposals with a fixed detector, unlike the plug-in tests used elsewhere. The scores themselves are reported correctly; the stated reason for the difference is not isolated.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>To do this, we stop after the second step in the 4-step training process.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We observe that this is because in the third step when the detector-tuned features are used to fine-tune the RPN, the proposal quality is improved.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, sharing features, four-step alternating training</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the third step, we use the detector network to initialize RPN training, but we fix the shared convolutional layers and only fine-tune the layers unique to RPN.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, sharing features, four-step alternating training</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Finally, keeping the shared convolutional layers fixed, we fine-tune the unique layers of Fast R-CNN.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Observed gaps: smaller network 59.9 - 58.7 = 1.2 points; VGG-16 69.9 - 68.5 = 1.4 points. Treatment assignment: unshared = stop after step 2; shared = steps 3 and 4 as well. Step 3 changes proposal-specific layers and step 4 changes detector-specific layers, so the 1.2 and 1.4 point gaps are the joint effect of sharing, retrained proposal layers, and a retrained detector. Attributing the whole gap to improved proposal quality requires a comparison holding the detector fixed, which the paper does not report for shared versus unshared proposals. This weakens the mechanism claim, not the descriptive scores.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper compares a shared system scoring 59.9% with an unshared system scoring 58.7% on the smaller network, and 69.9% with 68.5% on VGG-16, and explains the gain as improved proposal quality from using detector-tuned features. But the unshared run stops after step 2 of the four-step training procedure, while the shared run continues through step 3, which retrains the proposal-specific layers, and step 4, which retrains the detector-specific layers again. So two things change together: features are shared and the detector gets an extra round of fine-tuning on new proposals. No test in the paper isolates proposal quality for shared versus unshared proposals with a fixed detector, unlike the plug-in tests used elsewhere. The scores themselves are reported correctly; the stated reason for the difference is not isolated.</p><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>To do this, we stop after the second step in the 4-step training process.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We observe that this is because in the third step when the detector-tuned features are used to fine-tune the RPN, the proposal quality is improved.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, sharing features, four-step alternating training</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the third step, we use the detector network to initialize RPN training, but we fix the shared convolutional layers and only fine-tune the layers unique to RPN.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, sharing features, four-step alternating training</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Finally, keeping the shared convolutional layers fixed, we fine-tune the unique layers of Fast R-CNN.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Consensus flaw (mechanism attribution, not the descriptive scores). I verified the four-step description and the ablation text in full. The unshared run stops after step 2, when the two networks are separate. The shared run then adds step 3, which retrains the RPN-specific layers on detector-tuned features, and step 4, which retrains the Fast R-CNN-specific layers with the shared convolutions fixed, i.e. the final detector is retrained on the new step-3 proposals. The paper attributes the gain to improved proposal quality in step 3, but Table 2 contains plug-in tests holding an SS-trained detector fixed for unshared RPN variants and for RPN+VGG, yet no test holding a fixed detector while swapping shared versus unshared RPN proposals. The 1.2-point ZF gap (59.9-58.7) and 1.4-point VGG gap (69.9-68.5) are therefore the joint effect of sharing, retrained proposal layers, and a retrained detector, so attributing the whole gap to proposal quality alone is not identified. No footnote, appendix, or replication file in the workspace supplies the missing fixed-detector comparison.</p><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>To do this, we stop after the second step in the 4-step training process.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We observe that this is because in the third step when the detector-tuned features are used to fine-tune the RPN, the proposal quality is improved.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, sharing features, four-step alternating training</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the third step, we use the detector network to initialize RPN training, but we fix the shared convolutional layers and only fine-tune the layers unique to RPN.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, sharing features, four-step alternating training</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Finally, keeping the shared convolutional layers fixed, we fine-tune the unique layers of Fast R-CNN.</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table (Table 2)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| RPN+ZF, shared | 2000 | RPN+ZF, shared | 300 | 59.9 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table (Table 2)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| RPN+ZF, unshared | 2000 | RPN+ZF, unshared | 300 | 58.7 |</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(f&#x27;zf={59.9-58.7:.1f} vgg={69.9-68.5:.1f}&#x27;)&quot;</code></pre><p><strong>Observed summary:</strong> prints zf=1.2 vgg=1.4; these are the joint shared-vs-unshared gaps whose attribution to proposal quality alone is not isolated</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Claim that duplicate removal does not harm accuracy rests on a test that also changes proposal count twenty-fold</h3></div><div class="ticket-meta">ID: <code>tkt_3482bc4ba013</code> &middot; Violation: <code>identification_flaw</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> For a detector trained with Selective Search proposals, the paper says that using 6,000 proposals without duplicate removal gives a comparable score of 55.2% and suggests duplicate removal does not harm accuracy. In the same table, that fixed detector scores 56.8% with 300 proposals with duplicate removal and 56.3% with 1,000 proposals, so the no-removal score is 1.6 and 1.1 points lower. The comparison also changes the proposal count from 300 to 6,000 at the same time as it turns duplicate removal off, and the table has no same-count comparison. The separate suggestion about fewer false alarms is not backed by any false-alarm count in the table.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>On the other extreme, using the top-ranked 6000 RPN proposals (without NMS) has a comparable mAP (55.2%), suggesting NMS does not harm the detection mAP and may reduce false alarms.</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF | 300 | 56.8 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF | 1000 | 56.3 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF (no NMS) | 6000 | 55.2 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Fixed Selective-Search-trained detector: 56.8% at 300 proposals with duplicate removal, 56.3% at 1,000 with removal, 55.2% at 6,000 without removal. Gaps to the no-removal score are 56.8 - 55.2 = 1.6 points and 56.3 - 55.2 = 1.1 points, the same size as the 1.2 point shared-versus-unshared gap the paper treats as meaningful. Proposal count changes by a factor of 20 (6,000 / 300) together with removal status, so the effect of removal alone is not identified, and &#x27;comparable&#x27; understates the observed drop.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>For a detector trained with Selective Search proposals, the paper says that using 6,000 proposals without duplicate removal gives a comparable score of 55.2% and suggests duplicate removal does not harm accuracy. In the same table, that fixed detector scores 56.8% with 300 proposals with duplicate removal and 56.3% with 1,000 proposals, so the no-removal score is 1.6 and 1.1 points lower. The comparison also changes the proposal count from 300 to 6,000 at the same time as it turns duplicate removal off, and the table has no same-count comparison. The separate suggestion about fewer false alarms is not backed by any false-alarm count in the table.</p><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>On the other extreme, using the top-ranked 6000 RPN proposals (without NMS) has a comparable mAP (55.2%), suggesting NMS does not harm the detection mAP and may reduce false alarms.</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF | 300 | 56.8 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF | 1000 | 56.3 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF (no NMS) | 6000 | 55.2 |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Consensus flaw (minor, auxiliary claim). For the fixed SS-trained detector, Table 2 reports 56.8% with 300 test proposals with duplicate removal, 56.3% with 1000, and 55.2% with the top-ranked 6000 proposals without duplicate removal. Turning duplicate removal off therefore coincides with a twenty-fold proposal-count increase (6000/300) and with drops of 1.6 and 1.1 points, the same magnitude as gaps the paper treats as meaningful elsewhere. There is no same-count comparison, so the effect of duplicate removal alone is not identified despite the hedged wording &#x27;comparable&#x27; and &#x27;suggesting&#x27;. The accompanying suggestion about reducing false alarms is likewise not backed by any false-alarm count in the table, which reports only mAP. This weakens only the duplicate-removal interpretation, not the main shared-system score.</p><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, ablation experiments on the region proposal network</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>On the other extreme, using the top-ranked 6000 RPN proposals (without NMS) has a comparable mAP (55.2%), suggesting NMS does not harm the detection mAP and may reduce false alarms.</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table (Table 2)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF | 300 | 56.8 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table (Table 2)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF | 1000 | 56.3 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 ZF results and ablation table (Table 2)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | RPN+ZF (no NMS) | 6000 | 55.2 |</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(f&#x27;gap300={56.8-55.2:.1f} gap1000={56.3-55.2:.1f} ratio={6000//300}&#x27;)&quot;</code></pre><p><strong>Observed summary:</strong> prints gap300=1.6 gap1000=1.1 ratio=20; count and duplicate-removal status change together</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Equivalence, insensitivity, and small-gap claims are drawn from single stochastic runs with no variability reported</h3></div><div class="ticket-meta">ID: <code>tkt_d3b628726d48</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Training in this paper is stochastic: new layers start from random weights and each training batch randomly samples 256 anchors. Yet each ablation cell is reported once, with no repeated runs, spread, or seed information. On that basis the paper calls 69.8% and 69.9% &#x27;as good as&#x27; each other and describes the result as insensitive to the loss weight, even though the gaps invoked are as small as 0.1 to 1.0 points and outside one tested range the loss-weight score falls by 2.7 points. The single-run scores are what they are, but equivalence and insensitivity are general claims that one run per setting cannot establish.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, sensitivities to hyper-parameters</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Using just 3 scales with 1 aspect ratio (69.8%) is as good as using 3 scales with 3 aspect ratios on this dataset</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, sensitivities to hyper-parameters</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>This demonstrates that the result is insensitive to $\lambda$ in a wide range.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, training region proposal networks</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Instead, we randomly sample 256 anchors in an image to compute the loss function of a mini-batch</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, training region proposal networks</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We randomly initialize all new layers by drawing weights from a zero-mean Gaussian distribution with standard deviation 0.01.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Anchor gap: 69.9 - 69.8 = 0.1 points, described as &#x27;as good as&#x27;. Loss-weight scores at 1, 10, and 100 are 68.9, 69.9, and 69.1, a range of exactly 1.0 point, described as insensitive; at 0.1 the score is 67.2, which is 2.7 points below the default. Single-anchor scores are 65.8 and 66.7, drops of 4.1 and 3.2 points. With random initialization and random batch sampling and one reported run per cell, a 0.1 point gap cannot support an equivalence conclusion and a 1.0 point range cannot support a general insensitivity conclusion without run-to-run spread.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Training in this paper is stochastic: new layers start from random weights and each training batch randomly samples 256 anchors. Yet each ablation cell is reported once, with no repeated runs, spread, or seed information. On that basis the paper calls 69.8% and 69.9% &#x27;as good as&#x27; each other and describes the result as insensitive to the loss weight, even though the gaps invoked are as small as 0.1 to 1.0 points and outside one tested range the loss-weight score falls by 2.7 points. The single-run scores are what they are, but equivalence and insensitivity are general claims that one run per setting cannot establish.</p><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, sensitivities to hyper-parameters</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Using just 3 scales with 1 aspect ratio (69.8%) is as good as using 3 scales with 3 aspect ratios on this dataset</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, sensitivities to hyper-parameters</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>This demonstrates that the result is insensitive to $\lambda$ in a wide range.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, training region proposal networks</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Instead, we randomly sample 256 anchors in an image to compute the loss function of a mini-batch</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, training region proposal networks</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We randomly initialize all new layers by drawing weights from a zero-mean Gaussian distribution with standard deviation 0.01.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Consensus flaw (minor). Training is stochastic by the paper&#x27;s own description (random Gaussian initialization of new layers and random sampling of 256 anchors per mini-batch), yet Tables 8 and 9 report a single value per ablation cell and the full text reports no seed, repeated runs, or spread anywhere. The arithmetic is correct: the anchor gap is 0.1 points (69.9 vs 69.8, described as &#x27;as good as&#x27;), the loss-weight range over lambda 1 to 100 is 1.0 point (68.9, 69.9, 69.1, described as insensitive), and the score at lambda 0.1 is 2.7 points below the default. The qualifiers &#x27;on this dataset&#x27; and the bounded 1-to-100 range limit the scope of the claims but supply no run-to-run variability, which is what an equivalence or insensitivity conclusion requires. The single-run descriptive scores stand; the general equivalence/insensitivity conclusions are overstated. No footnote, appendix, or replication file remedies this.</p><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, sensitivities to hyper-parameters</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Using just 3 scales with 1 aspect ratio (69.8%) is as good as using 3 scales with 3 aspect ratios on this dataset, suggesting that scales and aspect ratios are not disentangled dimensions for the detection accuracy.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, sensitivities to hyper-parameters</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>This demonstrates that the result is insensitive to $\lambda$ in a wide range.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, sensitivities to hyper-parameters</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>when $\lambda$ is within a scale of about two orders of magnitude (1 to 100)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, training region proposal networks</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Instead, we randomly sample 256 anchors in an image to compute the loss function of a mini-batch</blockquote></div><div class="anchor-block"><div class="muted"><strong>Faster R-CNN, training region proposal networks</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We randomly initialize all new layers by drawing weights from a zero-mean Gaussian distribution with standard deviation 0.01.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;l={0.1:67.2,1:68.9,10:69.9,100:69.1}; print(f&#x27;anchor_gap={69.9-69.8:.1f} lambda_range_1_100={max(l[1],l[10],l[100])-min(l[1],l[10],l[100]):.1f} lambda0.1_gap={l[10]-l[0.1]:.1f}&#x27;)&quot;</code></pre><p><strong>Observed summary:</strong> prints anchor_gap=0.1 lambda_range_1_100=1.0 lambda0.1_gap=2.7; single-run gaps invoked for equivalence/insensitivity language with no reported variability</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+<section><h2>In-Progress Tickets (1)</h2><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-progress">CHALLENGED</span> <h3 class="ticket-title">VGG comparison uses the older weaker Selective Search score as the headline baseline</h3></div><div class="ticket-meta">ID: <code>tkt_6cdef031df3b</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The VOC 2007 VGG-16 table compares the proposed system with a Selective Search score of 66.9% mean average precision, and the text describes the new scores as above that baseline. A footnote to the same table says that using the authors&#x27; released code, the Selective Search result is higher, at 68.1%. Against 68.1%, the shared system&#x27;s lead is 1.8 points rather than 3.0 points, and the unshared system&#x27;s lead is only 0.4 points rather than 1.6 points. The footnote discloses the newer number, but the main table and text still present the weaker 66.9% score as the comparator, so the size of the improvement is overstated.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16, VOC 2007 VGG-16 results table footnote</strong> (<code>footnote</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>$^\dag$: this number was reported in \cite{Girshick2015a}; using the repository provided by this paper, this result is higher (68.1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Using RPN+VGG, the result is 68.5% for unshared features, slightly higher than the SS baseline.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>For the feature-shared variant, the result is 69.9%---better than the strong SS baseline, yet with nearly cost-free proposals.</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 VGG-16 results table</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | 07 | 66.9$^\dag$ |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1) Table baseline as printed: 66.9. 2) Footnote baseline with the released code: 68.1. Difference = 68.1 - 66.9 = 1.2 points. 3) Shared system: 69.9 - 66.9 = 3.0 as printed, but 69.9 - 68.1 = 1.8 against the released-code baseline. 4) Unshared system: 68.5 - 66.9 = 1.6 as printed, but 68.5 - 68.1 = 0.4 against the released-code baseline. The direction of the shared-system result does not change, but its reported margin is inflated by 1.2 points and the unshared margin is inflated fourfold in relative terms.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The VOC 2007 VGG-16 table compares the proposed system with a Selective Search score of 66.9% mean average precision, and the text describes the new scores as above that baseline. A footnote to the same table says that using the authors&#x27; released code, the Selective Search result is higher, at 68.1%. Against 68.1%, the shared system&#x27;s lead is 1.8 points rather than 3.0 points, and the unshared system&#x27;s lead is only 0.4 points rather than 1.6 points. The footnote discloses the newer number, but the main table and text still present the weaker 66.9% score as the comparator, so the size of the improvement is overstated.</p><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16, VOC 2007 VGG-16 results table footnote</strong> (<code>footnote</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>$^\dag$: this number was reported in \cite{Girshick2015a}; using the repository provided by this paper, this result is higher (68.1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Using RPN+VGG, the result is 68.5% for unshared features, slightly higher than the SS baseline.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>For the feature-shared variant, the result is 69.9%---better than the strong SS baseline, yet with nearly cost-free proposals.</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 VGG-16 results table</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | 07 | 66.9$^\dag$ |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>Challenged as overstated and already addressed in the table itself. The arithmetic in the ticket is correct (69.9-68.1=1.8 and 68.5-68.1=0.4, versus 3.0 and 1.6 against the printed 66.9), but the 66.9 cell carries a dagger whose caption footnote in the same table explicitly gives the released-repository Selective Search value of 68.1, so the corrected comparator is disclosed where the table is read. The text makes only qualitative claims that remain true against 68.1: 68.5 is indeed slightly higher (+0.4) and 69.9 is indeed better than the baseline (+1.8), and the text states no numeric +3.0 margin. Presenting the published Girshick value with an explicit daggered correction is at most an ordering/emphasis choice, not a major undisclosed headline flaw; the direction of the shared-system result and even of the unshared result is unchanged.</p><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16, VOC 2007 VGG-16 results table footnote</strong> (<code>footnote</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>$^\dag$: this number was reported in \cite{Girshick2015a}; using the repository provided by this paper, this result is higher (68.1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>VOC 2007 VGG-16 results table (Table 3)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SS | 2000 | 07 | 66.9$^\dag$ |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Using RPN+VGG, the result is 68.5% for unshared features, slightly higher than the SS baseline.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC, Performance of VGG-16</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>For the feature-shared variant, the result is 69.9%---better than the strong SS baseline, yet with nearly cost-free proposals.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(f&#x27;shared_vs_68.1={69.9-68.1:.1f} unshared_vs_68.1={68.5-68.1:.1f}&#x27;)&quot;</code></pre><p><strong>Observed summary:</strong> prints shared_vs_68.1=1.8 unshared_vs_68.1=0.4; both systems remain above the corrected 68.1 baseline</p></div></div></details></article></section>
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

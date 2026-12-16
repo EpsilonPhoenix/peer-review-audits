@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImageNet Large Scale Visual Recognition Challenge — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>ImageNet Large Scale Visual Recognition Challenge</h1>
+      <p class="article-submeta">Olga Russakovsky, Jia Deng, Hao Su, Jonathan Krause, Sanjeev Satheesh, Sean Ma, Zhiheng Huang, Andrej Karpathy et al. (12 authors) · International Journal of Computer Vision (2014) · DOI: <a href="https://doi.org/10.1007/s11263-015-0816-y" target="_blank" rel="noopener">10.1007/s11263-015-0816-y</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">5 flaws</span><span class="meta-chip">49,662 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 5</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. non significant spin</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. identification flaw</a></li><li><a href="#flaw-5">5. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_arxiv_1409_0575_a8f53b994f/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_arxiv_1409_0575_a8f53b994f/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2014_arxiv_1409_0575_a8f53b994f/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The human-versus-computer comparison used the wrong test for results on the same images</h2>
+        <p class="prose-p j-prose">Annotator A1 and GoogLeNet were scored on the same 1500 test images, with 72 images right only for the human and 46 right only for GoogLeNet. The paper nevertheless says the two proportions were compared with a z-test and reports a one-sided p-value of 0.022, which an unpaired pooled calculation reproduces (p=0.0223) but which ignores the pairing shown in Table 9. A paired exact McNemar calculation on the discordant pairs gives p=0.0105 one-sided and p=0.0210 two-sided. The reported test and p-value are therefore not the right analysis for this design, and the one-sided choice is not justified in the text; importantly, the corrected paired result still supports A1&#x27;s advantage on these 1500 images, so this error changes the reported evidence rather than overturning that comparison.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Human accuracy on large-scale image classification, Annotator 1 paragraph</span>
+          “comparing the two proportions with a z-test yields a one-sided $p$-value of $p = 0.022$”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Human accuracy on large-scale image classification, Annotator 1 paragraph</span>
+          “The GoogLeNet classification error on this sample was estimated to be $6.8%$”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 9, A1 column (first number in the row)</span>
+          “| Human succeeds, GoogLeNet fails | 72 | 8 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+<span class="tok-com"># Table 9, annotator A1 column (human classification results table):</span>
+<span class="tok-com"># both succeed 1352, human succeeds/GoogLeNet fails 72,</span>
+<span class="tok-com"># human fails/GoogLeNet succeeds 46, both fail 30, total 1500.</span>
+both_succeed = <span class="tok-num">1352</span>
+human_only_succeeds = <span class="tok-num">72</span>
+googlenet_only_succeeds = <span class="tok-num">46</span>
+both_fail = <span class="tok-num">30</span>
+n = <span class="tok-num">1500</span>
+human_failures = googlenet_only_succeeds + both_fail
+googlenet_failures = human_only_succeeds + both_fail
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;total_check:&quot;</span>, both_succeed + human_only_succeeds + googlenet_only_succeeds + both_fail)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;human_error_percent:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">100</span>*human_failures/n, <span class="tok-num">4</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;googlenet_error_percent:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">100</span>*googlenet_failures/n, <span class="tok-num">4</span>))
+<span class="tok-com"># Unpaired pooled two-proportion z-test (what the reported p=0.022 reproduces):</span>
+p_human = human_failures/n
+p_googlenet = googlenet_failures/n
+p_pooled = (human_failures + googlenet_failures)/(<span class="tok-num">2</span>*n)
+se_unpaired = math.sqrt(p_pooled*(<span class="tok-num">1</span>-p_pooled)*(<span class="tok-num">1</span>/n + <span class="tok-num">1</span>/n))
+z_unpaired = (p_googlenet - p_human)/se_unpaired
+p_unpaired_one_sided = <span class="tok-num">0.5</span>*math.erfc(z_unpaired/math.sqrt(<span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;unpaired_z:&quot;</span>, <span class="tok-bi">round</span>(z_unpaired, <span class="tok-num">4</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;unpaired_one_sided_p:&quot;</span>, <span class="tok-bi">round</span>(p_unpaired_one_sided, <span class="tok-num">4</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;unpaired_two_sided_p:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">2</span>*p_unpaired_one_sided, <span class="tok-num">4</span>))
+<span class="tok-com"># Correct paired analysis on the same 1500 images: discordant pairs are 72 vs 46.</span>
+discordant_total = human_only_succeeds + googlenet_only_succeeds
+tail_count = <span class="tok-bi">sum</span>(math.comb(discordant_total, k) <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(human_only_succeeds, discordant_total + <span class="tok-num">1</span>))
+p_mcnemar_one_sided = tail_count / (<span class="tok-num">2</span>**discordant_total)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;discordant_pairs:&quot;</span>, discordant_total, <span class="tok-str">&quot;human_only:&quot;</span>, human_only_succeeds, <span class="tok-str">&quot;googlenet_only:&quot;</span>, googlenet_only_succeeds)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;paired_exact_one_sided_p:&quot;</span>, <span class="tok-bi">round</span>(p_mcnemar_one_sided, <span class="tok-num">4</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;paired_exact_two_sided_p:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">2</span>*p_mcnemar_one_sided, <span class="tok-num">4</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">total_check: 1500
+human_error_percent: 5.0667
+googlenet_error_percent: 6.8
+unpaired_z: 2.0093
+unpaired_one_sided_p: 0.0223
+unpaired_two_sided_p: 0.0445
+discordant_pairs: 118 human_only: 72 googlenet_only: 46
+paired_exact_one_sided_p: 0.0105
+paired_exact_two_sided_p: 0.021</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Annotator A1 and GoogLeNet were scored on the same 1500 test images, with 72 images right only for the human and 46 right only for GoogLeNet. The paper nevertheless says the two proportions were compared with a z-test and reports a one-sided p-value of 0.022, which an unpaired pooled calculation reproduces (p=0.0223) but which ignores the…" data-full="Annotator A1 and GoogLeNet were scored on the same 1500 test images, with 72 images right only for the human and 46 right only for GoogLeNet. The paper nevertheless says the two proportions were compared with a z-test and reports a one-sided p-value of 0.022, which an unpaired pooled calculation reproduces (p=0.0223) but which ignores the pairing shown in Table 9. A paired exact McNemar calculation on the discordant pairs gives p=0.0105 one-sided and p=0.0210 two-sided. The reported test and p-value are therefore not the right analysis for this design, and the one-sided choice is not justified in the text; importantly, the corrected paired result still supports A1&#x27;s advantage on these 1500 images, so this error changes the reported evidence rather than overturning that comparison." data-expanded="0">Annotator A1 and GoogLeNet were scored on the same 1500 test images, with 72 images right only for the human and 46 right only for GoogLeNet. The paper nevertheless says the two proportions were compared with a z-test and reports a one-sided p-value of 0.022, which an unpaired pooled calculation reproduces (p=0.0223) but which ignores the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed independently. Table 9 scores A1 and GoogLeNet on the same 1500 images (discordant counts 72 vs 46, both-fail 30). The reported one-sided p=0.022 is reproduced by an unpaired pooled two-proportion z-test (z=2.009, p=0.0223), not by a paired analysis; exact McNemar on the discordant pairs gives p=0.0105 one-sided and p=0.0210 two…" data-full="Confirmed independently. Table 9 scores A1 and GoogLeNet on the same 1500 images (discordant counts 72 vs 46, both-fail 30). The reported one-sided p=0.022 is reproduced by an unpaired pooled two-proportion z-test (z=2.009, p=0.0223), not by a paired analysis; exact McNemar on the discordant pairs gives p=0.0105 one-sided and p=0.0210 two-sided. No footnote, discussion passage or table note defends the unpaired/one-sided choice (the conclusions merely repeat p=0.022). The flaw therefore misstates the evidence for this comparison, but the corrected paired result still supports A1&#x27;s advantage on these 1500 images, so the ticket&#x27;s minor scope is right." data-expanded="0">Confirmed independently. Table 9 scores A1 and GoogLeNet on the same 1500 images (discordant counts 72 vs 46, both-fail 30). The reported one-sided p=0.022 is reproduced by an unpaired pooled two-proportion z-test (z=2.009, p=0.0223), not by a paired analysis; exact McNemar on the discordant pairs gives p=0.0105 one-sided and p=0.0210 two…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>2. Two close subgroup differences were called significant without checking the difference itself</h2>
+        <p class="prose-p j-prose">In the natural/man-made split of the deformability analysis, the paper calls two differences statistically significant even though it never tests the difference between the two groups. For natural-object localization it relies on the other estimate (85.8%) falling only 0.1 point outside the natural-deformable interval (87.9%, interval 85.9-90.1%). For man-made detection it likewise compares 38.5% (interval 35.2-41.7%) with 33.0% without a difference test. When the uncertainty of both groups is included, using the plotted intervals for the second group in the same figure, the differences are about 2.1 points with an approximate two-sided p=0.30 and 5.5 points with p=0.13; both approximate 95% intervals for the difference include zero. These two exception sentences are therefore unsupported as reported, although this does not overturn the larger overall rigid-versus-deformable and texture gaps reported elsewhere in the same section.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current state of categorical object recognition, per-class accuracy as a function of object properties, experimental setup</span>
+          “To evaluate statistical significance, we compute the $95%$ confidence interval for accuracy using bootstrapping: we repeatedly sample the object classes within the bin with replacement, discard some as needed to normalize by scale, and compute the average accuracy of the ``optimistic&#x27;&#x27; model on the remaining classes.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current state of categorical object recognition, deformability within instance paragraph</span>
+          “There are two cases where the differences in performance are statistically significant.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current state of categorical object recognition, deformability within instance paragraph</span>
+          “First, for single-object localization, natural deformable objects are easier than natural rigid objects: localization accuracy of $87.9%$ (CI $85.9%- 90.1%$) on natural deformable objects is higher than $85.8%$ on natural rigid objects -- falling slightly outside the $95%$ confidence interval.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+<span class="tok-com"># Reported in the deformability paragraph (object-properties analysis):</span>
+<span class="tok-com"># 1) Natural deformable vs natural rigid, single-object localization:</span>
+<span class="tok-com">#    deformable 87.9% (95% CI 85.9-90.1), rigid 85.8%.</span>
+<span class="tok-com">#    The rigid group&#x27;s plotted 95% interval in the same figure is about 82.0-88.8%.</span>
+<span class="tok-com"># 2) Man-made rigid vs man-made deformable, object detection:</span>
+<span class="tok-com">#    rigid 38.5% mAP (95% CI 35.2-41.7), deformable 33.0%.</span>
+<span class="tok-com">#    The deformable group&#x27;s plotted 95% interval in the same figure is about 26.5-39.3%.</span>
+<span class="tok-com"># Approximate standard error from a 95% interval width: SE = width / (2*1.96).</span>
+<span class="tok-com"># For two disjoint groups, SE(difference) = sqrt(SE1^2 + SE2^2).</span>
+<span class="tok-kw">def</span> difference_test(name, estimate_a, low_a, high_a, estimate_b, low_b, high_b):
+    se_a = (high_a - low_a)/<span class="tok-num">3.92</span>
+    se_b = (high_b - low_b)/<span class="tok-num">3.92</span>
+    diff = estimate_a - estimate_b
+    se_diff = math.sqrt(se_a**<span class="tok-num">2</span> + se_b**<span class="tok-num">2</span>)
+    z = diff/se_diff
+    p_two_sided = math.erfc(<span class="tok-bi">abs</span>(z)/math.sqrt(<span class="tok-num">2</span>))
+    <span class="tok-bi">print</span>(name)
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;  difference_points:&quot;</span>, <span class="tok-bi">round</span>(diff, <span class="tok-num">2</span>))
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;  se_first_estimate:&quot;</span>, <span class="tok-bi">round</span>(se_a, <span class="tok-num">3</span>), <span class="tok-str">&quot;se_second_estimate:&quot;</span>, <span class="tok-bi">round</span>(se_b, <span class="tok-num">3</span>), <span class="tok-str">&quot;se_difference:&quot;</span>, <span class="tok-bi">round</span>(se_diff, <span class="tok-num">3</span>))
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;  z_difference:&quot;</span>, <span class="tok-bi">round</span>(z, <span class="tok-num">3</span>), <span class="tok-str">&quot;two_sided_p:&quot;</span>, <span class="tok-bi">round</span>(p_two_sided, <span class="tok-num">4</span>))
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;  approx_95pct_ci_for_difference:&quot;</span>, (<span class="tok-bi">round</span>(diff - <span class="tok-num">1.96</span>*se_diff, <span class="tok-num">2</span>), <span class="tok-bi">round</span>(diff + <span class="tok-num">1.96</span>*se_diff, <span class="tok-num">2</span>)))
+
+difference_test(<span class="tok-str">&quot;natural localization: deformable minus rigid&quot;</span>, <span class="tok-num">87.9</span>, <span class="tok-num">85.9</span>, <span class="tok-num">90.1</span>, <span class="tok-num">85.8</span>, <span class="tok-num">82.0</span>, <span class="tok-num">88.8</span>)
+difference_test(<span class="tok-str">&quot;man-made detection: rigid minus deformable&quot;</span>, <span class="tok-num">38.5</span>, <span class="tok-num">35.2</span>, <span class="tok-num">41.7</span>, <span class="tok-num">33.0</span>, <span class="tok-num">26.5</span>, <span class="tok-num">39.3</span>)
+<span class="tok-com"># The paper&#x27;s stated reason for case (1) is that 85.8 falls only 0.1 point</span>
+<span class="tok-com"># below the deformable interval&#x27;s lower end (85.9):</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;natural case gap_below_interval_lower_end:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">85.9</span> - <span class="tok-num">85.8</span>, <span class="tok-num">2</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">natural localization: deformable minus rigid
+  difference_points: 2.1
+  se_first_estimate: 1.071 se_second_estimate: 1.735 se_difference: 2.039
+  z_difference: 1.03 two_sided_p: 0.303
+  approx_95pct_ci_for_difference: (-1.9, 6.1)
+man-made detection: rigid minus deformable
+  difference_points: 5.5
+  se_first_estimate: 1.658 se_second_estimate: 3.265 se_difference: 3.662
+  z_difference: 1.502 two_sided_p: 0.1331
+  approx_95pct_ci_for_difference: (-1.68, 12.68)
+natural case gap_below_interval_lower_end: 0.1</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the natural/man-made split of the deformability analysis, the paper calls two differences statistically significant even though it never tests the difference between the two groups. For natural-object localization it relies on the other estimate (85.8%) falling only 0.1 point outside the natural-deformable interval (87.9%, interval 85.…" data-full="In the natural/man-made split of the deformability analysis, the paper calls two differences statistically significant even though it never tests the difference between the two groups. For natural-object localization it relies on the other estimate (85.8%) falling only 0.1 point outside the natural-deformable interval (87.9%, interval 85.9-90.1%). For man-made detection it likewise compares 38.5% (interval 35.2-41.7%) with 33.0% without a difference test. When the uncertainty of both groups is included, using the plotted intervals for the second group in the same figure, the differences are about 2.1 points with an approximate two-sided p=0.30 and 5.5 points with p=0.13; both approximate 95% intervals for the difference include zero. These two exception sentences are therefore unsupported as reported, although this does not overturn the larger overall rigid-versus-deformable and texture gaps reported elsewhere in the same section." data-expanded="0">In the natural/man-made split of the deformability analysis, the paper calls two differences statistically significant even though it never tests the difference between the two groups. For natural-object localization it relies on the other estimate (85.8%) falling only 0.1 point outside the natural-deformable interval (87.9%, interval 85.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. The text grounds significance in one group&#x27;s point estimate falling outside the other group&#x27;s 95% interval (85.8% vs lower bound 85.9% for natural localization; analogously 33.0% vs 35.2%-41.7% for man-made detection) and never tests the difference between groups. A point-outside-one-interval rule ignores the second group&#x27;s unc…" data-full="Confirmed. The text grounds significance in one group&#x27;s point estimate falling outside the other group&#x27;s 95% interval (85.8% vs lower bound 85.9% for natural localization; analogously 33.0% vs 35.2%-41.7% for man-made detection) and never tests the difference between groups. A point-outside-one-interval rule ignores the second group&#x27;s uncertainty. Using the figure&#x27;s error bars for the second groups (natural rigid localization about 82.0%-88.8%; man-made deformable detection about 26.5%-39.3%, consistent with the plotted bars in opt_vs_natural_deformable_bootstrap.png), approximate difference tests give 2.1 points, p~0.30 and 5.5 points, p~0.13, with 95% intervals for the differences including zero. The two &#x27;statistically significant&#x27; exception sentences are unsupported as reported; the larger overall deformability/texture gaps elsewhere are not overturned." data-expanded="0">Confirmed. The text grounds significance in one group&#x27;s point estimate falling outside the other group&#x27;s 95% interval (85.8% vs lower bound 85.9% for natural localization; analogously 33.0% vs 35.2%-41.7% for man-made detection) and never tests the difference between groups. A point-outside-one-interval rule ignores the second group&#x27;s unc…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. Keeping whichever person&#x27;s answer was right is not an achievable team score</h2>
+        <p class="prose-p j-prose">On the 204 images labelled by both annotators, the paper says the two people do not exhibit strong overlap and approximates an optimistic human classifier by counting an image correct if at least one annotator was correct, giving a 2.4% error rate. That rule needs the answer key to choose which annotator to believe on each image, so 2.4% is an oracle upper bound, not the performance of any described team or ensemble rule. The counts also contradict the weak-overlap interpretation: the annotators agreed on right/wrong for 87.7% of shared images, both were wrong on 5 images versus 1.29 expected under independence from their margins, and correctness is positively associated (odds ratio 7.63, phi 0.25, log-odds z=3.12). The later hint that human errors are not strongly correlated and ensembles may therefore reduce error does not follow from these counts. This affects only the 204-image overlap discussion and ensemble hint, not A1&#x27;s separate 1500-image comparison.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Human accuracy on large-scale image classification, annotator comparison paragraph</span>
+          “Of a total of 204 images that both A1 and A2 labeled, 174 ($85%$) were correctly labeled by both A1 and A2, 19 ($9%$) were correctly labeled by A1 but not A2, 6 ($3%$) were correctly labeled by A2 but not A1, and 5 ($2%$) were incorrectly labeled by both.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Human accuracy on large-scale image classification, annotator comparison paragraph</span>
+          “In particular, our results suggest that the human annotators do not exhibit strong overlap in their predictions.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Human accuracy on large-scale image classification, annotator comparison paragraph</span>
+          “We can approximate the performance of an ``optimistic&#x27;&#x27; human classifier by assuming an image to be correct if at least one of A1 or A2 correctly labeled the image.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+<span class="tok-com"># Shared 204 images labelled by both annotators (annotator-comparison paragraph):</span>
+<span class="tok-com"># both correct 174, A1 correct/A2 wrong 19, A1 wrong/A2 correct 6, both wrong 5.</span>
+both_correct = <span class="tok-num">174</span>
+a1_only_correct = <span class="tok-num">19</span>
+a2_only_correct = <span class="tok-num">6</span>
+both_wrong = <span class="tok-num">5</span>
+n = both_correct + a1_only_correct + a2_only_correct + both_wrong
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;total_images:&quot;</span>, n)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;agreement_on_correctness_percent:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">100</span>*(both_correct + both_wrong)/n, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;both_correct_percent:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">100</span>*both_correct/n, <span class="tok-num">2</span>))
+a1_wrong = a2_only_correct + both_wrong
+a2_wrong = a1_only_correct + both_wrong
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;a1_error_percent_on_shared:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">100</span>*a1_wrong/n, <span class="tok-num">2</span>), <span class="tok-str">&quot;a2_error_percent_on_shared:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">100</span>*a2_wrong/n, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;oracle_union_error_percent:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">100</span>*both_wrong/n, <span class="tok-num">2</span>))
+<span class="tok-com"># Expected both-wrong count under independence, using the observed margins:</span>
+expected_both_wrong = n * (a1_wrong/n) * (a2_wrong/n)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;expected_both_wrong_under_independence:&quot;</span>, <span class="tok-bi">round</span>(expected_both_wrong, <span class="tok-num">3</span>), <span class="tok-str">&quot;observed:&quot;</span>, both_wrong)
+<span class="tok-com"># Association between the two annotators&#x27; correctness:</span>
+odds_ratio = (both_correct*both_wrong)/(a1_only_correct*a2_only_correct)
+phi = (both_correct*both_wrong - a1_only_correct*a2_only_correct) / math.sqrt((both_correct+a1_only_correct)*(a2_only_correct+both_wrong)*(both_correct+a2_only_correct)*(a1_only_correct+both_wrong))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;odds_ratio_for_correctness:&quot;</span>, <span class="tok-bi">round</span>(odds_ratio, <span class="tok-num">3</span>), <span class="tok-str">&quot;phi_correlation:&quot;</span>, <span class="tok-bi">round</span>(phi, <span class="tok-num">4</span>))
+log_odds = math.log(odds_ratio)
+se_log_odds = math.sqrt(<span class="tok-num">1</span>/both_correct + <span class="tok-num">1</span>/a1_only_correct + <span class="tok-num">1</span>/a2_only_correct + <span class="tok-num">1</span>/both_wrong)
+z = log_odds/se_log_odds
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;log_odds_ratio:&quot;</span>, <span class="tok-bi">round</span>(log_odds, <span class="tok-num">3</span>), <span class="tok-str">&quot;se:&quot;</span>, <span class="tok-bi">round</span>(se_log_odds, <span class="tok-num">3</span>), <span class="tok-str">&quot;z:&quot;</span>, <span class="tok-bi">round</span>(z, <span class="tok-num">3</span>), <span class="tok-str">&quot;two_sided_p:&quot;</span>, <span class="tok-bi">round</span>(math.erfc(<span class="tok-bi">abs</span>(z)/math.sqrt(<span class="tok-num">2</span>)), <span class="tok-num">4</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">total_images: 204
+agreement_on_correctness_percent: 87.75
+both_correct_percent: 85.29
+a1_error_percent_on_shared: 5.39 a2_error_percent_on_shared: 11.76
+oracle_union_error_percent: 2.45
+expected_both_wrong_under_independence: 1.294 observed: 5
+odds_ratio_for_correctness: 7.632 phi_correlation: 0.2496
+log_odds_ratio: 2.032 se: 0.652 z: 3.117 two_sided_p: 0.0018</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="On the 204 images labelled by both annotators, the paper says the two people do not exhibit strong overlap and approximates an optimistic human classifier by counting an image correct if at least one annotator was correct, giving a 2.4% error rate. That rule needs the answer key to choose which annotator to believe on each image, so 2.4%…" data-full="On the 204 images labelled by both annotators, the paper says the two people do not exhibit strong overlap and approximates an optimistic human classifier by counting an image correct if at least one annotator was correct, giving a 2.4% error rate. That rule needs the answer key to choose which annotator to believe on each image, so 2.4% is an oracle upper bound, not the performance of any described team or ensemble rule. The counts also contradict the weak-overlap interpretation: the annotators agreed on right/wrong for 87.7% of shared images, both were wrong on 5 images versus 1.29 expected under independence from their margins, and correctness is positively associated (odds ratio 7.63, phi 0.25, log-odds z=3.12). The later hint that human errors are not strongly correlated and ensembles may therefore reduce error does not follow from these counts. This affects only the 204-image overlap discussion and ensemble hint, not A1&#x27;s separate 1500-image comparison." data-expanded="0">On the 204 images labelled by both annotators, the paper says the two people do not exhibit strong overlap and approximates an optimistic human classifier by counting an image correct if at least one annotator was correct, giving a 2.4% error rate. That rule needs the answer key to choose which annotator to believe on each image, so 2.4%…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Challenged as overstated. The arithmetic behind the ticket is correct (the 2.4% union necessarily uses the answer key, and correctness is positively associated, OR=7.63), but the paper transparently labels this an &#x27;optimistic&#x27; classifier &#x27;by assuming&#x27; an image is correct if at least one annotator was correct -- the same best-case &#x27;optimis…" data-full="Challenged as overstated. The arithmetic behind the ticket is correct (the 2.4% union necessarily uses the answer key, and correctness is positively associated, OR=7.63), but the paper transparently labels this an &#x27;optimistic&#x27; classifier &#x27;by assuming&#x27; an image is correct if at least one annotator was correct -- the same best-case &#x27;optimistic&#x27; framing it defines for the current-state analyses -- and does not claim a deployable selector achieves 2.4%. The correlation leg also conflates significance with strength: phi=0.25 and kappa=0.23 are weak-to-moderate, expected agreement under independence given the margins is already 84.1% (observed 87.7%), and the error-set overlap is only 5 of 30 union errors (Jaccard 0.17). That is compatible with the hedged wording &#x27;do not exhibit strong overlap&#x27;, &#x27;hint&#x27; and &#x27;may further reduce&#x27;: 25 discordant images leave headroom for an ensemble/discussion to beat always following A1, and positive phi alone does not preclude a reduction. The ticket therefore misreads an explicitly labelled, hedged upper-bound/hint as an achievability and strong-correlation claim." data-expanded="0">Challenged as overstated. The arithmetic behind the ticket is correct (the 2.4% union necessarily uses the answer key, and correctness is positively associated, OR=7.63), but the paper transparently labels this an &#x27;optimistic&#x27; classifier &#x27;by assuming&#x27; an image is correct if at least one annotator was correct -- the same best-case &#x27;optimis…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="DEFENDED on the narrowed core, conceding the Meta-Reviewer&#x27;s strength point: phi=0.25/kappa=0.23 are weak-to-moderate, so significance alone does not prove strong correlation. That concession does not answer new evidence. (1) Granularity: the Meta-Reviewer equated this with the current-state &#x27;optimistic&#x27; framing, but the paper defines tha…" data-full="DEFENDED on the narrowed core, conceding the Meta-Reviewer&#x27;s strength point: phi=0.25/kappa=0.23 are weak-to-moderate, so significance alone does not prove strong correlation. That concession does not answer new evidence. (1) Granularity: the Meta-Reviewer equated this with the current-state &#x27;optimistic&#x27; framing, but the paper defines that framing as the best entry per object class (new anchor below), one retrospective choice per class among real entries, whereas the human rule makes a per-image correct-if-either choice and then directly compares the resulting 2.4% with a single classifier&#x27;s 4.9%. (2) New selector calculation, not in R1: on the shared 204 images the best single human A1 is wrong on 11 images (5.39%), above the stated GoogLeNet 4.9% (about 10 errors), and A2 is wrong on 24 (11.76%); the 2.45% oracle union flips the comparison only by per-image selection. Discordant images are asymmetric, 19 where only A1 is correct versus 6 where only A2 is correct, so any non-oracle selector must choose correctly on more than 76% of the 25 discordant images merely to beat always-following-A1 (100% to reach 2.45%); a coin-flip selector gives 8.58% expected error, and a two-person majority vote ties on all 25 discordant images. No selector or discussion rule meeting that break-even is described or evaluated, and the annotators had very different training (500 versus 100 images, new anchor). (3) The conclusions drop the &#x27;assuming/optimistic&#x27; qualifier and present ensemble reduction as a hint from the results; a hedged &#x27;may&#x27; and low kappa/Jaccard alone do not show a feasible selector exceeds break-even. The minor oracle-comparison flaw therefore remains independent of correlation strength." data-expanded="0">DEFENDED on the narrowed core, conceding the Meta-Reviewer&#x27;s strength point: phi=0.25/kappa=0.23 are weak-to-moderate, so significance alone does not prove strong correlation. That concession does not answer new evidence. (1) Granularity: the Meta-Reviewer equated this with the current-state &#x27;optimistic&#x27; framing, but the paper defines tha…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Terminal decision on the narrowed core only. The Round-2 challenge is correct on two limits: the paper labels the human rule &quot;optimistic&quot; and &quot;by assuming&quot;, and phi=0.25/kappa=0.23 are weak-to-moderate, so the original strong-correlation wording was overstated and is not the basis for this decision. The narrowed flaw is nevertheless concl…" data-full="Terminal decision on the narrowed core only. The Round-2 challenge is correct on two limits: the paper labels the human rule &quot;optimistic&quot; and &quot;by assuming&quot;, and phi=0.25/kappa=0.23 are weak-to-moderate, so the original strong-correlation wording was overstated and is not the basis for this decision. The narrowed flaw is nevertheless conclusively established and was not refuted. The current-state optimistic definition is the best entry per object class, whereas the human rule makes a per-image choice (correct if either annotator was correct) and directly compares the resulting 2.4% with a single classifier, GoogLeNet at 4.9%, on the same 204 images. On those 204 images the best single human, A1, is wrong on 11 images (5.39%), above GoogLeNet&#x27;s stated 4.9% (about 10 errors); only the per-image oracle selection produces 2.45%. Because discordant images are asymmetric (19 A1-only correct versus 6 A2-only correct), any non-oracle selector must be right on more than 76% of the 25 discordant images merely to beat always following A1, and 100% right to reach 2.45%; a coin-flip selector gives 8.58% expected error and a two-person majority vote ties on every discordant image. No selector or discussion rule meeting that break-even is described or evaluated, and the annotators had very different training (500 versus 100 images). The conclusions then present reduced error from human ensembles as a hint from the results without that selector evidence. This minor flaw affects only the 204-image overlap discussion and ensemble hint, not A1&#x27;s separate 1500-image comparison." data-expanded="0">Terminal decision on the narrowed core only. The Round-2 challenge is correct on two limits: the paper labels the human rule &quot;optimistic&quot; and &quot;by assuming&quot;, and phi=0.25/kappa=0.23 are weak-to-moderate, so the original strong-correlation wording was overstated and is not the basis for this decision. The narrowed flaw is nevertheless concl…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>4. One person per training level cannot show that training itself made the difference</h2>
+        <p class="prose-p j-prose">The human experiment has one annotator trained on 500 images (A1, who then labelled 1500 test images) and a different annotator trained on 100 images (A2, who labelled 258 test images). The paper concludes from A2&#x27;s worse accuracy that a significant amount of training time is necessary. That causal attribution is not identified: training amount is perfectly tied to which person it was, and the two also differ in how many test images they labelled. On their 204 shared images A1 was indeed better (19 discordant images favouring A1 versus 6 favouring A2, paired exact two-sided p=0.0146), but that shows these two people differed, not that the 500-versus-100 practice difference caused the gap. There is no crossover, randomisation of training, or second person at either training level to separate person effects from training effects; A2&#x27;s own 12.0% error from only 258 images is also imprecise (Wilson interval about 8.6-16.6%). The training-necessity claim should be presented as a hypothesis, not a conclusion from this design.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Human accuracy on large-scale image classification, quantitative comparison opening paragraph</span>
+          “The first annotator (A1) trained on 500 images and annotated 1500 test images.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Human accuracy on large-scale image classification, quantitative comparison opening paragraph</span>
+          “The second annotator (A2) trained on 100 images and then annotated 258 test images.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Human accuracy on large-scale image classification, Annotator 2 paragraph</span>
+          “Thus, we conclude that a significant amount of training time is necessary for a human to achieve competitive performance on ILSVRC.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-kw">import</span> math
+<span class="tok-com"># Annotator design reported in the human-accuracy section:</span>
+<span class="tok-com"># A1 trained on 500 images and labelled 1500 test images;</span>
+<span class="tok-com"># A2 trained on 100 images and labelled 258 test images.</span>
+annotators = [(<span class="tok-str">&quot;A1&quot;</span>, <span class="tok-num">500</span>, <span class="tok-num">1500</span>), (<span class="tok-str">&quot;A2&quot;</span>, <span class="tok-num">100</span>, <span class="tok-num">258</span>)]
+<span class="tok-kw">for</span> name, training_images, test_images <span class="tok-kw">in</span> annotators:
+    <span class="tok-bi">print</span>(name, <span class="tok-str">&quot;training_images:&quot;</span>, training_images, <span class="tok-str">&quot;test_images_labelled:&quot;</span>, test_images)
+training_levels = {}
+<span class="tok-kw">for</span> name, training_images, test_images <span class="tok-kw">in</span> annotators:
+    training_levels.setdefault(training_images, []).append(name)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;persons_at_each_training_level:&quot;</span>, {level: <span class="tok-bi">len</span>(people) <span class="tok-kw">for</span> level, people <span class="tok-kw">in</span> <span class="tok-bi">sorted</span>(training_levels.items())})
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;each_training_level_has_exactly_one_person:&quot;</span>, <span class="tok-bi">all</span>(<span class="tok-bi">len</span>(people) == <span class="tok-num">1</span> <span class="tok-kw">for</span> people <span class="tok-kw">in</span> training_levels.values()))
+<span class="tok-com"># On the 204 shared images, A1-only-correct = 19 and A2-only-correct = 6 (discordant pairs).</span>
+discordant = <span class="tok-num">19</span> + <span class="tok-num">6</span>
+tail = <span class="tok-bi">sum</span>(math.comb(discordant, k) <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">19</span>, discordant + <span class="tok-num">1</span>))
+p_one_sided = tail / (<span class="tok-num">2</span>**discordant)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;shared_discordant_a1_only_vs_a2_only: 19 vs 6&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;paired_exact_one_sided_p:&quot;</span>, <span class="tok-bi">round</span>(p_one_sided, <span class="tok-num">4</span>), <span class="tok-str">&quot;two_sided_p:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">2</span>*p_one_sided, <span class="tok-num">4</span>))
+<span class="tok-com"># Uncertainty in A2&#x27;s own error rate from Table 9: 31 failures in 258 images (Wilson interval).</span>
+failures, total = <span class="tok-num">31</span>, <span class="tok-num">258</span>
+p = failures/total
+z = <span class="tok-num">1.96</span>
+denominator = <span class="tok-num">1</span> + z*z/total
+centre = (p + z*z/(<span class="tok-num">2</span>*total))/denominator
+half = z*math.sqrt(p*(<span class="tok-num">1</span>-p)/total + z*z/(<span class="tok-num">4</span>*total*total))/denominator
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;a2_error_percent:&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">100</span>*p, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;a2_wilson_95pct_ci_percent:&quot;</span>, (<span class="tok-bi">round</span>(<span class="tok-num">100</span>*(centre-half), <span class="tok-num">2</span>), <span class="tok-bi">round</span>(<span class="tok-num">100</span>*(centre+half), <span class="tok-num">2</span>)))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;training_effect_separable_from_person_identity: False (one person nested in each training level)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">A1 training_images: 500 test_images_labelled: 1500
+A2 training_images: 100 test_images_labelled: 258
+persons_at_each_training_level: {100: 1, 500: 1}
+each_training_level_has_exactly_one_person: True
+shared_discordant_a1_only_vs_a2_only: 19 vs 6
+paired_exact_one_sided_p: 0.0073 two_sided_p: 0.0146
+a2_error_percent: 12.02
+a2_wilson_95pct_ci_percent: (8.6, 16.55)
+training_effect_separable_from_person_identity: False (one person nested in each training level)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The human experiment has one annotator trained on 500 images (A1, who then labelled 1500 test images) and a different annotator trained on 100 images (A2, who labelled 258 test images). The paper concludes from A2&#x27;s worse accuracy that a significant amount of training time is necessary. That causal attribution is not identified: training…" data-full="The human experiment has one annotator trained on 500 images (A1, who then labelled 1500 test images) and a different annotator trained on 100 images (A2, who labelled 258 test images). The paper concludes from A2&#x27;s worse accuracy that a significant amount of training time is necessary. That causal attribution is not identified: training amount is perfectly tied to which person it was, and the two also differ in how many test images they labelled. On their 204 shared images A1 was indeed better (19 discordant images favouring A1 versus 6 favouring A2, paired exact two-sided p=0.0146), but that shows these two people differed, not that the 500-versus-100 practice difference caused the gap. There is no crossover, randomisation of training, or second person at either training level to separate person effects from training effects; A2&#x27;s own 12.0% error from only 258 images is also imprecise (Wilson interval about 8.6-16.6%). The training-necessity claim should be presented as a hypothesis, not a conclusion from this design." data-expanded="0">The human experiment has one annotator trained on 500 images (A1, who then labelled 1500 test images) and a different annotator trained on 100 images (A2, who labelled 258 test images). The paper concludes from A2&#x27;s worse accuracy that a significant amount of training time is necessary. That causal attribution is not identified: training…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. The design nests one person in each training dose (A1: 500 practice images, then 1500 test images; A2: 100 practice images, then 258 test images), so training amount is collinear with annotator identity, prior ability/experience and amount of test-task exposure. The shared-image comparison (19 vs 6 discordant, paired exact two-…" data-full="Confirmed. The design nests one person in each training dose (A1: 500 practice images, then 1500 test images; A2: 100 practice images, then 258 test images), so training amount is collinear with annotator identity, prior ability/experience and amount of test-task exposure. The shared-image comparison (19 vs 6 discordant, paired exact two-sided p=0.0146) shows these two people differed on those images, but cannot decompose the gap into training versus person effects; A2&#x27;s own 31/258=12.0% error is also imprecise (Wilson 95% interval about 8.6%-16.6%). With no crossover, randomisation of training, or second annotator per level anywhere in the protocol, &#x27;a significant amount of training time is necessary&#x27; is not identified and should be a hypothesis. This undermines that training-necessity conclusion (major for that sub-claim), not A1&#x27;s separate paired comparison with GoogLeNet." data-expanded="0">Confirmed. The design nests one person in each training dose (A1: 500 practice images, then 1500 test images; A2: 100 practice images, then 258 test images), so training amount is collinear with annotator identity, prior ability/experience and amount of test-task exposure. The shared-image comparison (19 vs 6 discordant, paired exact two-…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. The summary says extra-large objects localize better, but the detailed results say they are hardest to localize</h2>
+        <p class="prose-p j-prose">The section&#x27;s summary bullet says both the image-classification and single-object-localization models perform better on large and extra-large real-world objects than on smaller ones. The detailed scale-normalized results support that pattern for classification (XL 96.4% versus 93.6-93.9% for XS/S/M) and for large-object localization (L 82.4%), but not for XL localization: XL objects are explicitly described there as the hardest to localize, at only 73.4% accuracy, 9.0 points below L objects. The bullet therefore overgeneralises the classification pattern to extra-large-object localization. The detailed paragraph itself gives the correct, more nuanced pattern and explains it via distinctive backgrounds, so this is a misleading summary statement rather than an error in the underlying detailed numbers.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current state of categorical object recognition, object-properties bullet list (real-world size)</span>
+          “The image classification and single-object localization ``optimistic&#x27;&#x27; models performs better on large and extra large real-world objects than on smaller ones.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current state of categorical object recognition, real-world size detailed paragraph</span>
+          “We see that in the single-object localization task, the L objects are easy to localize at $82.4%$ localization accuracy.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current state of categorical object recognition, real-world size detailed paragraph</span>
+          “XL objects, however, tend to be the hardest to localize with only $73.4%$ localization accuracy.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Real-world size results reported in the object-properties section.</span>
+<span class="tok-com"># Image classification after scale normalization: XS/S/M 93.6-93.9%,</span>
+<span class="tok-com"># L 97.0%, XL 96.4%.</span>
+cls_smaller_low, cls_smaller_high = <span class="tok-num">93.6</span>, <span class="tok-num">93.9</span>
+cls_large, cls_xl = <span class="tok-num">97.0</span>, <span class="tok-num">96.4</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;classification_xl_minus_smaller_range_points:&quot;</span>, (<span class="tok-bi">round</span>(cls_xl-cls_smaller_high, <span class="tok-num">2</span>), <span class="tok-bi">round</span>(cls_xl-cls_smaller_low, <span class="tok-num">2</span>)))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;classification_large_minus_smaller_range_points:&quot;</span>, (<span class="tok-bi">round</span>(cls_large-cls_smaller_high, <span class="tok-num">2</span>), <span class="tok-bi">round</span>(cls_large-cls_smaller_low, <span class="tok-num">2</span>)))
+<span class="tok-com"># Single-object localization after scale normalization (detailed paragraph):</span>
+<span class="tok-com"># L objects 82.4%; XL objects 73.4% and described there as the hardest to localize.</span>
+loc_large, loc_xl = <span class="tok-num">82.4</span>, <span class="tok-num">73.4</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;localization_xl_minus_large_points:&quot;</span>, <span class="tok-bi">round</span>(loc_xl-loc_large, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;localization_xl_is_below_large:&quot;</span>, loc_xl &lt; loc_large)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">classification_xl_minus_smaller_range_points: (2.5, 2.8)
+classification_large_minus_smaller_range_points: (3.1, 3.4)
+localization_xl_minus_large_points: -9.0
+localization_xl_is_below_large: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The section&#x27;s summary bullet says both the image-classification and single-object-localization models perform better on large and extra-large real-world objects than on smaller ones. The detailed scale-normalized results support that pattern for classification (XL 96.4% versus 93.6-93.9% for XS/S/M) and for large-object localization (L 82…" data-full="The section&#x27;s summary bullet says both the image-classification and single-object-localization models perform better on large and extra-large real-world objects than on smaller ones. The detailed scale-normalized results support that pattern for classification (XL 96.4% versus 93.6-93.9% for XS/S/M) and for large-object localization (L 82.4%), but not for XL localization: XL objects are explicitly described there as the hardest to localize, at only 73.4% accuracy, 9.0 points below L objects. The bullet therefore overgeneralises the classification pattern to extra-large-object localization. The detailed paragraph itself gives the correct, more nuanced pattern and explains it via distinctive backgrounds, so this is a misleading summary statement rather than an error in the underlying detailed numbers." data-expanded="0">The section&#x27;s summary bullet says both the image-classification and single-object-localization models perform better on large and extra-large real-world objects than on smaller ones. The detailed scale-normalized results support that pattern for classification (XL 96.4% versus 93.6-93.9% for XS/S/M) and for large-object localization (L 82…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. The summary bullet jointly claims the classification and localization optimistic models do better on large and extra-large real-world objects than on smaller ones. The detailed scale-normalized results support this for classification (XS/S/M 93.6%-93.9% vs L 97.0% and XL 96.4%) and for L localization (82.4%), but explicitly rev…" data-full="Confirmed. The summary bullet jointly claims the classification and localization optimistic models do better on large and extra-large real-world objects than on smaller ones. The detailed scale-normalized results support this for classification (XS/S/M 93.6%-93.9% vs L 97.0% and XL 96.4%) and for L localization (82.4%), but explicitly reverse it for XL localization: 73.4%, described as the hardest to localize and 9.0 points below L (also below the smaller localization bins in the figure). The bullet therefore overgeneralises the classification pattern to XL localization. As the ticket states, this is a misleading summary sentence; the detailed numbers themselves are not impugned, so minor impact is right." data-expanded="0">Confirmed. The summary bullet jointly claims the classification and localization optimistic models do better on large and extra-large real-world objects than on smaller ones. The detailed scale-normalized results support this for classification (XS/S/M 93.6%-93.9% vs L 97.0% and XL 96.4%) and for L localization (82.4%), but explicitly rev…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

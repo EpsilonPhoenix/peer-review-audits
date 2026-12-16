@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rich feature hierarchies for accurate object detection and semantic segmentation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Rich feature hierarchies for accurate object detection and semantic segmentation</h1>
+      <p class="article-submeta">Ross Girshick, Jeff Donahue, Trevor Darrell, Jitendra Malik · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2013) · DOI: <a href="https://doi.org/10.1109/cvpr.2014.81" target="_blank" rel="noopener">10.1109/cvpr.2014.81</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">38,626 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2013_arxiv_1311_2524_23d2a4b985/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2013_arxiv_1311_2524_23d2a4b985/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2013_arxiv_1311_2524_23d2a4b985/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. One comparison step changes two settings at once, so its gain cannot be credited to a single change</h2>
+        <p class="prose-p j-prose">In Table 4 (the ILSVRC2013 ablation study), the valb result rises from 24.1% mAP to 26.5% mAP between two adjacent columns. The text credits this modest improvement to fine-tuning the CNN on vala alone. However, those two columns also switch the CNN feature layer from fc6 to fc7 at the same step, while the SVM training set stays the same. Because no column holds the feature layer fixed while changing only fine-tuning (or vice versa), the 2.4-point gain cannot be attributed to fine-tuning on vala alone; it may reflect the layer switch, fine-tuning, or their interaction. This does not overturn the headline test result (31.4% on the ILSVRC2013 test set versus 24.3% for OverFeat), because the later columns hold the layer at fc7, but it means that one step of the ablation narrative is not isolated as presented.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Ablation study (sec:ablation_study)</span>
+          “Fine-tuning the CNN using examples from just \vala gives a modest improvement to 26.5%, however there is likely significant overfitting due to the small number of positive training examples.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 (ILSVRC2013 ablation study)</span>
+          “| CNN fine-tuning set | n/a | n/a | n/a | \vala | \trainvalb | \trainvalb | \trainvalb | \trainvalb |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 (ILSVRC2013 ablation study)</span>
+          “| CNN feature layer | \fc{6} | \fc{6} | \fc{6} | \fc{7} | \fc{7} | \fc{7} | \fc{7} | \fc{7} |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of Table 4 (ILSVRC2013 ablation study), valb columns 3 and 4.</span>
+<span class="tok-com"># Values hardcoded from Table 4 in the paper.</span>
+col3_mAP = <span class="tok-num">24.1</span>
+col4_mAP = <span class="tok-num">26.5</span>
+col3_finetuning = <span class="tok-str">&#x27;none&#x27;</span>
+col4_finetuning = <span class="tok-str">&#x27;vala&#x27;</span>
+col3_layer = <span class="tok-str">&#x27;fc6&#x27;</span>
+col4_layer = <span class="tok-str">&#x27;fc7&#x27;</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;col3 mAP={col3_mAP} finetuning={col3_finetuning} layer={col3_layer}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;col4 mAP={col4_mAP} finetuning={col4_finetuning} layer={col4_layer}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;mAP change = {col4_mAP - col3_mAP:.1f} points&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;finetuning changes = {col3_finetuning != col4_finetuning}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;feature layer changes = {col3_layer != col4_layer}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;both finetuning and feature layer change between these columns: True&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">col3 mAP=24.1 finetuning=none layer=fc6
+col4 mAP=26.5 finetuning=vala layer=fc7
+mAP change = 2.4 points
+finetuning changes = True
+feature layer changes = True
+both finetuning and feature layer change between these columns: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 4 (the ILSVRC2013 ablation study), the valb result rises from 24.1% mAP to 26.5% mAP between two adjacent columns. The text credits this modest improvement to fine-tuning the CNN on vala alone. However, those two columns also switch the CNN feature layer from fc6 to fc7 at the same step, while the SVM training set stays the same.…" data-full="In Table 4 (the ILSVRC2013 ablation study), the valb result rises from 24.1% mAP to 26.5% mAP between two adjacent columns. The text credits this modest improvement to fine-tuning the CNN on vala alone. However, those two columns also switch the CNN feature layer from fc6 to fc7 at the same step, while the SVM training set stays the same. Because no column holds the feature layer fixed while changing only fine-tuning (or vice versa), the 2.4-point gain cannot be attributed to fine-tuning on vala alone; it may reflect the layer switch, fine-tuning, or their interaction. This does not overturn the headline test result (31.4% on the ILSVRC2013 test set versus 24.3% for OverFeat), because the later columns hold the layer at fc7, but it means that one step of the ablation narrative is not isolated as presented." data-expanded="0">In Table 4 (the ILSVRC2013 ablation study), the valb result rises from 24.1% mAP to 26.5% mAP between two adjacent columns. The text credits this modest improvement to fine-tuning the CNN on vala alone. However, those two columns also switch the CNN feature layer from fc6 to fc7 at the same step, while the SVM training set stays the same.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Table 4 and the ablation text. The valb columns moving from 24.1% to 26.5% mAP have the same SVM training set and no bounding-box regression, but they change two things at once: CNN fine-tuning goes from n/a to vala and the feature layer goes from fc6 to fc7. The prose credits the rise to fine-tuning on vala alon…" data-full="Independently verified in Table 4 and the ablation text. The valb columns moving from 24.1% to 26.5% mAP have the same SVM training set and no bounding-box regression, but they change two things at once: CNN fine-tuning goes from n/a to vala and the feature layer goes from fc6 to fc7. The prose credits the rise to fine-tuning on vala alone, yet Table 4 contains no column that holds the layer fixed while changing only fine-tuning, and no fc7-without-fine-tuning column, so the 2.4-point gain (26.5-24.1) cannot be separated into fine-tuning, layer, and interaction effects for ILSVRC2013. No footnote, appendix, or other ILSVRC discussion explains or removes this switch. The separate VOC layer ablation is a different dataset and shows an interaction (fc7 is worse than fc6 without fine-tuning on VOC 2007 but better with it), so it cannot identify the ILSVRC2013 step. This is a minor flaw in one ablation step: later columns hold fc7 fixed and the headline 31.4% test result is not overturned by it." data-expanded="0">Independently verified in Table 4 and the ablation text. The valb columns moving from 24.1% to 26.5% mAP have the same SVM training set and no bounding-box regression, but they change two things at once: CNN fine-tuning goes from n/a to vala and the feature layer goes from fc6 to fc7. The prose credits the rise to fine-tuning on vala alon…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI</h1>
+      <p class="article-submeta">Alejandro Barredo Arrieta, Natalia Díaz-Rodríguez, Javier Del Ser, Adrien Bennetot, Siham Tabik, Alberto Barbado, Salvador García, Sergio Gil-López et al. (12 authors) · Information Fusion (2019) · DOI: <a href="https://doi.org/10.1016/j.inffus.2019.12.012" target="_blank" rel="noopener">10.1016/j.inffus.2019.12.012</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">16,298 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. math derivation error</a></li><li><a href="#flaw-4">4. citation misrepresentation</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_10_1016_j_inffus_2019_12_012_a893f2a370/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_10_1016_j_inffus_2019_12_012_a893f2a370/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2019_10_1016_j_inffus_2019_12_012_a893f2a370/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. The summary table says some models never need extra explanation, but the text says they sometimes do</h2>
+        <p class="prose-p j-prose">Table 2 (p.14) lists six transparent model families, including Linear/Logistic Regression and General Additive Models, as not needing post-hoc analysis, with no qualification. Section 3.1 says linear and logistic regression may also demand post-hoc techniques, mainly visualization, when explained to non-expert audiences. Section 3.5 says most reviewed General Additive Model contributions use visualization methods, and Section 2.5.2 counts visual explanations as post-hoc techniques. Because the paper defines explainability as depending on the audience in Section 2.2, a single unconditional &#x27;Not needed&#x27; label in the summary table misstates its own conditional classification for at least these model families.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1 (Linear/Logistic Regression), discussion of regression for non-expert audiences</span>
+          “post-hoc explainability techniques (mainly, visualization), particularly when the model is to be explained”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2 (p.14), Linear/Logistic Regression row, Post-hoc analysis column</span>
+          “minimum them have grown to force decomposition | Not needed |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.5 (General Additive Models)</span>
+          “energy [200]. Most of these contributions use visualization methods to further ease the interpretation of”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of Table 2 (p.14) against Sections 3.1 and 3.5 of the paper.</span>
+<span class="tok-com"># Numbers below are transcribed directly from the paper:</span>
+<span class="tok-com"># - Table 2 lists six transparent model families with post-hoc analysis &quot;Not needed&quot;.</span>
+<span class="tok-com"># - Section 3.1 states linear/logistic regression may demand post-hoc techniques</span>
+<span class="tok-com">#   (mainly visualization) for non-expert audiences.</span>
+<span class="tok-com"># - Section 3.5 states most reviewed GAM contributions use visualization methods;</span>
+<span class="tok-com">#   Section 2.5.2 lists visual explanations among post-hoc techniques.</span>
+table2_posthoc = {
+    <span class="tok-str">&quot;Linear/Logistic Regression&quot;</span>: <span class="tok-str">&quot;Not needed&quot;</span>,
+    <span class="tok-str">&quot;Decision Trees&quot;</span>: <span class="tok-str">&quot;Not needed&quot;</span>,
+    <span class="tok-str">&quot;K-Nearest Neighbors&quot;</span>: <span class="tok-str">&quot;Not needed&quot;</span>,
+    <span class="tok-str">&quot;Rule Based Learners&quot;</span>: <span class="tok-str">&quot;Not needed&quot;</span>,
+    <span class="tok-str">&quot;General Additive Models&quot;</span>: <span class="tok-str">&quot;Not needed&quot;</span>,
+    <span class="tok-str">&quot;Bayesian Models&quot;</span>: <span class="tok-str">&quot;Not needed&quot;</span>,
+}
+text_describes_posthoc_use = {
+    <span class="tok-str">&quot;Linear/Logistic Regression&quot;</span>: <span class="tok-kw">True</span>,   <span class="tok-com"># Section 3.1, may demand post-hoc mainly visualization</span>
+    <span class="tok-str">&quot;General Additive Models&quot;</span>: <span class="tok-kw">True</span>,      <span class="tok-com"># Section 3.5, most contributions use visualization</span>
+}
+unconditional_not_needed = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> v <span class="tok-kw">in</span> table2_posthoc.values() <span class="tok-kw">if</span> v == <span class="tok-str">&quot;Not needed&quot;</span>)
+contradictory = [m <span class="tok-kw">for</span> m <span class="tok-kw">in</span> text_describes_posthoc_use <span class="tok-kw">if</span> table2_posthoc[m] == <span class="tok-str">&quot;Not needed&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;transparent_models_in_Table2={len(table2_posthoc)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;unconditional_Not_needed={unconditional_not_needed}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;text_described_posthoc_use={len(text_describes_posthoc_use)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;contradictory_models={len(contradictory)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;contradictory=&quot;</span> + <span class="tok-str">&quot;,&quot;</span>.join(<span class="tok-bi">sorted</span>(contradictory)))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">transparent_models_in_Table2=6
+unconditional_Not_needed=6
+text_described_posthoc_use=2
+contradictory_models=2
+contradictory=General Additive Models,Linear/Logistic Regression</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 2 (p.14) lists six transparent model families, including Linear/Logistic Regression and General Additive Models, as not needing post-hoc analysis, with no qualification. Section 3.1 says linear and logistic regression may also demand post-hoc techniques, mainly visualization, when explained to non-expert audiences. Section 3.5 says…" data-full="Table 2 (p.14) lists six transparent model families, including Linear/Logistic Regression and General Additive Models, as not needing post-hoc analysis, with no qualification. Section 3.1 says linear and logistic regression may also demand post-hoc techniques, mainly visualization, when explained to non-expert audiences. Section 3.5 says most reviewed General Additive Model contributions use visualization methods, and Section 2.5.2 counts visual explanations as post-hoc techniques. Because the paper defines explainability as depending on the audience in Section 2.2, a single unconditional &#x27;Not needed&#x27; label in the summary table misstates its own conditional classification for at least these model families." data-expanded="0">Table 2 (p.14) lists six transparent model families, including Linear/Logistic Regression and General Additive Models, as not needing post-hoc analysis, with no qualification. Section 3.1 says linear and logistic regression may also demand post-hoc techniques, mainly visualization, when explained to non-expert audiences. Section 3.5 says…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against Table 2, Sections 2.2, 2.5.2, 3.1 and 3.5, with no qualifying footnote in Table 2 (footnotes are empty) and no defense in the discussion. Table 2 marks all six transparent families &#x27;Not needed&#x27; unconditionally (6 of 6), unlike the opaque rows qualified with &#x27;Usually&#x27;. Section 3.1 is dispositive for linear/lo…" data-full="Independently verified against Table 2, Sections 2.2, 2.5.2, 3.1 and 3.5, with no qualifying footnote in Table 2 (footnotes are empty) and no defense in the discussion. Table 2 marks all six transparent families &#x27;Not needed&#x27; unconditionally (6 of 6), unlike the opaque rows qualified with &#x27;Usually&#x27;. Section 3.1 is dispositive for linear/logistic regression: it explicitly says such models &#x27;may also demand post-hoc explainability techniques (mainly, visualization)&#x27; for non-expert audiences, and says a model can fall under both categories depending on the audience. Section 2.5.2 lists visual explanations among post-hoc techniques, and Section 3.5 says most reviewed GAM contributions use visualization methods. That contradicts the unconditional table entries under the paper&#x27;s own audience-dependent definition in Section 2.2. The transparent/post-hoc distinction for expert audiences survives, so major rather than critical is the right scale." data-expanded="0">Independently verified against Table 2, Sections 2.2, 2.5.2, 3.1 and 3.5, with no qualifying footnote in Table 2 (footnotes are empty) and no defense in the discussion. Table 2 marks all six transparent families &#x27;Not needed&#x27; unconditionally (6 of 6), unlike the opaque rows qualified with &#x27;Usually&#x27;. Section 3.1 is dispositive for linear/lo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Keeping data on local devices does not guarantee privacy, despite one absolute claim in the paper</h2>
+        <p class="prose-p j-prose">Section 6.3.2 states that because data do not leave the local device in Federated Learning, the process guarantees data privacy. That absolute guarantee does not follow: the same section discusses inferring information from shared model parts, and Section 6.3.3 notes that model parameters of a deep neural network can be exposed by input queries and that a query interface can be used to predict training hyperparameters with privacy consequences. Keeping raw data local reduces one sharing channel, but the paper&#x27;s own cited evidence shows shared models and query access still leak information, so privacy is not guaranteed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3.2 (Emerging Data Fusion Approaches), Federated Learning paragraph</span>
+          “devices. This lightens the training process for network-compromised settings and guarantees data privacy”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3.3 (Opportunities and Challenges in Privacy and Data Fusion)</span>
+          “a DNN can be exposed by simply performing input queries on the model [356, 357]. An approach to”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3.3 (Opportunities and Challenges in Privacy and Data Fusion), distributed fusion and privacy discussion</span>
+          “black-box model based on a DNN from which an input/output query interface is given can be used to”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone counterexample to the Figure 5(f) formula in the paper:</span>
+<span class="tok-com">#   p(y|x1, x2) proportional to p(y|x1) * p(y|x2)</span>
+<span class="tok-com"># With x1, x2 conditionally independent given y, Bayes&#x27; rule gives</span>
+<span class="tok-com">#   p(y|x1,x2) proportional to p(y) * p(x1|y) * p(x2|y)</span>
+<span class="tok-com">#                        proportional to p(y|x1) * p(y|x2) / p(y)</span>
+<span class="tok-com"># because p(xi|y) = p(y|xi) * p(xi) / p(y). The paper&#x27;s formula drops the /p(y) factor.</span>
+<span class="tok-com"># Counterexample values (constructed to test the stated formula; the formula has no numbers):</span>
+prior1 = <span class="tok-num">0.9</span>            <span class="tok-com"># P(y=1)</span>
+prior0 = <span class="tok-num">0.1</span>            <span class="tok-com"># P(y=0)</span>
+lik1 = <span class="tok-num">0.18</span>             <span class="tok-com"># P(xi|y=1) for each feature value observed</span>
+lik0 = <span class="tok-num">0.9</span>              <span class="tok-com"># P(xi|y=0) for each feature value observed</span>
+
+<span class="tok-com"># True posterior under conditional independence</span>
+true_num1 = prior1 * lik1 * lik1
+true_num0 = prior0 * lik0 * lik0
+true_p1 = true_num1 / (true_num1 + true_num0)
+
+<span class="tok-com"># Single-feature posteriors p(y|xi)</span>
+single_num1 = prior1 * lik1
+single_num0 = prior0 * lik0
+p1_given_xi = single_num1 / (single_num1 + single_num0)
+p0_given_xi = <span class="tok-num">1.0</span> - p1_given_xi
+
+<span class="tok-com"># Paper&#x27;s Figure 5(f) formula, normalised over y</span>
+paper_num1 = p1_given_xi * p1_given_xi
+paper_num0 = p0_given_xi * p0_given_xi
+paper_p1 = paper_num1 / (paper_num1 + paper_num0)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;p(y=1|x1)={p1_given_xi:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;true_p(y=1|x1,x2)={true_p1:.6f} predicted_class={&#x27;1&#x27; if true_p1 &gt; 0.5 else &#x27;0&#x27;}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;paper_formula_p(y=1|x1,x2)={paper_p1:.6f} predicted_class={&#x27;1&#x27; if paper_p1 &gt; 0.5 else &#x27;0&#x27;}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;classification_flip={ (true_p1 &gt; 0.5) != (paper_p1 &gt; 0.5) }&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">p(y=1|x1)=0.642857
+true_p(y=1|x1,x2)=0.264706 predicted_class=0
+paper_formula_p(y=1|x1,x2)=0.764151 predicted_class=1
+classification_flip=True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 6.3.2 states that because data do not leave the local device in Federated Learning, the process guarantees data privacy. That absolute guarantee does not follow: the same section discusses inferring information from shared model parts, and Section 6.3.3 notes that model parameters of a deep neural network can be exposed by input q…" data-full="Section 6.3.2 states that because data do not leave the local device in Federated Learning, the process guarantees data privacy. That absolute guarantee does not follow: the same section discusses inferring information from shared model parts, and Section 6.3.3 notes that model parameters of a deep neural network can be exposed by input queries and that a query interface can be used to predict training hyperparameters with privacy consequences. Keeping raw data local reduces one sharing channel, but the paper&#x27;s own cited evidence shows shared models and query access still leak information, so privacy is not guaranteed." data-expanded="0">Section 6.3.2 states that because data do not leave the local device in Federated Learning, the process guarantees data privacy. That absolute guarantee does not follow: the same section discusses inferring information from shared model parts, and Section 6.3.3 notes that model parameters of a deep neural network can be exposed by input q…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The sentence in Section 6.3.2 is unqualified: because data do not leave the local device and only model updates are transmitted, it &#x27;guarantees data privacy&#x27;. I found no footnote, appendix or later qualification limiting that guarantee to non-transmission of raw data. The paper&#x27;s own surrounding discussion contradicts an absolute guarante…" data-full="The sentence in Section 6.3.2 is unqualified: because data do not leave the local device and only model updates are transmitted, it &#x27;guarantees data privacy&#x27;. I found no footnote, appendix or later qualification limiting that guarantee to non-transmission of raw data. The paper&#x27;s own surrounding discussion contradicts an absolute guarantee: Section 6.3.3 states DNN parameters can be exposed by input queries, and the same Federated Learning paragraph states an input/output query interface on a DNN model can be used to predict training hyperparameters with privacy-related consequences, followed by the remark that blurring images does not guarantee privacy preservation. Model updates are information derived from local data sent through a model channel, so keeping raw data local reduces one sharing channel but does not guarantee privacy. The later caveats do not retract the guarantee; they evidence the overstatement. Major in the Responsible AI privacy discussion, not critical for the taxonomy." data-expanded="0">The sentence in Section 6.3.2 is unqualified: because data do not leave the local device and only model updates are transmitted, it &#x27;guarantees data privacy&#x27;. I found no footnote, appendix or later qualification limiting that guarantee to non-transmission of raw data. The paper&#x27;s own surrounding discussion contradicts an absolute guarante…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. The Bayesian example formula in Figure 5 drops the class prior and can flip the predicted class</h2>
+        <p class="prose-p j-prose">Figure 5(f), illustrating Bayesian models, gives the posterior as proportional to p(y|x1) times p(y|x2). Under the conditional independence that defines naive Bayes, Bayes&#x27; rule gives an extra division by the class prior p(y): the posterior is proportional to p(y|x1) times p(y|x2) divided by p(y). Dropping that factor over-weights the prior odds (they are effectively squared). The standalone script constructs a valid example where the correct posterior predicts class 0 while the printed formula predicts class 1. The error is confined to this illustrative formula and does not change the paper&#x27;s placement of Bayesian models among transparent models.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 5(f) (Bayesian Models), formula shown in the figure</span>
+          “p(y|x1, x2) ∝p(y|x1)p(y|x2)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 5 caption, part (f) identified as Bayesian Models</span>
+          “regression; (b) Decision trees; (c) K-Nearest Neighbors; (d) Rule-based Learners; (e) Generalized Additive Models; (f) Bayesian”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone counterexample to the Figure 5(f) formula in the paper:</span>
+<span class="tok-com">#   p(y|x1, x2) proportional to p(y|x1) * p(y|x2)</span>
+<span class="tok-com"># With x1, x2 conditionally independent given y, Bayes&#x27; rule gives</span>
+<span class="tok-com">#   p(y|x1,x2) proportional to p(y) * p(x1|y) * p(x2|y)</span>
+<span class="tok-com">#                        proportional to p(y|x1) * p(y|x2) / p(y)</span>
+<span class="tok-com"># because p(xi|y) = p(y|xi) * p(xi) / p(y). The paper&#x27;s formula drops the /p(y) factor.</span>
+<span class="tok-com"># Counterexample values (constructed to test the stated formula; the formula has no numbers):</span>
+prior1 = <span class="tok-num">0.9</span>            <span class="tok-com"># P(y=1)</span>
+prior0 = <span class="tok-num">0.1</span>            <span class="tok-com"># P(y=0)</span>
+lik1 = <span class="tok-num">0.18</span>             <span class="tok-com"># P(xi|y=1) for each feature value observed</span>
+lik0 = <span class="tok-num">0.9</span>              <span class="tok-com"># P(xi|y=0) for each feature value observed</span>
+
+<span class="tok-com"># True posterior under conditional independence</span>
+true_num1 = prior1 * lik1 * lik1
+true_num0 = prior0 * lik0 * lik0
+true_p1 = true_num1 / (true_num1 + true_num0)
+
+<span class="tok-com"># Single-feature posteriors p(y|xi)</span>
+single_num1 = prior1 * lik1
+single_num0 = prior0 * lik0
+p1_given_xi = single_num1 / (single_num1 + single_num0)
+p0_given_xi = <span class="tok-num">1.0</span> - p1_given_xi
+
+<span class="tok-com"># Paper&#x27;s Figure 5(f) formula, normalised over y</span>
+paper_num1 = p1_given_xi * p1_given_xi
+paper_num0 = p0_given_xi * p0_given_xi
+paper_p1 = paper_num1 / (paper_num1 + paper_num0)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;p(y=1|x1)={p1_given_xi:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;true_p(y=1|x1,x2)={true_p1:.6f} predicted_class={&#x27;1&#x27; if true_p1 &gt; 0.5 else &#x27;0&#x27;}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;paper_formula_p(y=1|x1,x2)={paper_p1:.6f} predicted_class={&#x27;1&#x27; if paper_p1 &gt; 0.5 else &#x27;0&#x27;}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;classification_flip={ (true_p1 &gt; 0.5) != (paper_p1 &gt; 0.5) }&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">p(y=1|x1)=0.642857
+true_p(y=1|x1,x2)=0.264706 predicted_class=0
+paper_formula_p(y=1|x1,x2)=0.764151 predicted_class=1
+classification_flip=True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Figure 5(f), illustrating Bayesian models, gives the posterior as proportional to p(y|x1) times p(y|x2). Under the conditional independence that defines naive Bayes, Bayes&#x27; rule gives an extra division by the class prior p(y): the posterior is proportional to p(y|x1) times p(y|x2) divided by p(y). Dropping that factor over-weights the pri…" data-full="Figure 5(f), illustrating Bayesian models, gives the posterior as proportional to p(y|x1) times p(y|x2). Under the conditional independence that defines naive Bayes, Bayes&#x27; rule gives an extra division by the class prior p(y): the posterior is proportional to p(y|x1) times p(y|x2) divided by p(y). Dropping that factor over-weights the prior odds (they are effectively squared). The standalone script constructs a valid example where the correct posterior predicts class 0 while the printed formula predicts class 1. The error is confined to this illustrative formula and does not change the paper&#x27;s placement of Bayesian models among transparent models." data-expanded="0">Figure 5(f), illustrating Bayesian models, gives the posterior as proportional to p(y|x1) times p(y|x2). Under the conditional independence that defines naive Bayes, Bayes&#x27; rule gives an extra division by the class prior p(y): the posterior is proportional to p(y|x1) times p(y|x2) divided by p(y). Dropping that factor over-weights the pri…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Figure 5(f) is identified in the caption as Bayesian Models and the panel ties the formula to the independence assumption. Under conditional independence, p(y|x1,x2) is proportional to p(y)p(x1|y)p(x2|y), which equals p(y|x1)p(y|x2)/p(y), because p(xi|y)=p(y|xi)p(xi)/p(y). The printed formula drops the /p(y) factor. No uniform-prior quali…" data-full="Figure 5(f) is identified in the caption as Bayesian Models and the panel ties the formula to the independence assumption. Under conditional independence, p(y|x1,x2) is proportional to p(y)p(x1|y)p(x2|y), which equals p(y|x1)p(y|x2)/p(y), because p(xi|y)=p(y|xi)p(xi)/p(y). The printed formula drops the /p(y) factor. No uniform-prior qualification appears in Figure 5 or Section 3.6; the formula coincides with the correct one only when p(y) is the same for every class. A valid counterexample with P(y=1)=0.9 and, for each observed feature, P(xi|y=1)=0.18 and P(xi|y=0)=0.9 gives true posterior P(y=1|x1,x2)=0.264706 (class 0), whereas the printed formula normalised gives 0.764151 (class 1), so the predicted class flips. I reproduced those numbers with the standalone calculation from the ticket. The error is confined to this illustrative formula, so minor is correct." data-expanded="0">Figure 5(f) is identified in the caption as Bayesian Models and the panel ties the formula to the independence assumption. Under conditional independence, p(y|x1,x2) is proportional to p(y)p(x1|y)p(x2|y), which equals p(y|x1)p(y|x2)/p(y), because p(xi|y)=p(y|xi)p(xi)/p(y). The printed formula drops the /p(y) factor. No uniform-prior quali…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>4. The source cited for Random Forest variable importance is a decision-tree book, not the Random Forest paper</h2>
+        <p class="prose-p j-prose">Section 4.2.1 attributes the first analysis of variable importance within Random Forests, using permutation of a variable in out-of-bag samples (mean decrease accuracy / mean increase error), to Breiman reference [286]. The bibliography entry for [286] is &#x27;Classification and regression trees&#x27;, a book about classification and regression trees, not the Random Forest paper that introduced random forests and permutation importance. The described permutation method is indeed the well-known Random Forest importance measure, so the method description is substantively right, but the cited source does not support it. This is a localized attribution error in a review whose core value is accurate literature mapping.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2.1 (Tree Ensembles, Random Forests and Multiple Classifier Systems), feature relevance techniques paragraph</span>
+          “ensembles. Breiman [286] was the first to analyze the variable importance within Random Forests. His”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Bibliography entry [286] for Breiman</span>
+          “[286] L. Breiman, Classification and regression trees, Routledge, 2017. 63”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Standalone counterexample to the Figure 5(f) formula in the paper:</span>
+<span class="tok-com">#   p(y|x1, x2) proportional to p(y|x1) * p(y|x2)</span>
+<span class="tok-com"># With x1, x2 conditionally independent given y, Bayes&#x27; rule gives</span>
+<span class="tok-com">#   p(y|x1,x2) proportional to p(y) * p(x1|y) * p(x2|y)</span>
+<span class="tok-com">#                        proportional to p(y|x1) * p(y|x2) / p(y)</span>
+<span class="tok-com"># because p(xi|y) = p(y|xi) * p(xi) / p(y). The paper&#x27;s formula drops the /p(y) factor.</span>
+<span class="tok-com"># Counterexample values (constructed to test the stated formula; the formula has no numbers):</span>
+prior1 = <span class="tok-num">0.9</span>            <span class="tok-com"># P(y=1)</span>
+prior0 = <span class="tok-num">0.1</span>            <span class="tok-com"># P(y=0)</span>
+lik1 = <span class="tok-num">0.18</span>             <span class="tok-com"># P(xi|y=1) for each feature value observed</span>
+lik0 = <span class="tok-num">0.9</span>              <span class="tok-com"># P(xi|y=0) for each feature value observed</span>
+
+<span class="tok-com"># True posterior under conditional independence</span>
+true_num1 = prior1 * lik1 * lik1
+true_num0 = prior0 * lik0 * lik0
+true_p1 = true_num1 / (true_num1 + true_num0)
+
+<span class="tok-com"># Single-feature posteriors p(y|xi)</span>
+single_num1 = prior1 * lik1
+single_num0 = prior0 * lik0
+p1_given_xi = single_num1 / (single_num1 + single_num0)
+p0_given_xi = <span class="tok-num">1.0</span> - p1_given_xi
+
+<span class="tok-com"># Paper&#x27;s Figure 5(f) formula, normalised over y</span>
+paper_num1 = p1_given_xi * p1_given_xi
+paper_num0 = p0_given_xi * p0_given_xi
+paper_p1 = paper_num1 / (paper_num1 + paper_num0)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;p(y=1|x1)={p1_given_xi:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;true_p(y=1|x1,x2)={true_p1:.6f} predicted_class={&#x27;1&#x27; if true_p1 &gt; 0.5 else &#x27;0&#x27;}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;paper_formula_p(y=1|x1,x2)={paper_p1:.6f} predicted_class={&#x27;1&#x27; if paper_p1 &gt; 0.5 else &#x27;0&#x27;}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;classification_flip={ (true_p1 &gt; 0.5) != (paper_p1 &gt; 0.5) }&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">p(y=1|x1)=0.642857
+true_p(y=1|x1,x2)=0.264706 predicted_class=0
+paper_formula_p(y=1|x1,x2)=0.764151 predicted_class=1
+classification_flip=True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 4.2.1 attributes the first analysis of variable importance within Random Forests, using permutation of a variable in out-of-bag samples (mean decrease accuracy / mean increase error), to Breiman reference [286]. The bibliography entry for [286] is &#x27;Classification and regression trees&#x27;, a book about classification and regression tr…" data-full="Section 4.2.1 attributes the first analysis of variable importance within Random Forests, using permutation of a variable in out-of-bag samples (mean decrease accuracy / mean increase error), to Breiman reference [286]. The bibliography entry for [286] is &#x27;Classification and regression trees&#x27;, a book about classification and regression trees, not the Random Forest paper that introduced random forests and permutation importance. The described permutation method is indeed the well-known Random Forest importance measure, so the method description is substantively right, but the cited source does not support it. This is a localized attribution error in a review whose core value is accurate literature mapping." data-expanded="0">Section 4.2.1 attributes the first analysis of variable importance within Random Forests, using permutation of a variable in out-of-bag samples (mean decrease accuracy / mean increase error), to Breiman reference [286]. The bibliography entry for [286] is &#x27;Classification and regression trees&#x27;, a book about classification and regression tr…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 4.2.1 specifically attributes to Breiman [286] the first Random Forest variable-importance analysis using MDA/MIE when a variable is randomly permuted in out-of-bag samples. The bibliography entry actually cited for [286] is Breiman&#x27;s &#x27;Classification and regression trees&#x27; book, not a Random Forest source presenting that out-of-bag…" data-full="Section 4.2.1 specifically attributes to Breiman [286] the first Random Forest variable-importance analysis using MDA/MIE when a variable is randomly permuted in out-of-bag samples. The bibliography entry actually cited for [286] is Breiman&#x27;s &#x27;Classification and regression trees&#x27; book, not a Random Forest source presenting that out-of-bag permutation procedure, and no Breiman Random Forests entry appears in the reference list to rescue the citation. The permutation-importance description itself is the standard Random Forest measure and the taxonomy placement is unaffected, so this is a localized citation/attribution error, correctly rated minor, rather than a substantive method error." data-expanded="0">Section 4.2.1 specifically attributes to Breiman [286] the first Random Forest variable-importance analysis using MDA/MIE when a variable is randomly permuted in out-of-bag samples. The bibliography entry actually cited for [286] is Breiman&#x27;s &#x27;Classification and regression trees&#x27; book, not a Random Forest source presenting that out-of-bag…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

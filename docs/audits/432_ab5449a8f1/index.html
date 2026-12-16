@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>432 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>432</h1>
+      <p class="article-submeta">Vinod B Nair, Geoffrey E. Hinton · International Conference on Machine Learning (2010)</p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">22,033 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2010_432_ab5449a8f1/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2010_432_ab5449a8f1/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2010_432_ab5449a8f1/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The quick stand-in does not copy the average activity of the unit it replaces.</h2>
+        <p class="prose-p j-prose">Section 2 presents the noisy rectified unit max(0, x+N(0, sigmoid(x))) as a fast approximation to the infinite stepped-sigmoid unit, whose expected activity is accurately given by log(1+exp(x)) in Figure 1. The stepped sum itself is indeed close to that curve, but after Gaussian noise is added and negative values are cut off at zero, the expected activity is much lower: at x=0 it is 0.282 rather than about 0.693, at x=-1 it is 0.005 rather than about 0.313, and the gap reaches 0.419. The unqualified claim that the stepped units can be approximated efficiently by this substitute therefore lacks quantitative support for the mean activity. This weakens the theoretical link in claim C1; it does not by itself overturn the separately reported test errors, which used the deterministic rectified unit in discriminative training.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 2 (Rectified linear units), Equation 7</span>
+          “σ(x −i + 0.5) ≈log(1 + ex),”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 2 (Rectified linear units), variance claim for the stepped unit</span>
+          “level is σ(x)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 2 (Rectified linear units), definition of the noisy substitute</span>
+          “max(0, x+N(0, σ(x)) where N(0, V ) is Gaussian noise”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Numbers/formulas hardcoded from the paper:</span>
+<span class="tok-com"># Section 2, Eq. (7): sum_i sigmoid(x-i+0.5) approximates log(1+exp(x)), i=1,2,...</span>
+<span class="tok-com"># Section 2: stepped-unit variance is claimed to be sigmoid(x).</span>
+<span class="tok-com"># Section 2: fast substitute is max(0, x+N(0, sigmoid(x))).</span>
+
+<span class="tok-kw">def</span> sigmoid(z):
+    <span class="tok-kw">if</span> z &gt;= <span class="tok-num">0</span>:
+        <span class="tok-kw">return</span> <span class="tok-num">1.0</span> / (<span class="tok-num">1.0</span> + math.exp(-z))
+    e = math.exp(z)
+    <span class="tok-kw">return</span> e / (<span class="tok-num">1.0</span> + e)
+
+<span class="tok-kw">def</span> softplus(x):
+    <span class="tok-kw">return</span> math.log1p(math.exp(x)) <span class="tok-kw">if</span> x &lt; <span class="tok-num">0</span> <span class="tok-kw">else</span> x + math.log1p(math.exp(-x))
+
+<span class="tok-kw">def</span> stepped_mean(x):
+    total = <span class="tok-num">0.0</span>
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">10000</span>):
+        p = sigmoid(x - i + <span class="tok-num">0.5</span>)
+        total += p
+        <span class="tok-kw">if</span> i &gt; <span class="tok-num">100</span> <span class="tok-kw">and</span> p &lt; <span class="tok-num">1e-18</span>:
+            <span class="tok-kw">break</span>
+    <span class="tok-kw">return</span> total
+
+<span class="tok-kw">def</span> stepped_variance(x):
+    total = <span class="tok-num">0.0</span>
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">10000</span>):
+        p = sigmoid(x - i + <span class="tok-num">0.5</span>)
+        total += p * (<span class="tok-num">1.0</span> - p)
+        <span class="tok-kw">if</span> i &gt; <span class="tok-num">100</span> <span class="tok-kw">and</span> p &lt; <span class="tok-num">1e-18</span>:
+            <span class="tok-kw">break</span>
+    <span class="tok-kw">return</span> total
+
+<span class="tok-kw">def</span> nrelu_mean(x):
+    <span class="tok-com"># E[max(0, x+eps)], eps ~ N(0, sigmoid(x))</span>
+    sd = math.sqrt(sigmoid(x))
+    z = x / sd
+    big_phi = <span class="tok-num">0.5</span> * (<span class="tok-num">1.0</span> + math.erf(z / math.sqrt(<span class="tok-num">2.0</span>)))
+    phi = math.exp(-<span class="tok-num">0.5</span> * z * z) / math.sqrt(<span class="tok-num">2.0</span> * math.pi)
+    <span class="tok-kw">return</span> x * big_phi + sd * phi
+
+<span class="tok-kw">for</span> x <span class="tok-kw">in</span> (-<span class="tok-num">1.0</span>, <span class="tok-num">0.0</span>, <span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>):
+    <span class="tok-bi">print</span>(
+        <span class="tok-str">f&quot;x={x:.1f} stepped={stepped_mean(x):.6f} &quot;</span>
+        <span class="tok-str">f&quot;softplus={softplus(x):.6f} nrelu_mean={nrelu_mean(x):.6f} &quot;</span>
+        <span class="tok-str">f&quot;nrelu_minus_softplus={nrelu_mean(x)-softplus(x):+.6f}&quot;</span>
+    )
+
+max_stepped_gap = <span class="tok-num">0.0</span>
+max_var_gap = <span class="tok-num">0.0</span>
+max_nrelu_gap = <span class="tok-num">0.0</span>
+argmax_nrelu_gap = <span class="tok-num">0.0</span>
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(-<span class="tok-num">1000</span>, <span class="tok-num">1001</span>):
+    x = k / <span class="tok-num">100.0</span>
+    max_stepped_gap = <span class="tok-bi">max</span>(max_stepped_gap, <span class="tok-bi">abs</span>(stepped_mean(x) - softplus(x)))
+    max_var_gap = <span class="tok-bi">max</span>(max_var_gap, <span class="tok-bi">abs</span>(stepped_variance(x) - sigmoid(x)))
+    gap = <span class="tok-bi">abs</span>(nrelu_mean(x) - softplus(x))
+    <span class="tok-kw">if</span> gap &gt; max_nrelu_gap:
+        max_nrelu_gap = gap
+        argmax_nrelu_gap = x
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max_abs_stepped_minus_softplus={max_stepped_gap:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max_abs_stepped_variance_minus_sigmoid={max_var_gap:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max_abs_nrelu_mean_minus_softplus={max_nrelu_gap:.6f} at_x={argmax_nrelu_gap:.2f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">x=-1.0 stepped=0.305029 softplus=0.313262 nrelu_mean=0.005325 nrelu_minus_softplus=-0.307937
+x=0.0 stepped=0.682569 softplus=0.693147 nrelu_mean=0.282095 nrelu_minus_softplus=-0.411052
+x=1.0 stepped=1.305029 softplus=1.313262 nrelu_mean=1.051041 nrelu_minus_softplus=-0.262221
+x=2.0 stepped=2.122603 softplus=2.126928 nrelu_mean=2.005570 nrelu_minus_softplus=-0.121358
+max_abs_stepped_minus_softplus=0.010578
+max_abs_stepped_variance_minus_sigmoid=0.004132
+max_abs_nrelu_mean_minus_softplus=0.418678 at_x=-0.21</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 2 presents the noisy rectified unit max(0, x+N(0, sigmoid(x))) as a fast approximation to the infinite stepped-sigmoid unit, whose expected activity is accurately given by log(1+exp(x)) in Figure 1. The stepped sum itself is indeed close to that curve, but after Gaussian noise is added and negative values are cut off at zero, the…" data-full="Section 2 presents the noisy rectified unit max(0, x+N(0, sigmoid(x))) as a fast approximation to the infinite stepped-sigmoid unit, whose expected activity is accurately given by log(1+exp(x)) in Figure 1. The stepped sum itself is indeed close to that curve, but after Gaussian noise is added and negative values are cut off at zero, the expected activity is much lower: at x=0 it is 0.282 rather than about 0.693, at x=-1 it is 0.005 rather than about 0.313, and the gap reaches 0.419. The unqualified claim that the stepped units can be approximated efficiently by this substitute therefore lacks quantitative support for the mean activity. This weakens the theoretical link in claim C1; it does not by itself overturn the separately reported test errors, which used the deterministic rectified unit in discriminative training." data-expanded="0">Section 2 presents the noisy rectified unit max(0, x+N(0, sigmoid(x))) as a fast approximation to the infinite stepped-sigmoid unit, whose expected activity is accurately given by log(1+exp(x)) in Figure 1. The stepped sum itself is indeed close to that curve, but after Gaussian noise is added and negative values are cut off at zero, the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently reproduced the reviewer&#x27;s calculation (grid x in [-10,10], step 0.01). The stepped sum in Eq. 7 is accurate (max |stepped - log(1+exp(x))| = 0.010578) and the stepped-unit variance claim is accurate (max |sum_i p_i(1-p_i) - sigmoid(x)| = 0.004132), so those parts of Section 2 stand. But for the proposed substitute Y = max(0,…" data-full="Independently reproduced the reviewer&#x27;s calculation (grid x in [-10,10], step 0.01). The stepped sum in Eq. 7 is accurate (max |stepped - log(1+exp(x))| = 0.010578) and the stepped-unit variance claim is accurate (max |sum_i p_i(1-p_i) - sigmoid(x)| = 0.004132), so those parts of Section 2 stand. But for the proposed substitute Y = max(0, x+eps) with eps ~ N(0, sigmoid(x)), E[Y] = x*Phi(x/sqrt(sigmoid(x))) + sqrt(sigmoid(x))*phi(x/sqrt(sigmoid(x))) gives 0.282095 at x=0 versus softplus 0.693147 (stepped mean 0.682569), and 0.005325 at x=-1 versus softplus 0.313262; the largest gap is 0.418678 at x=-0.21. No text rescues the unqualified fast-approximation claim: the Figure 1 caption asserts only that the red and blue curves are virtually indistinguishable and labels the green curve as the expected value of the noisy rectified unit without quantifying its deviation, and footnote 1 adds only the finite-copy correction log(1+exp(x-N)). Matching the pre-rectification variance therefore does not preserve the mean after rectification, so the substitute is not shown to approximate the stepped unit&#x27;s expected activity. Scoped as the reviewer states: this weakens the C1 theoretical link and does not by itself overturn the separately reported test errors obtained with the deterministic rectified unit." data-expanded="0">Independently reproduced the reviewer&#x27;s calculation (grid x in [-10,10], step 0.01). The stepped sum in Eq. 7 is accurate (max |stepped - log(1+exp(x))| = 0.010578) and the stepped-unit variance claim is accurate (max |sum_i p_i(1-p_i) - sigmoid(x)| = 0.004132), so those parts of Section 2 stand. But for the proposed substitute Y = max(0,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. Subtracting a fixed average breaks the promised exact brightness invariance.</h2>
+        <p class="prose-p j-prose">The bare algebra in Section 3 is correct for a noise-free rectified unit with no bias when its input itself is scaled. Section 6.1 then claims the whole Labeled Faces in the Wild model is analytically invariant to rescaling pixels by a positive scalar, achieved by omitting hidden biases. But Sections 1.2, 5.1 and 6.2 describe zero-mean normalisation applied to face images before the network. With a fixed training-set centre mu, a hidden input is proportional to alpha*pixel-mu, not alpha*(pixel-mu), so a unit can switch on or off and a scaled feature need not be alpha times the original. In a concrete two-pixel identity-weight example (a permitted zero-bias case) in the verification script, two faces have cosine 0.447214 before scaling and 0.958386 after both raw faces are scaled by 2, whereas without centring the cosine stays 0.986016. Thus exact invariance holds for already-centred inputs, not for raw pixels in the described pipeline, and claim C5 is overstated. This does not invalidate the reported LFW accuracies, which do not test pure rescaling, but it removes the claimed exact analytic guarantee.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3 (Intensity equivariance), conditions for equivariance</span>
+          “zero biases and are noise-free. Scaling up all of the intensities in an image by α &gt; 0 cannot change whether”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1 (Network architecture), exact invariance claim</span>
+          “makes the entire model analytically invariant to”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1 (Network architecture), exact invariance claim</span>
+          “rescaling of the pixels by a positive scalar.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Illustrative concrete instance of the pipeline described in the paper:</span>
+<span class="tok-com"># - Section 6.1: zero biases into hidden units, identity weights here satisfy</span>
+<span class="tok-com">#   that condition (W = I is an allowed special case of the claimed model).</span>
+<span class="tok-com"># - Sections 1.2/5.1/6.2: images are normalised to zero mean. Represent the</span>
+<span class="tok-com">#   fixed training-set centring by mu=(10,10); any positive global divisor</span>
+<span class="tok-com">#   would not change the conclusion, so it is set to 1.</span>
+<span class="tok-com"># - Feature = elementwise max(0, centred_image), matching noise-free ReLU.</span>
+<span class="tok-com"># Claim tested (Section 6.1): rescaling raw pixels by alpha&gt;0 leaves the</span>
+<span class="tok-com"># cosine between the two feature vectors unchanged.</span>
+
+MU = (<span class="tok-num">10.0</span>, <span class="tok-num">10.0</span>)
+ALPHA = <span class="tok-num">2.0</span>
+FACE_A = (<span class="tok-num">12.0</span>, <span class="tok-num">10.0</span>)
+FACE_B = (<span class="tok-num">12.0</span>, <span class="tok-num">14.0</span>)
+
+<span class="tok-kw">def</span> feature(raw, alpha=<span class="tok-num">1.0</span>, centre=<span class="tok-kw">True</span>):
+    out = []
+    <span class="tok-kw">for</span> value, mu <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(raw, MU):
+        centred = alpha * value - (mu <span class="tok-kw">if</span> centre <span class="tok-kw">else</span> <span class="tok-num">0.0</span>)
+        out.append(<span class="tok-bi">max</span>(<span class="tok-num">0.0</span>, centred))
+    <span class="tok-kw">return</span> <span class="tok-bi">tuple</span>(out)
+
+<span class="tok-kw">def</span> cosine(a, b):
+    dot = <span class="tok-bi">sum</span>(x * y <span class="tok-kw">for</span> x, y <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(a, b))
+    na = math.sqrt(<span class="tok-bi">sum</span>(x * x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> a))
+    nb = math.sqrt(<span class="tok-bi">sum</span>(y * y <span class="tok-kw">for</span> y <span class="tok-kw">in</span> b))
+    <span class="tok-kw">return</span> dot / (na * nb)
+
+a0 = feature(FACE_A)
+b0 = feature(FACE_B)
+a1 = feature(FACE_A, alpha=ALPHA)
+b1 = feature(FACE_B, alpha=ALPHA)
+cos0 = cosine(a0, b0)
+cos1 = cosine(a1, b1)
+
+<span class="tok-com"># Without fixed centring, the bare zero-bias ReLU claim itself holds:</span>
+a0_nc = feature(FACE_A, centre=<span class="tok-kw">False</span>)
+b0_nc = feature(FACE_B, centre=<span class="tok-kw">False</span>)
+a1_nc = feature(FACE_A, alpha=ALPHA, centre=<span class="tok-kw">False</span>)
+b1_nc = feature(FACE_B, alpha=ALPHA, centre=<span class="tok-kw">False</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;alpha={ALPHA:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;feature_A_before={a0}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;feature_B_before={b0}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;feature_A_after_raw_scaling={a1}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;feature_B_after_raw_scaling={b1}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;expected_if_equivariant_A={tuple(ALPHA * v for v in a0)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;expected_if_equivariant_B={tuple(ALPHA * v for v in b0)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;cosine_before={cos0:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;cosine_after_raw_scaling_with_fixed_centring={cos1:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;cosine_change={cos1-cos0:+.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;cosine_without_centring_before={cosine(a0_nc, b0_nc):.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;cosine_without_centring_after={cosine(a1_nc, b1_nc):.6f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">alpha=2.0
+feature_A_before=(2.0, 0.0)
+feature_B_before=(2.0, 4.0)
+feature_A_after_raw_scaling=(14.0, 10.0)
+feature_B_after_raw_scaling=(14.0, 18.0)
+expected_if_equivariant_A=(4.0, 0.0)
+expected_if_equivariant_B=(4.0, 8.0)
+cosine_before=0.447214
+cosine_after_raw_scaling_with_fixed_centring=0.958386
+cosine_change=+0.511172
+cosine_without_centring_before=0.986016
+cosine_without_centring_after=0.986016</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The bare algebra in Section 3 is correct for a noise-free rectified unit with no bias when its input itself is scaled. Section 6.1 then claims the whole Labeled Faces in the Wild model is analytically invariant to rescaling pixels by a positive scalar, achieved by omitting hidden biases. But Sections 1.2, 5.1 and 6.2 describe zero-mean no…" data-full="The bare algebra in Section 3 is correct for a noise-free rectified unit with no bias when its input itself is scaled. Section 6.1 then claims the whole Labeled Faces in the Wild model is analytically invariant to rescaling pixels by a positive scalar, achieved by omitting hidden biases. But Sections 1.2, 5.1 and 6.2 describe zero-mean normalisation applied to face images before the network. With a fixed training-set centre mu, a hidden input is proportional to alpha*pixel-mu, not alpha*(pixel-mu), so a unit can switch on or off and a scaled feature need not be alpha times the original. In a concrete two-pixel identity-weight example (a permitted zero-bias case) in the verification script, two faces have cosine 0.447214 before scaling and 0.958386 after both raw faces are scaled by 2, whereas without centring the cosine stays 0.986016. Thus exact invariance holds for already-centred inputs, not for raw pixels in the described pipeline, and claim C5 is overstated. This does not invalidate the reported LFW accuracies, which do not test pure rescaling, but it removes the claimed exact analytic guarantee." data-expanded="0">The bare algebra in Section 3 is correct for a noise-free rectified unit with no bias when its input itself is scaled. Section 6.1 then claims the whole Labeled Faces in the Wild model is analytically invariant to rescaling pixels by a positive scalar, achieved by omitting hidden biases. But Sections 1.2, 5.1 and 6.2 describe zero-mean no…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently reproduced the counterexample and checked the possible per-image defence in the full text. Section 1.2 describes normalising each component of the data to zero mean, Section 5.1 describes normalising NORB images to zero-mean divided by the average standard deviation of all pixels in all training images (fixed training-set st…" data-full="Independently reproduced the counterexample and checked the possible per-image defence in the full text. Section 1.2 describes normalising each component of the data to zero mean, Section 5.1 describes normalising NORB images to zero-mean divided by the average standard deviation of all pixels in all training images (fixed training-set statistics, not a centre recomputed from each rescaled test image), and Section 6.2 states the same procedure is applied to LFW, with no passage saying the centre is recomputed per scaled image. With fixed centre mu and divisor s, a raw rescaling gives u&#x27; = (alpha*r - mu)/s = alpha*u + (alpha-1)*mu/s, not alpha*u, so fixed centring acts as an extra bias-like term that omitting hidden biases does not remove. In the zero-hidden-bias identity-weight example (mu=(10,10), faces (12,10) and (12,14)), the cosine is 0.447214 before scaling and 0.958386 after both raw faces are scaled by alpha=2, whereas without centring it stays 0.986016 before and after. The bare Section 3 algebra and the Section 6.1 hidden-bias omission are correct for already-centred network inputs, but they do not establish the claimed invariance of the entire model to rescaling of the (raw) pixels, and no footnote or limitation rescues that exact claim. Scoped as the reviewer states: the reported LFW accuracies, which do not test pure rescaling, are not by themselves overturned." data-expanded="0">Independently reproduced the counterexample and checked the possible per-image defence in the full text. Section 1.2 describes normalising each component of the data to zero mean, Section 5.1 describes normalising NORB images to zero-mean divided by the average standard deviation of all pixels in all training images (fixed training-set st…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

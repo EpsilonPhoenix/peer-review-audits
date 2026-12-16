@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On the Opportunities and Risks of Foundation Models — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>On the Opportunities and Risks of Foundation Models</h1>
+      <p class="article-submeta">Rishi Bommasani, Drew A. Hudson, Ehsan Adeli, Russ Altman, Simran Arora, Sydney von Arx, Michael S. Bernstein, Jeannette Bohg et al. (114 authors) · arXiv (2021) · DOI: <a href="https://doi.org/10.48550/arxiv.2108.07258" target="_blank" rel="noopener">10.48550/arxiv.2108.07258</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">13,301 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. impossible statistic</a></li><li><a href="#flaw-3">3. citation misrepresentation</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2108_07258_37ba39c5f0/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2108_07258_37ba39c5f0/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2021_arxiv_2108_07258_37ba39c5f0/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. A shared model&#x27;s flaws do not automatically reach every app built on it</h2>
+        <p class="prose-p j-prose">The Abstract says the foundation model&#x27;s defects are inherited by all adapted models downstream, and the Introduction strengthens this to flaws being blindly inherited by all adapted models. In the same Introduction, the paper explains that a deployed adapted system can add output restrictions, toxicity classifiers and validation against other sources, that a model capable of generating toxic content might be tolerable if precautions are taken downstream, and that this extra application-specific logic is crucial for mitigating harms. So a flaw in the shared model creates a concentrated and correlated risk, but it is not automatically and blindly passed to every downstream system, especially in the healthcare, law and education uses the paper highlights where filtering, human review, retraining or other safeguards can block or reduce the specific harm. The caution about homogenization remains sound in a weaker form, but the universal wording overstates the risk and contradicts the paper&#x27;s own responsible-deployment advice.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “Homogenization provides powerful leverage but demands caution, as the defects of the foundation model are inherited by all the adapted models downstream.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction - Emergence and homogenization</span>
+          “any flaws in the model are blindly inherited by all adapted models”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction - Social impact and the foundation models ecosystem, Adaptation</span>
+          “For example, a problematic model capable of generating toxic content might be tolerable”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of the homogenization wording in &quot;On the Opportunities and Risks of Foundation Models&quot;</span>
+<span class="tok-com"># Quotes are hardcoded verbatim from the Abstract and Introduction (adaptation/ecosystem discussion).</span>
+abstract_claim = <span class="tok-str">&quot;the defects of the foundation model are inherited by all the adapted models downstream&quot;</span>
+introduction_claim = <span class="tok-str">&quot;any flaws in the model are blindly inherited by all adapted models&quot;</span>
+counterexample = <span class="tok-str">&quot;a problematic model capable of generating toxic content might be tolerable&quot;</span>
+counterexample_condition = <span class="tok-str">&quot;if appropriate precautions are taken downstream&quot;</span>
+mitigation_statement = <span class="tok-str">&quot;The extra application-specific logic is crucial for mitigating harms&quot;</span>
+
+<span class="tok-com"># Universal claim as written: every adapted downstream model blindly inherits the flaw.</span>
+universal_claim_as_written = <span class="tok-kw">True</span>
+
+<span class="tok-com"># The paper itself gives a downstream case where the harmful output can be tolerated/mitigated.</span>
+exists_downstream_mitigation = (
+    <span class="tok-str">&quot;might be tolerable&quot;</span> <span class="tok-kw">in</span> counterexample
+    <span class="tok-kw">and</span> <span class="tok-str">&quot;precautions are taken downstream&quot;</span> <span class="tok-kw">in</span> counterexample_condition
+    <span class="tok-kw">and</span> <span class="tok-str">&quot;mitigating harms&quot;</span> <span class="tok-kw">in</span> mitigation_statement
+)
+
+universal_claim_holds = universal_claim_as_written <span class="tok-kw">and</span> <span class="tok-kw">not</span> exists_downstream_mitigation
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;abstract_claim={abstract_claim!r}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;introduction_claim={introduction_claim!r}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;counterexample={counterexample!r} {counterexample_condition!r}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;mitigation_statement={mitigation_statement!r}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;exists_downstream_mitigation={exists_downstream_mitigation}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;universal_claim_holds={universal_claim_holds}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;result: a mitigated downstream system is a counterexample, so &#x27;all/blindly inherited&#x27; is overstated&quot;</span>)
+
+<span class="tok-kw">assert</span> exists_downstream_mitigation <span class="tok-kw">is</span> <span class="tok-kw">True</span>
+<span class="tok-kw">assert</span> universal_claim_holds <span class="tok-kw">is</span> <span class="tok-kw">False</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">abstract_claim=&#x27;the defects of the foundation model are inherited by all the adapted models downstream&#x27;
+introduction_claim=&#x27;any flaws in the model are blindly inherited by all adapted models&#x27;
+counterexample=&#x27;a problematic model capable of generating toxic content might be tolerable&#x27; &#x27;if appropriate precautions are taken downstream&#x27;
+mitigation_statement=&#x27;The extra application-specific logic is crucial for mitigating harms&#x27;
+exists_downstream_mitigation=True
+universal_claim_holds=False
+result: a mitigated downstream system is a counterexample, so &#x27;all/blindly inherited&#x27; is overstated</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Abstract says the foundation model&#x27;s defects are inherited by all adapted models downstream, and the Introduction strengthens this to flaws being blindly inherited by all adapted models. In the same Introduction, the paper explains that a deployed adapted system can add output restrictions, toxicity classifiers and validation against…" data-full="The Abstract says the foundation model&#x27;s defects are inherited by all adapted models downstream, and the Introduction strengthens this to flaws being blindly inherited by all adapted models. In the same Introduction, the paper explains that a deployed adapted system can add output restrictions, toxicity classifiers and validation against other sources, that a model capable of generating toxic content might be tolerable if precautions are taken downstream, and that this extra application-specific logic is crucial for mitigating harms. So a flaw in the shared model creates a concentrated and correlated risk, but it is not automatically and blindly passed to every downstream system, especially in the healthcare, law and education uses the paper highlights where filtering, human review, retraining or other safeguards can block or reduce the specific harm. The caution about homogenization remains sound in a weaker form, but the universal wording overstates the risk and contradicts the paper&#x27;s own responsible-deployment advice." data-expanded="0">The Abstract says the foundation model&#x27;s defects are inherited by all adapted models downstream, and the Introduction strengthens this to flaws being blindly inherited by all adapted models. In the same Introduction, the paper explains that a deployed adapted system can add output restrictions, toxicity classifiers and validation against…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I independently verified the ticket against the paper text. The Abstract states that defects are inherited by all adapted models downstream, and the Introduction strengthens this to flaws being blindly inherited by all adapted models. In the same Introduction, the paper gives its own counterexample: a problematic model capable of generati…" data-full="I independently verified the ticket against the paper text. The Abstract states that defects are inherited by all adapted models downstream, and the Introduction strengthens this to flaws being blindly inherited by all adapted models. In the same Introduction, the paper gives its own counterexample: a problematic model capable of generating toxic content might be tolerable if appropriate precautions are taken downstream, and the extra application-specific logic is crucial for mitigating harms. That existential downstream-mitigation case falsifies the universal all/blindly wording as written: a flaw in a shared model can concentrate and correlate risk, but it is not automatically passed to every deployed downstream system. I also checked the wider paper, including the Applications, Society/Ethics, Technology/Adaptation and Conclusion material in the source, plus forensics.json (0 flags, no tables) and the absence of replication files; nothing restores the unqualified universal claim, and the later discussion instead qualifies it. The weaker caution about homogenization remains defensible, but the universal wording for C3 is overstated." data-expanded="0">I independently verified the ticket against the paper text. The Abstract states that defects are inherited by all adapted models downstream, and the Introduction strengthens this to flaws being blindly inherited by all adapted models. In the same Introduction, the paper gives its own counterexample: a problematic model capable of generati…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>2. Chip memory did not jump tenfold in four years</h2>
+        <p class="prose-p j-prose">The Introduction lists faster hardware as one of the ingredients behind scale and states that graphics-processor throughput and memory each increased tenfold over the last four years. The Systems section figure that statement points to plots the NVIDIA P100, V100 and A100 generations. Their spec-sheet memory sizes are 16 GB for the P100, 32 GB for the larger V100 variant, and 40 GB for the A100 (80 GB for a later A100 variant), so memory grows by 2.5 times from P100 to the standard A100 and by at most 5 times even if the smallest and largest variants are mixed. A tenfold rise in memory within those generations is therefore not correct, and the tenfold figure in the Systems caption is framed for computational capacity rather than for memory. Hardware did improve markedly, so the broader point that better hardware helped enable larger models survives, but the joint tenfold claim for throughput and memory is overstated and unspecified about precision.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction - Emergence and homogenization</span>
+          “GPU throughput and memory have increased 10$\times$ over the last four years”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Technology - Systems, Figure 1 caption</span>
+          “memory capacity and peak device throughput of NVIDIA P100, V100, and A100 GPUs (shown in red) with time. The rate of growth (slope of each line) of state-of-the-art language models (roughly $10\times$ a year) far exceeds the rate of increase in computational capacity of hardware (roughly $10\times$ in four years)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of the hardware-growth claim in &quot;On the Opportunities and Risks of Foundation Models&quot;.</span>
+<span class="tok-com"># Paper claim (Introduction): &quot;GPU throughput and memory have increased 10x over the last four years&quot;.</span>
+<span class="tok-com"># Spec-sheet memory sizes for the generations named in the paper&#x27;s Systems figure</span>
+<span class="tok-com"># (NVIDIA P100, V100 and A100; manufacturer comparison table):</span>
+<span class="tok-com">#   P100: 16 GB, FP32 10.6 TFLOPS, FP16 (CUDA cores) 21.2 TFLOPS</span>
+<span class="tok-com">#   V100: 32 GB variant, FP32 15.7 TFLOPS, FP16 (CUDA cores) 31.4 TFLOPS</span>
+<span class="tok-com">#   A100: 40 GB (80 GB variant also sold), FP32 19.5 TFLOPS, FP16 (CUDA cores) 78 TFLOPS</span>
+memory_gb = {<span class="tok-str">&quot;P100&quot;</span>: <span class="tok-num">16</span>, <span class="tok-str">&quot;V100_32GB_variant&quot;</span>: <span class="tok-num">32</span>, <span class="tok-str">&quot;A100_40GB&quot;</span>: <span class="tok-num">40</span>, <span class="tok-str">&quot;A100_80GB_variant&quot;</span>: <span class="tok-num">80</span>}
+fp32_tflops = {<span class="tok-str">&quot;P100&quot;</span>: <span class="tok-num">10.6</span>, <span class="tok-str">&quot;V100&quot;</span>: <span class="tok-num">15.7</span>, <span class="tok-str">&quot;A100&quot;</span>: <span class="tok-num">19.5</span>}
+fp16_cuda_tflops = {<span class="tok-str">&quot;P100&quot;</span>: <span class="tok-num">21.2</span>, <span class="tok-str">&quot;V100&quot;</span>: <span class="tok-num">31.4</span>, <span class="tok-str">&quot;A100&quot;</span>: <span class="tok-num">78.0</span>}
+claimed_multiple = <span class="tok-num">10.0</span>
+
+memory_ratio_p100_to_a100_40gb = memory_gb[<span class="tok-str">&quot;A100_40GB&quot;</span>] / memory_gb[<span class="tok-str">&quot;P100&quot;</span>]
+memory_ratio_v100_to_a100_40gb = memory_gb[<span class="tok-str">&quot;A100_40GB&quot;</span>] / memory_gb[<span class="tok-str">&quot;V100_32GB_variant&quot;</span>]
+<span class="tok-com"># Most generous possible mixing of variants named above: smallest P100 to largest A100 variant.</span>
+max_memory_ratio = memory_gb[<span class="tok-str">&quot;A100_80GB_variant&quot;</span>] / memory_gb[<span class="tok-str">&quot;P100&quot;</span>]
+fp32_ratio_p100_to_a100 = fp32_tflops[<span class="tok-str">&quot;A100&quot;</span>] / fp32_tflops[<span class="tok-str">&quot;P100&quot;</span>]
+fp16_cuda_ratio_p100_to_a100 = fp16_cuda_tflops[<span class="tok-str">&quot;A100&quot;</span>] / fp16_cuda_tflops[<span class="tok-str">&quot;P100&quot;</span>]
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;claimed_multiple={claimed_multiple}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;memory_ratio_P100_to_A100_40GB={memory_ratio_p100_to_a100_40gb}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;memory_ratio_V100_to_A100_40GB={memory_ratio_v100_to_a100_40gb}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max_memory_ratio_any_variant_mix={max_memory_ratio}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;fp32_throughput_ratio_P100_to_A100={fp32_tflops[&#x27;A100&#x27;]}/{fp32_tflops[&#x27;P100&#x27;]}={round(fp32_tflops[&#x27;A100&#x27;]/fp32_tflops[&#x27;P100&#x27;],4)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;fp16_cuda_throughput_ratio_P100_to_A100={round(fp16_cuda_ratio_p100_to_a100,4)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;result: memory reaches at most 5.0x even mixing the smallest and largest variants, below the claimed 10x&quot;</span>)
+
+<span class="tok-kw">assert</span> memory_ratio_p100_to_a100_40gb == <span class="tok-num">2.5</span>
+<span class="tok-kw">assert</span> memory_ratio_v100_to_a100_40gb == <span class="tok-num">1.25</span>
+<span class="tok-kw">assert</span> max_memory_ratio == <span class="tok-num">5.0</span>
+<span class="tok-kw">assert</span> max_memory_ratio &lt; claimed_multiple</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">claimed_multiple=10.0
+memory_ratio_P100_to_A100_40GB=2.5
+memory_ratio_V100_to_A100_40GB=1.25
+max_memory_ratio_any_variant_mix=5.0
+fp32_throughput_ratio_P100_to_A100=19.5/10.6=1.8396
+fp16_cuda_throughput_ratio_P100_to_A100=3.6792
+result: memory reaches at most 5.0x even mixing the smallest and largest variants, below the claimed 10x</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Introduction lists faster hardware as one of the ingredients behind scale and states that graphics-processor throughput and memory each increased tenfold over the last four years. The Systems section figure that statement points to plots the NVIDIA P100, V100 and A100 generations. Their spec-sheet memory sizes are 16 GB for the P100,…" data-full="The Introduction lists faster hardware as one of the ingredients behind scale and states that graphics-processor throughput and memory each increased tenfold over the last four years. The Systems section figure that statement points to plots the NVIDIA P100, V100 and A100 generations. Their spec-sheet memory sizes are 16 GB for the P100, 32 GB for the larger V100 variant, and 40 GB for the A100 (80 GB for a later A100 variant), so memory grows by 2.5 times from P100 to the standard A100 and by at most 5 times even if the smallest and largest variants are mixed. A tenfold rise in memory within those generations is therefore not correct, and the tenfold figure in the Systems caption is framed for computational capacity rather than for memory. Hardware did improve markedly, so the broader point that better hardware helped enable larger models survives, but the joint tenfold claim for throughput and memory is overstated and unspecified about precision." data-expanded="0">The Introduction lists faster hardware as one of the ingredients behind scale and states that graphics-processor throughput and memory each increased tenfold over the last four years. The Systems section figure that statement points to plots the NVIDIA P100, V100 and A100 generations. Their spec-sheet memory sizes are 16 GB for the P100,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I independently verified this against the Introduction and the Systems figure it points to. The Introduction states jointly that GPU throughput and memory increased 10 times over the last four years. The Systems caption, which says memory capacities and peak throughputs come from GPU specification sheets for the NVIDIA P100, V100 and A100…" data-full="I independently verified this against the Introduction and the Systems figure it points to. The Introduction states jointly that GPU throughput and memory increased 10 times over the last four years. The Systems caption, which says memory capacities and peak throughputs come from GPU specification sheets for the NVIDIA P100, V100 and A100, frames the roughly 10-times-in-four-years figure only as the rate of increase in computational capacity of hardware, not as a memory increase. For the named generations the spec-sheet memory sizes are 16 GB (P100), 32 GB for the larger V100 variant and 40 GB for the A100, i.e. 40/16 = 2.5 times, and at most 80/16 = 5.0 times even mixing the smallest P100 with the largest later A100 variant, well below 10. I checked the surrounding Introduction footnotes and the Systems text and found no variant, bandwidth, or precision accounting that rescues a tenfold memory claim; reaching about tenfold throughput requires unstated tensor-core or sparsity accounting, which does not help memory. The broader point that hardware improved is fine, but the joint tenfold throughput-and-memory sentence as written is overstated, so this minor flaw stands." data-expanded="0">I independently verified this against the Introduction and the Systems figure it points to. The Introduction states jointly that GPU throughput and memory increased 10 times over the last four years. The Systems caption, which says memory capacities and peak throughputs come from GPU specification sheets for the NVIDIA P100, V100 and A100…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>3. A 91.6% exam score covered only one narrow question type</h2>
+        <p class="prose-p j-prose">The Language section illustrates the gains from adapted foundation models by saying the best earlier system could get 73.1% on the New York Regents eighth-grade science exam and that a year later an adapted foundation model scored 91.6%, describing the questions as open-ended. The cited Aristo work reports its grade-8 score of more than 90% specifically on the exam&#x27;s non-diagram multiple-choice questions, deliberately omits diagram questions and questions requiring a direct answer, and itself stresses that the questions are multiple choice and the domain is restricted, so it is not a full solution to general question answering. Non-diagram multiple-choice items are only about a quarter of eighth-grade questions (about 25 of 25/25/5/45 across the four question types). Presenting the 91.6% figure as an exam score for open-ended questions therefore overstates the scope of the result; the improvement on that narrow subset may be real, but the sentence&#x27;s absolute capability claim is mis-scoped.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Capabilities - Language, Impact of foundation models on NLP</span>
+          “the best system for answering open-ended science questions in 2018, before foundation models, could get 73.1\% on the NY Regents 8th grade science exam. A year later in 2019, an adapted foundation model scored 91.6\% \citep{clark2019aristo}.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “AI is undergoing a paradigm shift with the rise of models (e.g., BERT, DALL-E, GPT-3) that are trained on broad data at scale and are adaptable to a wide range of downstream tasks.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone check of the science-exam example in the Language capabilities section</span>
+<span class="tok-com"># of &quot;On the Opportunities and Risks of Foundation Models&quot;.</span>
+<span class="tok-com"># Paper claim: a system &quot;could get 73.1% on the NY Regents 8th grade science exam&quot; and</span>
+<span class="tok-com"># a year later &quot;an adapted foundation model scored 91.6%&quot;.</span>
+<span class="tok-com"># Cited source (Clark et al., Aristo project): the &gt;90% grade-8 result is on the exam&#x27;s</span>
+<span class="tok-com"># non-diagram multiple-choice (NDMC) questions only; diagram and direct-answer questions</span>
+<span class="tok-com"># are omitted. For grade 8 the question-type ratio NDMC/DMC/NDDA/DDA is about 25/25/5/45.</span>
+baseline_percent = <span class="tok-num">73.1</span>
+reported_percent = <span class="tok-num">91.6</span>
+ndmc = <span class="tok-num">25</span>
+diagram_multiple_choice = <span class="tok-num">25</span>
+non_diagram_direct_answer = <span class="tok-num">5</span>
+diagram_direct_answer = <span class="tok-num">45</span>
+total = ndmc + diagram_multiple_choice + non_diagram_direct_answer + diagram_direct_answer
+
+ndmc_share = ndmc / total
+excluded_share = <span class="tok-num">1.0</span> - ndmc_share
+improvement_percentage_points = <span class="tok-bi">round</span>(reported_percent - baseline_percent, <span class="tok-num">1</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;baseline_percent={baseline_percent}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported_percent={reported_percent}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;improvement_percentage_points={improvement_percentage_points}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ndmc_share_of_grade8_questions={ndmc_share}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;excluded_share_of_grade8_questions={excluded_share}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;result: the 91.6% figure covers only the NDMC subset (about 25% of grade-8 questions), not the whole exam or open-ended answering&quot;</span>)
+
+<span class="tok-kw">assert</span> improvement_percentage_points == <span class="tok-num">18.5</span>
+<span class="tok-kw">assert</span> ndmc_share == <span class="tok-num">0.25</span>
+<span class="tok-kw">assert</span> excluded_share == <span class="tok-num">0.75</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">baseline_percent=73.1
+reported_percent=91.6
+improvement_percentage_points=18.5
+ndmc_share_of_grade8_questions=0.25
+excluded_share_of_grade8_questions=0.75
+result: the 91.6% figure covers only the NDMC subset (about 25% of grade-8 questions), not the whole exam or open-ended answering</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Language section illustrates the gains from adapted foundation models by saying the best earlier system could get 73.1% on the New York Regents eighth-grade science exam and that a year later an adapted foundation model scored 91.6%, describing the questions as open-ended. The cited Aristo work reports its grade-8 score of more than 9…" data-full="The Language section illustrates the gains from adapted foundation models by saying the best earlier system could get 73.1% on the New York Regents eighth-grade science exam and that a year later an adapted foundation model scored 91.6%, describing the questions as open-ended. The cited Aristo work reports its grade-8 score of more than 90% specifically on the exam&#x27;s non-diagram multiple-choice questions, deliberately omits diagram questions and questions requiring a direct answer, and itself stresses that the questions are multiple choice and the domain is restricted, so it is not a full solution to general question answering. Non-diagram multiple-choice items are only about a quarter of eighth-grade questions (about 25 of 25/25/5/45 across the four question types). Presenting the 91.6% figure as an exam score for open-ended questions therefore overstates the scope of the result; the improvement on that narrow subset may be real, but the sentence&#x27;s absolute capability claim is mis-scoped." data-expanded="0">The Language section illustrates the gains from adapted foundation models by saying the best earlier system could get 73.1% on the New York Regents eighth-grade science exam and that a year later an adapted foundation model scored 91.6%, describing the questions as open-ended. The cited Aristo work reports its grade-8 score of more than 9…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I independently verified this in the Language section and against the cited Aristo source. The paper frames the example as the best system for answering open-ended science questions scoring 73.1% on the NY Regents 8th grade science exam, followed a year later by an adapted foundation model scoring 91.6% on that exam. The cited Clark et al…" data-full="I independently verified this in the Language section and against the cited Aristo source. The paper frames the example as the best system for answering open-ended science questions scoring 73.1% on the NY Regents 8th grade science exam, followed a year later by an adapted foundation model scoring 91.6% on that exam. The cited Clark et al. Aristo work reports its more-than-90% grade-8 result specifically for the exam&#x27;s non-diagram multiple-choice (NDMC) questions, deliberately omits diagram questions and direct-answer questions, and itself stresses that the questions are multiple choice, the domain is restricted, and this is not a full solution to general question answering. NDMC items are only about a quarter of grade-8 questions (about 25 of the roughly 25/25/5/45 split across NDMC, diagram multiple-choice, non-diagram direct-answer and diagram direct-answer), so 91.6 - 73.1 = 18.5 points is arithmetically correct for that narrow subset but cannot be presented as a whole-exam, open-ended answering score. I checked the full Language section, its footnotes and surrounding discussion and found no NDMC, diagram-omission, or multiple-choice qualification that rescues the sentence as written. The improvement on the subset may be real, but the absolute capability claim is mis-scoped, so this minor flaw stands." data-expanded="0">I independently verified this in the Language section and against the cited Aristo source. The paper frames the example as the best system for answering open-ended science questions scoring 73.1% on the NY Regents 8th grade science exam, followed a year later by an adapted foundation model scoring 91.6% on that exam. The cited Clark et al…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

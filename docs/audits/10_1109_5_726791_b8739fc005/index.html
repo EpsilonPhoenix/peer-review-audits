@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient-based learning applied to document recognition — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Gradient-based learning applied to document recognition</h1>
+      <p class="article-submeta">Yann LeCun, Léon Bottou, Yoshua Bengio, Patrick Haffner · Proceedings of the IEEE (1998) · DOI: <a href="https://doi.org/10.1109/5.726791" target="_blank" rel="noopener">10.1109/5.726791</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">6 flaws</span><span class="meta-chip">75,940 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. undisclosed exclusion</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. grim failure</a></li><li><a href="#flaw-6">6. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/1998_10_1109_5_726791_b8739fc005/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/1998_10_1109_5_726791_b8739fc005/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/1998_10_1109_5_726791_b8739fc005/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">undisclosed exclusion</span>
+        </div>
+        <h2>1. The 82% result covers only pre-sorted machine-printed business checks</h2>
+        <p class="prose-p j-prose">The 82% correct figure is computed only on 646 business checks that the system itself automatically categorized as machine-printed. One branch of that categorization rule requires that at least one courtesy-amount candidate be found, so checks the sorter failed to categorize never enter the denominator, and the paper never states how many business checks were screened out. The paper also gives no accuracy numbers at all for personal or handwritten checks, even though the abstract claims record accuracy on business and personal checks. The 82% figure is therefore performance on a pre-filtered subset, not accuracy on the full stream of checks a bank would feed the system; the head-to-head gain over the previous system on that same subset remains informative.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “record accuracy on business and personal checks. It is deployed”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X.D, Results</span>
+          “and tested on machine-print business checks. This system is”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X.D, Results</span>
+          “On 646 business checks that were automatically categorized as machine printed, the performance was 82%”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Audit of Section IX.D numbers (all hardcoded from the paper text).</span>
+<span class="tok-com"># 1) Relative drops recomputed from the displayed percentages.</span>
+pairs = [
+    (<span class="tok-str">&quot;word normalisation, word error&quot;</span>, <span class="tok-num">7.3</span>, <span class="tok-num">4.6</span>, <span class="tok-str">&quot;37%&quot;</span>),
+    (<span class="tok-str">&quot;word normalisation, character error&quot;</span>, <span class="tok-num">3.5</span>, <span class="tok-num">2.0</span>, <span class="tok-str">&quot;43%&quot;</span>),
+    (<span class="tok-str">&quot;SDNN/HMM, word error&quot;</span>, <span class="tok-num">38.0</span>, <span class="tok-num">26.0</span>, <span class="tok-str">&quot;32%&quot;</span>),
+    (<span class="tok-str">&quot;SDNN/HMM, character error&quot;</span>, <span class="tok-num">12.4</span>, <span class="tok-num">8.2</span>, <span class="tok-str">&quot;34%&quot;</span>),
+    (<span class="tok-str">&quot;HOS no dictionary, word error&quot;</span>, <span class="tok-num">22.5</span>, <span class="tok-num">17.0</span>, <span class="tok-str">&quot;24.4%&quot;</span>),
+    (<span class="tok-str">&quot;HOS no dictionary, character error&quot;</span>, <span class="tok-num">8.5</span>, <span class="tok-num">6.3</span>, <span class="tok-str">&quot;25.6%&quot;</span>),
+    (<span class="tok-str">&quot;HOS 25461-word dictionary, word error&quot;</span>, <span class="tok-num">4.6</span>, <span class="tok-num">3.2</span>, <span class="tok-str">&quot;30.4%&quot;</span>),
+    (<span class="tok-str">&quot;HOS 25461-word dictionary, character error&quot;</span>, <span class="tok-num">2.0</span>, <span class="tok-num">1.4</span>, <span class="tok-str">&quot;30.0%&quot;</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;relative drops from displayed percentages:&quot;</span>)
+<span class="tok-kw">for</span> name, before, after, reported <span class="tok-kw">in</span> pairs:
+    drop = <span class="tok-num">100</span> * (before - after) / before
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: {drop:.2f}% (reported {reported})&quot;</span>)
+
+<span class="tok-com"># 2) Integer counts consistent with each reported rate (standard rounding).</span>
+<span class="tok-kw">def</span> counts_rounding_to(pct, n, decimals):
+    half = <span class="tok-num">0.5</span> * <span class="tok-num">10</span> ** (-decimals)
+    <span class="tok-kw">return</span> [k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n + <span class="tok-num">1</span>) <span class="tok-kw">if</span> pct - half &lt;= <span class="tok-num">100</span> * k / n &lt; pct + half]
+
+
+rate_checks = [
+    (<span class="tok-str">&quot;isolated uppercase&quot;</span>, <span class="tok-num">2.99</span>, <span class="tok-num">9122</span>, <span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;isolated lowercase&quot;</span>, <span class="tok-num">4.15</span>, <span class="tok-num">8201</span>, <span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;isolated digits&quot;</span>, <span class="tok-num">1.4</span>, <span class="tok-num">2938</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;isolated punctuation&quot;</span>, <span class="tok-num">4.3</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, before word normalisation&quot;</span>, <span class="tok-num">7.3</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, after word normalisation / HOS dictionary baseline&quot;</span>, <span class="tok-num">4.6</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, SDNN/HMM before global training&quot;</span>, <span class="tok-num">38.0</span>, <span class="tok-num">881</span>, <span class="tok-num">0</span>),
+    (<span class="tok-str">&quot;word test, SDNN/HMM after global training&quot;</span>, <span class="tok-num">26.0</span>, <span class="tok-num">881</span>, <span class="tok-num">0</span>),
+    (<span class="tok-str">&quot;word test, HOS no dictionary before&quot;</span>, <span class="tok-num">22.5</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, HOS no dictionary after&quot;</span>, <span class="tok-num">17.0</span>, <span class="tok-num">881</span>, <span class="tok-num">0</span>),
+    (<span class="tok-str">&quot;word test, HOS dictionary after global training&quot;</span>, <span class="tok-num">3.2</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, 350-word dictionary&quot;</span>, <span class="tok-num">1.6</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;integer-count feasibility (standard rounding):&quot;</span>)
+<span class="tok-kw">for</span> name, pct, n, dec <span class="tok-kw">in</span> rate_checks:
+    ks = counts_rounding_to(pct, n, dec)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: {pct}% on {n} -&gt; {ks if len(ks) &lt;= 3 else str(len(ks)) + &#x27; counts&#x27;}&quot;</span>)
+
+<span class="tok-com"># 3) Is the reported 25.6% character-error drop attainable from unrounded</span>
+<span class="tok-com"># rates that display as 8.5% and 6.3%?</span>
+drops = []
+<span class="tok-kw">for</span> a100 <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">845</span>, <span class="tok-num">855</span>):
+    <span class="tok-kw">for</span> b100 <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">625</span>, <span class="tok-num">635</span>):
+        a, b = a100 / <span class="tok-num">100</span>, b100 / <span class="tok-num">100</span>
+        drops.append(<span class="tok-num">100</span> * (a - b) / a)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;HOS character drop attainable from rates displaying as 8.5/6.3: &quot;</span>
+      <span class="tok-str">f&quot;{min(drops):.2f}% to {max(drops):.2f}% (reported 25.6%)&quot;</span>)
+
+<span class="tok-com"># 4) Worst-case paired (McNemar) bounds from word-error marginals on 881 words:</span>
+<span class="tok-com"># net = before_wrong - after_wrong; discordant pairs range from net (no new</span>
+<span class="tok-com"># errors) to before_wrong + after_wrong (disjoint error sets).</span>
+<span class="tok-kw">import</span> math
+
+
+<span class="tok-kw">def</span> mcnemar_z_range(before_wrong, after_wrong):
+    net = before_wrong - after_wrong
+    <span class="tok-kw">return</span> net / math.sqrt(before_wrong + after_wrong), net / math.sqrt(net)
+
+
+<span class="tok-kw">for</span> name, before_wrong, after_wrong <span class="tok-kw">in</span> [
+    (<span class="tok-str">&quot;SDNN/HMM no dictionary (335 -&gt; 229)&quot;</span>, <span class="tok-num">335</span>, <span class="tok-num">229</span>),
+    (<span class="tok-str">&quot;HOS no dictionary (198 -&gt; 150)&quot;</span>, <span class="tok-num">198</span>, <span class="tok-num">150</span>),
+    (<span class="tok-str">&quot;HOS dictionary (40 -&gt; 28)&quot;</span>, <span class="tok-num">40</span>, <span class="tok-num">28</span>),
+]:
+    lo, hi = mcnemar_z_range(before_wrong, after_wrong)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: McNemar z between {lo:.2f} and {hi:.2f} for any paired table with these marginals&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">relative drops from displayed percentages:
+  word normalisation, word error: 36.99% (reported 37%)
+  word normalisation, character error: 42.86% (reported 43%)
+  SDNN/HMM, word error: 31.58% (reported 32%)
+  SDNN/HMM, character error: 33.87% (reported 34%)
+  HOS no dictionary, word error: 24.44% (reported 24.4%)
+  HOS no dictionary, character error: 25.88% (reported 25.6%)
+  HOS 25461-word dictionary, word error: 30.43% (reported 30.4%)
+  HOS 25461-word dictionary, character error: 30.00% (reported 30.0%)
+integer-count feasibility (standard rounding):
+  isolated uppercase: 2.99% on 9122 -&gt; [273]
+  isolated lowercase: 4.15% on 8201 -&gt; [340]
+  isolated digits: 1.4% on 2938 -&gt; [40, 41, 42]
+  isolated punctuation: 4.3% on 881 -&gt; [38]
+  word test, before word normalisation: 7.3% on 881 -&gt; [64]
+  word test, after word normalisation / HOS dictionary baseline: 4.6% on 881 -&gt; []
+  word test, SDNN/HMM before global training: 38.0% on 881 -&gt; 9 counts
+  word test, SDNN/HMM after global training: 26.0% on 881 -&gt; 9 counts
+  word test, HOS no dictionary before: 22.5% on 881 -&gt; [198]
+  word test, HOS no dictionary after: 17.0% on 881 -&gt; 9 counts
+  word test, HOS dictionary after global training: 3.2% on 881 -&gt; [28]
+  word test, 350-word dictionary: 1.6% on 881 -&gt; [14]
+HOS character drop attainable from rates displaying as 8.5/6.3: 24.97% to 26.81% (reported 25.6%)
+  SDNN/HMM no dictionary (335 -&gt; 229): McNemar z between 4.46 and 10.30 for any paired table with these marginals
+  HOS no dictionary (198 -&gt; 150): McNemar z between 2.57 and 6.93 for any paired table with these marginals
+  HOS dictionary (40 -&gt; 28): McNemar z between 1.46 and 3.46 for any paired table with these marginals</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The 82% correct figure is computed only on 646 business checks that the system itself automatically categorized as machine-printed. One branch of that categorization rule requires that at least one courtesy-amount candidate be found, so checks the sorter failed to categorize never enter the denominator, and the paper never states how many…" data-full="The 82% correct figure is computed only on 646 business checks that the system itself automatically categorized as machine-printed. One branch of that categorization rule requires that at least one courtesy-amount candidate be found, so checks the sorter failed to categorize never enter the denominator, and the paper never states how many business checks were screened out. The paper also gives no accuracy numbers at all for personal or handwritten checks, even though the abstract claims record accuracy on business and personal checks. The 82% figure is therefore performance on a pre-filtered subset, not accuracy on the full stream of checks a bank would feed the system; the head-to-head gain over the previous system on that same subset remains informative." data-expanded="0">The 82% correct figure is computed only on 646 business checks that the system itself automatically categorized as machine-printed. One branch of that categorization rule requires that at least one courtesy-amount candidate be found, so checks the sorter failed to categorize never enter the denominator, and the paper never states how many…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified: the 82% figure is explicitly only for 646 business checks automatically categorized as machine printed, and one categorization branch requires at least one courtesy-amount candidate to have been found. The paper never reports how many business checks were screened to obtain those 646, so a population correct-read rate over all c…" data-full="Verified: the 82% figure is explicitly only for 646 business checks automatically categorized as machine printed, and one categorization branch requires at least one courtesy-amount candidate to have been found. The paper never reports how many business checks were screened to obtain those 646, so a population correct-read rate over all checks presented cannot be recovered. A full search of Section X and the Conclusions also finds no test size or correct/error/reject rates for personal or handwritten checks, despite the Abstract claim of record accuracy on business and personal checks and the Section X statement about representative business-and-personal mixtures. The explicit subset wording does not cure the missing screened-out denominator or the unsupported personal-check claim; the same-subset comparison with the previous system remains informative." data-expanded="0">Verified: the 82% figure is explicitly only for 646 business checks automatically categorized as machine printed, and one categorization branch requires at least one courtesy-amount candidate to have been found. The paper never reports how many business checks were screened to obtain those 646, so a population correct-read rate over all c…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The paper states two very different daily check volumes for the same system</h2>
+        <p class="prose-p j-prose">The abstract says the deployed check reader reads several million checks per day, and Section X.D repeats a per-day figure, but Section I describes the same NCR deployment as reading millions of checks per month. Those cannot both describe the same deployment: a month has about 30 days, so the two statements differ by a factor of roughly 30 or more. One of the figures must be misstated, so the claimed commercial scale is unreliable as written, although this does not change the 646-check accuracy numbers.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “commercially and reads several million checks per day.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section I</span>
+          “banking industry. It is reading millions of checks per month”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X.D, Results</span>
+          “since June 1996, and it has been reading millions of checks”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Hardcoded numbers quoted from the paper itself:</span>
+<span class="tok-com"># Abstract: the deployed check reader &quot;reads several million checks per day&quot;.</span>
+<span class="tok-com"># Section I: the same NCR system &quot;is reading millions of checks per month&quot;.</span>
+days_per_month = <span class="tok-num">365.25</span> / <span class="tok-num">12</span>
+per_day_minimum = 2_000_000        <span class="tok-com"># conservative floor for &quot;several million&quot;</span>
+per_month_minimum = 2_000_000      <span class="tok-com"># conservative floor for &quot;millions ... per month&quot;</span>
+implied_per_month = per_day_minimum * days_per_month
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;days_per_month={days_per_month:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;several-million-per-day implies at least {implied_per_month:,.0f} checks per month&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ratio to the per-month figure&#x27;s floor={implied_per_month / per_month_minimum:.1f}x&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The two stated volumes differ by more than an order of magnitude.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">days_per_month=30.44
+several-million-per-day implies at least 60,875,000 checks per month
+ratio to the per-month figure&#x27;s floor=30.4x
+The two stated volumes differ by more than an order of magnitude.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract says the deployed check reader reads several million checks per day, and Section X.D repeats a per-day figure, but Section I describes the same NCR deployment as reading millions of checks per month. Those cannot both describe the same deployment: a month has about 30 days, so the two statements differ by a factor of roughly…" data-full="The abstract says the deployed check reader reads several million checks per day, and Section X.D repeats a per-day figure, but Section I describes the same NCR deployment as reading millions of checks per month. Those cannot both describe the same deployment: a month has about 30 days, so the two statements differ by a factor of roughly 30 or more. One of the figures must be misstated, so the claimed commercial scale is unreliable as written, although this does not change the 646-check accuracy numbers." data-expanded="0">The abstract says the deployed check reader reads several million checks per day, and Section X.D repeats a per-day figure, but Section I describes the same NCR deployment as reading millions of checks per month. Those cannot both describe the same deployment: a month has about 30 days, so the two statements differ by a factor of roughly…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified in the full text: the Abstract says the deployed check reader reads several million checks per day, Section I says the same NCR system reads millions of checks per month, and Section X.D again says millions per day since June 1996. No date, scope change, or footnote in the paper reconciles these present-tense descriptions of the…" data-full="Verified in the full text: the Abstract says the deployed check reader reads several million checks per day, Section I says the same NCR system reads millions of checks per month, and Section X.D again says millions per day since June 1996. No date, scope change, or footnote in the paper reconciles these present-tense descriptions of the same deployment. Even using a conservative 2,000,000 floor for both plural figures, 2,000,000 per day implies about 60,900,000 per month (365.25/12 x 2,000,000), roughly 30 times the per-month floor. One statement must be misstated; the flaw affects the claimed commercial scale only, not the 646-check accuracy comparison." data-expanded="0">Verified in the full text: the Abstract says the deployed check reader reads several million checks per day, Section I says the same NCR system reads millions of checks per month, and Section X.D again says millions per day since June 1996. No date, scope change, or footnote in the paper reconciles these present-tense descriptions of the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. Several upgrades were made together, so the gain cannot be traced to one cause</h2>
+        <p class="prose-p j-prose">The new system beats the previous system on the same 646 checks (82% vs 68% correct at the same reported 1% error), but the paper itself lists multiple simultaneous causes: a bigger recognizer trained on more data, more efficient use of grammatical constraints in the new graph-transformer architecture, and easier tuning within that framework. No ablation or controlled comparison isolates any one cause, and the paper concedes that global training itself mattered only minorly here because only a small subset of parameters was trained globally. The measured improvement of the whole package is credible; crediting it to the graph-transformer/global-training approach specifically is not identified by the reported evidence.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X.D, Results</span>
+          “attributed to three main causes. First the NN recognizer”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X.D, Results</span>
+          “was bigger and trained on more data. Second, because of”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X.D, Results</span>
+          “the GTN architecture, the new system could take advantage”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Audit of Section IX.D numbers (all hardcoded from the paper text).</span>
+<span class="tok-com"># 1) Relative drops recomputed from the displayed percentages.</span>
+pairs = [
+    (<span class="tok-str">&quot;word normalisation, word error&quot;</span>, <span class="tok-num">7.3</span>, <span class="tok-num">4.6</span>, <span class="tok-str">&quot;37%&quot;</span>),
+    (<span class="tok-str">&quot;word normalisation, character error&quot;</span>, <span class="tok-num">3.5</span>, <span class="tok-num">2.0</span>, <span class="tok-str">&quot;43%&quot;</span>),
+    (<span class="tok-str">&quot;SDNN/HMM, word error&quot;</span>, <span class="tok-num">38.0</span>, <span class="tok-num">26.0</span>, <span class="tok-str">&quot;32%&quot;</span>),
+    (<span class="tok-str">&quot;SDNN/HMM, character error&quot;</span>, <span class="tok-num">12.4</span>, <span class="tok-num">8.2</span>, <span class="tok-str">&quot;34%&quot;</span>),
+    (<span class="tok-str">&quot;HOS no dictionary, word error&quot;</span>, <span class="tok-num">22.5</span>, <span class="tok-num">17.0</span>, <span class="tok-str">&quot;24.4%&quot;</span>),
+    (<span class="tok-str">&quot;HOS no dictionary, character error&quot;</span>, <span class="tok-num">8.5</span>, <span class="tok-num">6.3</span>, <span class="tok-str">&quot;25.6%&quot;</span>),
+    (<span class="tok-str">&quot;HOS 25461-word dictionary, word error&quot;</span>, <span class="tok-num">4.6</span>, <span class="tok-num">3.2</span>, <span class="tok-str">&quot;30.4%&quot;</span>),
+    (<span class="tok-str">&quot;HOS 25461-word dictionary, character error&quot;</span>, <span class="tok-num">2.0</span>, <span class="tok-num">1.4</span>, <span class="tok-str">&quot;30.0%&quot;</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;relative drops from displayed percentages:&quot;</span>)
+<span class="tok-kw">for</span> name, before, after, reported <span class="tok-kw">in</span> pairs:
+    drop = <span class="tok-num">100</span> * (before - after) / before
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: {drop:.2f}% (reported {reported})&quot;</span>)
+
+<span class="tok-com"># 2) Integer counts consistent with each reported rate (standard rounding).</span>
+<span class="tok-kw">def</span> counts_rounding_to(pct, n, decimals):
+    half = <span class="tok-num">0.5</span> * <span class="tok-num">10</span> ** (-decimals)
+    <span class="tok-kw">return</span> [k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n + <span class="tok-num">1</span>) <span class="tok-kw">if</span> pct - half &lt;= <span class="tok-num">100</span> * k / n &lt; pct + half]
+
+
+rate_checks = [
+    (<span class="tok-str">&quot;isolated uppercase&quot;</span>, <span class="tok-num">2.99</span>, <span class="tok-num">9122</span>, <span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;isolated lowercase&quot;</span>, <span class="tok-num">4.15</span>, <span class="tok-num">8201</span>, <span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;isolated digits&quot;</span>, <span class="tok-num">1.4</span>, <span class="tok-num">2938</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;isolated punctuation&quot;</span>, <span class="tok-num">4.3</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, before word normalisation&quot;</span>, <span class="tok-num">7.3</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, after word normalisation / HOS dictionary baseline&quot;</span>, <span class="tok-num">4.6</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, SDNN/HMM before global training&quot;</span>, <span class="tok-num">38.0</span>, <span class="tok-num">881</span>, <span class="tok-num">0</span>),
+    (<span class="tok-str">&quot;word test, SDNN/HMM after global training&quot;</span>, <span class="tok-num">26.0</span>, <span class="tok-num">881</span>, <span class="tok-num">0</span>),
+    (<span class="tok-str">&quot;word test, HOS no dictionary before&quot;</span>, <span class="tok-num">22.5</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, HOS no dictionary after&quot;</span>, <span class="tok-num">17.0</span>, <span class="tok-num">881</span>, <span class="tok-num">0</span>),
+    (<span class="tok-str">&quot;word test, HOS dictionary after global training&quot;</span>, <span class="tok-num">3.2</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;word test, 350-word dictionary&quot;</span>, <span class="tok-num">1.6</span>, <span class="tok-num">881</span>, <span class="tok-num">1</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;integer-count feasibility (standard rounding):&quot;</span>)
+<span class="tok-kw">for</span> name, pct, n, dec <span class="tok-kw">in</span> rate_checks:
+    ks = counts_rounding_to(pct, n, dec)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: {pct}% on {n} -&gt; {ks if len(ks) &lt;= 3 else str(len(ks)) + &#x27; counts&#x27;}&quot;</span>)
+
+<span class="tok-com"># 3) Is the reported 25.6% character-error drop attainable from unrounded</span>
+<span class="tok-com"># rates that display as 8.5% and 6.3%?</span>
+drops = []
+<span class="tok-kw">for</span> a100 <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">845</span>, <span class="tok-num">855</span>):
+    <span class="tok-kw">for</span> b100 <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">625</span>, <span class="tok-num">635</span>):
+        a, b = a100 / <span class="tok-num">100</span>, b100 / <span class="tok-num">100</span>
+        drops.append(<span class="tok-num">100</span> * (a - b) / a)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;HOS character drop attainable from rates displaying as 8.5/6.3: &quot;</span>
+      <span class="tok-str">f&quot;{min(drops):.2f}% to {max(drops):.2f}% (reported 25.6%)&quot;</span>)
+
+<span class="tok-com"># 4) Worst-case paired (McNemar) bounds from word-error marginals on 881 words:</span>
+<span class="tok-com"># net = before_wrong - after_wrong; discordant pairs range from net (no new</span>
+<span class="tok-com"># errors) to before_wrong + after_wrong (disjoint error sets).</span>
+<span class="tok-kw">import</span> math
+
+
+<span class="tok-kw">def</span> mcnemar_z_range(before_wrong, after_wrong):
+    net = before_wrong - after_wrong
+    <span class="tok-kw">return</span> net / math.sqrt(before_wrong + after_wrong), net / math.sqrt(net)
+
+
+<span class="tok-kw">for</span> name, before_wrong, after_wrong <span class="tok-kw">in</span> [
+    (<span class="tok-str">&quot;SDNN/HMM no dictionary (335 -&gt; 229)&quot;</span>, <span class="tok-num">335</span>, <span class="tok-num">229</span>),
+    (<span class="tok-str">&quot;HOS no dictionary (198 -&gt; 150)&quot;</span>, <span class="tok-num">198</span>, <span class="tok-num">150</span>),
+    (<span class="tok-str">&quot;HOS dictionary (40 -&gt; 28)&quot;</span>, <span class="tok-num">40</span>, <span class="tok-num">28</span>),
+]:
+    lo, hi = mcnemar_z_range(before_wrong, after_wrong)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: McNemar z between {lo:.2f} and {hi:.2f} for any paired table with these marginals&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">relative drops from displayed percentages:
+  word normalisation, word error: 36.99% (reported 37%)
+  word normalisation, character error: 42.86% (reported 43%)
+  SDNN/HMM, word error: 31.58% (reported 32%)
+  SDNN/HMM, character error: 33.87% (reported 34%)
+  HOS no dictionary, word error: 24.44% (reported 24.4%)
+  HOS no dictionary, character error: 25.88% (reported 25.6%)
+  HOS 25461-word dictionary, word error: 30.43% (reported 30.4%)
+  HOS 25461-word dictionary, character error: 30.00% (reported 30.0%)
+integer-count feasibility (standard rounding):
+  isolated uppercase: 2.99% on 9122 -&gt; [273]
+  isolated lowercase: 4.15% on 8201 -&gt; [340]
+  isolated digits: 1.4% on 2938 -&gt; [40, 41, 42]
+  isolated punctuation: 4.3% on 881 -&gt; [38]
+  word test, before word normalisation: 7.3% on 881 -&gt; [64]
+  word test, after word normalisation / HOS dictionary baseline: 4.6% on 881 -&gt; []
+  word test, SDNN/HMM before global training: 38.0% on 881 -&gt; 9 counts
+  word test, SDNN/HMM after global training: 26.0% on 881 -&gt; 9 counts
+  word test, HOS no dictionary before: 22.5% on 881 -&gt; [198]
+  word test, HOS no dictionary after: 17.0% on 881 -&gt; 9 counts
+  word test, HOS dictionary after global training: 3.2% on 881 -&gt; [28]
+  word test, 350-word dictionary: 1.6% on 881 -&gt; [14]
+HOS character drop attainable from rates displaying as 8.5/6.3: 24.97% to 26.81% (reported 25.6%)
+  SDNN/HMM no dictionary (335 -&gt; 229): McNemar z between 4.46 and 10.30 for any paired table with these marginals
+  HOS no dictionary (198 -&gt; 150): McNemar z between 2.57 and 6.93 for any paired table with these marginals
+  HOS dictionary (40 -&gt; 28): McNemar z between 1.46 and 3.46 for any paired table with these marginals</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The new system beats the previous system on the same 646 checks (82% vs 68% correct at the same reported 1% error), but the paper itself lists multiple simultaneous causes: a bigger recognizer trained on more data, more efficient use of grammatical constraints in the new graph-transformer architecture, and easier tuning within that framew…" data-full="The new system beats the previous system on the same 646 checks (82% vs 68% correct at the same reported 1% error), but the paper itself lists multiple simultaneous causes: a bigger recognizer trained on more data, more efficient use of grammatical constraints in the new graph-transformer architecture, and easier tuning within that framework. No ablation or controlled comparison isolates any one cause, and the paper concedes that global training itself mattered only minorly here because only a small subset of parameters was trained globally. The measured improvement of the whole package is credible; crediting it to the graph-transformer/global-training approach specifically is not identified by the reported evidence." data-expanded="0">The new system beats the previous system on the same 646 checks (82% vs 68% correct at the same reported 1% error), but the paper itself lists multiple simultaneous causes: a bigger recognizer trained on more data, more efficient use of grammatical constraints in the new graph-transformer architecture, and easier tuning within that framew…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified: the paper attributes the 82% versus 68% improvement to three simultaneous causes (a bigger recognizer trained on more data, more efficient use of grammatical constraints through the GTN architecture, and easier tuning in that framework), and adds that global training itself was only minor here because only a small subset of para…" data-full="Verified: the paper attributes the 82% versus 68% improvement to three simultaneous causes (a bigger recognizer trained on more data, more efficient use of grammatical constraints through the GTN architecture, and easier tuning in that framework), and adds that global training itself was only minor here because only a small subset of parameters was trained globally. No ablation, factorial, or other controlled comparison in Section X isolates these factors, and the global-training experiments in the handwriting section concern a different task. Listing several causes and conceding global training was minor does not identify how much of this check-reader gain came from the GTN or global-training approach specifically. The whole-package improvement on the same test set remains credible, as the ticket states." data-expanded="0">Verified: the paper attributes the 82% versus 68% improvement to three simultaneous causes (a bigger recognizer trained on more data, more efficient use of grammatical constraints through the GTN architecture, and easier tuning in that framework), and adds that global training itself was only minor here because only a small subset of para…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. The reported 1% error is too coarse to prove the under-1% bar was cleared</h2>
+        <p class="prose-p j-prose">Section X sets the bank&#x27;s economic-viability bar as reading checks with less than 1% error, then describes that bar with a worked example of 50% correct / 49% reject / 1% error. On a test of only 646 checks, a reported integer &#x27;1% error&#x27; could correspond to anywhere from 4 to 9 actual errors, i.e. 0.62% to 1.39%, straddling the under-1% requirement. Because the exact error count is never given, compliance with the stated threshold cannot be verified from the printed numbers. This affects the threshold claim only; the correct-rate comparison is far above rounding granularity.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X, introduction</span>
+          “is when 50% of the checks are read with less than 1%”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X, introduction</span>
+          “performance of the system as 50% correct/49% reject/1%”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section X.D, Results</span>
+          “On 646 business checks that were automatically categorized as machine printed, the performance was 82%”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Hardcoded numbers quoted from Section X.D of the paper:</span>
+<span class="tok-com"># 646 checks, reported as 82% correct / 1% error / 17% rejects.</span>
+<span class="tok-com"># Section X (bank&#x27;s viability threshold): 50% read with less than 1% error.</span>
+n = <span class="tok-num">646</span>
+error_counts_rounding_to_1pct = [k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n + <span class="tok-num">1</span>) <span class="tok-kw">if</span> <span class="tok-num">0.5</span> &lt;= <span class="tok-num">100</span> * k / n &lt; <span class="tok-num">1.5</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;n={n}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;integer error counts that round to 1%: {error_counts_rounding_to_1pct}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;corresponding error rates (%): {[round(100 * k / n, 2) for k in error_counts_rounding_to_1pct]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;counts below the 1% threshold: {[k for k in error_counts_rounding_to_1pct if 100 * k / n &lt; 1]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;counts at or above the 1% threshold: {[k for k in error_counts_rounding_to_1pct if 100 * k / n &gt;= 1]}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">n=646
+integer error counts that round to 1%: [4, 5, 6, 7, 8, 9]
+corresponding error rates (%): [0.62, 0.77, 0.93, 1.08, 1.24, 1.39]
+counts below the 1% threshold: [4, 5, 6]
+counts at or above the 1% threshold: [7, 8, 9]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section X sets the bank&#x27;s economic-viability bar as reading checks with less than 1% error, then describes that bar with a worked example of 50% correct / 49% reject / 1% error. On a test of only 646 checks, a reported integer &#x27;1% error&#x27; could correspond to anywhere from 4 to 9 actual errors, i.e. 0.62% to 1.39%, straddling the under-1% r…" data-full="Section X sets the bank&#x27;s economic-viability bar as reading checks with less than 1% error, then describes that bar with a worked example of 50% correct / 49% reject / 1% error. On a test of only 646 checks, a reported integer &#x27;1% error&#x27; could correspond to anywhere from 4 to 9 actual errors, i.e. 0.62% to 1.39%, straddling the under-1% requirement. Because the exact error count is never given, compliance with the stated threshold cannot be verified from the printed numbers. This affects the threshold claim only; the correct-rate comparison is far above rounding granularity." data-expanded="0">Section X sets the bank&#x27;s economic-viability bar as reading checks with less than 1% error, then describes that bar with a worked example of 50% correct / 49% reject / 1% error. On a test of only 646 checks, a reported integer &#x27;1% error&#x27; could correspond to anywhere from 4 to 9 actual errors, i.e. 0.62% to 1.39%, straddling the under-1% r…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified arithmetically from the printed numbers: Section X sets viability at 50% read with less than 1% error, while the 646-check result is reported only as integer percentages (82% correct, 1% error, 17% rejects) with no exact error count anywhere in the text. With n=646, integer error counts from 4 through 9 all round to 1% (0.62% to…" data-full="Verified arithmetically from the printed numbers: Section X sets viability at 50% read with less than 1% error, while the 646-check result is reported only as integer percentages (82% correct, 1% error, 17% rejects) with no exact error count anywhere in the text. With n=646, integer error counts from 4 through 9 all round to 1% (0.62% to 1.39%); counts 4-6 are below 1% and counts 7-9 are at or above 1%. The printed 1% therefore cannot by itself verify compliance with the under-1% bar. This is a minor threshold-verification flaw only and does not undermine the much larger correct-rate comparison." data-expanded="0">Verified arithmetically from the printed numbers: Section X sets viability at 50% read with less than 1% error, while the 646-check result is reported only as integer percentages (82% correct, 1% error, 17% rejects) with no exact error count anywhere in the text. With n=646, integer error counts from 4 through 9 all round to 1% (0.62% to…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">grim failure</span>
+        </div>
+        <h2>5. A 4.6% error rate does not correspond to any whole number of wrong words out of 881</h2>
+        <p class="prose-p j-prose">Section IX.D says the lower-case word tests used 881 words, then reports a word error rate of 4.6% twice: after word normalisation in the HOS system, and again as the starting point for global training with the 25,461-word dictionary. With 881 words, 40 wrong words give 4.54% (which rounds to 4.5%) and 41 give 4.65% (which rounds to 4.7%); no whole number of wrong words rounds to 4.6%. At least one of the printed test size, percentage, or rounding is therefore misstated. The discrepancy is about one word in 881, so it does not overturn the reported fall to 3.2% after global training, but the exact baseline rate, and any relative drop computed from it, cannot be reproduced as printed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IX.D, Experimental Results</span>
+          “tests were performed on a database of 881 words. First we”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IX.D, Experimental Results</span>
+          “4.6% and 2.0% for word and character errors respectively,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IX.D, Experimental Results</span>
+          “With a 25 461-word dictionary, errors dropped from 4.6%”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Hardcoded numbers from Section IX.D of the paper:</span>
+<span class="tok-com"># word tests were performed on a database of 881 words, and a word</span>
+<span class="tok-com"># error rate of 4.6% is reported (twice).</span>
+<span class="tok-com"># A rate reported to one decimal place as 4.6% must lie in [4.55, 4.65).</span>
+n_words = <span class="tok-num">881</span>
+reported_pct = <span class="tok-num">4.6</span>
+counts_rounding_to_reported = [
+    k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n_words + <span class="tok-num">1</span>) <span class="tok-kw">if</span> <span class="tok-num">4.55</span> &lt;= <span class="tok-num">100</span> * k / n_words &lt; <span class="tok-num">4.65</span>
+]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;n_words={n_words}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported word error rate (%): {reported_pct}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;integer wrong-word counts rounding to {reported_pct}%: {counts_rounding_to_reported}&quot;</span>)
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> (<span class="tok-num">40</span>, <span class="tok-num">41</span>):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;count={k} rate={100 * k / n_words:.4f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">n_words=881
+reported word error rate (%): 4.6
+integer wrong-word counts rounding to 4.6%: []
+count=40 rate=4.5403%
+count=41 rate=4.6538%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section IX.D says the lower-case word tests used 881 words, then reports a word error rate of 4.6% twice: after word normalisation in the HOS system, and again as the starting point for global training with the 25,461-word dictionary. With 881 words, 40 wrong words give 4.54% (which rounds to 4.5%) and 41 give 4.65% (which rounds to 4.7%)…" data-full="Section IX.D says the lower-case word tests used 881 words, then reports a word error rate of 4.6% twice: after word normalisation in the HOS system, and again as the starting point for global training with the 25,461-word dictionary. With 881 words, 40 wrong words give 4.54% (which rounds to 4.5%) and 41 give 4.65% (which rounds to 4.7%); no whole number of wrong words rounds to 4.6%. At least one of the printed test size, percentage, or rounding is therefore misstated. The discrepancy is about one word in 881, so it does not overturn the reported fall to 3.2% after global training, but the exact baseline rate, and any relative drop computed from it, cannot be reproduced as printed." data-expanded="0">Section IX.D says the lower-case word tests used 881 words, then reports a word error rate of 4.6% twice: after word normalisation in the HOS system, and again as the starting point for global training with the 25,461-word dictionary. With 881 words, 40 wrong words give 4.54% (which rounds to 4.5%) and 41 give 4.65% (which rounds to 4.7%)…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Section IX.D. The 881-word database is introduced for both the second and third word-recognition experiments, and the 4.6% word-error rate is reported in both. With a 25,461-word dictionary the search returns one dictionary word per test word, so the wrong-word count is an integer. No whole count out of 881 round…" data-full="Independently verified in Section IX.D. The 881-word database is introduced for both the second and third word-recognition experiments, and the 4.6% word-error rate is reported in both. With a 25,461-word dictionary the search returns one dictionary word per test word, so the wrong-word count is an integer. No whole count out of 881 rounds to 4.6%: 40/881 = 4.5403% rounds to 4.5% and 41/881 = 4.6538% rounds to 4.7%. I checked the surrounding text, footnotes and appendices for a defense and found no exclusion, rejection, per-writer averaging, or different test size for these results. A truncation rescue also fails as a consistent convention: every other one-decimal word rate on 881 (7.3%, 22.5%, 3.2%, 1.6%) has an integer count under ordinary rounding, while 1.6% has no integer count under truncation (14 gives 1.589% and 15 gives 1.703%). The inconsistency is about one word in 881 and does not overturn the fall to 3.2%, so the minor impact tier and the ticket&#x27;s scoped wording are correct." data-expanded="0">Independently verified in Section IX.D. The 881-word database is introduced for both the second and third word-recognition experiments, and the 4.6% word-error rate is reported in both. With a 25,461-word dictionary the search returns one dictionary word per test word, so the wrong-word count is an integer. No whole count out of 881 round…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>6. One explanation sentence states the opposite of the penalty formula given just above it</h2>
+        <p class="prose-p j-prose">Section VI.D correctly states that the constrained graph, which contains only the correct-label paths, has a forward penalty at least as large as the complete graph, which contains all paths. Its justification for the training difference then says the opposite: that a graph&#x27;s forward penalty is always larger than that of its subgraph. Under the paper&#x27;s own definition, the combined penalty is minus the logarithm of the sum of the exponentiated path scores, so adding paths can only increase that sum and lower the combined penalty. For two paths costing 1.0 each, one path alone gives a combined penalty of 1.0 while both together give 0.307. The correct ordering is stated just above, and the ideal case described next (the difference is zero when incorrect paths have infinite penalty) is unaffected, so this is a localized reversal in the explanation rather than an error in the reported handwriting experiments.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section VI.C, Forward Scoring and Forward Training</span>
+          “the negative exponentials of the penalties of the individual”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section VI.D, Discriminative Forward Training</span>
+          “Note that the forward penalty of the constrained graph”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section VI.D, Discriminative Forward Training</span>
+          “is always larger or equal to the forward penalty of the”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Hardcoded example using the paper&#x27;s own definition (Section VI.C):</span>
+<span class="tok-com"># penalty = -log(sum(exp(-penalty_of_each_path))).</span>
+<span class="tok-com"># Two paths each have penalty 1.0. Compare a subgraph with one path</span>
+<span class="tok-com"># against the full graph with both paths.</span>
+<span class="tok-kw">import</span> math
+
+path_penalties = [<span class="tok-num">1.0</span>, <span class="tok-num">1.0</span>]
+
+
+<span class="tok-kw">def</span> forward_penalty(penalties):
+    <span class="tok-kw">return</span> -math.log(<span class="tok-bi">sum</span>(math.exp(-p) <span class="tok-kw">for</span> p <span class="tok-kw">in</span> penalties))
+
+
+subgraph_penalty = forward_penalty(path_penalties[:<span class="tok-num">1</span>])
+full_graph_penalty = forward_penalty(path_penalties)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;one-path (subgraph) forward penalty: {subgraph_penalty:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;two-path (full graph) forward penalty: {full_graph_penalty:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;full graph penalty &lt; subgraph penalty: {full_graph_penalty &lt; subgraph_penalty}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">one-path (subgraph) forward penalty: 1.000000
+two-path (full graph) forward penalty: 0.306853
+full graph penalty &lt; subgraph penalty: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section VI.D correctly states that the constrained graph, which contains only the correct-label paths, has a forward penalty at least as large as the complete graph, which contains all paths. Its justification for the training difference then says the opposite: that a graph&#x27;s forward penalty is always larger than that of its subgraph. Und…" data-full="Section VI.D correctly states that the constrained graph, which contains only the correct-label paths, has a forward penalty at least as large as the complete graph, which contains all paths. Its justification for the training difference then says the opposite: that a graph&#x27;s forward penalty is always larger than that of its subgraph. Under the paper&#x27;s own definition, the combined penalty is minus the logarithm of the sum of the exponentiated path scores, so adding paths can only increase that sum and lower the combined penalty. For two paths costing 1.0 each, one path alone gives a combined penalty of 1.0 while both together give 0.307. The correct ordering is stated just above, and the ideal case described next (the difference is zero when incorrect paths have infinite penalty) is unaffected, so this is a localized reversal in the explanation rather than an error in the reported handwriting experiments." data-expanded="0">Section VI.D correctly states that the constrained graph, which contains only the correct-label paths, has a forward penalty at least as large as the complete graph, which contains all paths. Its justification for the training difference then says the opposite: that a graph&#x27;s forward penalty is always larger than that of its subgraph. Und…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Sections VI.C-VI.D. Section VI.C defines the combined penalty as the negative logarithm of the sum of the negative exponentials of the individual path penalties, and states that this overall penalty will be smaller than all the individual path penalties. Adding paths therefore increases the sum inside the logarit…" data-full="Independently verified in Sections VI.C-VI.D. Section VI.C defines the combined penalty as the negative logarithm of the sum of the negative exponentials of the individual path penalties, and states that this overall penalty will be smaller than all the individual path penalties. Adding paths therefore increases the sum inside the logarithm and cannot increase the combined penalty; for two paths costing 1.0 each, one path alone gives 1.0 while both together give -ln(2*exp(-1)) = 0.3069. Section VI.D first states the correct ordering (constrained graph at least the unconstrained graph) and then justifies the positive difference with the reverse claim that a graph&#x27;s forward penalty is always larger than its subgraph&#x27;s. No later remark in Section VI.E or elsewhere corrects that sentence. The correct ordering and the ideal-case conclusion (zero difference when incorrect paths have infinite penalty) are unaffected, so this is a localized reversal in the explanation, correctly rated minor." data-expanded="0">Independently verified in Sections VI.C-VI.D. Section VI.C defines the combined penalty as the negative logarithm of the sum of the negative exponentials of the individual path penalties, and states that this overall penalty will be smaller than all the individual path penalties. Adding paths therefore increases the sum inside the logarit…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

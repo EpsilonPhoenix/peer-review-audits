@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Very Deep Convolutional Networks for Large-Scale Image Recognition</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Very Deep Convolutional Networks for Large-Scale Image Recognition</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_48550_arxiv_1409_1556_558f74362a</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Karen Simonyan, Andrew Zisserman</div><div class="meta-item"><span class="meta-label">Year</span>2014</div><div class="meta-item"><span class="meta-label">Venue</span>Oxford University Research Archive (ORA) (University of Oxford)</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.48550/arxiv.1409.1556</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Controlled benchmark experiments on ILSVRC-2012 varying ConvNet depth (and filter/scale choices) with other architecture parameters held fixed by design; performance measured as top-1/top-5 validation error and official test error. No econometric identification strategy (no RCT/IV/DiD/RDD).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-16 05:02:36 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div><div class="kpi-card"><span class="kpi-value">5</span><span class="kpi-label">In Progress</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section 2.2 ConvNet Configurations; Section 4.1 Single Scale Evaluation (Tables 1-3)]</span>: Increasing ConvNet depth with very small 3x3 filters improves ILSVRC-2012 classification accuracy, with error generally decreasing from the 11-layer A network to the 16-19-layer D/E networks, and local response normalisation (LRN) does not improve performance.<blockquote>Second, we observe that the classification error decreases with the increased ConvNet depth: from</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 2.3 Discussion; Section 4.1 Single Scale Evaluation (Table 3)]</span>: Deep networks with stacked small filters outperform shallow networks with large filters of equivalent receptive field, and 3x3 spatial filters (configuration D) outperform 1x1 conv. layers (configuration C) at the same 16-layer depth, although the extra non-linearity in C improves on B.<blockquote>of B (on a center crop), which confirms that a deep net with small filters outperforms a shallow net</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 3 Training/Testing; Section 4.2 Multi-Scale Evaluation; Section 4.3 Multi-Crop Evaluation; Section 4.4 ConvNet Fusion (Tables 3-6)]</span>: Scale jittering during training, multi-scale testing, and combining dense with multi-crop evaluation improve accuracy; the best single jitter-trained networks D/E reach 24.8% top-1 / 7.5% top-5 validation error, and E with combined dense and multi-crop evaluation reaches 24.4% / 7.1% validation and 7.0% top-5 test error.<blockquote>Our best single-network performance on the validation set is 24.8%/7.5%</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract; Section 4.5 Comparison with the State of the Art; Appendix A ILSVRC Localisation (Tables 7-10)]</span>: The VGG system secured 1st place in ILSVRC-2014 localisation and 2nd place in classification; its 2-net classification test error of 6.8% is competitive with the winning GoogLeNet (6.7%, 7 nets), its single-net 7.0% test error beats a single GoogLeNet (7.9%) by 0.9 percentage points, and its localisation test error of 25.3% beats GoogLeNet (26.7%) and OverFeat (29.9%).<blockquote>submission, where our team secured the first and the second places in the localisation and classification tracks respectively.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract; Appendix B Generalisation to Other Datasets (Tables 11-12)]</span>: Fixed (non-fine-tuned) deep features from the publicly released Net-D and Net-E, classified by a linear SVM, generalise to other datasets and set state-of-the-art results on PASCAL VOC-2007/2012 classification, Caltech-101/256 (best on Caltech-256), and VOC-2012 single-image action classification.<blockquote>improves the results. Our methods set the new state of the art across image representations, pre-trained on the ILSVRC dataset, outperforming the previous best result of Chatfield et al. (2014) by</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 0)</h2>
+<p class="muted">No confirmed flaws (<code>CONSENSUS_FLAW</code>).</p>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+<section><h2>In-Progress Tickets (5)</h2><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">19-layer E does not improve on 16-layer D at matched training/test scales in Tables 3-4</h3></div><div class="ticket-meta">ID: <code>tkt_3985abc1f787</code> &middot; Violation: <code>identification_flaw</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The paper says the error decreases as depth rises from 11 layers in network A to 19 layers in network E and only saturates at 19 layers. At matched settings in Table 3, network E (19 layers) is worse than network D (16 layers) when both are trained at smallest side 256 (top-1 error 27.3% versus 27.0%) and slightly worse at 384 (26.9% versus 26.8%); under scale jitter it is only 0.1 percentage points better. Table 4 at multiple test scales shows the same pattern: E is worse at fixed 256, worse on top-1 at fixed 384, and tied with D under jitter at 24.8% top-1 and 7.5% top-5. The improvement from 11 to 16 layers is clear, but an improvement from pushing depth all the way to 19 layers is not shown at matched settings.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation, first paragraph on depth</strong> (<code>text</code>)</div><blockquote>Second, we observe that the classification error decreases with the increased ConvNet depth: from</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>11 layers in A to 19 layers in E. Notably, in spite of the same depth, the configuration C (which</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1, Table 3 caption</strong> (<code>table</code>)</div><blockquote>Table 3: ConvNet performance at a single test scale.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2, Table 4 caption</strong> (<code>table</code>)</div><blockquote>Table 4: ConvNet performance at multiple test scales.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Using E minus D (positive means E has higher error, i.e. is worse): Table 3 single-scale: S=256: +0.3 pp top-1, +0.2 pp top-5; S=384: +0.1 pp top-1, 0.0 pp top-5; jitter: -0.1 pp on both. Table 4 multi-scale: S=256: +0.3/+0.1 pp; S=384: +0.2/0.0 pp; jitter: 0.0/0.0 pp. So at every matched fixed-scale protocol the 19-layer model fails to improve on the 16-layer model, and under jitter it at best ties (Table 4) or improves by a single rounding unit, 0.1 pp (Table 3). This contradicts a monotonic decrease to 19 layers; &#x27;saturates at 19&#x27; understates that saturation/reversal already appears in the 16-to-19 step at matched scales.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper says the error decreases as depth rises from 11 layers in network A to 19 layers in network E and only saturates at 19 layers. At matched settings in Table 3, network E (19 layers) is worse than network D (16 layers) when both are trained at smallest side 256 (top-1 error 27.3% versus 27.0%) and slightly worse at 384 (26.9% versus 26.8%); under scale jitter it is only 0.1 percentage points better. Table 4 at multiple test scales shows the same pattern: E is worse at fixed 256, worse on top-1 at fixed 384, and tied with D under jitter at 24.8% top-1 and 7.5% top-5. The improvement from 11 to 16 layers is clear, but an improvement from pushing depth all the way to 19 layers is not shown at matched settings.</p><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation, first paragraph on depth</strong> (<code>text</code>)</div><blockquote>Second, we observe that the classification error decreases with the increased ConvNet depth: from</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>11 layers in A to 19 layers in E. Notably, in spite of the same depth, the configuration C (which</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1, Table 3 caption</strong> (<code>table</code>)</div><blockquote>Table 3: ConvNet performance at a single test scale.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2, Table 4 caption</strong> (<code>table</code>)</div><blockquote>Table 4: ConvNet performance at multiple test scales.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">Depth and scale-jitter comparisons are confounded by staged pre-training and fine-tuning</h3></div><div class="ticket-meta">ID: <code>tkt_a55c9d62c3d3</code> &middot; Violation: <code>identification_flaw</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The paper frames depth as changed while other parameters are fixed, in a fair setting. In practice deeper networks were started from parts of the already-trained network A, the networks trained at image size 384 were started from networks already trained at 256, and the jitter-trained networks were then fine-tuned from the 384 models. The paper does not report an equal-extra-training control (for example, continuing a fixed-size model for the same extra iterations) or the iteration counts for these later stages. Improvements credited to depth up to 19 layers or to jitter alone may therefore partly reflect this head start and extra training. This does not erase the large improvement from 11 to 16 layers, but it weakens attribution of the smaller gains at 19 layers and for jitter.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Introduction, paragraph describing the depth study</strong> (<code>text</code>)</div><blockquote>we fix other parameters of the architecture, and steadily increase the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, weight initialisation</strong> (<code>text</code>)</div><blockquote>training deeper architectures, we initialised the first four convolutional layers and the last three fullyconnected layers with the layers of net A (the intermediate layers were initialised randomly). We did</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, training image size</strong> (<code>text</code>)</div><blockquote>using S = 256. To speed-up training of the S = 384 network, it was initialised with the weights</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, training image size</strong> (<code>text</code>)</div><blockquote>pre-trained with S = 256, and we used a smaller initial learning rate of 10−3.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, multi-scale training</strong> (<code>text</code>)</div><blockquote>multi-scale models by fine-tuning all layers of a single-scale model with the same configuration,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, multi-scale training</strong> (<code>text</code>)</div><blockquote>pre-trained with fixed S = 384.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Stage chain actually used: (1) network A trained from random initialisation at S=256; deeper B-E networks initialised in their first four convolutional and last three fully-connected layers from trained A (intermediate layers random); (2) each S=384 network initialised from its S=256 network at initial learning rate 1e-3; (3) jitter/multi-scale models fine-tuned in all layers from the S=384 model. Arithmetic from Table 3: the total A-at-256 (29.6%) to E-with-jitter (25.5%) gap is 4.1 pp, but within jitter models the D-to-E gap is only 0.1 pp and within E the jitter-versus-384 gap is 1.4 pp; the latter coincides exactly with the extra fine-tuning stage, and the former with the extra depth stage. Because stage iteration counts and an equal-iterations fixed-scale continuation are absent, the 4.1 pp total and the 1.4 pp jitter step cannot be decomposed into depth, image-size curriculum, and extra training from the reported evidence.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper frames depth as changed while other parameters are fixed, in a fair setting. In practice deeper networks were started from parts of the already-trained network A, the networks trained at image size 384 were started from networks already trained at 256, and the jitter-trained networks were then fine-tuned from the 384 models. The paper does not report an equal-extra-training control (for example, continuing a fixed-size model for the same extra iterations) or the iteration counts for these later stages. Improvements credited to depth up to 19 layers or to jitter alone may therefore partly reflect this head start and extra training. This does not erase the large improvement from 11 to 16 layers, but it weakens attribution of the smaller gains at 19 layers and for jitter.</p><div class="anchor-block"><div class="muted"><strong>Introduction, paragraph describing the depth study</strong> (<code>text</code>)</div><blockquote>we fix other parameters of the architecture, and steadily increase the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, weight initialisation</strong> (<code>text</code>)</div><blockquote>training deeper architectures, we initialised the first four convolutional layers and the last three fullyconnected layers with the layers of net A (the intermediate layers were initialised randomly). We did</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, training image size</strong> (<code>text</code>)</div><blockquote>using S = 256. To speed-up training of the S = 384 network, it was initialised with the weights</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, training image size</strong> (<code>text</code>)</div><blockquote>pre-trained with S = 256, and we used a smaller initial learning rate of 10−3.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, multi-scale training</strong> (<code>text</code>)</div><blockquote>multi-scale models by fine-tuning all layers of a single-scale model with the same configuration,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Training, multi-scale training</strong> (<code>text</code>)</div><blockquote>pre-trained with fixed S = 384.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">LRN conclusion rests on one 0.1-point single run and is then applied to deeper networks</h3></div><div class="ticket-meta">ID: <code>tkt_8853559fcb8f</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Network A and network A-LRN differ by only 0.1 percentage points on both measures in Table 3 (top-1 error 29.6% versus 29.7%; top-5 error 10.4% versus 10.5%) on the 50,000-image validation set. A simple binomial calculation gives a standard error of about 0.20 percentage points for a top-1 rate near 29.6%, and about 0.29 points for the difference of two independent rates, so a 0.1-point gap from a single training run is well within ordinary variation (a paired test on the same images could be sharper, but the paper reports neither paired counts nor repeated runs). The paper nevertheless drops this normalisation for all deeper networks B-E without testing it at those depths. The results are consistent with no benefit for network A, but they do not firmly prove no benefit at any depth.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation, LRN paragraph</strong> (<code>text</code>)</div><blockquote>First, we note that using local response normalisation (A-LRN network) does not improve on the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>model A without any normalisation layers. We thus do not employ normalisation in the deeper</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>architectures (B–E).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4 Classification Experiments, Dataset paragraph</strong> (<code>text</code>)</div><blockquote>validation (50K images)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1, Table 3 caption</strong> (<code>table</code>)</div><blockquote>Table 3: ConvNet performance at a single test scale.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 3: A top-1/top-5 = 29.6/10.4, A-LRN = 29.7/10.5, differences = +0.1/+0.1 pp on n=50,000. Binomial SE for p=0.296 is sqrt(0.296*0.704/50000)=0.204 pp; for p=0.104 it is 0.137 pp. The unpaired difference SEs are sqrt(2) times these, about 0.289 pp (top-1) and 0.193 pp (top-5), giving difference/SE ratios of about 0.35 and 0.52. This is a benchmark, not an exact paired test: the exact paired precision needs the discordant-image counts (one model right, the other wrong), which are not reported, and training-run variation is not reported either. The evidential point stands: a single 0.1 pp gap, extrapolated from the 11-layer A pair to B-E, cannot support a firm general conclusion.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Network A and network A-LRN differ by only 0.1 percentage points on both measures in Table 3 (top-1 error 29.6% versus 29.7%; top-5 error 10.4% versus 10.5%) on the 50,000-image validation set. A simple binomial calculation gives a standard error of about 0.20 percentage points for a top-1 rate near 29.6%, and about 0.29 points for the difference of two independent rates, so a 0.1-point gap from a single training run is well within ordinary variation (a paired test on the same images could be sharper, but the paper reports neither paired counts nor repeated runs). The paper nevertheless drops this normalisation for all deeper networks B-E without testing it at those depths. The results are consistent with no benefit for network A, but they do not firmly prove no benefit at any depth.</p><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation, LRN paragraph</strong> (<code>text</code>)</div><blockquote>First, we note that using local response normalisation (A-LRN network) does not improve on the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>model A without any normalisation layers. We thus do not employ normalisation in the deeper</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>architectures (B–E).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4 Classification Experiments, Dataset paragraph</strong> (<code>text</code>)</div><blockquote>validation (50K images)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1, Table 3 caption</strong> (<code>table</code>)</div><blockquote>Table 3: ConvNet performance at a single test scale.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">Shallow-versus-deep 5x5/3x3 comparison is unverifiable: no centre-crop baseline and ambiguous &#x27;7%&#x27;</h3></div><div class="ticket-meta">ID: <code>tkt_2607dcb93f31</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The only direct shallow-versus-deep test reported replaces network B&#x27;s paired 3x3 layers with five 5x5 layers and states that the shallow network&#x27;s top-1 error was 7% higher than B&#x27;s on a centre crop. The paper never reports B&#x27;s centre-crop error, the shallow network&#x27;s error, its top-5 error, or its training details in a table, and centre-crop testing differs from the dense testing used in Tables 3 and 4. The phrase &#x27;7% higher&#x27; is also ambiguous between 7 percentage points and 7% in relative terms, which differ by about 5 points if illustratively applied to B&#x27;s tabulated dense value of 28.7% (itself a different protocol). This sentence therefore cannot be checked from the paper and cannot by itself confirm that deep small filters beat shallow large filters, although the separate C-versus-D comparison in Table 3 does support 3x3 over 1x1 layers at 16 layers.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation, shallow-network paragraph</strong> (<code>text</code>)</div><blockquote>The top-1 error of the shallow net was measured to be 7% higher than that</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>of B (on a center crop), which confirms that a deep net with small filters outperforms a shallow net</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>with larger filters.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1, Table 3 caption</strong> (<code>table</code>)</div><blockquote>Table 3: ConvNet performance at a single test scale.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Network B has 10 convolutional layers in Table 1, so replacing pairs gives 5 layers of 5x5, matching the text; that part checks. The quantitative claim does not: neither B&#x27;s centre-crop top-1 error nor the shallow net&#x27;s top-1 error is printed anywhere in Tables 1-7, and Table 3&#x27;s B value (28.7% top-1) uses dense single-scale evaluation, not a centre crop. Illustrative arithmetic on 28.7% shows the unit ambiguity alone: relative reading 28.7 x 1.07 = 30.7%; percentage-point reading 28.7 + 7 = 35.7%; the readings differ by 5.0 pp. Without the baseline, protocol match, training details, and units, &#x27;7% higher&#x27; is an unverifiable assertion rather than tabulated evidence.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The only direct shallow-versus-deep test reported replaces network B&#x27;s paired 3x3 layers with five 5x5 layers and states that the shallow network&#x27;s top-1 error was 7% higher than B&#x27;s on a centre crop. The paper never reports B&#x27;s centre-crop error, the shallow network&#x27;s error, its top-5 error, or its training details in a table, and centre-crop testing differs from the dense testing used in Tables 3 and 4. The phrase &#x27;7% higher&#x27; is also ambiguous between 7 percentage points and 7% in relative terms, which differ by about 5 points if illustratively applied to B&#x27;s tabulated dense value of 28.7% (itself a different protocol). This sentence therefore cannot be checked from the paper and cannot by itself confirm that deep small filters beat shallow large filters, although the separate C-versus-D comparison in Table 3 does support 3x3 over 1x1 layers at 16 layers.</p><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation, shallow-network paragraph</strong> (<code>text</code>)</div><blockquote>The top-1 error of the shallow net was measured to be 7% higher than that</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>of B (on a center crop), which confirms that a deep net with small filters outperforms a shallow net</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Single Scale Evaluation</strong> (<code>text</code>)</div><blockquote>with larger filters.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1, Table 3 caption</strong> (<code>table</code>)</div><blockquote>Table 3: ConvNet performance at a single test scale.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">Text attaches 7.3% and 7.1% to the wrong kind of result (ensemble/single, test/validation)</h3></div><div class="ticket-meta">ID: <code>tkt_a74710d0183b</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> After Table 4, which reports validation errors only, the text says that on the test set configuration E achieves a 7.3% top-5 error. In Tables 6 and 7, however, 7.3% is tabulated as the seven-network ILSVRC submission result, while the tabulated single-network test result is 7.0% (Section 4.5 also calls 7.0% the single-network test error). Similarly, Section 4.4 says the best single model achieves 7.1% error, citing Table 5, in a paragraph about test errors; Table 5&#x27;s 7.1% is a validation top-5 error, and that model&#x27;s test error in Table 7 is 7.0%. The tables themselves contain the correct figures and the ranking is unchanged, but as published the text mislabels which result each percentage belongs to (or relies on a separate test run that is never tabulated).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.2 Multi-Scale Evaluation, paragraph after Table 4</strong> (<code>text</code>)</div><blockquote>top-1/top-5 error (highlighted in bold in Table 4). On the test set, the configuration E achieves 7.3%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.4 ConvNet Fusion</strong> (<code>text</code>)</div><blockquote>layers rather than all layers). The resulting ensemble of 7 networks has 7.3% ILSVRC test error.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.4 ConvNet Fusion, final sentence</strong> (<code>text</code>)</div><blockquote>achieves 7.1% error (model E, Table 5).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.3, Table 5 column heading</strong> (<code>table</code>)</div><blockquote>top-5 val. error (%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.5 Comparison with the State of the Art</strong> (<code>text</code>)</div><blockquote>result (7.0% test error), outperforming a single GoogLeNet by 0.9%. Notably, we did not depart</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.5, Table 7 row label</strong> (<code>table</code>)</div><blockquote>VGG (ILSVRC submission, 7 nets, dense eval.)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Cross-check of the four printed values: Table 5, model E with multi-crop &amp; dense: top-5 validation = 7.1%. Table 7, VGG 1 net multi-crop &amp; dense: top-5 validation = 7.1%, top-5 test = 7.0%. Table 7, VGG ILSVRC submission (7 nets): top-5 test = 7.3%; Table 6 gives the same 7.3% for the 7-network submission and 7.0% for the post-submission 2-network dense ensemble. Hence the only tabulated 7.3% test results are seven-network ensembles, the only tabulated single-network test result is 7.0%, and the 7.1% cited from Table 5 is a validation figure. Section 4.2&#x27;s single-configuration-E attribution of 7.3% on the test set is therefore not reconciled by any table in Sections 4.2-4.5.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>After Table 4, which reports validation errors only, the text says that on the test set configuration E achieves a 7.3% top-5 error. In Tables 6 and 7, however, 7.3% is tabulated as the seven-network ILSVRC submission result, while the tabulated single-network test result is 7.0% (Section 4.5 also calls 7.0% the single-network test error). Similarly, Section 4.4 says the best single model achieves 7.1% error, citing Table 5, in a paragraph about test errors; Table 5&#x27;s 7.1% is a validation top-5 error, and that model&#x27;s test error in Table 7 is 7.0%. The tables themselves contain the correct figures and the ranking is unchanged, but as published the text mislabels which result each percentage belongs to (or relies on a separate test run that is never tabulated).</p><div class="anchor-block"><div class="muted"><strong>Section 4.2 Multi-Scale Evaluation, paragraph after Table 4</strong> (<code>text</code>)</div><blockquote>top-1/top-5 error (highlighted in bold in Table 4). On the test set, the configuration E achieves 7.3%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.4 ConvNet Fusion</strong> (<code>text</code>)</div><blockquote>layers rather than all layers). The resulting ensemble of 7 networks has 7.3% ILSVRC test error.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.4 ConvNet Fusion, final sentence</strong> (<code>text</code>)</div><blockquote>achieves 7.1% error (model E, Table 5).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.3, Table 5 column heading</strong> (<code>table</code>)</div><blockquote>top-5 val. error (%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.5 Comparison with the State of the Art</strong> (<code>text</code>)</div><blockquote>result (7.0% test error), outperforming a single GoogLeNet by 0.9%. Notably, we did not depart</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.5, Table 7 row label</strong> (<code>table</code>)</div><blockquote>VGG (ILSVRC submission, 7 nets, dense eval.)</blockquote></div></div></details></article></section>
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

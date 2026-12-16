@@ -1,0 +1,136 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer Science - Machine Learning / Artificial Intelligence",
+  "identification_strategy": "Controlled benchmark model-training experiments (no causal identification strategy): train cumbersome teacher/ensemble models and compare smaller distilled or specialist-augmented models against same-size baselines trained directly on hard labels, evaluated on held-out test/development sets (MNIST test errors, speech frame accuracy and word error rate, JFT top-1 accuracy).",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "On speech recognition, distilling an ensemble of 10 DNN acoustic models (used at temperature 2, hard-target weight 0.5) into a single model transfers more than 80% of the ensemble's frame-accuracy improvement over a single baseline, and matches the ensemble word error rate.",
+      "location": "Experiments on speech recognition / Results; Table 1 (table_1)",
+      "supporting_tables": [
+        "table_1"
+      ],
+      "supporting_stats": [
+        "Baseline test frame accuracy 58.9%, WER 10.9%",
+        "10-model ensemble test frame accuracy 61.1%, WER 10.7%",
+        "Distilled single model test frame accuracy 60.8%, WER 10.7%",
+        "Implied transfer: (60.8-58.9)/(61.1-58.9) = 86% of ensemble frame-accuracy gain; temperatures tried [1, 2, 5, 10], best T=2"
+      ],
+      "exact_quote": "from the training set than simply using the hard labels to train a single model. More than 80% of the improvement in"
+    },
+    {
+      "claim_id": "C2",
+      "text": "On MNIST, regularization by matching a large model's soft targets (temperature 20) improves a smaller unregularized net from 146 test errors to 74 test errors, close to the large net's 67 test errors, including transferring jitter-generalization learned from translated training data absent from the transfer set.",
+      "location": "Preliminary experiments on MNIST",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "Large net (2x1200 ReLU, dropout/weight constraints, jitter up to 2 pixels, 60,000 training cases): 67 test errors",
+        "Small net (2x800 ReLU, no regularization): 146 test errors",
+        "Small net distilled at temperature 20: 74 test errors",
+        "With 30 units/layer, temperatures 2.5-4 worked significantly better than higher or lower temperatures"
+      ],
+      "exact_quote": "temperature of 20, it achieved 74 test errors. This shows that soft"
+    },
+    {
+      "claim_id": "C3",
+      "text": "On the internal JFT image dataset, adding 61 specialist models (each 300 classes plus a dustbin class, trained independently from the generalist) to the baseline full network improves overall top-1 test accuracy by 4.4% relative; conditional accuracy on specialist classes rises from 43.1% to 45.9%.",
+      "location": "Training ensembles of specialists on very big datasets / Results; Tables 3 and 4 (table_3, table_4)",
+      "supporting_tables": [
+        "table_3",
+        "table_4",
+        "table_2"
+      ],
+      "supporting_stats": [
+        "Table 3 baseline conditional test accuracy 43.1%, test accuracy 25.0%",
+        "Table 3 with 61 specialists conditional test accuracy 45.9%, test accuracy 26.1% (relative +4.4% overall as stated)",
+        "Table 4: relative accuracy change increases with number of specialists covering the correct class, from +3.4% with 1 specialist to +14.1% with 10 or more",
+        "61 specialists, each with 300 classes plus dustbin; specialists initialized from generalist weights"
+      ],
+      "exact_quote": "4.4% relative improvement in test accuracy overall. We also report conditional test accuracy, which is the accuracy by only considering examples belonging to the specialist classes, and restricting our predictions to that subset of classes."
+    },
+    {
+      "claim_id": "C4",
+      "text": "Soft targets act as a powerful regularizer for the 85M-parameter speech model: trained on only 3% of the data (about 20M examples), a hard-target baseline overfits to 44.5% test frame accuracy whereas training with soft targets from a model trained on all data reaches 57.0%, about 2 points shy of the full-data baseline's 58.9%, without early stopping.",
+      "location": "Soft Targets as Regularizers; Table 5 (table_5)",
+      "supporting_tables": [
+        "table_5",
+        "table_1"
+      ],
+      "supporting_stats": [
+        "Baseline 100% data: train frame accuracy 63.4%, test frame accuracy 58.9%",
+        "Baseline 3% data (hard targets, early stopped): train 67.3%, test 44.5%",
+        "Soft targets 3% data: train 65.4%, test 57.0%, stated to have converged to 57% without early stopping"
+      ],
+      "exact_quote": "whereas the same model trained with soft targets is able to recover almost all the information in the full training set"
+    },
+    {
+      "claim_id": "C5",
+      "text": "In the high-temperature limit with per-case zero-meaned logits, distillation is equivalent to minimizing squared differences between student and teacher logits, so Caruana-style logit matching is a special case of distillation; at lower/intermediate temperatures distillation down-weights very negative logits, which the authors argue helps when the student is much too small.",
+      "location": "Distillation / Matching logits is a special case of distillation",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "Gradient approximation dC/dz_i approx (1/(N T^2))(z_i - v_i) under sum_j z_j = sum_j v_j = 0",
+        "Soft-target gradient scale 1/T^2, corrected by multiplying by T^2 when mixing hard and soft targets"
+      ],
+      "exact_quote": "So in the high temperature limit, distillation is equivalent to"
+    }
+  ],
+  "tables_summary": "Table 1 (speech): baseline vs 10-model ensemble vs distilled single model - test frame accuracy 58.9%/61.1%/60.8% and WER 10.9%/10.7%/10.7%. Table 2 (JFT): illustrative example classes from three covariance-clustering specialist groups (e.g. tea-party/Easter/shower, bridge types, car models); not quantitative results. Table 3 (JFT dev): baseline vs +61 specialists - conditional test accuracy 43.1% to 45.9%, overall test accuracy 25.0% to 26.1%. Table 4 (JFT test): top-1 gains broken down by number of specialists covering the correct class (0 to 10+, 350037 down to 9082 examples per row), with relative accuracy change rising from 0.0% to +14.1%. Table 5 (speech): full-data baseline test 58.9%, 3%-data hard-target baseline test 44.5%, 3%-data soft-target model test 57.0% (train accuracies 63.4%/67.3%/65.4%). Note for downstream audit: the 7 forensics table_math flags are percentage-sum checks on accuracy/WER columns; these columns are rates for alternative systems, not compositional shares, so they are not expected to sum to 100%.",
+  "replication_notes": "No replication files are present in replication/ (0 files listed in packet) and meta.json lists no replication URLs. MNIST experiments use the public 60,000-case training set and are described with architecture/regularization detail sufficient in principle to approximate them. The two headline empirical settings are not publicly replicable from the paper alone: the speech experiments use about 2000 hours / about 700M training examples from an internal Android voice-search acoustic model (8x2560 ReLU, 14,000 HMM-state labels, 26 frames x 40 filterbank, ~85M parameters, development/test WER on a 23K-word set), and the JFT experiments use an internal Google dataset of 100 million labeled images with 15,000 labels with a baseline trained for about six months; neither dataset, code, trained weights, pretraining details, seeds, nor split definitions are supplied. Key hyperparameters are scattered in prose (distillation temperatures, hard-target weight 0.5 for speech, T=20 for MNIST, specialist oversampling/dustbin logit correction, covariance K-means clustering).",
+  "recommended_subpackets": [
+    {
+      "scope_label": "mnist_preliminary_and_logit_theory",
+      "description": "Audit the distillation formalism (high-temperature logit-matching equivalence) and the preliminary MNIST experiments, including temperature sensitivity by student size and the missing-digit transfer-set experiments.",
+      "target_sections": [
+        "Distillation",
+        "Matching logits is a special case of distillation",
+        "Preliminary experiments on MNIST"
+      ],
+      "target_tables": [],
+      "target_claims": [
+        "C2",
+        "C5"
+      ],
+      "priority": 2
+    },
+    {
+      "scope_label": "speech_ensemble_distillation",
+      "description": "Audit the headline speech-recognition distillation result (ensemble of 10 DNNs distilled into a single model) and the closely related 3%-data soft-target regularization experiment on the same 85M-parameter speech model.",
+      "target_sections": [
+        "Experiments on speech recognition",
+        "Results",
+        "Soft Targets as Regularizers"
+      ],
+      "target_tables": [
+        "table_1",
+        "table_5"
+      ],
+      "target_claims": [
+        "C1",
+        "C4"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "jft_specialist_ensembles",
+      "description": "Audit the JFT specialist-model programme: covariance clustering of classes into specialist subsets, specialist training and dustbin correction, KL-averaging inference, and the reported specialist accuracy gains by coverage count.",
+      "target_sections": [
+        "Training ensembles of specialists on very big datasets",
+        "The JFT dataset",
+        "Specialist Models",
+        "Assigning classes to specialists",
+        "Performing inference with ensembles of specialists",
+        "Results"
+      ],
+      "target_tables": [
+        "table_2",
+        "table_3",
+        "table_4"
+      ],
+      "target_claims": [
+        "C3"
+      ],
+      "priority": 1
+    }
+  ]
+}

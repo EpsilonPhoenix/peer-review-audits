@@ -1,0 +1,128 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer Science - Machine Learning",
+  "identification_strategy": "Controlled algorithmic benchmark experiments (no causal identification such as RCT, IV, DiD, or RDD): restricted Boltzmann machines are greedily pre-trained with Contrastive Divergence and discriminatively fine-tuned, comparing noisy rectified linear units (NReLUs) against stochastic binary hidden units on Jittered-Cluttered NORB object recognition (test error) and Labeled Faces in the Wild face verification (siamese architecture, cosine distance, accuracy).",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "An infinite number of copies of a binary unit sharing the same weights but with progressively more negative fixed bias offsets (-0.5, -1.5, -2.5, ...) behaves like a softplus, log(1+exp(x)), i.e. a noisy integer-valued rectified linear unit; this stepped-sigmoid unit can be efficiently approximated by a noisy rectified linear unit, max(0, x + N(0, sigma(x))), with the same learning and inference rules and no extra parameters over a binary unit.",
+      "location": "Abstract; Section 2 (Rectified linear units), Equation 7 and Figure 1",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "sum_i sigma(x - i + 0.5) approx log(1 + exp(x)), where x = vw^T + b (Eq. 7)",
+        "NReLU approximation: max(0, x + N(0, sigma(x)))",
+        "Red (stepped sigmoid) and blue (log(1+exp(x))) curves in Figure 1 are described as virtually indistinguishable"
+      ],
+      "exact_quote": "They can be approximated efficiently by noisy, rectified linear units."
+    },
+    {
+      "claim_id": "C2",
+      "text": "On Jittered-Cluttered NORB with a single hidden layer of 4000 units (32x32x2 images), NReLUs have lower test error than binary units both without and with pre-training, and NReLUs without pre-training (17.8%) beat binary units with pre-training (18.7%).",
+      "location": "Section 5.2 (Classification Results), Table 1 in the paper (parsed as table_2)",
+      "supporting_tables": [
+        "table_2"
+      ],
+      "supporting_stats": [
+        "No pre-training: NReLU test error 17.8% vs Binary 23.0%",
+        "Pre-trained: NReLU test error 16.5% vs Binary 18.7%",
+        "4000 hidden units, 32x32x2 Jittered-Cluttered NORB images; 291,600 training cases and 58,320 test cases"
+      ],
+      "exact_quote": "But NReLUs without pre-training are better than binary units with pre-training."
+    },
+    {
+      "claim_id": "C3",
+      "text": "On Jittered-Cluttered NORB with two hidden layers (4000 units in layer 1, 2000 in layer 2), NReLUs outperform binary units under every pre-training regime; pre-training both layers further improves NReLUs (to 15.2%) but not binary units.",
+      "location": "Section 5.2 (Classification Results), Table 2 in the paper (parsed as table_1)",
+      "supporting_tables": [
+        "table_1"
+      ],
+      "supporting_stats": [
+        "Layer1 No / Layer2 No: NReLU 17.6% vs Binary 23.6% test error",
+        "Layer1 Yes / Layer2 No: NReLU 16.5% vs Binary 18.8% test error",
+        "Layer1 Yes / Layer2 Yes: NReLU 15.2% vs Binary 18.8% test error"
+      ],
+      "exact_quote": "improvement for NReLUs but not for binary units."
+    },
+    {
+      "claim_id": "C4",
+      "text": "On Labeled Faces in the Wild face verification (5-fold cross-validation merging the 10 pre-defined splits, 4000 hidden units, 32x32 colour images), models using NReLUs have higher mean accuracy than binary units with and without pre-training, but the authors state the standard deviations are too large to draw firm conclusions.",
+      "location": "Section 6.3 (Classification Results), Table 3 (parsed as table_3)",
+      "supporting_tables": [
+        "table_3"
+      ],
+      "supporting_stats": [
+        "No pre-training: NReLU accuracy 0.7925 +/- 0.0173 vs Binary 0.7768 +/- 0.0070",
+        "Pre-trained: NReLU accuracy 0.8073 +/- 0.0134 vs Binary 0.7777 +/- 0.0109",
+        "Comparison benchmarks cited: 0.8683 +/- 0.0034 (Wolf et al., 2009) and 0.8529 +/- 0.0123 (Kumar et al., 2009)"
+      ],
+      "exact_quote": "accurate, but the standard deviations are too large to"
+    },
+    {
+      "claim_id": "C5",
+      "text": "Noise-free rectified linear units with zero biases are intensity equivariant: scaling all input intensities by alpha > 0 leaves off units off and scales active units by alpha across layers, so cosine distance between last-layer feature vectors is intensity invariant; this property is used to make the LFW siamese face-verification model analytically invariant to positive rescaling of pixels.",
+      "location": "Section 3 (Intensity equivariance); Section 6.1 (Network architecture)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "Alpha > 0 scaling: off units remain off, remaining activities increase by a factor of alpha",
+        "Cosine of angle between last-hidden-layer feature vectors used for face decisions in Section 6.1",
+        "No biases into hidden units in the LFW feature extractor to make it exactly equivariant"
+      ],
+      "exact_quote": "intensity equivariant and the cosine is intensity invariant."
+    }
+  ],
+  "tables_summary": "Three parsed tables. NOTE on naming: parsed table_2 is the paper's Table 1 (NORB, single hidden layer, 4000 units): no pre-training NReLU 17.8% vs Binary 23.0% test error; pre-trained 16.5% vs 18.7%. Parsed table_1 is the paper's Table 2 (NORB, two hidden layers 4000/2000): No/No 17.6% vs 23.6%; Yes/No 16.5% vs 18.8%; Yes/Yes 15.2% vs 18.8%. Parsed table_3 is the paper's Table 3 (LFW accuracy): no pre-training NReLU 0.7925 +/- 0.0173 vs Binary 0.7768 +/- 0.0070; pre-trained 0.8073 +/- 0.0134 vs 0.7777 +/- 0.0109. The four forensics table_math flags (flg_754906950245, flg_ed7abec14f2b, flg_7a18c4e89b91, flg_31ca8fd3370b) assert that the NReLU/Binary percentage columns in parsed tables table_1/table_2 sum to 49.30%/61.20% and 34.30%/41.70% instead of 100%; these are false positives because the columns are independent test error rates for alternative model conditions, not compositional shares that should sum to 100%. No other forensics flags were raised.",
+  "replication_notes": "No replication code or data files are present in the workspace (replication_files is empty). The paper reports enough hyperparameters for approximate re-implementation but no seeds, code, or trained weights: NORB images subsampled to 32x32x2, zero-mean normalized, 300 epochs of Contrastive Divergence pre-training per layer with mini-batches of 100, learning rate 1e-3 plus momentum, 4000 (and 2000) hidden units selected by a 58,320-case validation holdout; LFW images cropped to the central 144x144 window, subsampled to 32x32x3, RBM pre-trained on single faces then discriminatively fine-tuned in a siamese network, evaluated with five-fold cross-validation by merging pairs of the ten official LFW splits, Pubfig development set used for validation/early stopping. Binomial-unit results are mentioned as omitted ('no better than binary units').",
+  "recommended_subpackets": [
+    {
+      "scope_label": "theory_nrelu_approx",
+      "description": "Audit the stepped-sigmoid / softplus approximation, the NReLU Gaussian-noise approximation and its variance claim, intensity equivariance (Section 3), and the exponentially-many-mixtures argument (Section 7).",
+      "target_sections": [
+        "2_rectified_linear_units",
+        "3_intensity_equivariance",
+        "7_mixtures_of_exponentially_many"
+      ],
+      "target_tables": [],
+      "target_claims": [
+        "C1",
+        "C5"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "norb_experiments",
+      "description": "Audit the Jittered-Cluttered NORB single-layer and two-layer classification experiments, pre-training ablations, validation-holdout protocol, and comparisons to cited baselines (multinomial regression, SVM, convolutional nets).",
+      "target_sections": [
+        "5_jittered_cluttered_norb",
+        "5_1_training",
+        "results"
+      ],
+      "target_tables": [
+        "table_1",
+        "table_2"
+      ],
+      "target_claims": [
+        "C2",
+        "C3"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "lfw_experiment",
+      "description": "Audit the Labeled Faces in the Wild siamese face-verification experiment, the merged five-fold protocol versus the official ten-fold rules, background cropping, use of cosine distance, and whether reported standard deviations support the NReLU-over-binary ordering.",
+      "target_sections": [
+        "6_labeled_faces_in_the_wild",
+        "6_1_network_architecture",
+        "6_2_training",
+        "results_2"
+      ],
+      "target_tables": [
+        "table_3"
+      ],
+      "target_claims": [
+        "C4",
+        "C5"
+      ],
+      "priority": 1
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Rich feature hierarchies for accurate object detection and semantic segmentation</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Rich feature hierarchies for accurate object detection and semantic segmentation</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_1311_2524_23d2a4b985</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Ross Girshick, Jeff Donahue, Trevor Darrell, Jitendra Malik</div><div class="meta-item"><span class="meta-label">Year</span>2013</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/cvpr.2014.81</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1311.2524</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>No causal identification strategy; computational benchmark experiments with controlled ablation comparisons on PASCAL VOC 2007/2010/2011/2012 and ILSVRC2013 detection and segmentation test sets, using mean average precision (mAP) and mean segmentation accuracy as outcome metrics. Core contrasts are pre-training vs domain-specific fine-tuning, CNN feature layer, bounding-box regression on vs off, training-set size/source for ILSVRC2013, and T-Net vs O-Net architecture.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-16 05:40:19 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract (sec:abstract); Results on PASCAL VOC 2010-12 (sec:results)]</span>: R-CNN improves mean average precision by more than 30% relative to the previous best result on VOC 2012, achieving 53.3% mAP; on VOC 2010 test, R-CNN with bounding-box regression reaches 53.7% mAP versus 40.4% for SegDPM and 35.1% for UVA.<blockquote>In this paper, we propose a simple and scalable detection algorithm that improves mean average precision (mAP) by more than 30% relative to the previous best result on VOC 2012---achieving a mAP of 53.3%.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Ablation studies (sec:ablation_studies), Table 2 (table_2); also sec:introduction]</span>: Supervised pre-training on ILSVRC 2012 followed by domain-specific fine-tuning on VOC 2007 trainval increases detection mAP by 8.0 percentage points to 54.2% on VOC 2007 test, and fine-tuned R-CNN strongly outperforms DPM baselines (54.2% vs 33.7% for HOG DPM).<blockquote>fine-tuning increases mAP by 8.0 percentage points to 54.2%.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Introduction (sec:introduction); Results on ILSVRC2013 detection (sec:results_2); Ablation study (sec:ablation_study)]</span>: On the 200-class ILSVRC2013 detection test set, R-CNN achieves 31.4% mAP, significantly ahead of OverFeat at 24.3%, the previous best result.<blockquote>We show that R-CNN significantly outperforms OverFeat, with a mAP of 31.4% versus 24.3%.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Bounding-box regression (sec:bounding_box_regression); Results (sec:results); Ablation studies (sec:ablation_studies)]</span>: A simple bounding-box regression stage fixes many mislocalized detections and boosts mAP by 3 to 4 points on PASCAL VOC.<blockquote>Results in \tableref{voc2010}, \tableref{voc2007}, and \figref{fp-type-dist} show that this simple approach fixes a large number of mislocalized detections, boosting mAP by 3 to 4 points.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Introduction (sec:introduction); Semantic segmentation (sec:semantic_segmentation)]</span>: With minor modifications, R-CNN CNN features achieve 47.9% average segmentation accuracy on the VOC 2011 test set, the highest overall result and modestly outperforming the prior O2P system under the authors&#x27; reporting.<blockquote>With minor modifications, we also achieve competitive results on the PASCAL VOC segmentation task, with an average segmentation accuracy of 47.9% on the VOC 2011 test set.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_8d1f8d0f70c8</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:training</td><td>max_N=1000</td><td>min_analysis_N=20 (-980, -98.0%)</td><td>Unexplained sample size drop from 1000 (sec:ablation_study) to 20 (sec:training): drop of 980 observations (98.0%) with no nearby exclusion/attrition explanation. (N = 1000 (sec:ablation_study) -&gt; N = 20 (sec:training))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">ILSVRC2013 ablation step changes both fine-tuning and feature layer</h3></div><div class="ticket-meta">ID: <code>tkt_f208e34e8337</code> &middot; Violation: <code>identification_flaw</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In Table 4 (the ILSVRC2013 ablation study), the valb result rises from 24.1% mAP to 26.5% mAP between two adjacent columns. The text credits this modest improvement to fine-tuning the CNN on vala alone. However, those two columns also switch the CNN feature layer from fc6 to fc7 at the same step, while the SVM training set stays the same. Because no column holds the feature layer fixed while changing only fine-tuning (or vice versa), the 2.4-point gain cannot be attributed to fine-tuning on vala alone; it may reflect the layer switch, fine-tuning, or their interaction. This does not overturn the headline test result (31.4% on the ILSVRC2013 test set versus 24.3% for OverFeat), because the later columns hold the layer at fc7, but it means that one step of the ablation narrative is not isolated as presented.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Ablation study (sec:ablation_study)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Fine-tuning the CNN using examples from just \vala gives a modest improvement to 26.5%, however there is likely significant overfitting due to the small number of positive training examples.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CNN fine-tuning set | n/a | n/a | n/a | \vala | \trainvalb | \trainvalb | \trainvalb | \trainvalb |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CNN feature layer | \fc{6} | \fc{6} | \fc{6} | \fc{7} | \fc{7} | \fc{7} | \fc{7} | \fc{7} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| mAP | 20.9 | 24.1 | 24.1 | 26.5 | 29.7 | 31.0 | 30.2 | 31.4 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>The valb columns 3 and 4 in Table 4 have the same SVM training set and no bounding-box regression, but they differ in two respects at once: fine-tuning set n/a -&gt; vala and feature layer fc6 -&gt; fc7. The observed change is 26.5 - 24.1 = 2.4 mAP points. Formally, 2.4 = effect of fine-tuning on vala + effect of switching fc6 to fc7 + any interaction between them. Table 4 contains no fc7-without-fine-tuning column and no fc6-with-fine-tuning-on-vala column, so these components are not separately identified from the reported ablation. The surrounding steps do hold the layer fixed (fc6 in columns 1-3, fc7 in columns 4-8), which makes this single transition the confounded one.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 4 (the ILSVRC2013 ablation study), the valb result rises from 24.1% mAP to 26.5% mAP between two adjacent columns. The text credits this modest improvement to fine-tuning the CNN on vala alone. However, those two columns also switch the CNN feature layer from fc6 to fc7 at the same step, while the SVM training set stays the same. Because no column holds the feature layer fixed while changing only fine-tuning (or vice versa), the 2.4-point gain cannot be attributed to fine-tuning on vala alone; it may reflect the layer switch, fine-tuning, or their interaction. This does not overturn the headline test result (31.4% on the ILSVRC2013 test set versus 24.3% for OverFeat), because the later columns hold the layer at fc7, but it means that one step of the ablation narrative is not isolated as presented.</p><div class="anchor-block"><div class="muted"><strong>Ablation study (sec:ablation_study)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Fine-tuning the CNN using examples from just \vala gives a modest improvement to 26.5%, however there is likely significant overfitting due to the small number of positive training examples.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CNN fine-tuning set | n/a | n/a | n/a | \vala | \trainvalb | \trainvalb | \trainvalb | \trainvalb |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CNN feature layer | \fc{6} | \fc{6} | \fc{6} | \fc{7} | \fc{7} | \fc{7} | \fc{7} | \fc{7} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| mAP | 20.9 | 24.1 | 24.1 | 26.5 | 29.7 | 31.0 | 30.2 | 31.4 |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in Table 4 and the ablation text. The valb columns moving from 24.1% to 26.5% mAP have the same SVM training set and no bounding-box regression, but they change two things at once: CNN fine-tuning goes from n/a to vala and the feature layer goes from fc6 to fc7. The prose credits the rise to fine-tuning on vala alone, yet Table 4 contains no column that holds the layer fixed while changing only fine-tuning, and no fc7-without-fine-tuning column, so the 2.4-point gain (26.5-24.1) cannot be separated into fine-tuning, layer, and interaction effects for ILSVRC2013. No footnote, appendix, or other ILSVRC discussion explains or removes this switch. The separate VOC layer ablation is a different dataset and shows an interaction (fc7 is worse than fc6 without fine-tuning on VOC 2007 but better with it), so it cannot identify the ILSVRC2013 step. This is a minor flaw in one ablation step: later columns hold fc7 fixed and the headline 31.4% test result is not overturned by it.</p><div class="anchor-block"><div class="muted"><strong>Ablation study (sec:ablation_study)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Fine-tuning the CNN using examples from just \vala gives a modest improvement to 26.5%, however there is likely significant overfitting due to the small number of positive training examples.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SVM training set | \vala | \trainvala | \trainvalb | \trainvalb | \trainvalb | \trainvalb | \trainvalab | \trainvalab |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CNN fine-tuning set | n/a | n/a | n/a | \vala | \trainvalb | \trainvalb | \trainvalb | \trainvalb |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CNN feature layer | \fc{6} | \fc{6} | \fc{6} | \fc{7} | \fc{7} | \fc{7} | \fc{7} | \fc{7} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4 (ILSVRC2013 ablation study)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| mAP | 20.9 | 24.1 | 24.1 | 26.5 | 29.7 | 31.0 | 30.2 | 31.4 |</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

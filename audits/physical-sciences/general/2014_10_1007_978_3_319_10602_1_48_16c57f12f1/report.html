@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Microsoft COCO: Common Objects in Context</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Microsoft COCO: Common Objects in Context</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1007_978_3_319_10602_1_48_16c57f12f1</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Tsung-Yi Lin, Michael Maire, Serge Belongie, James H. Hays, Pietro Perona, Deva Ramanan, Piotr Dollár, C. Lawrence Zitnick</div><div class="meta-item"><span class="meta-label">Year</span>2014</div><div class="meta-item"><span class="meta-label">Venue</span>Lecture notes in computer science</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1007/978-3-319-10602-1_48</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Descriptive dataset statistics and cross-dataset benchmark experiments: DPMv5 trained on PASCAL VOC 2012 (DPMv5-P) versus MS COCO (DPMv5-C, 5000 positive and 10000 negative examples), each tested on both PASCAL VOC and MS COCO; no causal identification strategy</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (4 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-16 05:37:13 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract and Introduction]</span>: MS COCO contains 91 common object categories with 2.5 million labeled instances in 328,000 images, with 82 categories having more than 5,000 labeled instances.<blockquote>With a total of 2.5 million labeled instances in 328k images</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Introduction and Dataset Statistics, Fig. 5(b,c)]</span>: MS COCO images contain richer context than ImageNet and PASCAL VOC, averaging 3.5 categories and 7.7 instances per image, with only about 10% of images containing a single category versus over 60% for ImageNet and PASCAL VOC.<blockquote>On average our dataset contains 3.5 categories and 7.7 instances per image.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Image Annotation, Annotation Performance Analysis, Fig. 4]</span>: Crowd annotations achieve expert-level recall for category labeling: 5 Amazon Mechanical Turk workers achieve the same recall as most expert workers, with expert recall between 65% and 80% under a liberal definition of category presence.<blockquote>between 65% and 80% recall</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Algorithmic Analysis, Bounding-box Detection, Table 1]</span>: MS COCO is substantially more difficult than PASCAL VOC for bounding-box detection: average DPM performance on MS COCO drops by nearly a factor of 2 relative to PASCAL VOC, for both PASCAL-trained and COCO-trained models.<blockquote>factor of 2, suggesting that MS COCO does include more difficult (non-iconic)</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Algorithmic Analysis, Bounding-box Detection, Table 1]</span>: Models trained on MS COCO generalize better across datasets than models trained on PASCAL VOC, with a smaller cross-dataset performance drop (7.7 AP versus 12.7 AP), and COCO-trained DPM still outperforms PASCAL-trained DPM in 6 of 20 categories when tested on PASCAL VOC.<blockquote>The performance difference of the DPMv5-P models across the two datasets is 12.7 AP while the DPMv5-C models only have</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 1 drop for COCO-trained model is 1.40-fold, not similar to nearly 2-fold</h3></div><div class="ticket-meta">ID: <code>tkt_aaa79366f935</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Table 1 shows the PASCAL-trained detector averages 29.6 on PASCAL VOC 2012 and 16.9 on MS COCO, a ratio of 1.75. The COCO-trained detector averages 26.8 and 19.1, a ratio of only 1.40 and an absolute drop of 7.7 points versus 12.7 points for the first detector. Describing that second drop as similar to a nearly twofold drop overstates how much worse the COCO-trained detector does on MS COCO relative to PASCAL VOC. The direction of the finding, that MS COCO scores are lower, is unchanged.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, discussion of Table 1</strong> (<code>text</code>)</div><blockquote>factor of 2, suggesting that MS COCO does include more difficult (non-iconic)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, discussion of Table 1</strong> (<code>text</code>)</div><blockquote>similar drop in performance for the model trained on MS COCO (DPMv5-C).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, cross-dataset comparison after Table 1</strong> (<code>text</code>)</div><blockquote>The performance difference of the DPMv5-P models across the two datasets is 12.7 AP while the DPMv5-C models only have</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, cross-dataset comparison after Table 1</strong> (<code>text</code>)</div><blockquote>7.7 AP difference. Moreover, overall performance is much lower on MS COCO.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Using the Table 1 averages reported in the paper (PASCAL-trained: 29.6 on PASCAL VOC 2012, 16.9 on MS COCO; COCO-trained: 26.8 on PASCAL VOC 2012, 19.1 on MS COCO): PASCAL-trained ratio = 29.6/16.9 = 1.751, absolute drop = 12.7, percent drop = 42.9%. COCO-trained ratio = 26.8/19.1 = 1.403, absolute drop = 7.7, percent drop = 28.7%. The COCO-trained ratio is 29.8% below 2.0 and its absolute drop is 39.4% smaller than the PASCAL-trained drop. So MS COCO scores are lower for both models, but the COCO-trained drop is not similar in magnitude to a nearly twofold drop.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Table 1 shows the PASCAL-trained detector averages 29.6 on PASCAL VOC 2012 and 16.9 on MS COCO, a ratio of 1.75. The COCO-trained detector averages 26.8 and 19.1, a ratio of only 1.40 and an absolute drop of 7.7 points versus 12.7 points for the first detector. Describing that second drop as similar to a nearly twofold drop overstates how much worse the COCO-trained detector does on MS COCO relative to PASCAL VOC. The direction of the finding, that MS COCO scores are lower, is unchanged.</p><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, discussion of Table 1</strong> (<code>text</code>)</div><blockquote>factor of 2, suggesting that MS COCO does include more difficult (non-iconic)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, discussion of Table 1</strong> (<code>text</code>)</div><blockquote>similar drop in performance for the model trained on MS COCO (DPMv5-C).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, cross-dataset comparison after Table 1</strong> (<code>text</code>)</div><blockquote>The performance difference of the DPMv5-P models across the two datasets is 12.7 AP while the DPMv5-C models only have</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, cross-dataset comparison after Table 1</strong> (<code>text</code>)</div><blockquote>7.7 AP difference. Moreover, overall performance is much lower on MS COCO.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently recomputed from the Table 1 averages quoted in the paper: PASCAL-trained ratio 29.6/16.9 = 1.751 with a 12.7 AP drop, and COCO-trained ratio 26.8/19.1 = 1.403 with a 7.7 AP drop (28.7% versus 42.9%). The sentence claiming a drop by nearly a factor of 2 is immediately followed by a claim of a similar drop for the COCO-trained model, but the COCO-trained ratio is far from 2 and its absolute drop is 5.0 AP smaller. No passage redefines &#x27;similar&#x27; as merely same-direction; the later paragraph itself quantifies the different 12.7 versus 7.7 AP differences. The direction (lower on MS COCO) stands, but the stated similar magnitude is overstated, so this minor flaw is confirmed.</p><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, discussion of Table 1</strong> (<code>text</code>)</div><blockquote>factor of 2, suggesting that MS COCO does include more difficult (non-iconic)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, discussion of Table 1</strong> (<code>text</code>)</div><blockquote>similar drop in performance for the model trained on MS COCO (DPMv5-C).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, cross-dataset comparison after Table 1</strong> (<code>text</code>)</div><blockquote>The performance difference of the DPMv5-P models across the two datasets is 12.7 AP while the DPMv5-C models only have</blockquote></div><div class="anchor-block"><div class="muted"><strong>Bounding-box Detection, cross-dataset comparison after Table 1</strong> (<code>text</code>)</div><blockquote>7.7 AP difference. Moreover, overall performance is much lower on MS COCO.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(29.6/16.9); print(26.8/19.1); print(29.6-16.9); print(26.8-19.1)&quot;</code></pre><p><strong>Observed summary:</strong> Prints 1.7514792899408287, 1.4031413612565444, 12.700000000000003, 7.699999999999999</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Figure 4 caption and text disagree on worker aggregation and count</h3></div><div class="ticket-meta">ID: <code>tkt_18b0f6a8f9af</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The caption to Figure 4 describes the crowd-worker result as the majority vote of workers and says the combined result of 3 workers matches most experts. The annotation analysis in the text instead describes taking the union of 1 to 10 workers and says 5 workers matched most experts. Majority vote and union are different ways to combine workers and lead to different precision and recall trade-offs, so readers cannot tell which method and worker count Figure 4(a) actually shows. Because the paper used 5 workers, the text version supports that choice directly, while the caption implies 3 workers under a different rule would already suffice.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Figure 4 caption, panel (a)</strong> (<code>text</code>)</div><blockquote>and the majority vote of AMT workers</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 4 caption, panel (a)</strong> (<code>text</code>)</div><blockquote>Note that the aggregate of 3 workers has better or similar recall to most experts.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>results obtained by taking the union of one to ten AMT workers.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>Fig. 4(a) shows that 5 AMT</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>workers, the same number as was used to collect our labels, achieves the same</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>recall as most of the expert workers.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Figure 4 caption: aggregation rule = majority vote, worker count reaching expert-level recall = 3. Annotation Performance Analysis text: aggregation rule = union of 1 to 10 workers, worker count reaching expert-level recall = 5. Both the rule (majority vote versus union) and the count (3 versus 5) differ for the same Figure 4(a) result, so the two descriptions cannot both be correct as stated.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The caption to Figure 4 describes the crowd-worker result as the majority vote of workers and says the combined result of 3 workers matches most experts. The annotation analysis in the text instead describes taking the union of 1 to 10 workers and says 5 workers matched most experts. Majority vote and union are different ways to combine workers and lead to different precision and recall trade-offs, so readers cannot tell which method and worker count Figure 4(a) actually shows. Because the paper used 5 workers, the text version supports that choice directly, while the caption implies 3 workers under a different rule would already suffice.</p><div class="anchor-block"><div class="muted"><strong>Figure 4 caption, panel (a)</strong> (<code>text</code>)</div><blockquote>and the majority vote of AMT workers</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 4 caption, panel (a)</strong> (<code>text</code>)</div><blockquote>Note that the aggregate of 3 workers has better or similar recall to most experts.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>results obtained by taking the union of one to ten AMT workers.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>Fig. 4(a) shows that 5 AMT</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>workers, the same number as was used to collect our labels, achieves the same</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>recall as most of the expert workers.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>The Figure 4 caption and the Annotation Performance Analysis text describe the same Figure 4(a) crowd-worker result incompatibly: caption says majority vote and an aggregate of 3 workers reaching expert-like recall, while the text says the union of one to ten AMT workers and that 5 AMT workers reach the same recall as most experts. Majority vote and union are different aggregation rules with different precision/recall trade-offs, and 3 versus 5 is a different worker count. Nothing in the Discussion, footnotes, or dataset-statistics text reconciles the two descriptions; the Figure 4(b) discussion instead says its ground truth, unlike Figure 4(a), used majority vote, which deepens rather than resolves the caption conflict. This minor inconsistency is therefore confirmed.</p><div class="anchor-block"><div class="muted"><strong>Figure 4 caption, panel (a)</strong> (<code>text</code>)</div><blockquote>and the majority vote of AMT workers</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 4 caption, panel (a)</strong> (<code>text</code>)</div><blockquote>Note that the aggregate of 3 workers has better or similar recall to most experts.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>results obtained by taking the union of one to ten AMT workers.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>Fig. 4(a) shows that 5 AMT</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>workers, the same number as was used to collect our labels, achieves the same</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis</strong> (<code>text</code>)</div><blockquote>recall as most of the expert workers.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Annotation Performance Analysis, Figure 4(b) discussion</strong> (<code>text</code>)</div><blockquote>Unlike in Fig. 4(a), the ground truth labels were now estimated using a</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(3==5); print(1==0)&quot;</code></pre><p><strong>Observed summary:</strong> Prints False, False: caption worker count 3 does not equal text count 5, and majority-vote rule code 1 does not equal union rule code 0</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">Worker-hour total is inconsistent with stated segmentation workload</h3></div><div class="ticket-meta">ID: <code>tkt_6cb2d4e24d3b</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The paper states category labeling took 17,751 worker hours, instance spotting took 8,417 worker hours, and segmenting 2,500,000 instances requires over 22 hours per 1,000 segmentations. Those figures imply over 55,000 hours for segmentation alone and over 81,168 hours in total, not the around 60,000 worker hours stated in the Discussion. If 60,000 is the total spent so far, at most about 1,537,818 segmentations fit after the first two stages, which conflicts with presenting 2.5 million instances as the segmented dataset; the paper also notes in Dataset Statistics that segmentation was still ongoing. Either the total hours, the segmentation rate or count, or the completed count is misreported. This affects reported cost and completion, not the Table 1 detection scores.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Image Annotation, Category Labeling</strong> (<code>text</code>)</div><blockquote>This stage took 17,751 worker hours to complete.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Spotting</strong> (<code>text</code>)</div><blockquote>completed by 5 workers for a total of 8,417 worker hours.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Segmentation</strong> (<code>text</code>)</div><blockquote>Segmenting 2,500,000 object instances is an extremely time consuming task</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Segmentation</strong> (<code>text</code>)</div><blockquote>requiring over 22 worker hours per 1,000 segmentations.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code>)</div><blockquote>Utilizing around 60,000 worker hours,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Dataset Statistics</strong> (<code>text</code>)</div><blockquote>The completion of our final segmentation stage is still ongoing.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Minimum segmentation hours = (2,500,000 / 1,000) x 22 = 55,000 hours (the paper says over 22 per 1,000, so this is a lower bound). Adding the two completed stages: 55,000 + 17,751 + 8,417 = 81,168 hours, which is 21,168 hours above the stated around-60,000 total. Conversely, fitting inside 60,000 hours after the first two stages allows (60,000 - 17,751 - 8,417) / 22 x 1,000 = 1,537,818 segmentations at most, well below 2,500,000. The stated rate, the 2,500,000 count, the stage hours, and the around-60,000 total cannot all describe completed segmentation work simultaneously.</code></pre><details><summary>Deliberation Transcript (3 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper states category labeling took 17,751 worker hours, instance spotting took 8,417 worker hours, and segmenting 2,500,000 instances requires over 22 hours per 1,000 segmentations. Those figures imply over 55,000 hours for segmentation alone and over 81,168 hours in total, not the around 60,000 worker hours stated in the Discussion. If 60,000 is the total spent so far, at most about 1,537,818 segmentations fit after the first two stages, which conflicts with presenting 2.5 million instances as the segmented dataset; the paper also notes in Dataset Statistics that segmentation was still ongoing. Either the total hours, the segmentation rate or count, or the completed count is misreported. This affects reported cost and completion, not the Table 1 detection scores.</p><div class="anchor-block"><div class="muted"><strong>Image Annotation, Category Labeling</strong> (<code>text</code>)</div><blockquote>This stage took 17,751 worker hours to complete.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Spotting</strong> (<code>text</code>)</div><blockquote>completed by 5 workers for a total of 8,417 worker hours.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Segmentation</strong> (<code>text</code>)</div><blockquote>Segmenting 2,500,000 object instances is an extremely time consuming task</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Segmentation</strong> (<code>text</code>)</div><blockquote>requiring over 22 worker hours per 1,000 segmentations.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code>)</div><blockquote>Utilizing around 60,000 worker hours,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Dataset Statistics</strong> (<code>text</code>)</div><blockquote>The completion of our final segmentation stage is still ongoing.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>The arithmetic is correct only as a projection for completing all 2.5 million segmentations: 2,500,000/1,000 x 22 = 55,000 hours, plus 17,751 and 8,417 = 81,168 hours. But the paper does not state that 55,000 segmentation hours had been spent or that all 2.5 million segmentations were complete; it describes segmenting 2,500,000 instances as a time-consuming task at that rate, reports instances collected so far, and explicitly states that completion of the final segmentation stage is still ongoing. The around-60,000 figure in the Discussion can therefore be hours utilized to date: after the first two completed stages it leaves 33,832 hours for segmentation to date, i.e. at most about 1,537,818 segmentations at 22 per 1,000, with the remainder still ongoing. That reconciliation contains no logical contradiction, so the ticket&#x27;s claim of inconsistency is overstated and already addressed by the ongoing-stage disclosure; it is not a verified flaw as stated.</p><div class="anchor-block"><div class="muted"><strong>Image Annotation, Category Labeling</strong> (<code>text</code>)</div><blockquote>This stage took 17,751 worker hours to complete.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Spotting</strong> (<code>text</code>)</div><blockquote>completed by 5 workers for a total of 8,417 worker hours.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Segmentation</strong> (<code>text</code>)</div><blockquote>Segmenting 2,500,000 object instances is an extremely time consuming task</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Segmentation</strong> (<code>text</code>)</div><blockquote>requiring over 22 worker hours per 1,000 segmentations.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code>)</div><blockquote>Utilizing around 60,000 worker hours,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Dataset Statistics</strong> (<code>text</code>)</div><blockquote>instances per category for all 91 categories collected so far are shown in Fig. 5(a).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Dataset Statistics</strong> (<code>text</code>)</div><blockquote>The completion of our final segmentation stage is still ongoing.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print((60000-17751-8417)/22*1000); print(17751+8417+2500000/1000*22); print(60000-17751-8417)&quot;</code></pre><p><strong>Observed summary:</strong> Prints 1537818.1818181816, 81168.0, 33832: projected completed total is 81,168 hours, while 60,000 to date leaves 33,832 segmentation hours (about 1.54 million segmentations), consistent with the explicitly ongoing final stage</p></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>CHALLENGED</code> &rarr; <code>WITHDRAWN</code></div><p>Withdrawn because the Meta-Reviewer&#x27;s cited EvidenceAnchors genuinely invalidate the inconsistency claim as stated. The paper never states that 55,000 segmentation hours had been spent or that all 2,500,000 segmentations were complete: it describes segmenting 2,500,000 instances prospectively as a time-consuming task requiring over 22 worker hours per 1,000 segmentations, reports instances &#x27;collected so far&#x27;, and explicitly states &#x27;The completion of our final segmentation stage is still ongoing.&#x27; The 81,168-hour figure is therefore only the projected cost to finish every segmentation (17,751 + 8,417 + 2,500,000/1000*22), not a total the paper claims to have spent. Under the Meta-Reviewer&#x27;s VerificationCommand, the around-60,000 hours utilized to date leave 60,000-17,751-8,417 = 33,832 hours for segmentation so far, i.e. at most about 1,537,818 segmentations at 22 per 1,000 with the remainder still ongoing. That to-date reconciliation contains no logical contradiction, so the ticket&#x27;s claim of an inconsistent total is withdrawn.</p><div class="anchor-block"><div class="muted"><strong>Image Annotation, Category Labeling</strong> (<code>text</code>)</div><blockquote>This stage took 17,751 worker hours to complete.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Spotting</strong> (<code>text</code>)</div><blockquote>completed by 5 workers for a total of 8,417 worker hours.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Segmentation</strong> (<code>text</code>)</div><blockquote>Segmenting 2,500,000 object instances is an extremely time consuming task</blockquote></div><div class="anchor-block"><div class="muted"><strong>Image Annotation, Instance Segmentation</strong> (<code>text</code>)</div><blockquote>requiring over 22 worker hours per 1,000 segmentations.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code>)</div><blockquote>Utilizing around 60,000 worker hours,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Dataset Statistics</strong> (<code>text</code>)</div><blockquote>instances per category for all 91 categories collected so far are shown in Fig. 5(a).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Dataset Statistics</strong> (<code>text</code>)</div><blockquote>The completion of our final segmentation stage is still ongoing.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print((60000-17751-8417)/22*1000); print(17751+8417+2500000/1000*22); print(60000-17751-8417)&quot;</code></pre><p><strong>Observed summary:</strong> Prints 1537818.1818181816, 81168.0, 33832: projected completed total is 81,168 hours, while 60,000 to date leaves 33,832 segmentation hours (about 1.54 million segmentations), consistent with the explicitly ongoing final stage</p></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Inception-v4, Inception-ResNet and the Impact of Residual Connections on Learning</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Inception-v4, Inception-ResNet and the Impact of Residual Connections on Learning</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1609_aaai_v31i1_11231_4b1b21753d</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Christian Szegedy, Sergey Ioffe, Vincent Vanhoucke, Alexander A. Alemi</div><div class="meta-item"><span class="meta-label">Year</span>2017</div><div class="meta-item"><span class="meta-label">Venue</span>Proceedings of the AAAI Conference on Artificial Intelligence</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1609/aaai.v31i1.11231</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Controlled comparative benchmark experiment: train Inception variants at similar computational cost on ILSVRC 2012 ImageNet and compare training curves and single-crop, multi-crop and ensemble top-1/top-5 error on the validation set (plus one test-server ensemble evaluation); no econometric identification strategy (no RCT/IV/DiD/RDD/OLS)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>5 total (5 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-16 05:42:38 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section 5 Experimental Results, Figures 21-24; Section 6 Conclusions]</span>: Training with residual connections accelerates training of Inception networks significantly: Inception-ResNet-v1 trains much faster than similarly expensive Inception-v3, and Inception-ResNet-v2 trains much faster than Inception-v4, as shown in the validation error-versus-epoch curves.<blockquote>leads to dramatically improved training speed for the Inception architecture. Also our latest models (with and without</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Section 5 Experimental Results, Tables 2-4, Figures 21-26]</span>: Residual Inception networks outperform similarly expensive non-residual Inception networks by only a thin margin, and final accuracy seems to mainly depend on model size rather than on residuals alone.<blockquote>There is also some evidence of residual Inception networks outperforming similarly expensive Inception</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract; Section 3 architecture description; Section 5 Experimental Results, Table 2]</span>: The new streamlined Inception-v4 and Inception-ResNet-v1/v2 architectures improve single-frame (single-crop, single-model) ILSVRC 2012 recognition significantly over earlier Inception-v3 and BN-Inception.<blockquote>residual and non-residual Inception networks. These variations improve the single-frame recognition performance on</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 3.3 Scaling of the Residuals; Figure 20]</span>: Scaling residuals down by a factor between 0.1 and 0.3 before adding them stabilizes training of very wide residual Inception networks (with more than 1000 filters, which otherwise died early in training) and does not harm final accuracy even where not strictly necessary.<blockquote>training. In general we picked some scaling factors between</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract; Section 5 Experimental Results, Table 5]</span>: An ensemble of one Inception-v4 plus three Inception-ResNet-v2 models (4 models, 144 crops) achieves 3.1% top-5 error on the full validation set and 3.08% top-5 error on the ILSVRC test set, outperforming the reported Inception-v3 and ResNet-151 ensembles at 3.6% top-5.<blockquote>achieve 3.08% top-5 error on the test set of the ImageNet</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Inception-ResNet-v2 block expansion is printed as 1154 channels instead of the required 1152</h3></div><div class="ticket-meta">ID: <code>tkt_c8c55eb04ec2</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Figure 17 prints the final 1x1 expansion layer of the Inception-ResNet-v2 residual B block as 1154 channels, but the paper states that this expansion must match the depth of the input so it can be added to it. For Inception-ResNet-v2 the stem depth is 384 and Table 1 gives the Reduction-A m and n values as 384 and 384, so the Reduction-A output feeding the B blocks is 384 + 384 + 384 = 1152 channels, not 1154. The same arithmetic reproduces the printed sizes exactly for the other variants (Inception-v4: 384 + 256 + 384 = 1024, as in Figure 9; Inception-ResNet-v1: 256 + 256 + 384 = 896, as in Figure 11), confirming that 1154 is a two-channel error in the diagram. A reader implementing the printed size literally would get a shape mismatch and could not add the expansion to the input; the reported results were presumably produced with the correct 1152, so the findings themselves are unaffected.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Figure 17, 1x1 expansion layer of the Inception-ResNet-B block of Inception-ResNet-v2</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(1154 Linear)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, description of the filter-expansion layer</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>addition to match the depth of the input</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, Inception-ResNet-v2 row (k, l, m, n)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2
+256
+256
+384
+384</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 stem output (also Figure 9 stem output), 384 channels feeding Reduction-A</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>35x35x384</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 9, Reduction-A output depth for Inception-v4 (cross-check of the arithmetic)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Output: 17x17x1024</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Reduction-A output depth = stem (pooling-branch) depth + m + n (Figure 7 structure). Inception-v4: 384 + 256 + 384 = 1024, matching Figure 9. Inception-ResNet-v1: 256 + 256 + 384 = 896, matching the 896 expansion in Figure 11. Inception-ResNet-v2: 384 + 384 + 384 = 1152, but Figure 17 prints 1154, a discrepancy of exactly 2 channels. By the paper&#x27;s own rule the expansion must match the input depth for the addition, so the printed value cannot be correct as drawn.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Figure 17 prints the final 1x1 expansion layer of the Inception-ResNet-v2 residual B block as 1154 channels, but the paper states that this expansion must match the depth of the input so it can be added to it. For Inception-ResNet-v2 the stem depth is 384 and Table 1 gives the Reduction-A m and n values as 384 and 384, so the Reduction-A output feeding the B blocks is 384 + 384 + 384 = 1152 channels, not 1154. The same arithmetic reproduces the printed sizes exactly for the other variants (Inception-v4: 384 + 256 + 384 = 1024, as in Figure 9; Inception-ResNet-v1: 256 + 256 + 384 = 896, as in Figure 11), confirming that 1154 is a two-channel error in the diagram. A reader implementing the printed size literally would get a shape mismatch and could not add the expansion to the input; the reported results were presumably produced with the correct 1152, so the findings themselves are unaffected.</p><div class="anchor-block"><div class="muted"><strong>Figure 17, 1x1 expansion layer of the Inception-ResNet-B block of Inception-ResNet-v2</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(1154 Linear)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, description of the filter-expansion layer</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>addition to match the depth of the input</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, Inception-ResNet-v2 row (k, l, m, n)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2
+256
+256
+384
+384</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 stem output (also Figure 9 stem output), 384 channels feeding Reduction-A</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>35x35x384</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 9, Reduction-A output depth for Inception-v4 (cross-check of the arithmetic)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Output: 17x17x1024</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified and no defense found in the text. The paper states the 1x1 filter-expansion layer must match the depth of the input for the addition. Reduction-A output depth is stem/pooling-branch depth plus m plus n from Table 1. For Inception-v4 this gives 384+256+384=1024, matching Figure 9; for Inception-ResNet-v1 it gives 256+256+384=896, matching the printed 896 expansion. Figure 3 identifies the stem used by both Inception-v4 and Inception-ResNet-v2 as 35x35x384, and Table 1 gives Inception-ResNet-v2 m=384, n=384, so the required expansion is 384+384+384=1152, not the 1154 printed in Figure 17. The formula is confirmed by exact matches for the other two variants, and nothing in the paper explains 1154. This is a minor documentation error: implementing it literally would cause a shape mismatch, but the reported results were presumably produced with the correct size.</p><div class="anchor-block"><div class="muted"><strong>Figure 17, expansion layer of Inception-ResNet-B block of Inception-ResNet-v2</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(1154 Linear)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, filter-expansion layer description</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>addition to match the depth of the input</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, Inception-ResNet-v2 row (k, l, m, n)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2
+256
+256
+384
+384</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 caption (stem shared by Inception-v4 and Inception-ResNet-v2)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2 networks. This is the input part of those networks.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 stem output / Figure 9 stem output</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>35x35x384</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 9, Reduction-A output for Inception-v4 (cross-check)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Output: 17x17x1024</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 11, expansion layer for Inception-ResNet-v1 (cross-check)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(896 Linear)</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Two figure captions misidentify the model they describe</h3></div><div class="ticket-meta">ID: <code>tkt_87354c5ff8ae</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Figure 23 opens by describing &#x27;pure Inception-v3&#x27; versus a residual network, but its plotted legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4; the Inception-v3 wording appears copied from Figures 21 and 22, which are the v3 comparisons. Separately, Figure 18 calls its reduction module the one &#x27;used by the wider Inception-ResNet-v1 network&#x27;, but Figure 15 assigns Figure 18 to Inception-ResNet-v2, and Figure 12 is the smaller Inception-ResNet-v1&#x27;s reduction module. A reader following the captions would misattribute which baseline curve is shown in Figure 23 and would attach the wrong reduction block to each residual network when rebuilding the models. The plotted data and tables are unaffected, so this is a localized documentation error.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Figure 23 caption, opening sentence (continued on the next line as &#x27;v3 vs a residual Inception...&#x27;)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure 23. Top-1 error evolution during training of pure Inception-</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 legend</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>inception-v4</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 legend</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>inception-resnet-v2</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 caption, closing sentence</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>traditional Inception-v4.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 18 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Reduction-B module used by the wider Inception-ResNet-v1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 15 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ResNet-v2 uses the blocks as described in Figures 3, 16, 7,17, 18</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Textual consistency check: Figure 23&#x27;s legend (inception-v4, inception-resnet-v2) and closing sentence (&#x27;traditional Inception-v4&#x27;) identify the non-residual curve as Inception-v4, contradicting its opening phrase &#x27;pure Inception-v3&#x27;; Figures 21-22 are the v3 pair and run to 200 epochs, while Figure 23 runs to 160 epochs like the v4 pair in Figure 24. For Figure 18, Figure 15&#x27;s caption lists Figure 18 among the Inception-ResNet-v2 blocks and Figure 12 is captioned as the smaller Inception-ResNet-v1&#x27;s reduction module, contradicting Figure 18&#x27;s own caption naming the &#x27;wider Inception-ResNet-v1&#x27;. No computation is involved; the mismatch is between labels within the paper itself.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Figure 23 opens by describing &#x27;pure Inception-v3&#x27; versus a residual network, but its plotted legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4; the Inception-v3 wording appears copied from Figures 21 and 22, which are the v3 comparisons. Separately, Figure 18 calls its reduction module the one &#x27;used by the wider Inception-ResNet-v1 network&#x27;, but Figure 15 assigns Figure 18 to Inception-ResNet-v2, and Figure 12 is the smaller Inception-ResNet-v1&#x27;s reduction module. A reader following the captions would misattribute which baseline curve is shown in Figure 23 and would attach the wrong reduction block to each residual network when rebuilding the models. The plotted data and tables are unaffected, so this is a localized documentation error.</p><div class="anchor-block"><div class="muted"><strong>Figure 23 caption, opening sentence (continued on the next line as &#x27;v3 vs a residual Inception...&#x27;)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure 23. Top-1 error evolution during training of pure Inception-</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 legend</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>inception-v4</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 legend</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>inception-resnet-v2</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 caption, closing sentence</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>traditional Inception-v4.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 18 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Reduction-B module used by the wider Inception-ResNet-v1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 15 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ResNet-v2 uses the blocks as described in Figures 3, 16, 7,17, 18</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified from internal label contradictions, with no valid defense in the text. Figure 23 opens by describing pure Inception-v3, but its legend lists inception-v4 and inception-resnet-v2 and its closing sentence compares against the traditional Inception-v4, so the Inception-v3 wording is a copy error from the v3 figures. Separately, Figure 18 calls its module the Reduction-B used by the &#x27;wider Inception-ResNet-v1&#x27;, yet Figure 15 assigns Figure 18 to Inception-ResNet-v2 and Figure 12 is described as the module used by the smaller Inception-ResNet-v1. A reader following the captions would misattribute the Figure 23 baseline curve and attach the wrong reduction block to each residual network. The data and tables are unaffected, confirming the reviewer&#x27;s minor/documentation scope.</p><div class="anchor-block"><div class="muted"><strong>Figure 23 caption, opening</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure 23. Top-1 error evolution during training of pure Inception-</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 caption, opening continued</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>v3 vs a residual Inception of similar computational cost.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 legend</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>inception-v4</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 legend</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>inception-resnet-v2</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 caption, closing sentence</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>traditional Inception-v4.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 18 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Reduction-B module used by the wider Inception-ResNet-v1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 15 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ResNet-v2 uses the blocks as described in Figures 3, 16, 7,17, 18</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 12 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>This module used by the smaller Inception-ResNet-v1 network in</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">Residual final-accuracy advantage is at rounding resolution and sign-inconsistent for top-1</h3></div><div class="ticket-meta">ID: <code>tkt_6c364603b73c</code> &middot; Violation: <code>non_significant_spin</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Across Tables 2, 3 and 4 all six residual-versus-non-residual final-accuracy differences are 0.0 or 0.1 percentage points, the smallest unit the tables report. For top-1 error the residual model is better in 2 of the 6 comparisons, worse in 2 (including Inception-ResNet-v2 at 17.8% versus Inception-v4 at 17.7% in the full-set 144-crop Table 4, and the Figure 21 caption itself says the first residual model reached slightly worse final top-1 accuracy than Inception-v3) and tied in 2, so no general final top-1 advantage is established. The top-5 differences are never adverse (4 better, 2 tied), which is consistent with a very small top-5 edge, but its size is only about 50 images in 50,000 and cannot be separated from rounding or run-to-run variation: the paper reports a single training run and curve per model, with no repeated runs, variability estimates, or per-image predictions. The abstract hedges this as only &#x27;some evidence ... by a thin margin&#x27; and Figure 25 concludes that final accuracy mainly depends on model size, so the training-speed conclusion stands; what is overstated is the unqualified figure-caption wording that each residual version reached &#x27;slightly better&#x27; final accuracy.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 4, Inception-v4 row (144 crops)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-v4
+144
+17.7%
+3.8%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Inception-ResNet-v2 row (144 crops)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2
+144
+17.8%
+3.7%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 21 caption (top-1 evolution, Inception-ResNet-v1 vs Inception-v3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>but reached slightly worse final accuracy than the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>There is also some evidence of residual Inception networks outperforming similarly expensive Inception</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 25 caption (all four models, top-5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>seems to mainly depend on the model size.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Residual-minus-non-residual differences from Tables 2-4 are: top-1: +0.1, -0.1, 0.0, 0.0, -0.1, +0.1 percentage points (2 residual wins, 2 losses, 2 ties); top-5: -0.1, -0.1, 0.0, -0.1, 0.0, -0.1 (4 wins, 0 losses, 2 ties). Every value is rounded to the nearest 0.1 point, so a reported 0.1-point gap is compatible with any true gap in (0.0, 0.2) points and a reported tie with (-0.1, +0.1): the rounding interval for a difference is wider than every reported margin. As a scale reference only (the paper provides no per-image predictions for a paired test and a single run per model for run-to-run variation), an independent-proportions standard error for a difference at n=50,000 is about 0.25 points near 20% error and 0.14 points near 5% error, i.e. 2.5x and 1.4x the 0.1-point margins. 0.1 point on 50,000 images is 50 images.</code></pre><details><summary>Deliberation Transcript (4 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Across Tables 2, 3 and 4 all six residual-versus-non-residual final-accuracy differences are 0.0 or 0.1 percentage points, the smallest unit the tables report. For top-1 error the residual model is better in 2 of the 6 comparisons, worse in 2 (including Inception-ResNet-v2 at 17.8% versus Inception-v4 at 17.7% in the full-set 144-crop Table 4, and the Figure 21 caption itself says the first residual model reached slightly worse final top-1 accuracy than Inception-v3) and tied in 2, so no general final top-1 advantage is established. The top-5 differences are never adverse (4 better, 2 tied), which is consistent with a very small top-5 edge, but its size is only about 50 images in 50,000 and cannot be separated from rounding or run-to-run variation: the paper reports a single training run and curve per model, with no repeated runs, variability estimates, or per-image predictions. The abstract hedges this as only &#x27;some evidence ... by a thin margin&#x27; and Figure 25 concludes that final accuracy mainly depends on model size, so the training-speed conclusion stands; what is overstated is the unqualified figure-caption wording that each residual version reached &#x27;slightly better&#x27; final accuracy.</p><div class="anchor-block"><div class="muted"><strong>Table 4, Inception-v4 row (144 crops)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-v4
+144
+17.7%
+3.8%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Inception-ResNet-v2 row (144 crops)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2
+144
+17.8%
+3.7%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 21 caption (top-1 evolution, Inception-ResNet-v1 vs Inception-v3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>but reached slightly worse final accuracy than the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>There is also some evidence of residual Inception networks outperforming similarly expensive Inception</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 25 caption (all four models, top-5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>seems to mainly depend on the model size.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>The arithmetic in the ticket is correct: Tables 2-4 differences are 0.0 or 0.1 percentage points and top-1 signs vary across crop settings. As a major non-significant-spin flaw, however, the ticket is overstated and largely already addressed by the authors. The abstract claims only &#x27;some evidence&#x27; of outperformance &#x27;by a thin margin&#x27;, Figure 25 says final accuracy &#x27;seems to mainly depend on the model size&#x27;, and the conclusions describe Inception-v4 as having &#x27;roughly the same recognition performance&#x27; as Inception-ResNet-v2 and attribute gains to increased model size. The specific figure captions the ticket targets are scoped to single-crop evaluation on the non-blacklisted subset, and for those specific metrics Table 2 does show the stated direction (for example Inception-ResNet-v2 19.9% top-1 / 4.9% top-5 versus Inception-v4 20.0% / 5.0%); Figure 21 itself says the first residual model reached slightly worse final top-1 accuracy. Applying sign flips from the separate 12-crop and 144-crop full-set tables to invalidate those single-crop captions conflates evaluation settings, and &#x27;slightly&#x27; already conveys the 0.1-point magnitude. The single-run, no-variability limitation is real but does not support a major spin charge against a paper that hedges its final-accuracy claim this explicitly, so the ticket is challenged as overstated / already addressed.</p><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>There is also some evidence of residual Inception networks outperforming similarly expensive Inception</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>networks without residual connections by a thin margin.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 25 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>seems to mainly depend on the model size.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6 Conclusions, Inception-v4 bullet</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>connections with roughly the same recognition performance as Inception-ResNet-v2.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6 Conclusions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>just by virtue of the increased model size.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 21 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>but reached slightly worse final accuracy than the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-ResNet-v2 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2
+19.9%
+4.9%</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>CHALLENGED</code> &rarr; <code>DEFENDED</code></div><p>DEFENDED on a narrowed, caption-level ground. The meta-review concedes the numbers and mainly repeats hedges already acknowledged in R1 (abstract thin margin, model-size dependence); agreement on those hedges does not settle whether Figures 22-24 present a rounding-unit gap as a settled directional win. Granting the meta-reviewer&#x27;s scope restriction arguendo and discarding Tables 3-4 crop settings gives a cleaner test available only from Table 2: for top-1, Inception-ResNet-v1 is worse than Inception-v3 (21.3% vs 21.2%) while Inception-ResNet-v2 is better than Inception-v4 (19.9% vs 20.0%), a one-win/one-loss split; top-5 favours the residual pair twice, but every one of the four scoped gaps is exactly the 0.1-point reporting step. Figures 22, 23 and 24 nevertheless announce &#x27;slightly better&#x27; outcomes metric by metric without disclosing that step. The new enumeration shows why &#x27;slightly&#x27; understates the resolution problem: rounding to one decimal makes any reported 0.1 gap compatible with a true gap approaching 0.00 points and up to just under 0.20 points (interval width 0.20), and on the approx. 48,300-image non-blacklisted subset a one-image count difference astride the 21.25% boundary (10,263 vs 10,264 images; 21.2484% vs 21.2505%) already prints as 21.2% vs 21.3%. Single-run variability therefore need not even be invoked. Tables 3-4 are secondary protocol-sensitivity evidence, not training-run conflation: the authors state they reran the multi-crop evaluations on the complete 50,000-image set, and at 12 crops the v1/v3 pair ties exactly (19.8%/4.6% both). The defended claim is thus only that caption-level final-accuracy wording outruns reporting resolution and is top-1 sign-split even in the scoped setting; the paper&#x27;s hedged abstract and training-speed message are not disputed.</p><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-v3 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-v3 [15]
+21.2%
+5.6%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-ResNet-v1 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v1
+21.3%
+5.5%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-v4 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-v4
+20.0%
+5.0%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-ResNet-v2 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2
+19.9%
+4.9%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 22 caption (top-5, Inception-ResNet-v1 vs Inception-v3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>much faster and reached slightly better final recall on the validation set.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 caption (top-1, Inception-ResNet-v2 vs Inception-v4)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>reached slightly better final accuracy than the
+traditional Inception-v4.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 24 caption (top-5, Inception-ResNet-v2 vs Inception-v4)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>faster and reached slightly better final recall on the validation set.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, rerun of multi-crop results on complete validation set</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>on the complete validation set consisting of
+50000 images.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3, Inception-v3 row (12 crops, all 50000 images)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-v3 [15]
+12
+19.8%
+4.6%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3, Inception-ResNet-v1 row (12 crops, all 50000 images)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v1
+12
+19.8%
+4.6%</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 - &lt;&lt; &#x27;PY&#x27;
+# NEW R3 check answering the meta-review scope objection on its own terms:
+# use ONLY Table 2 (single-crop, non-blacklisted subset), hardcoded below.
+# No local files are read; every number is embedded in this script.
+
+pairs = [
+    # (label, non-residual %, residual %)
+    (&quot;Table2 ResNet-v1 vs Inception-v3 top-1&quot;, 21.2, 21.3),
+    (&quot;Table2 ResNet-v1 vs Inception-v3 top-5&quot;, 5.6, 5.5),
+    (&quot;Table2 ResNet-v2 vs Inception-v4 top-1&quot;, 20.0, 19.9),
+    (&quot;Table2 ResNet-v2 vs Inception-v4 top-5&quot;, 5.0, 4.9),
+]
+
+diffs = []
+for label, nonres, res in pairs:
+    d = round(res - nonres, 1)
+    diffs.append(d)
+    print(label + &quot;: residual-minus-nonresidual = &quot; + format(d, &quot;+.1f&quot;) + &quot; pp&quot;)
+
+top1 = [diffs[0], diffs[2]]
+top5 = [diffs[1], diffs[3]]
+print(&quot;Scoped single-crop top-1 outcomes (negative=residual better): worse, better =&quot;, top1)
+print(&quot;Scoped single-crop top-5 outcomes (negative=residual better):&quot;, top5)
+assert top1 == [0.1, -0.1], &quot;top-1 is sign-split even in the scoped setting&quot;
+assert all(abs(d) == 0.1 for d in diffs), &quot;every scoped gap equals one reporting step&quot;
+print(&quot;All four scoped gaps have magnitude exactly 0.1 pp (one reporting step).&quot;)
+
+# Caption inventory for the same scoped comparisons (hardcoded from captions).
+captions = [
+    (&quot;Figure 21 top-1 ResNet-v1&quot;, &quot;slightly worse&quot;),
+    (&quot;Figure 22 top-5 ResNet-v1&quot;, &quot;slightly better&quot;),
+    (&quot;Figure 23 top-1 ResNet-v2&quot;, &quot;slightly better&quot;),
+    (&quot;Figure 24 top-5 ResNet-v2&quot;, &quot;slightly better&quot;),
+]
+for name, wording in captions:
+    print(name + &quot; caption wording: &quot; + wording)
+
+# Rounding-interval enumeration: values rounded to nearest 0.1 pp.
+for nonres, res in [(21.2, 21.3), (20.0, 19.9)]:
+    lo = (res - 0.05) - (nonres + 0.05)
+    hi = (res + 0.05) - (nonres - 0.05)
+    print(&quot;reported &quot; + str(nonres) + &quot;% vs &quot; + str(res) +
+          &quot;%: true residual-minus-nonresidual in approx. (&quot; + format(lo, &quot;.2f&quot;) +
+          &quot;, &quot; + format(hi, &quot;.2f&quot;) + &quot;) pp, width &quot; + format(hi - lo, &quot;.2f&quot;) + &quot; pp&quot;)
+    assert abs((hi - lo) - 0.2) &lt; 1e-9
+
+# One-image illustration on the approx. non-blacklisted subset:
+# paper states about 1700 images were omitted from 50000.
+n = 50000 - 1700
+c1, c2 = 10263, 10264
+p1 = c1 / n * 100
+p2 = c2 / n * 100
+print(&quot;counts &quot; + str(c1) + &quot;/&quot; + str(n) + &quot; = &quot; + format(p1, &quot;.4f&quot;) +
+      &quot;% rounds to &quot; + str(round(p1, 1)) + &quot;%; counts &quot; + str(c2) + &quot;/&quot; + str(n) +
+      &quot; = &quot; + format(p2, &quot;.4f&quot;) + &quot;% rounds to &quot; + str(round(p2, 1)) +
+      &quot;%; difference = 1 image = &quot; + format(p2 - p1, &quot;.4f&quot;) + &quot; pp&quot;)
+assert round(p1, 1) == 21.2 and round(p2, 1) == 21.3
+print(&quot;0.1 pp on approx. &quot; + str(n) + &quot; images = &quot; + format(0.001 * n, &quot;.1f&quot;) + &quot; images&quot;)
+print(&quot;CONCLUSION: even granting the single-crop scope restriction, top-1 is sign-split&quot;)
+print(&quot;and every reported margin is a single rounding step whose true size can approach zero.&quot;)
+PY</code></pre><p><strong>Observed summary:</strong> Ran the embedded standalone script (exit 0). Table 2-only scoped gaps: top-1 +0.1 pp (ResNet-v1 worse) and -0.1 pp (ResNet-v2 better), top-5 -0.1/-0.1 pp; all magnitudes exactly 0.1 pp. Rounding intervals for a reported 0.1 gap are approx. (0.00, 0.20) pp and (-0.20, 0.00) pp, width 0.20 pp. One-image illustration on approx. 48,300 images: 10263/48300=21.2484% rounds to 21.2% and 10264/48300=21.2505% rounds to 21.3% (difference 0.0021 pp = 1 image); 0.1 pp = 48.3 images.</p></div></div><div class="transition-item"><div><strong>R4</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>DEFENDED</code> &rarr; <code>WITHDRAWN</code></div><p>The arithmetic is agreed: in Table 2 (single crop, non-blacklisted subset) every residual-minus-non-residual gap is 0.1 percentage points in magnitude, and for top-1 the pair directions split (Inception-ResNet-v1 21.3% vs Inception-v3 21.2% worse; Inception-ResNet-v2 19.9% vs Inception-v4 20.0% better), while top-5 favours both residual pairs. As a major non-significant-spin flaw, however, the ticket is refuted on its narrowed caption-level ground. Each scoped caption matches the Table 2 direction for its own metric and pair: Figure 21 itself says slightly worse top-1 for ResNet-v1, Figure 22 says slightly better top-5 for ResNet-v1, Figure 23 says slightly better top-1 for ResNet-v2 and Figure 24 slightly better top-5 for ResNet-v2, so the top-1 split is disclosed rather than hidden by a uniform-advantage claim, and no caption claims both pairs win top-1. The word &#x27;slightly&#x27; already matches a 0.1-point observed gap, and rounding to one decimal does not overturn those directions: a reported 0.1 gap is compatible with a true gap in approx. (0.00, 0.20) pp or (-0.20, 0.00) pp, whose interior preserves sign (including the one-image boundary case, where the smaller count still has the smaller error). The paper&#x27;s general final-accuracy claim is also hedged where it matters: the abstract offers only &#x27;some evidence ... by a thin margin&#x27;, Figure 25 says final accuracy &#x27;seems to mainly depend on the model size&#x27;, and the conclusions say Inception-v4 has roughly the same recognition performance as Inception-ResNet-v2, with gains just by virtue of increased model size. Non-significance is not established either: the paper reports single observed runs with no per-image predictions or repeats, so a paired same-test-set comparison cannot be tested (the independent-proportions scale in R1 is not a valid paired test), and Tables 3-4 protocol sensitivity is consistent with the thin-margin hedge rather than caption falsity. Finer reporting precision or repeated runs would be desirable, but that limitation does not sustain the ticket as formulated, so it is withdrawn.</p><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-v3 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-v3 [15]
+21.2%
+5.6%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-ResNet-v1 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v1
+21.3%
+5.5%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-v4 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-v4
+20.0%
+5.0%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Inception-ResNet-v2 row (single-crop, non-blacklisted subset)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Inception-ResNet-v2
+19.9%
+4.9%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 21 caption (top-1, Inception-ResNet-v1 vs Inception-v3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>but reached slightly worse final accuracy than the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 22 caption (top-5, Inception-ResNet-v1 vs Inception-v3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>much faster and reached slightly better final recall on the validation set.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 23 caption (top-1, Inception-ResNet-v2 vs Inception-v4)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>reached slightly better final accuracy than the
+traditional Inception-v4.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 24 caption (top-5, Inception-ResNet-v2 vs Inception-v4)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>faster and reached slightly better final recall on the validation set.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>There is also some evidence of residual Inception networks outperforming similarly expensive Inception</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>networks without residual connections by a thin margin.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 25 caption (all four models, top-5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>seems to mainly depend on the model size.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6 Conclusions, Inception-v4 bullet</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>connections with roughly the same recognition performance as Inception-ResNet-v2.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 - &lt;&lt; &#x27;PY&#x27;
+# R4 check: do the four scoped single-crop figure captions match Table 2 direction,
+# and does rounding to 0.1 pp flip their sign? Hardcoded numbers only; no files read.
+scoped = [
+    (&quot;Figure 21 top-1 ResNet-v1 vs Inception-v3&quot;, 21.2, 21.3, &quot;slightly worse&quot;),
+    (&quot;Figure 22 top-5 ResNet-v1 vs Inception-v3&quot;, 5.6, 5.5, &quot;slightly better&quot;),
+    (&quot;Figure 23 top-1 ResNet-v2 vs Inception-v4&quot;, 20.0, 19.9, &quot;slightly better&quot;),
+    (&quot;Figure 24 top-5 ResNet-v2 vs Inception-v4&quot;, 5.0, 4.9, &quot;slightly better&quot;),
+]
+for label, nonres, res, wording in scoped:
+    d = round(res - nonres, 1)
+    direction = &quot;slightly better&quot; if d &lt; 0 else &quot;slightly worse&quot;
+    match = (direction == wording)
+    print(label + &quot;: residual-minus-nonresidual = &quot; + format(d, &quot;+.1f&quot;) + &quot; pp, Table 2 direction = &quot; + direction + &quot;, caption = &quot; + wording + &quot;, match = &quot; + str(match))
+    assert match
+print(&quot;All four scoped caption directions match their Table 2 comparison; the top-1 split is disclosed (Figure 21 worse, Figure 23 better), not hidden.&quot;)
+
+for nonres, res in [(21.2, 21.3), (5.6, 5.5), (20.0, 19.9), (5.0, 4.9)]:
+    lo = round((res - 0.05) - (nonres + 0.05), 2)
+    hi = round((res + 0.05) - (nonres - 0.05), 2)
+    straddles = lo &lt; 0 &lt; hi
+    print(&quot;reported &quot; + str(nonres) + &quot;% vs &quot; + str(res) + &quot;%: true residual-minus-nonresidual in approx. (&quot; + format(lo, &quot;.2f&quot;) + &quot;, &quot; + format(hi, &quot;.2f&quot;) + &quot;) pp; interior straddles zero = &quot; + str(straddles))
+    assert not straddles
+
+n = 50000 - 1700
+c1, c2 = 10263, 10264
+p1 = c1 / n * 100
+p2 = c2 / n * 100
+print(&quot;One-image boundary case: &quot; + str(c1) + &quot;/&quot; + str(n) + &quot; = &quot; + format(p1, &quot;.4f&quot;) + &quot;% and &quot; + str(c2) + &quot;/&quot; + str(n) + &quot; = &quot; + format(p2, &quot;.4f&quot;) + &quot;%; the lower count still has the lower error, so the reported direction is preserved.&quot;)
+assert round(p1, 1) == 21.2 and round(p2, 1) == 21.3 and p2 &gt; p1
+print(&quot;CONCLUSION: rounding to 0.1 pp leaves the sign of every scoped caption comparison intact (zero only at the interval boundary); &#x27;slightly&#x27; correctly describes a 0.1 pp observed gap. The captions are directionally accurate for their stated single-crop comparisons.&quot;)
+PY</code></pre><p><strong>Observed summary:</strong> Ran the embedded standalone script (exit 0). All four scoped Table 2 gaps have magnitude 0.1 pp and the caption directions match (Figure 21 +0.1 pp slightly worse; Figures 22-24 -0.1 pp slightly better). Rounding intervals are approx. (0.00, 0.20) pp or (-0.20, 0.00) pp and do not straddle zero in their interior. One-image case: 10263/48300 = 21.2484% rounds to 21.2% and 10264/48300 = 21.2505% rounds to 21.3%, with the lower count still having the lower error, so the reported direction is preserved.</p></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

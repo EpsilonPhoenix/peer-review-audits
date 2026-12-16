@@ -1,0 +1,78 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer Vision / Machine Learning",
+  "identification_strategy": "Controlled benchmark experiments comparing Learning without Forgetting (LwF) against baseline adaptation methods (feature extraction, fine-tuning, fine-tuning FC, Less Forgetting Learning, L2 soft-constrained weights) and an upper-bound oracle (joint training with old-task data) across multiple CNN architectures (AlexNet, 16-layer VGGnet) and old/new image classification task pairs (ImageNet/Places365 to VOC, CUB, Scenes, MNIST), including sequential multi-task addition, dataset subsampling, architectural/loss ablations, and an online object tracking case study (MD-Net on VOT 2015).",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "In the single new-task scenario with AlexNet, LwF outperforms fine-tuning, LFL, fine-tuning FC, and feature extraction on the new task in 5 of 7 task pairs (all except ImageNet→MNIST and Places365→CUB with fine-tuning), while preserving old-task performance substantially better than fine-tuning.",
+      "location": "Section 4.1 (Main experiments), Table 1(a)-(b)",
+      "supporting_tables": [
+        "table_3"
+      ],
+      "supporting_stats": [
+        "ImageNet→VOC (AlexNet): LwF 56.2 old / 76.1 new vs Fine-tuning -0.9 old / -0.3 new",
+        "ImageNet→CUB (AlexNet): LwF 54.7 old / 57.7 new vs Fine-tuning -3.8 old / -0.7 new",
+        "ImageNet→Scenes (AlexNet): LwF 55.9 old / 64.5 new vs Fine-tuning -2.0 old / -0.8 new",
+        "Places365→VOC (AlexNet): LwF 50.6 old / 70.2 new vs Fine-tuning -2.2 old / +0.1 new (test set: LwF 50.6 old / 73.7 new vs Fine-tuning -2.1 old / +0.1 new)",
+        "Places365→Scenes (AlexNet): LwF 50.9 old / 75.2 new vs Fine-tuning -2.1 old / -1.7 new"
+      ],
+      "exact_quote": "The gain over ﬁne-tuning was unexpected and indicates that preserving outputs on the old task is an effective regularizer."
+    },
+    {
+      "claim_id": "C2",
+      "text": "With AlexNet, LwF performs similarly to joint training (which uses original-task data), slightly outperforming it on most new tasks while slightly underperforming on old tasks; on 16-layer VGGnet, LwF still outperforms fine-tuning on old tasks, but joint training consistently outperforms LwF on both old and new tasks.",
+      "location": "Section 4.1 (Main experiments), Table 1(a), Table 1(c)",
+      "supporting_tables": [
+        "table_3"
+      ],
+      "supporting_stats": [
+        "AlexNet Joint Training relative to LwF: ImageNet→VOC (+0.7 old, -0.2 new), ImageNet→CUB (+0.6 old, -1.1 new), ImageNet→Scenes (+0.5 old, -0.6 new), Places365→VOC (+0.7 old, -0.0 new), Places365→Scenes (+0.3 old, -0.3 new)",
+        "VGGnet ImageNet→CUB: LwF 60.6 old / 72.5 new vs Joint Training +8.0 old / +2.5 new, Fine-tuning -9.9 old / +0.6 new",
+        "VGGnet ImageNet→Scenes: LwF 66.8 old / 74.9 new vs Joint Training +4.1 old / +1.5 new, Fine-tuning -4.1 old / -0.3 new"
+      ],
+      "exact_quote": "Our method performs similarly to joint training with AlexNet. Our method tends to slightly outperform joint training on the new task but underperform on the old task"
+    },
+    {
+      "claim_id": "C3",
+      "text": "When the new task is dissimilar to the original task (Places365→CUB and ImageNet→MNIST), old-task performance degrades more substantially and LwF does not outperform fine-tuning on the new task.",
+      "location": "Section 4.1 (Main experiments), Table 1(a)",
+      "supporting_tables": [
+        "table_3"
+      ],
+      "supporting_stats": [
+        "Places365→CUB (AlexNet): LwF 47.9 old / 34.8 new vs Fine-tuning -4.6 old / +1.0 new, Feat. Extraction +3.8 old / -12.3 new, Joint Training +2.3 old / +1.5 new",
+        "ImageNet→MNIST (AlexNet): LwF 49.8 old / 99.3 new vs Fine-tuning -2.8 old / 0.0 new, Feat. Extraction +7.3 old / -0.8 new, Joint Training +7.2 old / -0.0 new"
+      ],
+      "exact_quote": "Our method does not outperform ﬁne-tuning for Places365→CUB and, as expected, ImageNet→MNIST on the new task, since the hand-written characters provide poor indirect supervision for the old task."
+    },
+    {
+      "claim_id": "C4",
+      "text": "When cumulatively adding multiple new tasks (Places365→VOC in 3 parts and ImageNet→Scenes in 3 parts), LwF degrades slower on older tasks than fine-tuning and outperforms baselines on most newly added tasks, though it underperforms joint training on the original task after more tasks are added.",
+      "location": "Section 4.1 (Multiple new task scenario), Figure 4",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "3 random θn initialization runs for Places365→VOC (transport, animals, objects) and ImageNet→Scenes (large, medium, small rooms)"
+      ],
+      "exact_quote": "Our ﬁndings are usually consistent with the single new task experiment: LwF outperforms ﬁne-tuning, feature extraction, LFL, and ﬁne-tuning FC for most newly added tasks. However, LwF performs similarly to joint training only on newly added tasks (except for Scenes part 1), and underperforms joint training on the old task after more tasks are added."
+    },
+    {
+      "claim_id": "C5",
+      "text": "Alternative design choices—including additional task-specific hidden layers, network expansion, and lowering the shared-parameter learning rate during fine-tuning—do not consistently outperform output-layer LwF, while the warm-up step is essential for fine-tuning's old-task performance but not crucial for LwF.",
+      "location": "Section 4.2 (Design choices and alternatives), Table 2(a)-(b)",
+      "supporting_tables": [
+        "table_4",
+        "table_5"
+      ],
+      "supporting_stats": [
+        "ImageNet→CUB: LwF at output layer 54.7 old / 57.7 new vs last hidden layer 54.7 / 56.2, network expansion + LwF 54.4 / 57.0, fine-tuning (10% θs lr) 52.2 / 54.9",
+        "No warm-up on ImageNet→CUB: LwF (no warm-up) 53.5 old / 59.9 new vs fine-tuning (no warm-up) 42.5 old / 59.8 new",
+        "No warm-up on Places365→VOC: LwF (no warm-up) 50.4 old / 70.0 new vs fine-tuning (no warm-up) 42.3 old / 70.0 new"
+      ],
+      "exact_quote": "The warmup step is not crucial for LwF, but is essential for ﬁne-tuning’s old task performance."
+    }
+  ],
+  "tables_summary": "Five tables were extracted into parsed/tables/: table_1.json (Paper Fig. 1 / Table 1) qualitatively compares Fine Tuning, Duplicating and Fine Tuning, Feature Extraction, Joint Training, and LwF across performance, efficiency, storage, and data requirements. table_2.json (Paper Fig. 3 / Table 2) presents the LwF pseudocode algorithm. table_3.json (Paper Table 1a-c) reports single-new-task classification accuracy/mAP for LwF and relative differences for baselines across 7 task pairs on AlexNet (validation), Places365→VOC (test), and 2 pairs on VGGnet. table_4.json (Paper Table 2a) compares alternative design choices (more task-specific layers, network expansion, 10% shared learning rate fine-tuning) across 3 task pairs. table_5.json (Paper Table 2b) reports the warm-up ablation for LwF, fine-tuning, and LFL across 3 task pairs. Note: Appendix A also contains Table 3 in text (MD-Net vs MD-Net + LwF on VOT 2015: 0.373 vs 0.383 EAO, p = 0.70, not statistically significant), which was not separately extracted into parsed/tables/.",
+  "replication_notes": "No replication files, code, or data are present in the workspace (replication_files is empty, replication_urls is empty in meta.json). The paper states experiments were implemented in MatConvNet using publicly available pre-trained AlexNet/VGGnet models on ImageNet and Places365-standard, and standard benchmarks (PASCAL VOC 2012, CUB-200-2011, MIT Indoor Scenes, MNIST, and OTB-100/VOT 2015 with MD-Net author code).",
+  "recommended_subpackets": []
+}

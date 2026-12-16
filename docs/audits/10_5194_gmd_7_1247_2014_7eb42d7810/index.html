@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Root mean square error (RMSE) or mean absolute error (MAE)? – Arguments against avoiding RMSE in the literature — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biostatistics &amp; Methods</span></nav>
+    <header class="article-header">
+      <h1>Root mean square error (RMSE) or mean absolute error (MAE)? – Arguments against avoiding RMSE in the literature</h1>
+      <p class="article-submeta">Tianfeng Chai, Roland R. Draxler · Geoscientific model development (2014) · DOI: <a href="https://doi.org/10.5194/gmd-7-1247-2014" target="_blank" rel="noopener">10.5194/gmd-7-1247-2014</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. math derivation error</a></li><li><a href="#flaw-4">4. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/geosciences/statistical-methodology/2014_10_5194_gmd_7_1247_2014_7eb42d7810/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/geosciences/statistical-methodology/2014_10_5194_gmd_7_1247_2014_7eb42d7810/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/geosciences/statistical-methodology/2014_10_5194_gmd_7_1247_2014_7eb42d7810/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. Table 1 (p. 1248) reports an impossible case at n = 4 where RMSE (1.02) is below MAE (1.16), contradicting the inequality stated on p. 1247.</h2>
+        <p class="prose-p j-prose">In Table 1 (p. 1248), the fourth realization at n = 4 reports RMSE = 1.02 with MAE = 1.16, violating the inequality RMSE &gt;= MAE stated in Section 1 (p. 1247). The gap is 0.14 (ratio 0.8793) and remains at least 0.130 even after worst-case two-decimal rounding, and no pairing of the five RMSE values with the five MAE values satisfies the inequality.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, row n = 4 (p. 1248)</span>
+          “4 | 0.92, 0.65, 1.48, 1.02, 0.79 | 0.70, 0.57, 1.33, 1.16, 0.76”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 caption (p. 1248)</span>
+          “Five sets of errors of size n are generated with different random seeds.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 1 (p. 1247)</span>
+          “When both metrics are calculated, the RMSE is by deﬁnition never smaller than the MAE.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_t1_table1_impossible.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table 1, row n=4 (p. 1248); RMSE &gt;= MAE stated Sec. 1 (p. 1247).</span>
+<span class="tok-kw">import</span> itertools
+
+rmse = [<span class="tok-num">0.92</span>, <span class="tok-num">0.65</span>, <span class="tok-num">1.48</span>, <span class="tok-num">1.02</span>, <span class="tok-num">0.79</span>]  <span class="tok-com"># Table 1, n=4, p. 1248</span>
+mae = [<span class="tok-num">0.70</span>, <span class="tok-num">0.57</span>, <span class="tok-num">1.33</span>, <span class="tok-num">1.16</span>, <span class="tok-num">0.76</span>]  <span class="tok-com"># Table 1, n=4, p. 1248</span>
+r4, m4 = rmse[<span class="tok-num">3</span>], mae[<span class="tok-num">3</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;n=4 seed 4: RMSE={r4:.2f} MAE={m4:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference RMSE-MAE={r4 - m4:.2f}; ratio={r4 / m4:.4f} (&lt; 1)&quot;</span>)
+gap = (m4 - <span class="tok-num">0.005</span>) - (r4 + <span class="tok-num">0.005</span>)  <span class="tok-com"># worst-case 2-decimal rounding</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;min impossible gap after rounding: {gap:.3f}&quot;</span>)
+valid = <span class="tok-bi">sum</span>(
+    <span class="tok-bi">all</span>(r &gt;= m <span class="tok-kw">for</span> r, m <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(rmse, perm))
+    <span class="tok-kw">for</span> perm <span class="tok-kw">in</span> itertools.permutations(mae)
+)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;valid pairings of the 5 values: {valid}/120&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: RMSE &lt; MAE is impossible for any pairing.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">n=4 seed 4: RMSE=1.02 MAE=1.16
+difference RMSE-MAE=-0.14; ratio=0.8793 (&lt; 1)
+min impossible gap after rounding: 0.130
+valid pairings of the 5 values: 0/120
+Conclusion: RMSE &lt; MAE is impossible for any pairing.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="In Table 1 (row n = 4), the 4th paired realization reports RMSE = 1.02 alongside MAE = 1.16, violating the Cauchy-Schwarz / Jensen inequality (RMSE &gt;= MAE) that the paper itself states in Section 1. Visual inspection of the source PDF (raw/paper.pdf, p. 2) confirms this is printed verbatim in the published paper and is not a parser/OCR ar…" data-full="In Table 1 (row n = 4), the 4th paired realization reports RMSE = 1.02 alongside MAE = 1.16, violating the Cauchy-Schwarz / Jensen inequality (RMSE &gt;= MAE) that the paper itself states in Section 1. Visual inspection of the source PDF (raw/paper.pdf, p. 2) confirms this is printed verbatim in the published paper and is not a parser/OCR artifact; it remains impossible even after allowing for worst-case 2-decimal rounding or truncation." data-expanded="0">In Table 1 (row n = 4), the 4th paired realization reports RMSE = 1.02 alongside MAE = 1.16, violating the Cauchy-Schwarz / Jensen inequality (RMSE &gt;= MAE) that the paper itself states in Section 1. Visual inspection of the source PDF (raw/paper.pdf, p. 2) confirms this is printed verbatim in the published paper and is not a parser/OCR ar…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently confirmed via direct visual inspection of raw/paper.pdf (page 2, Table 1) and mathematical verification in meta_verify_r2.py. In Table 1 row n = 4, the printed RMSEs are &#x27;0.92, 0.65, 1.48, 1.02, 0.79&#x27; and MAEs are &#x27;0.70, 0.57, 1.33, 1.16, 0.76&#x27;, confirming this is not an OCR/parser artifact. Position 4 gives RMSE = 1.02 &lt; MA…" data-full="Independently confirmed via direct visual inspection of raw/paper.pdf (page 2, Table 1) and mathematical verification in meta_verify_r2.py. In Table 1 row n = 4, the printed RMSEs are &#x27;0.92, 0.65, 1.48, 1.02, 0.79&#x27; and MAEs are &#x27;0.70, 0.57, 1.33, 1.16, 0.76&#x27;, confirming this is not an OCR/parser artifact. Position 4 gives RMSE = 1.02 &lt; MAE = 1.16 (diff = -0.14; worst-case 2-decimal rounding still leaves true RMSE &lt;= 1.025 &lt; 1.155 &lt;= true MAE, impossible gap &gt;= 0.130). Even under the strongest adversarial defense—relaxing seed-by-seed ordering to allow ANY bijection between the 5 RMSEs and 5 MAEs—0 out of all 5! = 120 permutations satisfy RMSE &gt;= MAE (even with +/-0.005 rounding tolerance), because two MAEs (1.16, 1.33) exceed 1.02 while only one RMSE (1.48) exceeds 1.02 (Hall&#x27;s Marriage Theorem / Pigeonhole Principle). Moreover, the caption explicitly states &#x27;Five sets of errors of size n are generated with different random seeds&#x27; (not ten independent sets), and independent exact 1-sided permutation correlation tests confirm seed-by-seed pairing across rows (n=4: r=0.9093, p=0.0167; n=10: r=0.8988, p=0.0250; n=100: r=0.5885, p=0.1500; n=1000: r=0.8770, p=0.0500; Fisher combined p=0.001355 across n in {4,10,100,1000}, and p=0.003463 including n=10000). No footnote, caveat, or discussion addresses this contradiction of the Cauchy-Schwarz / Jensen inequality stated in Section 1." data-expanded="0">Independently confirmed via direct visual inspection of raw/paper.pdf (page 2, Table 1) and mathematical verification in meta_verify_r2.py. In Table 1 row n = 4, the printed RMSEs are &#x27;0.92, 0.65, 1.48, 1.02, 0.79&#x27; and MAEs are &#x27;0.70, 0.57, 1.33, 1.16, 0.76&#x27;, confirming this is not an OCR/parser artifact. Position 4 gives RMSE = 1.02 &lt; MA…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. At n = 100, RMSE lies within 5% of the true standard deviation only about 52% of the time, so the general &#x27;within 5%&#x27; rule in Section 2 (p. 1248) is overstated; 95% coverage requires n &gt;= 768.</h2>
+        <p class="prose-p j-prose">Section 2 (p. 1248) states that for n &gt;= 100 RMSE reconstructs the Gaussian error standard deviation (true value SE = 1) within 5%, based on five realizations in Table 1. Exact sampling theory for N(0, 1) errors gives only a 52.0% probability of being within 5% at n = 100 (48.0% failure), a mean absolute error of 5.64%, and a 95% sampling interval of [0.862, 1.138] (+/-13.8%); achieving 95% probability within 5% requires n &gt;= 768.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 2 (p. 1248)</span>
+          “When the sample size reaches 100 or above, us- ing the calculated RMSEs one can re-construct the error dis- tribution close to its “truth” or “exact solution”, with its stan- dard deviation within 5 % to its truth (i.e., SE = 1).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4 (p. 1249)</span>
+          “Table 1 shows that with enough samples (n ≥100), including those outliers, one can closely re-construct the er- ror distribution.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_t2_n100_coverage.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Section 2, p. 1248: &#x27;within 5%&#x27; claim at n &gt;= 100, SE = 1.</span>
+<span class="tok-com"># Model (Sec. 2): n * RMSE^2 ~ chi^2_n for i.i.d. N(0, 1) errors.</span>
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">from</span> scipy.integrate <span class="tok-kw">import</span> quad
+<span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> chi2
+
+
+<span class="tok-kw">def</span> cov(n, tol):
+    lo, hi = n * (<span class="tok-num">1</span> - tol) ** <span class="tok-num">2</span>, n * (<span class="tok-num">1</span> + tol) ** <span class="tok-num">2</span>
+    <span class="tok-kw">return</span> chi2.cdf(hi, n) - chi2.cdf(lo, n)
+
+
+n = <span class="tok-num">100</span>
+p_exact = cov(n, <span class="tok-num">0.05</span>)
+p_round = chi2.cdf(n * <span class="tok-num">1.055</span>**<span class="tok-num">2</span>, n) - chi2.cdf(n * <span class="tok-num">0.945</span>**<span class="tok-num">2</span>, n)
+lo = np.sqrt(chi2.ppf(<span class="tok-num">0.025</span>, n) / n)
+hi = np.sqrt(chi2.ppf(<span class="tok-num">0.975</span>, n) / n)
+f = <span class="tok-kw">lambda</span> x: <span class="tok-bi">abs</span>(np.sqrt(x / n) - <span class="tok-num">1</span>) * chi2.pdf(x, n)  <span class="tok-com"># noqa: E731</span>
+e_abs = quad(f, <span class="tok-num">0</span>, np.inf)[<span class="tok-num">0</span>]
+p_gt10 = <span class="tok-num">1</span> - cov(n, <span class="tok-num">0.10</span>)
+n90 = next(m <span class="tok-kw">for</span> m <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n, <span class="tok-num">5000</span>) <span class="tok-kw">if</span> cov(m, <span class="tok-num">0.05</span>) &gt;= <span class="tok-num">0.90</span>)
+n95 = next(m <span class="tok-kw">for</span> m <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n, <span class="tok-num">5000</span>) <span class="tok-kw">if</span> cov(m, <span class="tok-num">0.05</span>) &gt;= <span class="tok-num">0.95</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;n=100: P(|RMSE-1|&lt;=0.05)={p_exact:.4f} (fail {1 - p_exact:.1%})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rounded [0.945,1.055) coverage={p_round:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;95% interval=[{lo:.4f}, {hi:.4f}]; E|RMSE-1|={e_abs:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;P(|RMSE-1|&gt;0.10)={p_gt10:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;n for 90% within 5%: {n90}; for 95%: {n95}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;all 5 Table 1 seeds within 5% by chance: {p_exact**5:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">n=100: P(|RMSE-1|&lt;=0.05)=0.5200 (fail 48.0%)
+rounded [0.945,1.055) coverage=0.5629
+95% interval=[0.8615, 1.1382]; E|RMSE-1|=0.0564
+P(|RMSE-1|&gt;0.10)=0.1572
+n for 90% within 5%: 541; for 95%: 768
+all 5 Table 1 seeds within 5% by chance: 0.0380</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Generalizing from only 5 Monte Carlo realizations in Table 1, Section 2 claims that once n &gt;= 100, RMSE reconstructs the Gaussian error standard deviation within 5% of the true value (SE = 1). Exact chi-square sampling theory for i.i.d. N(0, 1) errors shows that at n = 100, RMSE falls within 5% of 1.0 only 52.0% of the time (48.0% failure…" data-full="Generalizing from only 5 Monte Carlo realizations in Table 1, Section 2 claims that once n &gt;= 100, RMSE reconstructs the Gaussian error standard deviation within 5% of the true value (SE = 1). Exact chi-square sampling theory for i.i.d. N(0, 1) errors shows that at n = 100, RMSE falls within 5% of 1.0 only 52.0% of the time (48.0% failure rate), its expected absolute error is 5.64%, its 95% sampling interval is [0.862, 1.138] (+/-13.8%), and achieving 95% probability of being within 5% actually requires n &gt;= 768." data-expanded="0">Generalizing from only 5 Monte Carlo realizations in Table 1, Section 2 claims that once n &gt;= 100, RMSE reconstructs the Gaussian error standard deviation within 5% of the true value (SE = 1). Exact chi-square sampling theory for i.i.d. N(0, 1) errors shows that at n = 100, RMSE falls within 5% of 1.0 only 52.0% of the time (48.0% failure…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently confirmed against exact chi-square sampling theory and full-text context (Sections 2 and 4). Attempting the best adversarial defense—that the authors were only summarizing the 5 realizations in Table 1—fails because Section 2 states this as a general rule (&#x27;When the sample size reaches 100 or above, using the calculated RMSE…" data-full="Independently confirmed against exact chi-square sampling theory and full-text context (Sections 2 and 4). Attempting the best adversarial defense—that the authors were only summarizing the 5 realizations in Table 1—fails because Section 2 states this as a general rule (&#x27;When the sample size reaches 100 or above, using the calculated RMSEs one can re-construct the error distribution close to its &quot;truth&quot; or &quot;exact solution&quot;, with its standard deviation within 5 % to its truth (i.e., SE = 1)&#x27;) and Section 4 reiterates it as a methodological conclusion (&#x27;Table 1 shows that with enough samples (n &gt;= 100), including those outliers, one can closely re-construct the error distribution&#x27;). Nor can it be defended as referring to bias E[RMSE] (at n=10, E[RMSE]=0.9754 is already within 2.5% of 1, yet the text explicitly deems n=10 non-robust). Under the paper&#x27;s exact i.i.d. N(0, 1) model, n*RMSE^2 ~ chi^2_n, and independent calculation in meta_verify_r2.py reproduces every Reviewer figure: at n=100, exact P(|RMSE-1|&lt;=0.05)=0.520005 (48.0% failure rate; rounded [0.945, 1.055] coverage is still only 0.562856), 95% sampling interval is [0.8615, 1.1382] (+/-13.8%), E[|RMSE-1|]=0.056419 (&gt;5%), P(|RMSE-1|&gt;0.10)=0.157180, and achieving 90% or 95% probability within 5% requires n&gt;=541 or n&gt;=768 respectively. Generalizing from 5 lucky seeds (joint probability 0.0380 exact / 0.0565 rounded) produces an invalid general sample-size rule." data-expanded="0">Independently confirmed against exact chi-square sampling theory and full-text context (Sections 2 and 4). Attempting the best adversarial defense—that the authors were only summarizing the 5 realizations in Table 1—fails because Section 2 states this as a general rule (&#x27;When the sample size reaches 100 or above, using the calculated RMSE…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. Section 2 (p. 1248) wrongly presents MAE as the metric suited to uniform errors, whereas RMSE is more efficient there and MAE is optimal for Laplace errors.</h2>
+        <p class="prose-p j-prose">Section 2 (p. 1248) states that &#x27;The MAE is suitable to describe uniformly distributed errors&#x27; and that RMSE is preferable because model errors are likely normal rather than uniform. For uniform errors, however, the maximum-likelihood scale estimator is the largest absolute error, and RMSE is still more efficient than MAE (scale ARE = 3/5 = 0.60, versus 0.876 under normality); MAE is optimal for Laplace (double-exponential) errors, not uniform errors.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 2 (p. 1248)</span>
+          “The MAE is suitable to describe uniformly distributed errors. Because model errors are likely to have a normal dis- tribution rather than a uniform distribution, the RMSE is a better metric to present than the MAE for such a type of data.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_m1_uniform_mae.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Section 2, p. 1248: &#x27;MAE is suitable to describe uniformly</span>
+<span class="tok-com"># distributed errors&#x27; -- checked against Normal and Laplace errors.</span>
+<span class="tok-kw">import</span> math
+
+<span class="tok-com"># Scale estimation: n * Var(estimator / true scale), asymptotic.</span>
+<span class="tok-com"># Uniform(-a,a): MAE-based 1/3 (Sec. 2 model), RMSE-based 1/5.</span>
+u_mae, u_rmse = <span class="tok-num">1</span> / <span class="tok-num">3</span>, <span class="tok-num">1</span> / <span class="tok-num">5</span>
+<span class="tok-com"># Normal(0,sigma^2): MAE-based pi/2 - 1, RMSE-based 1/2.</span>
+n_mae, n_rmse = math.pi / <span class="tok-num">2</span> - <span class="tok-num">1</span>, <span class="tok-num">1</span> / <span class="tok-num">2</span>
+<span class="tok-com"># Laplace(0,b): MAE-based 1, RMSE-based 5/4 (MAE is the MLE).</span>
+l_mae, l_rmse = <span class="tok-num">1.0</span>, <span class="tok-num">5</span> / <span class="tok-num">4</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Uniform scale ARE(MAE vs RMSE)={u_rmse / u_mae:.4f} (3/5)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Normal scale ARE(MAE vs RMSE)={n_rmse / n_mae:.4f} (1/(pi-2))&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Laplace scale ARE(MAE vs RMSE)={l_rmse / l_mae:.4f} (5/4)&quot;</span>)
+<span class="tok-com"># Location: Uniform median var a^2/n vs mean a^2/(3n); Normal 2/pi.</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Uniform location ARE(median vs mean)={1 / 3:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Normal location ARE(median vs mean)={2 / math.pi:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Uniform MLE for scale is max|e_i| (L-infinity), not MAE.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;RMSE beats MAE more on Uniform than on Normal;&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;MAE beats RMSE only for heavy-tailed Laplace errors.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Uniform scale ARE(MAE vs RMSE)=0.6000 (3/5)
+Normal scale ARE(MAE vs RMSE)=0.8760 (1/(pi-2))
+Laplace scale ARE(MAE vs RMSE)=1.2500 (5/4)
+Uniform location ARE(median vs mean)=0.3333
+Normal location ARE(median vs mean)=0.6366
+Uniform MLE for scale is max|e_i| (L-infinity), not MAE.
+RMSE beats MAE more on Uniform than on Normal;
+MAE beats RMSE only for heavy-tailed Laplace errors.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Concluding Section 2&#x27;s distributional argument for RMSE over MAE, the paper claims that &#x27;The MAE is suitable to describe uniformly distributed errors. Because model errors are likely to have a normal distribution rather than a uniform distribution, the RMSE is a better metric to present than the MAE for such a type of data.&#x27; This gets sta…" data-full="Concluding Section 2&#x27;s distributional argument for RMSE over MAE, the paper claims that &#x27;The MAE is suitable to describe uniformly distributed errors. Because model errors are likely to have a normal distribution rather than a uniform distribution, the RMSE is a better metric to present than the MAE for such a type of data.&#x27; This gets statistical estimation theory backwards: for zero-mean uniform errors U(-a, a), the maximum likelihood estimator is the L_infinity norm (max |e_i|), and comparing MAE vs. RMSE directly shows RMSE is 1.67x more efficient than MAE for scale estimation (ARE = 3/5 = 0.60, an even larger advantage for RMSE than under normal errors where ARE = 0.876) and L2 (mean) is 3.0x more efficient than L1 (median) for location estimation. The error distribution for which MAE is the optimal MLE metric—and beats RMSE—is the heavy-tailed Laplace (double-exponential) distribution, not the uniform distribution." data-expanded="0">Concluding Section 2&#x27;s distributional argument for RMSE over MAE, the paper claims that &#x27;The MAE is suitable to describe uniformly distributed errors. Because model errors are likely to have a normal distribution rather than a uniform distribution, the RMSE is a better metric to present than the MAE for such a type of data.&#x27; This gets sta…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independent verification confirms that Section 2 (p. 1248) commits a genuine statistical-theory error by claiming that &#x27;The MAE is suitable to describe uniformly distributed errors&#x27; and framing the RMSE-vs-MAE choice as &#x27;normal distribution rather than a uniform distribution.&#x27; First, checking both parsed/paper.md (lines 207-214) and raw/p…" data-full="Independent verification confirms that Section 2 (p. 1248) commits a genuine statistical-theory error by claiming that &#x27;The MAE is suitable to describe uniformly distributed errors&#x27; and framing the RMSE-vs-MAE choice as &#x27;normal distribution rather than a uniform distribution.&#x27; First, checking both parsed/paper.md (lines 207-214) and raw/paper.pdf (p. 1248) confirms the quote is verbatim, &#x27;uniform&#x27; appears nowhere else in the manuscript, and &#x27;Laplace&#x27; / &#x27;double-exponential&#x27; is never mentioned—so no footnote or later caveat mitigates the claim. Second, within the Generalized Normal (Subbotin) scale family f(e) proportional to exp(-|e/alpha|^beta), MAE (L1) is the MLE and sufficient statistic for Laplace errors (beta = 1, excess kurtosis +3), RMSE (L2) is the MLE for Normal errors (beta = 2, excess kurtosis 0), and MaxAE (L_infinity) is the complete sufficient statistic and MLE for Uniform(-a, a) errors (beta -&gt; infinity, excess kurtosis -6/5, with UMVUE variance 1/(n(n+2)) = O(1/n^2)). Moving from Normal to Uniform moves in the opposite direction of MAE&#x27;s optimality: symbolically, scale ARE(MAE vs RMSE) drops from 1/(pi - 2) = 0.8760 on Normal to 3/5 = 0.6000 on Uniform (whereas it is 5/4 = 1.2500 on Laplace), and location ARE(L1 median vs L2 mean) drops from 2/pi = 0.6366 on Normal to 1/3 = 0.3333 on Uniform (whereas it is 2.0 on Laplace). Third, independent finite-sample Monte Carlo (100,000 trials) across all Table 1 sample sizes n in {4, 10, 100, 1000} confirms that MAE never outperforms RMSE on Uniform(-1, 1) even in small samples: MSE(2*MAE)/MSE(sqrt(3)*RMSE) = 1.4668 (n=4), 1.5866 (n=10), 1.6567 (n=100), and 1.6661 (n=1000), and location MSE(median)/MSE(mean) = 1.6060 (n=4) up to 2.9847 (n=1000), while L_infinity dominates both. The medium severity and math_derivation_error classification are appropriate." data-expanded="0">Independent verification confirms that Section 2 (p. 1248) commits a genuine statistical-theory error by claiming that &#x27;The MAE is suitable to describe uniformly distributed errors&#x27; and framing the RMSE-vs-MAE choice as &#x27;normal distribution rather than a uniform distribution.&#x27; First, checking both parsed/paper.md (lines 207-214) and raw/p…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>4. Footnote 1 (p. 1248) defines the standard error of the mean as the sample standard deviation, omitting the required 1/sqrt(n) factor.</h2>
+        <p class="prose-p j-prose">Footnote 1 (p. 1248) defines the standard error of the mean as sqrt((1/(n-1)) * sum_{i=1}^n (e_i - e_bar)^2). That expression is the sample standard deviation, not the standard error of the mean s/sqrt(n); it overstates the latter by a factor of sqrt(n) and conflates a zero population mean with a zero sample mean.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 2, Footnote 1 (p. 1248)</span>
+          “1For unbiased error distributions, the standard error (SE) is equivalent to the RMSE as the sample mean is assumed to be zero. For an unknown error distribution, the SE of mean is the square root of the “bias-corrected sample variance”. That is, SE =”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_t3_footnote1_sem.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Footnote 1, p. 1248: SE = sqrt((1/(n-1)) * sum (e_i - e_bar)^2).</span>
+<span class="tok-com"># That formula is the sample standard deviation s, not SEM = s/sqrt(n).</span>
+<span class="tok-kw">import</span> sympy <span class="tok-kw">as</span> sp
+
+n, s = sp.symbols(<span class="tok-str">&quot;n s&quot;</span>, positive=<span class="tok-kw">True</span>)
+sem = s / sp.sqrt(n)  <span class="tok-com"># standard error of the mean</span>
+ratio = sp.simplify(s / sem)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Footnote formula / true SEM = {ratio} (symbolic)&quot;</span>)
+<span class="tok-kw">for</span> nn <span class="tok-kw">in</span> (<span class="tok-num">100</span>, 1_000_000):  <span class="tok-com"># sample sizes in Table 1, p. 1248</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;n={nn}: overstatement factor sqrt(n)={nn ** 0.5:.0f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Footnote also conflates E[e_i]=0 with sample mean e_bar=0.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: footnote defines s, overstating SEM by sqrt(n).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Footnote formula / true SEM = sqrt(n) (symbolic)
+n=100: overstatement factor sqrt(n)=10
+n=1000000: overstatement factor sqrt(n)=1000
+Footnote also conflates E[e_i]=0 with sample mean e_bar=0.
+Conclusion: footnote defines s, overstating SEM by sqrt(n).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Footnote 1 (p. 1248) defines &#x27;the SE of mean&#x27; as the square root of the bias-corrected sample variance, SE = sqrt((1/(n-1)) * sum_{i=1}^n (e_i - e_bar)^2). That formula is the sample standard deviation s, not the standard error of the mean (SEM = s / sqrt(n)), omitting the 1/sqrt(n) factor and additionally conflating an unbiased populatio…" data-full="Footnote 1 (p. 1248) defines &#x27;the SE of mean&#x27; as the square root of the bias-corrected sample variance, SE = sqrt((1/(n-1)) * sum_{i=1}^n (e_i - e_bar)^2). That formula is the sample standard deviation s, not the standard error of the mean (SEM = s / sqrt(n)), omitting the 1/sqrt(n) factor and additionally conflating an unbiased population mean (E[e_i] = 0) with a zero sample mean (e_bar = 0)." data-expanded="0">Footnote 1 (p. 1248) defines &#x27;the SE of mean&#x27; as the square root of the bias-corrected sample variance, SE = sqrt((1/(n-1)) * sum_{i=1}^n (e_i - e_bar)^2). That formula is the sample standard deviation s, not the standard error of the mean (SEM = s / sqrt(n)), omitting the 1/sqrt(n) factor and additionally conflating an unbiased populatio…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently confirmed by inspecting Footnote 1 directly on raw/paper.pdf (page 2, bottom of right column) and parsed/paper.md (lines 215-228). While geosciences papers sometimes informally use &#x27;standard error&#x27; to mean the standard error of the estimate (RMSE/SD), Footnote 1 explicitly writes &#x27;the SE of mean is the square root of the &quot;bi…" data-full="Independently confirmed by inspecting Footnote 1 directly on raw/paper.pdf (page 2, bottom of right column) and parsed/paper.md (lines 215-228). While geosciences papers sometimes informally use &#x27;standard error&#x27; to mean the standard error of the estimate (RMSE/SD), Footnote 1 explicitly writes &#x27;the SE of mean is the square root of the &quot;bias-corrected sample variance&quot;&#x27; and prints the exact formula SE = sqrt((1/(n-1)) * sum_{i=1}^n (e_i - e_bar)^2). That formula is unambiguously the sample standard deviation s, NOT the standard error of the mean (SEM = s / sqrt(n)), omitting the 1/sqrt(n) factor and overstating SEM by sqrt(n). Furthermore, the first sentence of Footnote 1 conflates an unbiased population error distribution (E[e_i] = 0) with a zero sample mean (&#x27;as the sample mean is assumed to be zero&#x27;), whereas setting e_bar = 0 in the 1/(n-1) formula still differs from RMSE&#x27;s 1/n denominator (knowing the population mean is 0 removes the degree-of-freedom penalty and yields denominator n for the sample SD, not SEM). The Reviewer&#x27;s &#x27;low&#x27; severity rating is well-calibrated." data-expanded="0">Independently confirmed by inspecting Footnote 1 directly on raw/paper.pdf (page 2, bottom of right column) and parsed/paper.md (lines 215-228). While geosciences papers sometimes informally use &#x27;standard error&#x27; to mean the standard error of the estimate (RMSE/SD), Footnote 1 explicitly writes &#x27;the SE of mean is the square root of the &quot;bi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

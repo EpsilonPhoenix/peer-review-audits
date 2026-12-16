@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning without Forgetting — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Computer Science &amp; AI</span></nav>
+    <header class="article-header">
+      <h1>Learning without Forgetting</h1>
+      <p class="article-submeta">Zhizhong Li, Derek Hoiem · IEEE Transactions on Pattern Analysis and Machine Intelligence (2017) · DOI: <a href="https://doi.org/10.1109/tpami.2017.2773081" target="_blank" rel="noopener">10.1109/tpami.2017.2773081</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/computer-vision/machine-learning/2017_10_1109_tpami_2017_2773081_8ce9eb75f4/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/computer-vision/machine-learning/2017_10_1109_tpami_2017_2773081_8ce9eb75f4/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/computer-vision/machine-learning/2017_10_1109_tpami_2017_2773081_8ce9eb75f4/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. LwF beats fine-tuning on the new task in only 5 of 10 evaluations, contradicting Section 4.1&#x27;s near-uniform claim.</h2>
+        <p class="prose-p j-prose">Section 4.1 (pp. 6-7) claims LwF consistently outperforms fine-tuning on the new task for AlexNet except ImageNet-&gt;MNIST and Places365-&gt;CUB, and that similar observations hold for VGGnet except for joint training and old-task performance. Tables 1(a)-(c) (p. 7) and Table 2(b) (p. 9) contradict this: fine-tuning also beats LwF on Places365-&gt;VOC on validation (+0.1; 70.3 vs. 70.2) and test (+0.1; 73.8 vs. 73.7), and on VGGnet ImageNet-&gt;CUB (+0.6; 73.1 vs. 72.5). Across all 10 single-new-task evaluations in Table 1(a)-(c), LwF wins 5/10, fine-tuning wins 4/10, and 1/10 is tied.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1 (Main experiments), page 6</span>
+          “On the new task, our method consistently outperforms ﬁne- tuning, LFL, ﬁne-tuning FC, and feature extraction ex- cept for ImageNet→MNIST and Places365→CUB using ﬁne-tuning.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1 (Main experiments), page 7</span>
+          “Similar observations hold for both VGG and AlexNet struc- tures, except that joint training outperforms consistently for VGG, and LwF performs worse than before on the old task. (Table 1(c))”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1(a), page 7</span>
+          “LwF (ours) | 56.2 | 76.1 54.7 | 57.7 | 55.9 | 64.5 | 50.6 70.2 | 47.9 | 34.8 | 50.9 | 75.2 | 49.8 | 99.3”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_table1_claims.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-str">&quot;&quot;&quot;Section 4.1 claim vs. Tables 1(a)-(c) p.7 and 2(b) p.9 (new task).&quot;&quot;&quot;</span>
+<span class="tok-com"># Fine-tuning minus LwF on the new task (Table 1); negative = LwF wins</span>
+alex_val = {  <span class="tok-com"># Table 1(a), AlexNet validation</span>
+    <span class="tok-str">&quot;ImageNet-&gt;VOC&quot;</span>: -<span class="tok-num">0.3</span>, <span class="tok-str">&quot;ImageNet-&gt;CUB&quot;</span>: -<span class="tok-num">0.7</span>,
+    <span class="tok-str">&quot;ImageNet-&gt;Scenes&quot;</span>: -<span class="tok-num">0.8</span>, <span class="tok-str">&quot;Places365-&gt;VOC&quot;</span>: <span class="tok-num">0.1</span>,
+    <span class="tok-str">&quot;Places365-&gt;CUB&quot;</span>: <span class="tok-num">1.0</span>, <span class="tok-str">&quot;Places365-&gt;Scenes&quot;</span>: -<span class="tok-num">1.7</span>,
+    <span class="tok-str">&quot;ImageNet-&gt;MNIST&quot;</span>: <span class="tok-num">0.0</span>,
+}
+extra = {  <span class="tok-com"># Table 1(b) test; Table 1(c) VGGnet</span>
+    <span class="tok-str">&quot;Places365-&gt;VOC test&quot;</span>: <span class="tok-num">0.1</span>,
+    <span class="tok-str">&quot;VGG ImageNet-&gt;CUB&quot;</span>: <span class="tok-num">0.6</span>, <span class="tok-str">&quot;VGG ImageNet-&gt;Scenes&quot;</span>: -<span class="tok-num">0.3</span>,
+}
+all_d = {**alex_val, **extra}
+wins = <span class="tok-bi">sum</span>(v &lt; <span class="tok-num">0</span> <span class="tok-kw">for</span> v <span class="tok-kw">in</span> all_d.values())   <span class="tok-com"># LwF higher</span>
+losses = <span class="tok-bi">sum</span>(v &gt; <span class="tok-num">0</span> <span class="tok-kw">for</span> v <span class="tok-kw">in</span> all_d.values())  <span class="tok-com"># fine-tuning higher</span>
+ties = <span class="tok-bi">sum</span>(v == <span class="tok-num">0</span> <span class="tok-kw">for</span> v <span class="tok-kw">in</span> all_d.values())
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;AlexNet val: LwF wins {sum(v&lt;0 for v in alex_val.values())}/7&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;AlexNet non-wins: Places365-&gt;VOC +0.1, Places365-&gt;CUB +1.0, &quot;</span>
+      <span class="tok-str">&quot;MNIST 0.0&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;All 10 evaluations: LwF {wins}/10 wins, {losses}/10 losses, &quot;</span>
+      <span class="tok-str">f&quot;{ties}/10 tie&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table 2(b) p.9 corroborates Places365-&gt;VOC: 70.3 vs 70.2.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Section 4.1 (p.6-7) names only MNIST and Places365-&gt;CUB as exceptions.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">AlexNet val: LwF wins 4/7
+AlexNet non-wins: Places365-&gt;VOC +0.1, Places365-&gt;CUB +1.0, MNIST 0.0
+All 10 evaluations: LwF 5/10 wins, 4/10 losses, 1/10 tie
+Table 2(b) p.9 corroborates Places365-&gt;VOC: 70.3 vs 70.2.
+Section 4.1 (p.6-7) names only MNIST and Places365-&gt;CUB as exceptions.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Section 4.1 claims that LwF consistently outperforms fine-tuning on the new task across all AlexNet task pairs except ImageNet→MNIST and Places365→CUB, and that similar observations hold on VGGnet except for joint training and old-task performance. However, Table 1(a), Table 1(b), Table 2(b), and Table 1(c) show that fine-tuning also outp…" data-full="Section 4.1 claims that LwF consistently outperforms fine-tuning on the new task across all AlexNet task pairs except ImageNet→MNIST and Places365→CUB, and that similar observations hold on VGGnet except for joint training and old-task performance. However, Table 1(a), Table 1(b), Table 2(b), and Table 1(c) show that fine-tuning also outperforms LwF on the new task for Places365→VOC on both the validation set (+0.1; 70.3 vs. 70.2) and the test set (+0.1; 73.8 vs. 73.7), as well as on VGGnet ImageNet→CUB (+0.6; 73.1 vs. 72.5). Across all 10 single-new-task evaluations in Table 1(a)-(c), LwF beats fine-tuning on 5/10, fine-tuning beats LwF on 4/10, and they tie on 1/10." data-expanded="0">Section 4.1 claims that LwF consistently outperforms fine-tuning on the new task across all AlexNet task pairs except ImageNet→MNIST and Places365→CUB, and that similar observations hold on VGGnet except for joint training and old-task performance. However, Table 1(a), Table 1(b), Table 2(b), and Table 1(c) show that fine-tuning also outp…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently verified against the original PDF (pages 6-7, 9-10), parsed/paper.md, and parsed/tables/table_3.json and table_5.json. Section 4.1 explicitly enumerates the exceptions where LwF does not outperform fine-tuning on the new task—naming only ImageNet→MNIST (0.0 tie) and Places365→CUB (+1.0) for AlexNet, and stating that similar…" data-full="Independently verified against the original PDF (pages 6-7, 9-10), parsed/paper.md, and parsed/tables/table_3.json and table_5.json. Section 4.1 explicitly enumerates the exceptions where LwF does not outperform fine-tuning on the new task—naming only ImageNet→MNIST (0.0 tie) and Places365→CUB (+1.0) for AlexNet, and stating that similar observations hold for VGGnet except for joint training and old-task performance. This factually contradicts Table 1(a)-(c) and Table 2(b): fine-tuning also outperforms LwF on Places365→VOC on both validation (+0.1; 70.3 vs. 70.2, corroborated in Table 2(b) and Figure 7(a) at default lambda_o = 1) and test (+0.1; 73.8 vs. 73.7), and outperforms LwF by +0.6% on VGGnet ImageNet→CUB (73.1 vs. 72.5, reversing AlexNet&#x27;s -0.7%). Across all 10 single-new-task evaluations in Table 1(a)-(c), LwF beats fine-tuning on 5/10, loses on 4/10, and ties on 1/10. Stress-testing potential defenses: while Section 4 notes run-to-run variance and Figure 7(a) shows LwF can exceed fine-tuning on Places365→VOC if lambda_o is tuned below the default 1, neither resolves the explicit omission of Places365→VOC (where +0.1 &gt; 0.0 for the explicitly cited MNIST tie, on both val and test) nor the +0.6% reversal on VGGnet ImageNet→CUB (which is comparable in magnitude to LwF&#x27;s own claimed gains and not covered by Figure 7). Confirmed as a solid medium-severity empirical-vs-prose overstatement." data-expanded="0">Independently verified against the original PDF (pages 6-7, 9-10), parsed/paper.md, and parsed/tables/table_3.json and table_5.json. Section 4.1 explicitly enumerates the exceptions where LwF does not outperform fine-tuning on the new task—naming only ImageNet→MNIST (0.0 tie) and Places365→CUB (+1.0) for AlexNet, and stating that similar…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. Equation (2)&#x27;s minus sign negates Equation (3) and would maximise rather than minimise cross-entropy.</h2>
+        <p class="prose-p j-prose">Equation (2) in Section 3 (p. 4) defines L_old(y_o, y_hat_o) = -H(y&#x27;_o, y_hat&#x27;_o) and Eq. (3) equates it to -sum_{i=1}^l y&#x27;_o^(i) log y_hat&#x27;_o^(i). Standard cross-entropy is already H(p, q) = -sum_i p_i log q_i &gt;= 0, so Eq. (2) equals +sum_i y&#x27;_o^(i) log y_hat&#x27;_o^(i) &lt;= 0 - the exact negation of Eq. (3). Used literally in the minimisation objective in Figure 3 (p. 5), Eq. (2) would maximise cross-entropy rather than match old-task outputs. Because Eq. (3) states the intended non-negative expression, the empirical results are unaffected, but Eq. (2) contains a sign error and should read L_old = H(y&#x27;_o, y_hat&#x27;_o).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3 (Learning without Forgetting), Equations (2)-(3), page 4</span>
+          “Lold(yo, ˆyo) = −H(y′ o, ˆy′ o) (2) = − l X i=1 y′(i) o log ˆy′(i) o (3)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 3 (Procedure for Learning without Forgetting), page 5</span>
+          “λoLold(Yo, ˆYo) + Lnew(Yn, ˆYn) + R(ˆθs, ˆθo, ˆθn)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_eq2_sign.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-str">&quot;&quot;&quot;Equations (2)-(3), Section 3, p.4: sign of the distillation loss.&quot;&quot;&quot;</span>
+<span class="tok-kw">import</span> sympy <span class="tok-kw">as</span> sp
+
+q = sp.symbols(<span class="tok-str">&quot;q&quot;</span>, positive=<span class="tok-kw">True</span>)
+p1 = sp.Rational(<span class="tok-num">7</span>, <span class="tok-num">10</span>)  <span class="tok-com"># example p=(0.7, 0.3), q=(q, 1-q)</span>
+<span class="tok-com"># H(p,q) = -sum p_i log q_i &gt;= 0; Eq.(2) L_old = -H (p.4)</span>
+eq2 = p1 * sp.log(q) + (<span class="tok-num">1</span> - p1) * sp.log(<span class="tok-num">1</span> - q)  <span class="tok-com"># = -H = +sum p log q</span>
+eq3 = -p1 * sp.log(q) - (<span class="tok-num">1</span> - p1) * sp.log(<span class="tok-num">1</span> - q)  <span class="tok-com"># Eq.(3) as printed</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Eq2 + Eq3 simplifies to: {sp.simplify(eq2 + eq3)}&quot;</span>)
+d2_eq2 = sp.diff(eq2, q, <span class="tok-num">2</span>).subs(q, p1)
+d2_eq3 = sp.diff(eq3, q, <span class="tok-num">2</span>).subs(q, p1)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;At q=p=0.7: Eq2&#x27;&#x27; = {float(d2_eq2):.4f} (maximum)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;At q=p=0.7: Eq3&#x27;&#x27; = {float(d2_eq3):.4f} (minimum)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Eq.(2) should read L_old = H(y&#x27;_o, y_hat&#x27;_o), without the minus.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Minimizing Eq.(2) literally maximizes cross-entropy (Fig.3, p.5).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Eq2 + Eq3 simplifies to: 0
+At q=p=0.7: Eq2&#x27;&#x27; = -4.7619 (maximum)
+At q=p=0.7: Eq3&#x27;&#x27; = 4.7619 (minimum)
+Eq.(2) should read L_old = H(y&#x27;_o, y_hat&#x27;_o), without the minus.
+Minimizing Eq.(2) literally maximizes cross-entropy (Fig.3, p.5).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Equation (2) defines the Knowledge Distillation loss as L_old(y_o, y_hat_o) = -H(y&#x27;_o, y_hat&#x27;_o), then equates it in Equation (3) to -sum_{i=1}^l y&#x27;_o^(i) log y_hat&#x27;_o^(i). Because standard cross-entropy is already defined as H(p, q) = -sum_i p_i log q_i &gt;= 0, Equation (2) evaluates to +sum_i y&#x27;_o^(i) log y_hat&#x27;_o^(i) &lt;= 0—the exact negat…" data-full="Equation (2) defines the Knowledge Distillation loss as L_old(y_o, y_hat_o) = -H(y&#x27;_o, y_hat&#x27;_o), then equates it in Equation (3) to -sum_{i=1}^l y&#x27;_o^(i) log y_hat&#x27;_o^(i). Because standard cross-entropy is already defined as H(p, q) = -sum_i p_i log q_i &gt;= 0, Equation (2) evaluates to +sum_i y&#x27;_o^(i) log y_hat&#x27;_o^(i) &lt;= 0—the exact negation of Equation (3). Substituting Equation (2) literally into the argmin objective in Figure 3 maximizes cross-entropy instead of matching old-task outputs. Because Equation (3) states the intended positive expression, the paper&#x27;s empirical results are unaffected, but Equation (2) contains a concrete sign error." data-expanded="0">Equation (2) defines the Knowledge Distillation loss as L_old(y_o, y_hat_o) = -H(y&#x27;_o, y_hat&#x27;_o), then equates it in Equation (3) to -sum_{i=1}^l y&#x27;_o^(i) log y_hat&#x27;_o^(i). Because standard cross-entropy is already defined as H(p, q) = -sum_i p_i log q_i &gt;= 0, Equation (2) evaluates to +sum_i y&#x27;_o^(i) log y_hat&#x27;_o^(i) &lt;= 0—the exact negat…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently verified against the rendered PDF (page 4) and SymPy symbolic differentiation. Equation (2) literally prints L_old(y_o, y_hat_o) = -H(y&#x27;_o, y_hat&#x27;_o) and immediately equates it in Equation (3) to -sum_{i=1}^l y&#x27;_o^(i) log y_hat&#x27;_o^(i). Nowhere in the paper, footnotes, or appendices is H(p, q) redefined with a non-standard si…" data-full="Independently verified against the rendered PDF (page 4) and SymPy symbolic differentiation. Equation (2) literally prints L_old(y_o, y_hat_o) = -H(y&#x27;_o, y_hat&#x27;_o) and immediately equates it in Equation (3) to -sum_{i=1}^l y&#x27;_o^(i) log y_hat&#x27;_o^(i). Nowhere in the paper, footnotes, or appendices is H(p, q) redefined with a non-standard sign; standard cross-entropy is universally H(p, q) = -sum_i p_i log q_i &gt;= 0, making Equation (2) evaluate to +sum_i y&#x27;_o^(i) log y_hat&#x27;_o^(i) &lt;= 0 (the exact negation of Equation (3), so Eq. (2) + Eq. (3) = 0). Minimizing Equation (2) literally inside Figure 3&#x27;s argmin would maximize cross-entropy instead of matching old-task outputs. The Reviewer appropriately calibrated severity as low and acknowledged that empirical results are unaffected because Equation (3) states the intended non-negative expression." data-expanded="0">Independently verified against the rendered PDF (page 4) and SymPy symbolic differentiation. Equation (2) literally prints L_old(y_o, y_hat_o) = -H(y&#x27;_o, y_hat&#x27;_o) and immediately equates it in Equation (3) to -sum_{i=1}^l y&#x27;_o^(i) log y_hat&#x27;_o^(i). Nowhere in the paper, footnotes, or appendices is H(p, q) redefined with a non-standard si…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. Network expansion trails feature extraction by 1.7 mAP on Places365-&gt;VOC, contradicting Section 4.2.</h2>
+        <p class="prose-p j-prose">Section 4.2 (p. 9) states without qualification that network expansion performs better than feature extraction on the new task, though not as well as LwF. Tables 1(a) (p. 7) and 2(a) (p. 9) show expansion ahead on ImageNet-&gt;CUB (+1.5) and ImageNet-&gt;Scenes (+1.3) but behind feature extraction by 1.7 mAP on Places365-&gt;VOC (67.1 vs. 68.8 = 70.2 - 1.4), at identical old-task accuracy (51.7%).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 (Design choices and alternatives), page 9</span>
+          “Network expansion by itself performs better than feature extraction, but not as well as LwF on the new task.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2(a) (parsed/tables/table_4.json / paper.md Table 2(a)), page 9</span>
+          “network expansion network expansion + LwF | 57.0 54.4 | 54.0 57.0 | 57.0 55.7 | 62.5 63.9 | 51.7 50.7 | 67.1 70.4”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1(a), page 7</span>
+          “LwF (ours) | 56.2 | 76.1 54.7 | 57.7 | 55.9 | 64.5 | 50.6 70.2 | 47.9 | 34.8 | 50.9 | 75.2 | 49.8 | 99.3”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_net_expansion.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-str">&quot;&quot;&quot;Section 4.2 (p.9) network expansion claim vs. Tables 1(a) p.7, 2(a) p.9.&quot;&quot;&quot;</span>
+<span class="tok-com"># (pair, LwF new Table 1a, Feat.Extr. delta Table 1a, expansion Table 2a)</span>
+rows = [
+    (<span class="tok-str">&quot;ImageNet-&gt;CUB&quot;</span>, <span class="tok-num">57.7</span>, -<span class="tok-num">5.2</span>, <span class="tok-num">54.0</span>),
+    (<span class="tok-str">&quot;ImageNet-&gt;Scenes&quot;</span>, <span class="tok-num">64.5</span>, -<span class="tok-num">3.3</span>, <span class="tok-num">62.5</span>),
+    (<span class="tok-str">&quot;Places365-&gt;VOC&quot;</span>, <span class="tok-num">70.2</span>, -<span class="tok-num">1.4</span>, <span class="tok-num">67.1</span>),
+]
+<span class="tok-kw">for</span> pair, lwf, delta, expn <span class="tok-kw">in</span> rows:
+    feat = lwf + delta  <span class="tok-com"># feature-extraction absolute new-task score</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{pair}: feat.extr.={feat:.1f} expansion={expn:.1f} &quot;</span>
+          <span class="tok-str">f&quot;diff={expn - feat:+.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Places365-&gt;VOC: expansion 67.1 vs feat.extr. 68.8 = -1.7 mAP.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Old task identical on Places365-&gt;VOC: both 51.7% (Tables 1a/2a).&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Section 4.2 (p.9) claims expansion beats feat.extr. unqualifiedly.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ImageNet-&gt;CUB: feat.extr.=52.5 expansion=54.0 diff=+1.5
+ImageNet-&gt;Scenes: feat.extr.=61.2 expansion=62.5 diff=+1.3
+Places365-&gt;VOC: feat.extr.=68.8 expansion=67.1 diff=-1.7
+Places365-&gt;VOC: expansion 67.1 vs feat.extr. 68.8 = -1.7 mAP.
+Old task identical on Places365-&gt;VOC: both 51.7% (Tables 1a/2a).
+Section 4.2 (p.9) claims expansion beats feat.extr. unqualifiedly.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Section 4.2 states without qualification that &#x27;Network expansion by itself performs better than feature extraction, but not as well as LwF on the new task.&#x27; Cross-checking Table 2(a) against Table 1(a) shows that while network expansion beats feature extraction on ImageNet→CUB (+1.5%) and ImageNet→Scenes (+1.3%), it underperforms feature…" data-full="Section 4.2 states without qualification that &#x27;Network expansion by itself performs better than feature extraction, but not as well as LwF on the new task.&#x27; Cross-checking Table 2(a) against Table 1(a) shows that while network expansion beats feature extraction on ImageNet→CUB (+1.5%) and ImageNet→Scenes (+1.3%), it underperforms feature extraction by 1.7 mAP points on Places365→VOC (67.1 vs. 70.2 - 1.4 = 68.8 mAP), with identical old-task accuracy (51.7%)." data-expanded="0">Section 4.2 states without qualification that &#x27;Network expansion by itself performs better than feature extraction, but not as well as LwF on the new task.&#x27; Cross-checking Table 2(a) against Table 1(a) shows that while network expansion beats feature extraction on ImageNet→CUB (+1.5%) and ImageNet→Scenes (+1.3%), it underperforms feature…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently verified against the rendered PDF (pages 7, 9, 10), parsed/tables/table_3.json, and parsed/tables/table_4.json. Section 4.2 states without qualification that &#x27;Network expansion by itself performs better than feature extraction, but not as well as LwF on the new task.&#x27; Because Table 2(a) omits a feature-extraction row, compar…" data-full="Independently verified against the rendered PDF (pages 7, 9, 10), parsed/tables/table_3.json, and parsed/tables/table_4.json. Section 4.2 states without qualification that &#x27;Network expansion by itself performs better than feature extraction, but not as well as LwF on the new task.&#x27; Because Table 2(a) omits a feature-extraction row, comparing Table 2(a) against Table 1(a) (where Feature Extraction is the only feature extraction baseline in the paper, also visually confirmed in Figure 7(a) at ~51.7 old / ~68.8 new for Places365→VOC) shows that network expansion beats feature extraction on ImageNet→CUB (54.0 vs. 52.5, +1.5) and ImageNet→Scenes (62.5 vs. 61.2, +1.3), but underperforms feature extraction by 1.7 mAP points on Places365→VOC (67.1 vs. 70.2 - 1.4 = 68.8 mAP) at identical old-task accuracy (51.7%). No footnote, appendix note, or alternative definition resolves this contradiction. Confirmed as a valid low-severity prose-vs-table discrepancy." data-expanded="0">Independently verified against the rendered PDF (pages 7, 9, 10), parsed/tables/table_3.json, and parsed/tables/table_4.json. Section 4.2 states without qualification that &#x27;Network expansion by itself performs better than feature extraction, but not as well as LwF on the new task.&#x27; Because Table 2(a) omits a feature-extraction row, compar…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

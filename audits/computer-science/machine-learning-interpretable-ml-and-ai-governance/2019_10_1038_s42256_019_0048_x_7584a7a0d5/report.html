@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1038_s42256_019_0048_x_7584a7a0d5</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Cynthia D Rudin</div><div class="meta-item"><span class="meta-label">Year</span>2019</div><div class="meta-item"><span class="meta-label">Venue</span>Nature Machine Intelligence</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1038/s42256-019-0048-x</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>other</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>None (commentary and position paper synthesizing prior empirical case studies, optimization formulations, and policy arguments rather than presenting a new causal identification strategy or primary empirical study)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-hydrogen-medium</code><br><code>reviewer</code>: <code>gemini-4-neon-high</code><br><code>meta_reviewer</code>: <code>gemini-4-neon-high</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-11-28 22:59:14 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section: Key Issues with Explainable ML (i), pp. 2-3; Appendix B (Performance Comparisons), p. 19]</span>: There is no necessary trade-off between predictive accuracy and interpretability, particularly on structured data with meaningful features and within iterative knowledge discovery workflows.<blockquote>When considering problems that have structured data with meaningful features, there is often no signiﬁcant difference in performance between more complex classiﬁers (deep neural networks, boosted decision trees, random forests) and much simpler classiﬁers (logistic regression, decision lists) after preprocessing.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section: Key Issues with Explainable ML (ii), pp. 3-4]</span>: Post-hoc explanation models for black boxes cannot achieve perfect fidelity to the original model and can misrepresent which features the black box actually uses (e.g., attributing predictions to correlated variables such as race).<blockquote>Explanations must be wrong. They cannot have perfect ﬁdelity with respect to the original model. If the explanation was completely faithful to what the original model computes, the explanation would equal the original model, and one would not need the original model in the ﬁrst place, only the explanation.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section: Key Issues with Explainable ML (v), p. 5; Section: Key Issues with Interpretable ML (i), p. 6; Table 1; Figure 3 / Table 2]</span>: In criminal recidivism prediction, the proprietary 130+-factor COMPAS model is matched in accuracy by a transparent 3-rule CORELS model using only age, prior offenses, and optionally gender, while avoiding licensing fees and typographical error risks.<blockquote>The COMPAS model is equally accurate for recidivism prediction as the very simple three rule interpretable machine learning model involving only age and number of past crimes shown in Figure 3 below.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section: Algorithmic Challenges in Interpretable ML (Challenges 1-3), pp. 9-13]</span>: Constructing globally optimal interpretable models (such as CORELS rule lists, RiskSLIM integer scoring systems, and prototype-based neural networks for vision) involves computationally hard optimization problems, but specialized theoretical and systems-level algorithms can solve them practically.<blockquote>The example of CORELS enforces two points discussed above, which are, ﬁrst, that interpretable models sometimes entail hard computational problems, and second, that these computational problems can be solved by leveraging a combination of theoretical and systems-level techniques.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section: Algorithmic Challenges in Interpretable ML — A Technical Reason Why Accurate Interpretable Models Might Exist in Many Domains, p. 14; Appendix E, p. 20]</span>: Accurate interpretable models are likely to exist across many domains because finite datasets admit a large Rashomon set of diverse, near-optimal models that frequently contains at least one simple interpretable function.<blockquote>Consider that the data permit a large set of reasonably accurate predictive models to exist. Because this set of accurate models is large, it often contains at least one model that is interpretable. This model is thus both interpretable and accurate.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">RiskSLIM optimization objective on p. 12 omits outcome labels y_i and intercept b_0</h3></div><div class="ticket-meta">ID: <code>tkt_41fd5cd56def</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-neon-high</code></div><p><strong>Summary:</strong> In Challenge #2 (pp. 11-12), the displayed RiskSLIM mixed-integer nonlinear program (MINLP) claims to minimize logistic loss plus an L0 sparsity penalty to produce the Figure 4 scoring system (with nonzero integer coefficients +1 and -1), but completely omits the binary training outcome labels y_i (and never defines x_{i,j} as label-signed covariates) as well as the intercept b_0. As written, the objective is label-free and strictly decreasing in b_k whenever covariates are non-negative (as in Figure 4&#x27;s binary indicators), making it mathematically impossible for any minimizer to contain the negative point score b_5 = -1 (&#x27;Age at Release &gt;= 40&#x27;). In addition, Figure 4&#x27;s RISK lookup table requires an omitted intercept b_0 = -1.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section: Algorithmic Challenges in Interpretable ML — Challenge #2, pp. 11-12</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The model in Figure 4 arose from the solution to a very hard optimization problem. Let us discuss this
+optimization problem brieﬂy. The goal is to ﬁnd the coefﬁcients bj, j = 1...p for the linear predictive model
+f(z) = P
+j bjzj where zj is the jth covariate of a test observation z. In Figure 4, the bj’s are the point scores,
+11
+which turned out to be 1, -1, and 0 as a result of optimization, where only the nonzero coefﬁcients are displayed
+in the ﬁgure. In particular, we want to solve:</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section: Algorithmic Challenges in Interpretable ML — Challenge #2, p. 12 (displayed MINLP equation)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>min
+b1,b2,..,bp∈{−10,−9,...,9,10}
+1
+n
+n
+X
+i=1
+log
+
+1 + exp
+
+−
+p
+X
+j=1
+bjxi,j
+
+
+
++ λ
+X
+j
+1[bj̸=0],
+where the point scores bj are constrained to be integers between -10 and 10, the training observations are indexed
+by i = 1, ..., n, and p is the total number of covariates for our data. Here the model size is the number of
+non-zero coefﬁcients, and again λ is the trade-off parameter. The ﬁrst term is the logistic loss used in logistic
+regression. The problem is hard, speciﬁcally it is a mixed-integer-nonlinear program (MINLP) whose domain is
+the integer lattice.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1. Standard binary logistic loss over training pairs (x_i, y_i) with y_i in {-1, +1} is (1/n) * sum_{i=1}^n log(1 + exp(-y_i * (b_0 + sum_{j=1}^p b_j x_{i,j}))), as used in the cited RiskSLIM formulation [44].
+2. The manuscript&#x27;s displayed objective on p. 12 writes min_{b_1,...,b_p in {-10,...,10}} (1/n) sum_{i=1}^n log(1 + exp(-sum_{j=1}^p b_j x_{i,j})) + lambda sum_j 1[b_j != 0], with no outcome label y_i anywhere in the equation or accompanying text (and without defining x_{i,j} as label-signed features).
+3. Differentiating the i-th loss term L_i(b) = log(1 + exp(-sum_j b_j x_{i,j})) with respect to b_k yields dL_i/db_k = -x_{i,k} / (1 + exp(sum_j b_j x_{i,j})). Whenever covariates are non-negative (all 5 features in Figure 4 are binary indicators x_{i,k} in {0, 1}), dL_i/db_k &lt;= 0 everywhere on R^p, and strictly negative for every observation with x_{i,k} = 1.
+4. Consequently, for any negative weight b_k &lt; 0 (specifically b_5 = -1 for &#x27;Age at Release &gt;= 40&#x27; in Figure 4) and any lambda &gt; 0, setting b_k = 0 strictly lowers BOTH the logistic loss term (whenever at least one training observation has x_{i,k} = 1) AND the L0 penalty (by lambda). Thus the displayed optimization problem can never produce Figure 4&#x27;s solution.
+5. Independently, Figure 4&#x27;s SCORE-to-RISK table (-1 -&gt; 11.9%, 0 -&gt; 26.9%, 1 -&gt; 50.0%, 2 -&gt; 73.1%, 3 -&gt; 88.1%, 4 -&gt; 95.3%) matches 1 / (1 + exp(-(SCORE + b_0))) to within 0.043 percentage points if and only if b_0 = -1 (without an intercept, SCORE = 1 gives 73.1% rather than 50.0%, max error 23.11 percentage points), yet both f(z) = sum_j b_j z_j and the displayed objective omit the intercept b_0 while stating only nonzero coefficients are displayed.
+6. Scope note: Figure 4 is reproduced from [21, 44], where RiskSLIM is formulated with labels y_i and an intercept; thus this error invalidates the optimization problem as written in this manuscript without overturning the underlying empirical scoring system in [21] or the paper&#x27;s qualitative policy thesis.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_riskslim_objective.py</code></pre><p><strong>Observed summary:</strong> SymPy confirmed d/db_k log(1 + exp(-(rest + b_k*x_ik))) = -x_ik/(exp(b_k*x_ik + rest) + 1) &lt; 0 for x_ik &gt; 0; numeric check confirmed dropping b_5=-1 to 0 strictly reduces the written objective (0.402871 -&gt; 0.253013) and b=10 dominates (0.081891); Figure 4 RISK percentages match 1/(1+exp(-(SCORE-1))) within 0.043% (vs 23.11% error without b_0=-1).</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-neon-high</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Challenge #2 (pp. 11-12), the displayed RiskSLIM mixed-integer nonlinear program (MINLP) claims to minimize logistic loss plus an L0 sparsity penalty to produce the Figure 4 scoring system (with nonzero integer coefficients +1 and -1), but completely omits the binary training outcome labels y_i (and never defines x_{i,j} as label-signed covariates) as well as the intercept b_0. As written, the objective is label-free and strictly decreasing in b_k whenever covariates are non-negative (as in Figure 4&#x27;s binary indicators), making it mathematically impossible for any minimizer to contain the negative point score b_5 = -1 (&#x27;Age at Release &gt;= 40&#x27;). In addition, Figure 4&#x27;s RISK lookup table requires an omitted intercept b_0 = -1.</p><div class="anchor-block"><div class="muted"><strong>Section: Algorithmic Challenges in Interpretable ML — Challenge #2, pp. 11-12</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The model in Figure 4 arose from the solution to a very hard optimization problem. Let us discuss this
+optimization problem brieﬂy. The goal is to ﬁnd the coefﬁcients bj, j = 1...p for the linear predictive model
+f(z) = P
+j bjzj where zj is the jth covariate of a test observation z. In Figure 4, the bj’s are the point scores,
+11
+which turned out to be 1, -1, and 0 as a result of optimization, where only the nonzero coefﬁcients are displayed
+in the ﬁgure. In particular, we want to solve:</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section: Algorithmic Challenges in Interpretable ML — Challenge #2, p. 12 (displayed MINLP equation)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>min
+b1,b2,..,bp∈{−10,−9,...,9,10}
+1
+n
+n
+X
+i=1
+log
+
+1 + exp
+
+−
+p
+X
+j=1
+bjxi,j
+
+
+
++ λ
+X
+j
+1[bj̸=0],
+where the point scores bj are constrained to be integers between -10 and 10, the training observations are indexed
+by i = 1, ..., n, and p is the total number of covariates for our data. Here the model size is the number of
+non-zero coefﬁcients, and again λ is the trade-off parameter. The ﬁrst term is the logistic loss used in logistic
+regression. The problem is hard, speciﬁcally it is a mixed-integer-nonlinear program (MINLP) whose domain is
+the integer lattice.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_riskslim_objective.py</code></pre><p><strong>Observed summary:</strong> SymPy confirmed d/db_k log(1 + exp(-(rest + b_k*x_ik))) = -x_ik/(exp(b_k*x_ik + rest) + 1) &lt; 0 for x_ik &gt; 0; numeric check confirmed dropping b_5=-1 to 0 strictly reduces the written objective (0.402871 -&gt; 0.253013) and b=10 dominates (0.081891); Figure 4 RISK percentages match 1/(1+exp(-(SCORE-1))) within 0.043% (vs 23.11% error without b_0=-1).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-neon-high</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against both parsed/paper.md and the rendered source PDF (raw/paper.pdf, pp. 11-12), confirming this is not a PDF-parsing artifact. In Challenge #2, the displayed RiskSLIM MINLP literally omits the binary outcome labels y_i (and nowhere in the main text, appendices, or footnotes defines x_{i,j} as label-signed covariates), and both f(z) = sum_j b_j z_j and the MINLP omit the intercept b_0 while explicitly stating that Figure 4 is a 5-term model where &#x27;only the nonzero coefficients are displayed in the figure.&#x27; Independent SymPy analysis confirms that for any non-negative covariates (all five features in Figure 4 are {0, 1} indicators) and any lambda &gt; 0, replacing any negative coefficient b_k &lt; 0 (such as b_5 = -1 for &#x27;Age at Release &gt;= 40&#x27;) with b_k = 0 strictly lowers the displayed objective by at least lambda (strictly decreasing both the logistic loss whenever any x_{i,k} = 1 and the L0 penalty by lambda), so Figure 4 cannot be a minimizer of the written problem. Independent SciPy nonlinear least-squares fitting of Figure 4&#x27;s SCORE-to-RISK table confirms unit slope (c = 1.0006) and an omitted nonzero intercept b_0 = -1 (b_0 = -1.0006; exact (c=1, b_0=-1) matches all six reported percentages within 0.0426 percentage points vs 23.11 percentage points without an intercept). The Reviewer&#x27;s severity (&#x27;medium&#x27;) and scope caveat (acknowledging [21, 44] formulate RiskSLIM properly) are well-calibrated.</p><div class="anchor-block"><div class="muted"><strong>Section: Algorithmic Challenges in Interpretable ML — Challenge #2, pp. 11-12</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The goal is to ﬁnd the coefﬁcients bj, j = 1...p for the linear predictive model
+f(z) = P
+j bjzj where zj is the jth covariate of a test observation z. In Figure 4, the bj’s are the point scores,
+11
+which turned out to be 1, -1, and 0 as a result of optimization, where only the nonzero coefﬁcients are displayed
+in the ﬁgure. In particular, we want to solve:</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section: Algorithmic Challenges in Interpretable ML — Challenge #2, p. 12</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>min
+b1,b2,..,bp∈{−10,−9,...,9,10}
+1
+n
+n
+X
+i=1
+log
+
+1 + exp
+
+−
+p
+X
+j=1
+bjxi,j
+
+
+
++ λ
+X
+j
+1[bj̸=0],
+where the point scores bj are constrained to be integers between -10 and 10, the training observations are indexed
+by i = 1, ..., n, and p is the total number of covariates for our data.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python meta_verify_r2.py</code></pre><p><strong>Observed summary:</strong> Raw PDF pp. 11-12 confirmed omission of y_i and b_0; SymPy proved dL_i/db_k &lt; 0 for x_ik &gt; 0 so replacing b_k &lt; 0 with 0 reduces the objective by &gt;= lambda &gt; 0 for all non-negative datasets; SciPy curve_fit on Figure 4 RISK table yielded c=1.0006, b_0=-1.0006 (max abs err 0.0426 pp for b_0=-1 vs 23.11 pp for b_0=0).</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Main text states Figure 3 CORELS model uses &#x27;only age and number of past crimes&#x27; despite Rule 1 conditioning on sex</h3></div><div class="ticket-meta">ID: <code>tkt_bb6e1edf1942</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-neon-high</code></div><p><strong>Summary:</strong> In Section &#x27;Key Issues with Interpretable ML (i)&#x27; (p. 6), the prose introduces Figure 3 as a three-rule model &#x27;involving only age and number of past crimes shown in Figure 3 below.&#x27; However, the first rule of Figure 3 (extracted as table_2) explicitly conditions on sex (&#x27;age between 18-20 and sex is male&#x27;), and Table 1 immediately below lists &#x27;only age, priors, (optional) gender&#x27;. Misstating that the displayed criminal-recidivism rule list excludes sex directly contradicts Figure 3 on a protected demographic attribute.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section: Key Issues with Interpretable ML (i), p. 6</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The COMPAS model is equally accurate for recidivism prediction as the very simple three rule interpretable
+machine learning model involving only age and number of past crimes shown in Figure 3 below. However, there</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 / Table 2 (p. 6), Rule 1</strong> (<code>table</code> &middot; <code>parsed/tables/table_2.json</code>)</div><blockquote>IF | age between 18-20 and sex is male | THEN predict arrest (within 2 years)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 6), CORELS column</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>only age, priors, (optional) gender</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Let F_claimed = {age, number of past crimes} be the feature set claimed in the main text for Figure 3 (&#x27;involving only age and number of past crimes shown in Figure 3 below&#x27;). Inspecting Figure 3 (parsed as table_2), Rule 1 is: &#x27;IF age between 18-20 and sex is male THEN predict arrest (within 2 years)&#x27;. Thus the displayed model&#x27;s feature set is F_Fig3 = {age, sex, prior offenses}, so sex is in F_Fig3 \ F_claimed. For any defendant aged 18-20 with &lt;= 3 prior offenses, Figure 3&#x27;s prediction depends solely on sex (male -&gt; predict arrest; female -&gt; predict no arrest). Table 1 acknowledges gender as &#x27;(optional) gender&#x27;, confirming the discrepancy in the main-text sentence pointing specifically to Figure 3. Severity is low because Figure 3 is printed verbatim immediately below on the same page and Angelino et al. [32] also show gender-free CORELS models.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-neon-high</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Section &#x27;Key Issues with Interpretable ML (i)&#x27; (p. 6), the prose introduces Figure 3 as a three-rule model &#x27;involving only age and number of past crimes shown in Figure 3 below.&#x27; However, the first rule of Figure 3 (extracted as table_2) explicitly conditions on sex (&#x27;age between 18-20 and sex is male&#x27;), and Table 1 immediately below lists &#x27;only age, priors, (optional) gender&#x27;. Misstating that the displayed criminal-recidivism rule list excludes sex directly contradicts Figure 3 on a protected demographic attribute.</p><div class="anchor-block"><div class="muted"><strong>Section: Key Issues with Interpretable ML (i), p. 6</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The COMPAS model is equally accurate for recidivism prediction as the very simple three rule interpretable
+machine learning model involving only age and number of past crimes shown in Figure 3 below. However, there</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 / Table 2 (p. 6), Rule 1</strong> (<code>table</code> &middot; <code>parsed/tables/table_2.json</code>)</div><blockquote>IF | age between 18-20 and sex is male | THEN predict arrest (within 2 years)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 6), CORELS column</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>only age, priors, (optional) gender</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-neon-high</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against parsed/paper.md, raw/paper.pdf (p. 6), table_1.json, and table_2.json, with full-document check across all sections and Appendices A-E. The main text on p. 6 explicitly states that COMPAS is matched by &#x27;the very simple three rule interpretable machine learning model involving only age and number of past crimes shown in Figure 3 below.&#x27; However, Rule 1 of Figure 3 directly below explicitly conditions on sex (&#x27;age between 18-20 and sex is male&#x27;), so for any defendant aged 18-20 with &lt;= 3 prior offenses Figure 3 predicts arrest for males and no arrest for females. While Table 1 below lists &#x27;only age, priors, (optional) gender&#x27; (reflecting that CORELS in [32] can also be trained without gender), sex is not optional within the specific model displayed in Figure 3, and no footnote or appendix reconciles the prose misstatement. Because the contradiction is factual, grounded on the same page, and appropriately scoped at &#x27;low&#x27; severity by the Reviewer, it stands as a consensus flaw.</p><div class="anchor-block"><div class="muted"><strong>Section: Key Issues with Interpretable ML (i), p. 6</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The COMPAS model is equally accurate for recidivism prediction as the very simple three rule interpretable
+machine learning model involving only age and number of past crimes shown in Figure 3 below.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 / Table 2 (p. 6), Rule 1</strong> (<code>table</code> &middot; <code>parsed/tables/table_2.json</code>)</div><blockquote>IF | age between 18-20 and sex is male | THEN predict arrest (within 2 years)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 6), CORELS column</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>only age, priors, (optional) gender</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python meta_verify_r2.py</code></pre><p><strong>Observed summary:</strong> Verified verbatim quotes in parsed/paper.md, raw/paper.pdf p. 6, table_1.json, and table_2.json; confirmed Figure 3 rule list predicts arrest=1 for (age=19, male, priors=0) vs arrest=0 for (age=19, female, priors=0).</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

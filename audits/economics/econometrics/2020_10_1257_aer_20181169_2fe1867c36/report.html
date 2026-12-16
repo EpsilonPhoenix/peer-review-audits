@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Two-Way Fixed Effects Estimators with Heterogeneous Treatment Effects</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Two-Way Fixed Effects Estimators with Heterogeneous Treatment Effects</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1257_aer_20181169_2fe1867c36</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Clément de Chaisemartin, Xavier D’Haultfœuille</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>American Economic Review</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1257/aer.20181169</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Theoretical decomposition of Two-Way Fixed Effects (TWFE) and First-Difference (FD) OLS estimators under common trends, combined with a heterogeneity-robust difference-in-differences estimator for switching cells (DID_M) and placebo pre-trend tests, applied to a literature survey (AER 2010-2012) and two empirical re-analyses (Gentzkow et al. 2011; Vella and Verbeek 1998).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-hydrogen-medium</code><br><code>reviewer</code>: <code>gemini-4-neon-high</code><br><code>meta_reviewer</code>: <code>gemini-4-neon-high</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-11-28 23:18:56 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 1 (Introduction, pp. 1-3) and Section 3 (Two-way fixed effects regressions, pp. 6-13)]</span>: Under common trends, two-way fixed effects (beta_fe) and first-difference (beta_fd) regressions identify weighted sums of cell-level ATEs whose weights sum to 1 but may be negative, so beta_fe can have the opposite sign of all cell-level ATEs when treatment effects are heterogeneous.<blockquote>The negative weights are an issue when the ATEs are heterogeneous across groups or periods. Then, one could have that βfe is negative while all the ATEs are positive.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 6.1 (Applicability, pp. 19-21), Table 1, Table 2]</span>: In a survey of all 337 papers published in the American Economic Review between 2010 and 2012, 33 papers (9.8% of all papers; 19.1% of empirical papers excluding lab experiments) use two-way fixed effects or closely related regressions, and 26 of those 33 (12 yes, 14 presumably yes) satisfy the stable-groups condition.<blockquote>Over these three years, the AER published 337 papers. Out of these 337 papers, 33 or 9.8% of them estimate the FE or FD Regression, or other regressions resembling closely those regressions.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4 (An alternative estimator, pp. 13-17) and Conclusion (p. 25)]</span>: The proposed DID_M estimator unbiasedly and asymptotically normally estimates the average treatment effect across all switching (g,t) cells (delta_S) under common trends on both potential outcomes without relying on treatment effect homogeneity.<blockquote>This estimator estimates the treatment eﬀect in the groups that switch treatment, at the time when they switch. It does not rely on any treatment eﬀect homogeneity condition.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 6.2 (Application to Gentzkow et al. 2011, pp. 21-23), Table 3]</span>: Revisiting Gentzkow et al. (2011) on newspapers and voter turnout, 40% of nonzero TWFE weights (4,161 of 10,373, summing to -0.53) and 46% of nonzero FD weights (4,605 of 10,077, summing to -1.43) are negative; DID_M = 0.0043 (SE = 0.0015, N = 16,872) is 66% larger than beta_fd = 0.0026 (SE = 0.0009, t = 1.69) and opposite in sign to beta_fe = -0.0011 (SE = 0.0011), with an insignificant placebo DID_M^pl = -0.0009 (SE = 0.0016).<blockquote>DIDM is 66% larger than bβfd, and the two estimators are signiﬁcantly diﬀerent at the 10% level (t-stat=1.69). DIDM is also of a diﬀerent sign than bβfe.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section 6.3 (The effect of union membership on wages, pp. 23-25), Table 4]</span>: Revisiting Vella and Verbeek (1998) on the union wage premium, DID_M = 0.041 (SE = 0.034, N = 3,815) is significantly smaller than beta_fe = 0.107 (SE = 0.030, t = 2.60) and beta_fd = 0.060 (SE = 0.032, t = 2.36), and a significant one-period placebo DID_M^pl = 0.094 (SE = 0.038, t = 2.49) suggests even DID_M may overestimate the union premium due to pre-trends.<blockquote>Table 4 shows that it is equal to 0.041 (s.e.= 0.034). DIDM is signiﬁcantly diﬀerent from bβfe (t-stat=2.60) and bβfd (t-stat=2.36).</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Sign errors in Theorem S6 variance estimator (psi_hat_g / psi_g) invalidate asymptotic confidence intervals when groups leave treatment</h3></div><div class="ticket-meta">ID: <code>tkt_0ef9d0c8947d</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-neon-high</code></div><p><strong>Summary:</strong> In Web Appendix Section 5 (p. 12) and the Proof of Theorem S6 (p. 31), both the influence-function variance estimator b_sigma^2 = sum_g b_psi_g^2 / G and its population counterpart psi_g omit the (-1)^d sign factor from Eq. (36) on all d=1 (leaver and stable-treated) terms. As a result, the proof identities J_f(U^inf) * lambda_g = psi_g and b_psi_g = J_f(U) * lambda_g are algebraically false whenever treatment exits occur (outside staggered adoption). Consequently, b_sigma^2 is neither consistent nor asymptotically conservative for the true asymptotic variance sigma^2 of DID_M: under a simple T=3 i.i.d. white-noise DGP satisfying all Assumptions 1-5, 9-10, and S9-S10, b_sigma^2 converges to 0.5 * sigma^2 (50% downward bias) and the nominal 95% CI achieves only 83.4% asymptotic coverage, directly falsifying Theorem S6 (both the stated lim sup and intended lim inf bounds).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Web Appendix Section 5, p. 12 (parsed/paper.md lines 2517-2529)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Then, let bσ2 = P
+g bψ2
+g/G, with
+bψg = G
+NS
+X
+t&gt;1
+Ng,t
+h
+1{Dg,t̸ = Dg,t−1}(Yg,t −Yg,t−1 −DIDM) −bψB
+g,t
+i
+,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Web Appendix Proof of Theorem S6, Part 2, p. 31 (parsed/paper.md lines 3857-3858)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>g=1 λg/G. Some
+tedious algebra show that Jf(U ∞) × λg = ψg, with</blockquote></div><div class="anchor-block"><div class="muted"><strong>Web Appendix Proof of Theorem S6, Part 2, p. 31 (parsed/paper.md lines 3901-3909)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Hence, in view of (37)-(38), σ2 = limG
+P
+g V (ψg)/G. Next, we show that P
+g bψ2
+g/G is asymptoti-
+cally larger than σ2. For that purpose, let σ2
+G = P
+g E(ψ2
+g)/G and remark that bψg = Jf(U)×λg.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1. In Eq. (36) (Web Appendix p. 28), DID_M = f(U) is defined with (-1)^d weighting: f(p,q) = [sum_{t in T_0} (q_{1,0,t} - (p_{1,0,t}/p_{0,0,t})*q_{0,0,t}) - sum_{t in T_1} (q_{0,1,t} - (p_{0,1,t}/p_{1,1,t})*q_{1,1,t})] / P_S, where P_S = sum_t (p_{1,0,t} + p_{0,1,t}).
+2. Computing the exact Jacobian product J_f(U) * lambda_g symbolically (SymPy) gives:
+   J_f(U)*lambda_g = (1/P_S) * sum_{t&gt;1} N_{g,t} [ (D_{g,t} - D_{g,t-1})*(Y_{g,t} - Y_{g,t-1}) - 1{D_{g,t} != D_{g,t-1}}*f(U) - psi^{B,true}_{g,t} ],
+   where psi^{B,true}_{g,t} = (1/P_{0,0,t})[1{D_{g,t}&gt;D_{g,t-1}}Q_{0,0,t} + P_{1,0,t}1{D_{g,t}=D_{g,t-1}=0}(dY_{g,t} - Q_{0,0,t}/P_{0,0,t})] - (1/P_{1,1,t})[1{D_{g,t}&lt;D_{g,t-1}}Q_{1,1,t} + P_{0,1,t}1{D_{g,t}=D_{g,t-1}=1}(dY_{g,t} - Q_{1,1,t}/P_{1,1,t})].
+3. The paper&#x27;s b_psi_g (p. 12) and psi_g (p. 31) instead write 1{D_{g,t} != D_{g,t-1}}*(Y_{g,t} - Y_{g,t-1} - DID_M) and ADD (+ instead of -) the 1/P_{1,1,t} bracket in b_psi^B_{g,t}. This flips the sign on both leavers (1-&gt;0) and stable-treated (1-&gt;1) cells: J_f(U)*lambda_g - psi_paper = 2*N_g*P_{0,1}*(P_{1,1}*dY_g - Q_{1,1})/(P_{1,1}^2*P_S) != 0 for 1-&gt;1 cells, and 2*N_g*(-P_{1,1}*dY_g + Q_{1,1})/(P_{1,1}*P_S) != 0 for 1-&gt;0 cells.
+4. Counterexample to Theorem S6: Let T=3, N_{g,t}=1, Y_{g,t}(0) = Y_{g,t}(1) = eta_{g,t} ~ i.i.d. N(0,1) (so delta^S = 0 and all trends are 0; Assumptions 1-5, 9-10, and S9-S10 hold strictly). Let i.i.d. groups follow paths (0,0,0) w.p. 0.4, (1,1,1) w.p. 0.4, and (1,0,1) w.p. 0.2. Then P_S^inf = 0.4. For path (1,0,1) (leaver at t=2, joiner at t=3), the true influence term is (-(eta_2 - eta_1) + (eta_3 - eta_2))/0.4 = (eta_1 - 2*eta_2 + eta_3)/0.4 with variance 6/0.16, whereas the paper&#x27;s formula yields ((eta_2 - eta_1) + (eta_3 - eta_2))/0.4 = (eta_3 - eta_1)/0.4 with variance 2/0.16. Summing across all three paths gives true asymptotic variance sigma^2 = (0.4*0.5 + 0.4*0.5 + 0.2*6)/0.16 = 10.0, while b_sigma^2 -&gt; (0.4*0.5 + 0.4*0.5 + 0.2*2)/0.16 = 5.0 = 0.5 * sigma^2. Thus the nominal 95% CI coverage converges to 2*Phi(z_{0.975}*sqrt(0.5)) - 1 = 83.42% &lt; 95% (falsifying even Theorem S6&#x27;s lim sup &gt;= 1 - alpha statement; note also that Theorem S6 states lim sup rather than lim inf for asymptotic coverage). Monte Carlo (G=1000, 4000 reps) confirms mean b_sigma^2 = 5.07 vs empirical G*Var(DID_M) = 9.81, empirical coverage 83.72% vs 95.55% for the corrected Jacobian.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_ticket1_theorem_s6.py</code></pre><p><strong>Observed summary:</strong> SymPy confirms exact Jacobian J_f(U)*lambda_g differs from paper psi_g on 1-&gt;1 and 1-&gt;0 cells; T=3 i.i.d. Monte Carlo (G=1000, 4000 reps) yields paper b_sigma^2=5.0671 vs true 10.0 (empirical 9.8065) and 95% CI coverage 83.72% vs 95.55% corrected.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-neon-high</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Web Appendix Section 5 (p. 12) and the Proof of Theorem S6 (p. 31), both the influence-function variance estimator b_sigma^2 = sum_g b_psi_g^2 / G and its population counterpart psi_g omit the (-1)^d sign factor from Eq. (36) on all d=1 (leaver and stable-treated) terms. As a result, the proof identities J_f(U^inf) * lambda_g = psi_g and b_psi_g = J_f(U) * lambda_g are algebraically false whenever treatment exits occur (outside staggered adoption). Consequently, b_sigma^2 is neither consistent nor asymptotically conservative for the true asymptotic variance sigma^2 of DID_M: under a simple T=3 i.i.d. white-noise DGP satisfying all Assumptions 1-5, 9-10, and S9-S10, b_sigma^2 converges to 0.5 * sigma^2 (50% downward bias) and the nominal 95% CI achieves only 83.4% asymptotic coverage, directly falsifying Theorem S6 (both the stated lim sup and intended lim inf bounds).</p><div class="anchor-block"><div class="muted"><strong>Web Appendix Section 5, p. 12 (parsed/paper.md lines 2517-2529)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Then, let bσ2 = P
+g bψ2
+g/G, with
+bψg = G
+NS
+X
+t&gt;1
+Ng,t
+h
+1{Dg,t̸ = Dg,t−1}(Yg,t −Yg,t−1 −DIDM) −bψB
+g,t
+i
+,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Web Appendix Proof of Theorem S6, Part 2, p. 31 (parsed/paper.md lines 3857-3858)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>g=1 λg/G. Some
+tedious algebra show that Jf(U ∞) × λg = ψg, with</blockquote></div><div class="anchor-block"><div class="muted"><strong>Web Appendix Proof of Theorem S6, Part 2, p. 31 (parsed/paper.md lines 3901-3909)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Hence, in view of (37)-(38), σ2 = limG
+P
+g V (ψg)/G. Next, we show that P
+g bψ2
+g/G is asymptoti-
+cally larger than σ2. For that purpose, let σ2
+G = P
+g E(ψ2
+g)/G and remark that bψg = Jf(U)×λg.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_ticket1_theorem_s6.py</code></pre><p><strong>Observed summary:</strong> SymPy confirms exact Jacobian J_f(U)*lambda_g differs from paper psi_g on 1-&gt;1 and 1-&gt;0 cells; T=3 i.i.d. Monte Carlo (G=1000, 4000 reps) yields paper b_sigma^2=5.0671 vs true 10.0 (empirical 9.8065) and 95% CI coverage 83.72% vs 95.55% corrected.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-neon-high</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified directly on raw/paper.pdf (Web Appendix p. 12 [PDF p. 48], p. 13 [PDF p. 49], p. 28 [PDF p. 64], p. 31 [PDF p. 67], and p. 32 [PDF p. 68]) to rule out any PDF text-extraction artifact: both the feasible variance estimator b_sigma^2 = sum_g b_psi_g^2 / G (p. 12) and the population influence function psi_g in Proof of Theorem S6 Part 2 (p. 31) genuinely omit the (-1)^d sign factor from Eq. (36) (p. 28) on all d=1 (leaver and stable-treated) terms. Specifically, they write 1{D_{g,t} != D_{g,t-1}} * (Y_{g,t} - Y_{g,t-1} - DID_M) instead of (D_{g,t} - D_{g,t-1})(Y_{g,t} - Y_{g,t-1}) - 1{D_{g,t} != D_{g,t-1}}*DID_M, and add (+1/P_{1,1,t}[...]) rather than subtract (-1/P_{1,1,t}[...]) the d=1 bracket inside b_psi^B_{g,t} / psi^B_{g,t}. There is no valid defense in the paper: Theorem S6 does not assume staggered adoption (Assumption 6) and explicitly targets designs with treatment exits (as in both empirical applications in Sections 6.2 and 6.3). Independently verified via SymPy for multi-period T=3 panels that J_f(U)*lambda_g != psi_g and b_psi_g != J_f(U)*lambda_g on all d=1 cells, including single-switch paths such as (0,1,1) (joiner at t=2, stable treated at t=3). In addition to confirming R1&#x27;s T=3 i.i.d. white-noise counterexample (b_sigma^2 -&gt; 5.0 vs true sigma^2 = 10.0, 83.7% empirical / 83.4% analytical 95% CI coverage), an independent single-switch-only counterexample (paths (0,0,0), (1,1,1), (0,1,1), (1,1,0) with random slope Y_{g,t}(0)=Y_{g,t}(1)=alpha_g*t, alpha_g ~ i.i.d. N(0,1), strictly satisfying Assumptions 1-5, 9-10, and S9-S10) yields paper b_sigma^2 = 2.52 vs true sigma^2 = 4.50 (empirical G*Var(DID_M) = 4.63) and 85.1% empirical (85.6% analytical) 95% CI coverage versus 94.9% for the corrected Jacobian. Thus Part 2 of Theorem S6 (validity/conservativeness of CI_{1-alpha}(delta^S), under both the stated lim sup and intended lim inf) is mathematically false, whereas Part 1 (asymptotic normality) was independently checked and holds.</p><div class="anchor-block"><div class="muted"><strong>Web Appendix Section 5, p. 12 / PDF p. 48 (parsed/paper.md lines 2517-2529)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Then, let bσ2 = P
+g bψ2
+g/G, with
+bψg = G
+NS
+X
+t&gt;1
+Ng,t
+h
+1{Dg,t̸ = Dg,t−1}(Yg,t −Yg,t−1 −DIDM) −bψB
+g,t
+i
+,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Web Appendix Proof of Theorem S6 Part 2, p. 31 / PDF p. 67 (parsed/paper.md lines 3856-3858)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>d,d′,t = limG→∞E[Qd,d′,t] and λg be the column vector such that U = PG
+g=1 λg/G. Some
+tedious algebra show that Jf(U ∞) × λg = ψg, with</blockquote></div><div class="anchor-block"><div class="muted"><strong>Web Appendix Proof of Theorem S6 Part 2, p. 31 / PDF p. 67 (parsed/paper.md lines 3901-3909)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Hence, in view of (37)-(38), σ2 = limG
+P
+g V (ψg)/G. Next, we show that P
+g bψ2
+g/G is asymptoti-
+cally larger than σ2. For that purpose, let σ2
+G = P
+g E(ψ2
+g)/G and remark that bψg = Jf(U)×λg.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python meta_audit_independent.py</code></pre><p><strong>Observed summary:</strong> Independent SymPy T=3 Jacobian check confirms J_f(U)*lambda_g != psi_paper even on single-switch path (0,1,1); single-switch-only Monte Carlo (G=1000, 3000 reps) yields paper b_sigma^2=2.5201 vs true 4.5000 (empirical 4.6260) and 95% CI coverage 85.10% (analytical 85.59%) vs 94.90% for the corrected Jacobian.</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Coarsening multi-valued treatments to D_tilde = h(D) in DID_{d,d&#x27;,t} breaks Theorem S5 and introduces contamination bias</h3></div><div class="ticket-meta">ID: <code>tkt_cd66ff8eba90</code> &middot; Violation: <code>identification_flaw</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-neon-high</code></div><p><strong>Summary:</strong> In Web Appendix Section 4 (p. 11), the paper claims that when Assumption S8 fails for a multi-valued treatment D_{g,t}, one can define a coarsened treatment D_tilde_{g,t} = h(D_{g,t}) (exemplified by D_tilde_{g,t} = min(D_{g,t}, 2) when a group switches from 2 to 3 and another stays at 3) and that Theorem S5 still holds for delta^{SCR} after replacing D_{g,t} by D_tilde_{g,t} in DID_{d,d&#x27;,t} provided E(Y_{g,t}(d) - Y_{g,t-1}(d)) depends only on t and h(d). This claim is mathematically false even on the authors&#x27; own example and under constant linear treatment effects with identical trends across all d: (1) coarsening D_{g,t} to min(D_{g,t}, 2) erases 2-&gt;3 switchers (making D_tilde_{1,1}=D_tilde_{1,2}=2), dropping them from the switcher sum (leaving zero switchers in the 2-group example); and (2) worse, it classifies those 2-&gt;3 switchers as &#x27;stable at D_tilde = 2&#x27; controls, contaminating the counterfactual trend with their treatment effect Y(3)-Y(2) and biasing DID_M by +50% in a 3-group example (7.5 vs true 5.0). Identification instead requires keeping uncoarsened D_{g,t} for switchers and restricting controls to truly stable groups (D_{g&#x27;,t} = D_{g&#x27;,t-1} AND h(D_{g&#x27;,t}) = h(d)).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Web Appendix Section 4, p. 11 (parsed/paper.md lines 2459-2467)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>When the treatment takes a large number of values, Assumption S8 may be violated. A solution,
+then, is to consider a modiﬁed treatment variable eDg,t = h(Dg,t) that groups together several
+values of Dg,t, to ensure that Assumption S8 holds for eDg,t. For instance, if the treatment can
+be equal to 0, 1, 2, or 3, and there is a group whose treatment switches from 2 to 3 between
+periods 1 and 2, but no group whose treatment remains equal to 2 between those two dates, one
+may deﬁne eDg,t = min(Dg,t, 2) if there is a group whose treatment is equal to 3 at periods 1 and
+2. Then, Theorem S5 below still holds, after replacing Dg,t by eDg,t in the DIDd,d′,t estimators
+deﬁned below, and if Assumption S7 is replaced by the requirement that E(Yg,t(d) −Yg,t−1(d))
+only depends on t and h(d).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1. Consider the paper&#x27;s exact setup on Web Appendix p. 11: D_{g,t} in {0,1,2,3}, T=2, N_{g,t}=1, coarsening h(d) = min(d, 2), and potential outcomes Y_{g,t}(d) = tau*d + lam_t with tau = 5, lam_1 = 0, lam_2 = 1. Here E[Y_{g,t}(d) - Y_{g,t-1}(d)] = 1 for all (g, d), trivially satisfying the weakened Assumption S7 that trends depend only on t and h(d).
+2. Case A (paper&#x27;s 2-group example: g=1 switches 2-&gt;3, g=2 stays 3-&gt;3): True delta^{SCR} = [Y_{1,2}(3) - Y_{1,2}(2)]/|3-2| = 5.0. Under D_tilde_{g,t} = min(D_{g,t}, 2), we obtain D_tilde = [[2,2], [2,2]]: both groups appear stable at 2, leaving zero switchers (N_{D_tilde,S} = 0, DID_M undefined). Even if D is kept for switchers and D_tilde is substituted only in the control condition D_tilde_{g&#x27;,t} = D_tilde_{g&#x27;,t-1} = h(2) = 2, group 1 (2-&gt;3, dY_1 = 6) enters its own control group alongside group 2 (3-&gt;3, dY_2 = 1), giving DID_{2,3,2} = 6 - (6+1)/2 = 2.5 != 5.0 (-50% bias).
+3. Case B (add g=3 switching 2-&gt;1, dY_3 = -4): True delta^{SCR} = (5 + 5)/(1 + 1) = 5.0. Replacing D_{g,t} by D_tilde_{g,t} = min(D_{g,t}, 2) in DID_{d,d&#x27;,t} yields D_tilde = [[2,2], [2,2], [2,1]]. Group 1 (2-&gt;3) is dropped as a switcher and included in the stable D_tilde=2 control group for group 3 (2-&gt;1). Thus DID_M(D_tilde) = DID_{2,1,2} = -1 * [dY_3 - (dY_1 + dY_2)/2] = -1 * [-4 - 3.5] = 7.5 != 5.0 (+50% bias despite homogeneous linear treatment effects and identical trends across all d).
+4. Unbiasedness of Theorem S5 for delta^{SCR} is restored only if switchers are defined by uncoarsened D_{g,t} != D_{g,t-1} and controls are restricted to groups satisfying BOTH D_{g&#x27;,t} = D_{g&#x27;,t-1} (no within-bin switch) AND h(D_{g&#x27;,t}) = h(d), which yields DID_M = 5.0 exactly in both cases.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_ticket2_theorem_s5_coarsening.py</code></pre><p><strong>Observed summary:</strong> Confirmed on paper&#x27;s D_tilde=min(D,2) example (tau=5, common trend=1): Case A yields 0 switchers (or 2.5 vs 5.0 under controls-only D_tilde); Case B yields DID_M(D_tilde)=7.5 vs true delta^SCR=5.0 (+50% bias); truly-stable controls recover 5.0.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-neon-high</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Web Appendix Section 4 (p. 11), the paper claims that when Assumption S8 fails for a multi-valued treatment D_{g,t}, one can define a coarsened treatment D_tilde_{g,t} = h(D_{g,t}) (exemplified by D_tilde_{g,t} = min(D_{g,t}, 2) when a group switches from 2 to 3 and another stays at 3) and that Theorem S5 still holds for delta^{SCR} after replacing D_{g,t} by D_tilde_{g,t} in DID_{d,d&#x27;,t} provided E(Y_{g,t}(d) - Y_{g,t-1}(d)) depends only on t and h(d). This claim is mathematically false even on the authors&#x27; own example and under constant linear treatment effects with identical trends across all d: (1) coarsening D_{g,t} to min(D_{g,t}, 2) erases 2-&gt;3 switchers (making D_tilde_{1,1}=D_tilde_{1,2}=2), dropping them from the switcher sum (leaving zero switchers in the 2-group example); and (2) worse, it classifies those 2-&gt;3 switchers as &#x27;stable at D_tilde = 2&#x27; controls, contaminating the counterfactual trend with their treatment effect Y(3)-Y(2) and biasing DID_M by +50% in a 3-group example (7.5 vs true 5.0). Identification instead requires keeping uncoarsened D_{g,t} for switchers and restricting controls to truly stable groups (D_{g&#x27;,t} = D_{g&#x27;,t-1} AND h(D_{g&#x27;,t}) = h(d)).</p><div class="anchor-block"><div class="muted"><strong>Web Appendix Section 4, p. 11 (parsed/paper.md lines 2459-2467)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>When the treatment takes a large number of values, Assumption S8 may be violated. A solution,
+then, is to consider a modiﬁed treatment variable eDg,t = h(Dg,t) that groups together several
+values of Dg,t, to ensure that Assumption S8 holds for eDg,t. For instance, if the treatment can
+be equal to 0, 1, 2, or 3, and there is a group whose treatment switches from 2 to 3 between
+periods 1 and 2, but no group whose treatment remains equal to 2 between those two dates, one
+may deﬁne eDg,t = min(Dg,t, 2) if there is a group whose treatment is equal to 3 at periods 1 and
+2. Then, Theorem S5 below still holds, after replacing Dg,t by eDg,t in the DIDd,d′,t estimators
+deﬁned below, and if Assumption S7 is replaced by the requirement that E(Yg,t(d) −Yg,t−1(d))
+only depends on t and h(d).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python verify_ticket2_theorem_s5_coarsening.py</code></pre><p><strong>Observed summary:</strong> Confirmed on paper&#x27;s D_tilde=min(D,2) example (tau=5, common trend=1): Case A yields 0 switchers (or 2.5 vs 5.0 under controls-only D_tilde); Case B yields DID_M(D_tilde)=7.5 vs true delta^SCR=5.0 (+50% bias); truly-stable controls recover 5.0.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-neon-high</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified directly on raw/paper.pdf (Web Appendix Section 4, p. 11 [PDF p. 47], and Proof of Theorem S5, p. 27 [PDF p. 63]). The paragraph on p. 11 explicitly claims that when Assumption S8 fails for a multi-valued treatment D_{g,t}, one may define D_tilde_{g,t} = h(D_{g,t}) (specifically exemplifying D_tilde_{g,t} = min(D_{g,t}, 2) when a group switches 2-&gt;3 and another remains at 3-&gt;3) and that Theorem S5 still holds for delta^{SCR} after replacing D_{g,t} by D_tilde_{g,t} in DID_{d,d&#x27;,t} and requiring E(Y_{g,t}(d) - Y_{g,t-1}(d)) to depend only on t and h(d). Cross-examining every possible charitable reading confirms there is no valid defense in the paper: (1) Under the literal instruction (replacing D by D_tilde in DID_{d,d&#x27;,t}), the authors&#x27; own 2-&gt;3 switcher has D_tilde_{1,1} = D_tilde_{1,2} = 2, erasing it from the switcher set (leaving 0 switchers in the 2-group example) and classifying it as a stable D_tilde=2 control for any 2-&gt;1 switcher, introducing +50% contamination bias (7.5 vs 5.0) even with homogeneous linear effects and identical trends across all d. (2) Under a charitable controls-only reading (keeping uncoarsened D for switchers and using D_tilde only for controls), the 2-&gt;3 switcher enters its own control group (-50% bias: 2.5 vs 5.0). (3) Even under the most charitable reading that also excludes the switcher itself (g&#x27; != g) from controls, as soon as two groups switch 2-&gt;3 alongside one stable 3-&gt;3 group, each 2-&gt;3 switcher still contaminates the other&#x27;s control group, again producing -50% bias (2.5 vs 5.0). Notably, Table 3 Notes (main text p. 23) indicate that a coarsening of newspapers into 0, 1, 2, and &gt;=3 was actually applied in the Gentzkow et al. (2011) empirical section, making this theoretical guidance directly consequential (though without replication code we make no claim about how fuzzydid implemented the control filter). Unbiasedness of Theorem S5 requires keeping uncoarsened D_{g,t} for switchers and restricting controls to truly stable groups satisfying BOTH D_{g&#x27;,t} = D_{g&#x27;,t-1} AND h(D_{g&#x27;,t}) = h(d).</p><div class="anchor-block"><div class="muted"><strong>Web Appendix Section 4, p. 11 / PDF p. 47 (parsed/paper.md lines 2459-2467)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>When the treatment takes a large number of values, Assumption S8 may be violated. A solution,
+then, is to consider a modiﬁed treatment variable eDg,t = h(Dg,t) that groups together several
+values of Dg,t, to ensure that Assumption S8 holds for eDg,t. For instance, if the treatment can
+be equal to 0, 1, 2, or 3, and there is a group whose treatment switches from 2 to 3 between
+periods 1 and 2, but no group whose treatment remains equal to 2 between those two dates, one
+may deﬁne eDg,t = min(Dg,t, 2) if there is a group whose treatment is equal to 3 at periods 1 and
+2. Then, Theorem S5 below still holds, after replacing Dg,t by eDg,t in the DIDd,d′,t estimators
+deﬁned below, and if Assumption S7 is replaced by the requirement that E(Yg,t(d) −Yg,t−1(d))
+only depends on t and h(d).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text Table 3 Notes, p. 23 / PDF p. 23 (parsed/paper.md lines 1092-1093)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Gentzkow et al. (2011), with state-year ﬁxed eﬀects as controls. Standard errors are clustered by county. To
+compute the DIDM estimators, the number of newspapers is grouped into 4 categories: 0, 1, 2, and more than 3.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>uv run python meta_audit_independent.py</code></pre><p><strong>Observed summary:</strong> Confirmed that even under the most charitable exclude-self controls-only D_tilde reading (two 2-&gt;3 switchers and one 3-&gt;3 stayer, tau=5, common trend=1), DID_M = 2.5000 vs true delta^{SCR} = 5.0000 (-50% bias); together with R1&#x27;s literal (+50% bias / 0 switchers) and controls-only (-50% bias) failures, all readings fail.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

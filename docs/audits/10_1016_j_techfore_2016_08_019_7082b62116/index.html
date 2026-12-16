@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The future of employment: How susceptible are jobs to computerisation? — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Economics</span></nav>
+    <header class="article-header">
+      <h1>The future of employment: How susceptible are jobs to computerisation?</h1>
+      <p class="article-submeta">Carl Benedikt Frey, Michael A. Osborne · Technological Forecasting and Social Change (2016) · DOI: <a href="https://doi.org/10.1016/j.techfore.2016.08.019" target="_blank" rel="noopener">10.1016/j.techfore.2016.08.019</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. impossible statistic</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/economics/labor-economics/2016_10_1016_j_techfore_2016_08_019_7082b62116/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/economics/labor-economics/2016_10_1016_j_techfore_2016_08_019_7082b62116/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/economics/labor-economics/2016_10_1016_j_techfore_2016_08_019_7082b62116/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Equations (5)-(7) state noiseless GP regression, not the GP classification posterior implied by Eq. (3).</h2>
+        <p class="prose-p j-prose">In Section 4.2 (pp. 35-36), binary labels y in {0, 1} are linked to a latent Gaussian process f through the non-Gaussian logistic likelihood in Eq. (3), yet Eqs. (5)-(7) claim that p(f_* | x_*, D) is exactly Gaussian with the noiseless GP regression mean K(x_*, X) K(X, X)^{-1} y and variance K(x_*, x_*) - K(x_*, X) K(X, X)^{-1} K(X, x_*). With a logistic likelihood the posterior is strictly non-Gaussian, and Eqs. (6)-(7) are neither exact nor the Expectation Propagation approximation, which instead uses fitted site parameters mu_tilde and (K + Sigma_tilde)^{-1}. At any training occupation Eqs. (5)-(7) collapse to f_* = y_i, forcing P(y_* = 1) = 0.5000 for all 33 y_i = 0 occupations and 0.7311 for all 37 y_i = 1 occupations - contradicting the appendix probabilities, which span 0.0042 to 0.99 on the 70 training occupations (including 0.94 for y = 0 Waiters and Waitresses).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 (Classification method), p. 35, Eq. (3)</span>
+          “Given the value of the discriminant f∗at a test point x ∗, we assume that the probability for the class label is given by the logistic (3) P(y∗= 1 | f∗) = 1 1 + exp(−f∗), and P(y∗= 0 | f∗) = 1 −P(y∗= 1 | f∗).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 (Classification method), p. 36, Eqs. (6)-(7)</span>
+          “where m(f∗| x ∗, D) = K(x ∗, X)K(X, X)−1y (6) V (f∗| x ∗, D) = K(x ∗, x∗) −K(x ∗, X)K(X, X)−1K(X, x ∗) . (7) Inferring the label posterior p(y∗| x ∗, D) is complicated by the non- Gaussian form of the logistic (3). In order to eﬀect inference, we use the approximate Expectation Propagation algorithm (Minka, 2001).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix Table 4, Rank 15 (p. 62)</span>
+          “15. | 0.0042 0 | 29-1060 | Physicians and Surgeons”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_gp_equations.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-str">&quot;&quot;&quot;Eqs. (5)-(7), Section 4.2 p.36: GP regression, not classification.&quot;&quot;&quot;</span>
+<span class="tok-kw">import</span> math
+
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> sympy <span class="tok-kw">as</span> sp
+
+f, k = sp.symbols(<span class="tok-str">&quot;f k&quot;</span>, positive=<span class="tok-kw">True</span>)
+<span class="tok-com"># Eq. (4) prior + Eq. (3) logistic likelihood, y=1 (p.35)</span>
+logp = -f**<span class="tok-num">2</span> / (<span class="tok-num">2</span> * k) - sp.log(<span class="tok-num">1</span> + sp.exp(-f))
+d3 = sp.simplify(sp.diff(logp, f, <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;d3 log p(f|y=1)/df3 at f=1: {float(d3.subs(f, 1)):.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Nonzero =&gt; posterior is not Gaussian, contra Eq. (5) p.36.&quot;</span>)
+
+<span class="tok-com"># Eqs. (6)-(7) at a training point: m = e_i&#x27;K K^-1 y, V as in Eq. (7)</span>
+K = np.array([[<span class="tok-num">1.0</span>, <span class="tok-num">0.5</span>, <span class="tok-num">0.2</span>], [<span class="tok-num">0.5</span>, <span class="tok-num">1.0</span>, <span class="tok-num">0.3</span>], [<span class="tok-num">0.2</span>, <span class="tok-num">0.3</span>, <span class="tok-num">1.0</span>]])
+y = np.array([<span class="tok-num">0.0</span>, <span class="tok-num">1.0</span>, <span class="tok-num">0.0</span>])
+Kinv = np.linalg.inv(K)
+<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">3</span>):
+    m = K[i] @ Kinv @ y
+    v = K[i, i] - K[i] @ Kinv @ K[:, i]
+    p1 = <span class="tok-num">1.0</span> / (<span class="tok-num">1.0</span> + math.exp(-m))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;train i={i} y={y[i]:.0f}: m={m:.4f} V={v:.2e} P(y=1)={p1:.4f}&quot;</span>)
+
+<span class="tok-com"># Appendix cited probabilities (p.62, p.75; trace p. below) contradict 0.5000/0.7311</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Appendix y=0: Physicians 0.0042, Waiters 0.94 (not 0.5000)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Appendix y=1: Insurance Underwriters 0.99 (not 0.7311)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: Eqs. (6)-(7) collapse to m=y_i, V=0 at training points.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">d3 log p(f|y=1)/df3 at f=1: 0.090858
+Nonzero =&gt; posterior is not Gaussian, contra Eq. (5) p.36.
+train i=0 y=0: m=0.0000 V=1.11e-16 P(y=1)=0.5000
+train i=1 y=1: m=1.0000 V=0.00e+00 P(y=1)=0.7311
+train i=2 y=0: m=0.0000 V=1.11e-16 P(y=1)=0.5000
+Appendix y=0: Physicians 0.0042, Waiters 0.94 (not 0.5000)
+Appendix y=1: Insurance Underwriters 0.99 (not 0.7311)
+Conclusion: Eqs. (6)-(7) collapse to m=y_i, V=0 at training points.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="In Section 4.2, the paper specifies binary labels y in {0, 1} linked to a latent Gaussian process f via the non-Gaussian logistic likelihood Eq. (3), yet states in Eqs. (5)–(7) that p(f_* | x_*, D) is exact Gaussian with noiseless GP regression mean K(x_*, X) K(X, X)^{-1} y and variance K(x_*, x_*) - K(x_*, X) K(X, X)^{-1} K(X, x_*). With…" data-full="In Section 4.2, the paper specifies binary labels y in {0, 1} linked to a latent Gaussian process f via the non-Gaussian logistic likelihood Eq. (3), yet states in Eqs. (5)–(7) that p(f_* | x_*, D) is exact Gaussian with noiseless GP regression mean K(x_*, X) K(X, X)^{-1} y and variance K(x_*, x_*) - K(x_*, X) K(X, X)^{-1} K(X, x_*). With a logistic likelihood, p(f_* | x_*, D) is strictly non-Gaussian, and Eqs. (6)–(7) are neither exact nor the Expectation Propagation (EP) approximation (which replaces y and K^{-1} with iteratively fitted site parameters mu_tilde and (K + Sigma_tilde)^{-1}). Evaluated at any training occupation, Eqs. (5)–(7) collapse to a Dirac delta at f_* = y_i, forcing P(y_*=1) = 0.5000 for all y_i = 0 training occupations and 0.7311 for all y_i = 1 training occupations—directly contradicting the paper&#x27;s Appendix probabilities (spanning 0.0042 to 0.99 on the 70 training occupations, including 0.94 for y=0 Waiters and Waitresses)." data-expanded="0">In Section 4.2, the paper specifies binary labels y in {0, 1} linked to a latent Gaussian process f via the non-Gaussian logistic likelihood Eq. (3), yet states in Eqs. (5)–(7) that p(f_* | x_*, D) is exact Gaussian with noiseless GP regression mean K(x_*, X) K(X, X)^{-1} y and variance K(x_*, x_*) - K(x_*, X) K(X, X)^{-1} K(X, x_*). With…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently verified against both parsed/paper.md and visual inspection of raw/paper.pdf (printed pp. 35–37, PDF pp. 36–38; Appendix pp. 61 &amp; 74, PDF pp. 62 &amp; 75), with no clarifying footnote, limitation, or appendix qualification anywhere in the paper. Immediately after defining D = (X, y) with binary labels y in {0, 1}^70 and the non-…" data-full="Independently verified against both parsed/paper.md and visual inspection of raw/paper.pdf (printed pp. 35–37, PDF pp. 36–38; Appendix pp. 61 &amp; 74, PDF pp. 62 &amp; 75), with no clarifying footnote, limitation, or appendix qualification anywhere in the paper. Immediately after defining D = (X, y) with binary labels y in {0, 1}^70 and the non-Gaussian logistic likelihood Eq. (3), the paper asserts exact Gaussian predictive equations p(f_* | x_*, D) = N(f_*; m, V) in Eq. (5) with noiseless GP regression mean m = K(x_*, X) K(X, X)^{-1} y (Eq. 6) and variance V = K(x_*, x_*) - K(x_*, X) K(X, X)^{-1} K(X, x_*) (Eq. 7). Even reading the following sentence on Expectation Propagation charitably as governing the actual GPML computation, Eqs. (5)–(7) remain mathematically incorrect as stated: (1) under a zero-mean GP prior Eq. (4) and logistic likelihood Eq. (3), p(f | D) and p(f_* | x_*, D) are strictly non-Gaussian (d^3/df^3 log p(f | y=1, K) = 0.090858 != 0 at f=1); (2) Eqs. (6)–(7) are neither the exact posterior nor the EP Gaussian approximation q(f_* | x_*, D), which replaces y and K(X, X)^{-1} with iteratively fitted site parameters mu_tilde and (K(X, X) + Sigma_tilde)^{-1}; and (3) symbolic evaluation on a general 3x3 covariance matrix confirms that at any training point x_i in X, Eqs. (6)–(7) collapse to m = y_i and V = 0, forcing P(y_* = 1 | x_i, D) = 0.5000 for all y_i = 0 training occupations and 0.7311 for all y_i = 1 training occupations—contradicting both p. 35 (&#x27;For f_* &gt; 0, y_* = 1 is more probable&#x27;) and the 70 Appendix training occupations (33 y=0 spanning [0.0042, 0.94], including Physicians and Surgeons at 0.0042 and Waiters and Waitresses at 0.94; 37 y=1 spanning [0.38, 0.99]). The Reviewer&#x27;s &#x27;medium&#x27; severity and explicit caveat that GPML infEP likely executed EP properly in code are accurate and well-calibrated." data-expanded="0">Independently verified against both parsed/paper.md and visual inspection of raw/paper.pdf (printed pp. 35–37, PDF pp. 36–38; Appendix pp. 61 &amp; 74, PDF pp. 62 &amp; 75), with no clarifying footnote, limitation, or appendix qualification anywhere in the paper. Immediately after defining D = (X, y) with binary labels y in {0, 1}^70 and the non-…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>2. Table 2 log-likelihoods (-163.3 to -205.0) cannot arise from the stated 100 50/50 validation splits of N = 70.</h2>
+        <p class="prose-p j-prose">Section 4.2 (pp. 36-37) states that three classifiers were validated over 100 random 50/50 splits of the N = 70 hand-labelled occupations (n_test = 35 per split) and that Table 2 (p. 37) reports the average AUC and test log-likelihood. Table 2 instead reports -163.3 (exponentiated quadratic, AUC 0.894), -163.7 (rational quadratic, AUC 0.893), and -205.0 (linear logit, AUC 0.827). As averages over n_test = 35 these imply -4.67 to -5.86 nats per occupation (geometric-mean true-class probabilities of 0.29%-0.94%, 6.7x to 8.5x worse than a 50/50 coin flip at -24.26 and worse than predicting 0.99 on the wrong class for all 35 points, -161.18). As sums over all 100 splits (3,500 test evaluations) they violate the Jensen lower bound on negative log-likelihood at the reported AUCs. Dividing the values by 10 (-16.33, -16.37, -20.50) aligns them with calibrated classifiers on n_test = 35, indicating an undocumented factor-of-10 scaling or aggregation error.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 (Classification method), p. 35</span>
+          “Our training data is D = (X, y ), where X ∈R70×9 is a matrix of variables and y ∈{0, 1}70 gives the as- sociated labels.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 (Classification method), p. 36</span>
+          “To validate these classiﬁers, we randomly selected a reduced training set of half the available data D; the remaining data formed a test set. On this test set, we evaluated how closely the algorithm’s classiﬁca- tions matched the hand labels according to two metrics (see e.g. Mur- phy (2012)): the area under the receiver operating characteristic curve (auc), which is equal to one for a perfect classiﬁer, and one half for a”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 (Classification method), p. 37</span>
+          “completely random classiﬁer, and the log-likelihood, which should ideally be high. This experiment was repeated for one hundred random selec- tions of training set, and the average results tabulated in Table 2.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_table2_ll.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-str">&quot;&quot;&quot;Table 2 (p.37) log-likelihoods vs. 100x 50/50 splits of N=70 (p.36-37).&quot;&quot;&quot;</span>
+<span class="tok-kw">import</span> math
+
+<span class="tok-com"># Table 2, p.37: (AUC, log-likelihood); Bayes binormal n=35 LL cited in trace</span>
+rows = [
+    (<span class="tok-str">&quot;exponentiated quad.&quot;</span>, <span class="tok-num">0.894</span>, -<span class="tok-num">163.3</span>, -<span class="tok-num">14.36</span>),
+    (<span class="tok-str">&quot;rational quad.&quot;</span>, <span class="tok-num">0.893</span>, -<span class="tok-num">163.7</span>, -<span class="tok-num">14.42</span>),
+    (<span class="tok-str">&quot;linear (logit)&quot;</span>, <span class="tok-num">0.827</span>, -<span class="tok-num">205.0</span>, -<span class="tok-num">17.86</span>),
+]
+n_test, n_total = <span class="tok-num">35</span>, <span class="tok-num">3500</span>  <span class="tok-com"># 50/50 split of 70; sum over 100 splits</span>
+pi1 = <span class="tok-num">37</span> / <span class="tok-num">70</span>  <span class="tok-com"># 37 ones, 33 zeros among 70 hand-labelled occupations</span>
+H = -(pi1 * math.log(pi1) + (<span class="tok-num">1</span> - pi1) * math.log(<span class="tok-num">1</span> - pi1))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;coin flip LL on n=35: {n_test * math.log(0.5):.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;35x wrong at p=0.99:  {n_test * math.log(0.01):.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;H(pi1=37/70) = {H:.5f} nats&quot;</span>)
+<span class="tok-kw">for</span> name, auc, ll, binorm <span class="tok-kw">in</span> rows:
+    per_obs = ll / n_test
+    geo = math.exp(per_obs)
+    bound = -n_total * (<span class="tok-num">1</span> - auc) * H  <span class="tok-com"># Jensen bound for sum over 100 splits</span>
+    ratio = (ll / <span class="tok-num">10</span>) / binorm
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: AUC={auc} LL={ll} per-obs={per_obs:.3f} geo={geo:.4f}&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  Jensen upper bound (n=3500): {bound:.2f}; LL/10 ratio={ratio:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;As n=35 averages LLs are worse than coin flip and 35x0.99 errors.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;As 100-split sums LLs exceed (are above) every Jensen bound.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">coin flip LL on n=35: -24.26
+35x wrong at p=0.99:  -161.18
+H(pi1=37/70) = 0.69151 nats
+exponentiated quad.: AUC=0.894 LL=-163.3 per-obs=-4.666 geo=0.0094
+  Jensen upper bound (n=3500): -256.55; LL/10 ratio=1.137
+rational quad.: AUC=0.893 LL=-163.7 per-obs=-4.677 geo=0.0093
+  Jensen upper bound (n=3500): -258.97; LL/10 ratio=1.135
+linear (logit): AUC=0.827 LL=-205.0 per-obs=-5.857 geo=0.0029
+  Jensen upper bound (n=3500): -418.71; LL/10 ratio=1.148
+As n=35 averages LLs are worse than coin flip and 35x0.99 errors.
+As 100-split sums LLs exceed (are above) every Jensen bound.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Section 4.2 states that the three classifiers were validated across 100 random 50/50 train-test splits of the N = 70 hand-labelled dataset (n_test = 35 per split), with the average AUC and test log-likelihood tabulated in Table 2. However, Table 2 reports log-likelihoods of −163.3 (exponentiated quadratic, AUC 0.894), −163.7 (rational qua…" data-full="Section 4.2 states that the three classifiers were validated across 100 random 50/50 train-test splits of the N = 70 hand-labelled dataset (n_test = 35 per split), with the average AUC and test log-likelihood tabulated in Table 2. However, Table 2 reports log-likelihoods of −163.3 (exponentiated quadratic, AUC 0.894), −163.7 (rational quadratic, AUC 0.893), and −205.0 (linear logit, AUC 0.827). Interpreted literally as averages over n_test = 35, these correspond to −4.67 to −5.86 nats per test occupation (geometric mean probability 0.29%–0.94% on the true class—6.7x to 8.5x worse than a 50/50 coin flip at −24.26, and worse than predicting 0.99 on the wrong class for all 35 points at −161.18). Conversely, interpreting Table 2 as the sum across all 100 splits (3,500 test evaluations) is mathematically impossible under natural log (or log2) given the reported AUCs, violating the distribution-free Jensen lower bound on negative log-likelihood. Dividing Table 2&#x27;s values by 10 (−16.33, −16.37, −20.50) aligns tightly with calibrated classifiers at those AUCs on n_test = 35, indicating an undocumented factor-of-10 scaling or aggregation error." data-expanded="0">Section 4.2 states that the three classifiers were validated across 100 random 50/50 train-test splits of the N = 70 hand-labelled dataset (n_test = 35 per split), with the average AUC and test log-likelihood tabulated in Table 2. However, Table 2 reports log-likelihoods of −163.3 (exponentiated quadratic, AUC 0.894), −163.7 (rational qua…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently stress-tested against every conceivable benign explanation (overconfident GP/logit miscalibration on n_test = 35, natural-log/log2/log10 scaling, summed vs. averaged splits, hypergeometric split-to-split class-imbalance variation, marginal training likelihood, and PDF typesetting inspection of printed pp. 36–37 / PDF pp. 37–…" data-full="Independently stress-tested against every conceivable benign explanation (overconfident GP/logit miscalibration on n_test = 35, natural-log/log2/log10 scaling, summed vs. averaged splits, hypergeometric split-to-split class-imbalance variation, marginal training likelihood, and PDF typesetting inspection of printed pp. 36–37 / PDF pp. 37–38 and p. 45 / PDF p. 46). None reconciles Table 2&#x27;s values (−163.3, −163.7, −205.0) with the stated protocol of 100 random 50/50 splits of N = 70 (confirmed verbatim both on p. 36–37 and p. 45, with no explanatory footnote). Specifically: (1) As a literal average over 100 splits of n_test = 35, −163.3 to −205.0 imply −4.67 to −5.86 nats/obs (6.73x–8.45x worse than a 50/50 coin flip at −24.26, and worse than predicting 0.99 on the wrong class for all 35 test points at −161.18). Direct simulation of Gauss-Hermite EP GP classification across signal scales sf in [1, 50] confirms predictive variance integration keeps n_test = 35 test LL calibrated near −18 to −22 nats, and the paper&#x27;s own full GP produces probabilities strictly in [0.0028, 0.99] across all 702 occupations (in-sample LL = −17.16 on all 70 labels). (2) As a sum over all 100 splits (3,500 test evaluations), exact multi-bin SLSQP optimization and the distribution-free Jensen lower convex envelope strictly bound natural-log LL_sum &lt;= −256.55, −258.97, −418.71 at fixed pi_1 = 37/70 (and &lt;= −253.84, −256.24, −414.29 even after accounting for hypergeometric split-to-split imbalance E[H(K/35)] = 0.684213); under uniform AUC across splits even log10 bounds (−258.60, −260.36, −364.76) are strictly violated. (3) Dividing all three entries by 10 (−16.33, −16.37, −20.50) yields remarkably consistent ratios of 1.138, 1.135, and 1.148 to Bayes-optimal calibrated binormal n_test = 35 log-likelihoods (−14.36, −14.42, −17.86), confirming an undocumented factor-of-10 scaling/aggregation error (e.g., summing 10 splits or dividing a 100-split sum by 10 rather than 100). Medium severity is appropriate because the relative model ranking is preserved while the reported magnitudes are impossible under the stated validation protocol." data-expanded="0">Independently stress-tested against every conceivable benign explanation (overconfident GP/logit miscalibration on n_test = 35, natural-log/log2/log10 scaling, summed vs. averaged splits, hypergeometric split-to-split class-imbalance variation, marginal training likelihood, and PDF typesetting inspection of printed pp. 36–37 / PDF pp. 37–…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

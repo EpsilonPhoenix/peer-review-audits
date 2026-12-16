@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citation Map — Auto-Peer-Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Audits</a>
+        <a href="citation-map.html" aria-current="page">Citation Map</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section class="intro">
+      <h1 class="intro-title">Citation map</h1>
+      <p class="intro-description j-prose">Explore audited papers and their downstream citation blast radius. Nodes are colored by audit severity and sized by citation impact; click any paper to inspect its findings and linked citing work.</p>
+    </section>
+
+    <div class="filter-panel">
+      <div class="sev-tabs" id="map-sev-tabs" role="group" aria-label="Filter citation map by severity">
+        <button class="stab active" data-v="" type="button"><span>All</span><span class="cnt" id="mc-all">0</span></button>
+        <button class="stab" data-v="critical" type="button"><span>Critical</span><span class="cnt" id="mc-crit">0</span></button>
+        <button class="stab" data-v="major" type="button"><span>Major</span><span class="cnt" id="mc-major">0</span></button>
+        <button class="stab" data-v="minor" type="button"><span>Minor</span><span class="cnt" id="mc-minor">0</span></button>
+        <button class="stab" data-v="clean" type="button"><span>Clean</span><span class="cnt" id="mc-clean">0</span></button>
+        <button class="stab" data-v="unaudited" type="button"><span>Unaudited</span><span class="cnt" id="mc-un">0</span></button>
+      </div>
+      <form class="catalogue-tools" onsubmit="return false;">
+        <input type="search" id="map-search" aria-label="Search citation map" placeholder="Search title, author, DOI, or venue">
+        <select id="map-domain" aria-label="Filter by domain"><option value="">All domains</option></select>
+      </form>
+    </div>
+
+    <div class="map-layout">
+      <div class="map-stage">
+        <canvas id="map-canvas" class="map-canvas"></canvas>
+        <div class="map-toolbar">
+          <span id="map-status">Loading citation graph…</span>
+          <button class="text-button" id="reset-view" type="button">Reset zoom</button>
+        </div>
+      </div>
+      <aside class="map-inspector" id="map-inspector">
+        <h2>Select a paper</h2>
+        <p class="meta-kv">Click any node in the citation network to inspect its audit verdict, flaw breakdown, citation count, and downstream blast radius.</p>
+      </aside>
+    </div>
+  </main>
+<script src="assets/justice.js"></script>
+<script>
+const COLORS = {
+  critical: "#b91c36",
+  major: "#b44b08",
+  minor: "#5340b5",
+  clean: "#0c7451",
+  unaudited: "#8c98b0",
+};
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
+  {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]
+));
+
+let GRAPH = { nodes: [], edges: [], stats: {} };
+const state = { severity: "", domain: "", q: "", selectedId: null };
+let positions = new Map();
+let filteredNodes = [];
+let filteredEdges = [];
+let camera = { x: 0, y: 0, zoom: 1 };
+let drag = null;
+
+const canvas = document.getElementById("map-canvas");
+const ctx = canvas.getContext("2d");
+
+function nodeSeverity(n) {
+  if (n.severity && COLORS[n.severity]) return n.severity;
+  if (n.audit_verdict && COLORS[n.audit_verdict]) return n.audit_verdict;
+  if (n.audit_status === "audited") return "clean";
+  return "unaudited";
+}
+
+function nodeRadius(n) {
+  const cites = Math.max(0, Number(n.cited_by_count || 0));
+  const base = n.audit_status === "audited" ? 8.5 : 5.5;
+  return Math.min(20, base + Math.log10(cites + 1) * 2.2);
+}
+
+function layoutNodes(nodes, edges, w, h) {
+  positions = new Map();
+  if (!nodes.length) return;
+
+  const groups = [...new Set(nodes.map((n) => n.domain || "General & Interdisciplinary"))].sort();
+  const cx = w / 2;
+  const cy = h / 2;
+  const ringR = Math.min(w, h) * 0.30;
+
+  // Deterministic initial placement grouped by canonical domain
+  const byGroup = new Map();
+  groups.forEach((g) => byGroup.set(g, []));
+  nodes.forEach((n) => byGroup.get(n.domain || "General & Interdisciplinary").push(n));
+
+  groups.forEach((g, gi) => {
+    const members = byGroup.get(g);
+    const angle = (2 * Math.PI * gi) / Math.max(1, groups.length) - Math.PI / 2;
+    const gx = groups.length === 1 ? cx : cx + Math.cos(angle) * ringR;
+    const gy = groups.length === 1 ? cy : cy + Math.sin(angle) * ringR;
+    members.forEach((n, mi) => {
+      const subAngle = (2 * Math.PI * mi) / Math.max(1, members.length);
+      const subR = members.length === 1 ? 0 : Math.min(115, 22 + Math.sqrt(mi + 1) * 18);
+      positions.set(n.id, {
+        x: gx + Math.cos(subAngle) * subR,
+        y: gy + Math.sin(subAngle) * subR,
+        vx: 0,
+        vy: 0,
+      });
+    });
+  });
+
+  // Lightweight spring relaxation when edges exist (or gentle repulsion for overlap-free clusters)
+  const iters = edges.length ? 70 : 35;
+  const nodeIds = nodes.map((n) => n.id);
+  for (let step = 0; step < iters; step++) {
+    for (let i = 0; i < nodeIds.length; i++) {
+      const a = positions.get(nodeIds[i]);
+      for (let j = i + 1; j < nodeIds.length; j++) {
+        const b = positions.get(nodeIds[j]);
+        const dx = b.x - a.x || 0.01;
+        const dy = b.y - a.y || 0.01;
+        const dist2 = dx * dx + dy * dy + 25;
+        const force = 520 / dist2;
+        const fx = (dx / Math.sqrt(dist2)) * force;
+        const fy = (dy / Math.sqrt(dist2)) * force;
+        a.vx -= fx; a.vy -= fy;
+        b.vx += fx; b.vy += fy;
+      }
+    }
+    edges.forEach((e) => {
+      const s = positions.get(e.source);
+      const t = positions.get(e.target);
+      if (!s || !t) return;
+      const dx = t.x - s.x;
+      const dy = t.y - s.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const pull = (dist - 85) * 0.02;
+      const fx = (dx / dist) * pull;
+      const fy = (dy / dist) * pull;
+      s.vx += fx; s.vy += fy;
+      t.vx -= fx; t.vy -= fy;
+    });
+    nodeIds.forEach((id) => {
+      const p = positions.get(id);
+      p.vx = (p.vx + (cx - p.x) * 0.004) * 0.82;
+      p.vy = (p.vy + (cy - p.y) * 0.004) * 0.82;
+      p.x = Math.max(36, Math.min(w - 36, p.x + p.vx));
+      p.y = Math.max(36, Math.min(h - 36, p.y + p.vy));
+    });
+  }
+}
+
+function getBlastRadius(nodeId) {
+  const hop1 = new Set();
+  const hop2 = new Set();
+  filteredEdges.forEach((e) => {
+    if (e.target === nodeId) hop1.add(e.source);
+  });
+  filteredEdges.forEach((e) => {
+    if (hop1.has(e.target) && e.source !== nodeId && !hop1.has(e.source)) hop2.add(e.source);
+  });
+  return { hop1, hop2 };
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+  }
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  ctx.translate(camera.x, camera.y);
+  ctx.scale(camera.zoom, camera.zoom);
+
+  const blast = state.selectedId ? getBlastRadius(state.selectedId) : { hop1: new Set(), hop2: new Set() };
+
+  // Draw edges
+  filteredEdges.forEach((e) => {
+    const s = positions.get(e.source);
+    const t = positions.get(e.target);
+    if (!s || !t) return;
+    const isHighlight = state.selectedId && (e.target === state.selectedId || blast.hop1.has(e.target));
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(t.x, t.y);
+    ctx.strokeStyle = isHighlight ? "rgba(185, 28, 54, 0.55)" : "rgba(130, 145, 172, 0.28)";
+    ctx.lineWidth = isHighlight ? 1.8 : 1;
+    ctx.stroke();
+  });
+
+  // Draw nodes
+  filteredNodes.forEach((n) => {
+    const p = positions.get(n.id);
+    if (!p) return;
+    const sev = nodeSeverity(n);
+    const r = nodeRadius(n);
+    const isSelected = n.id === state.selectedId;
+    const isBlast = blast.hop1.has(n.id) || blast.hop2.has(n.id);
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS[sev] || COLORS.unaudited;
+    ctx.globalAlpha = state.selectedId && !isSelected && !isBlast ? 0.35 : 0.92;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    if (isSelected || isBlast) {
+      ctx.lineWidth = isSelected ? 2.5 : 1.5;
+      ctx.strokeStyle = isSelected ? "#151c2c" : "#b91c36";
+      ctx.stroke();
+    }
+
+    if (filteredNodes.length <= 40 || isSelected || isBlast) {
+      const label = (n.title || n.id).slice(0, 28) + ((n.title || "").length > 28 ? "…" : "");
+      ctx.font = '500 10px "Geist", sans-serif';
+      ctx.fillStyle = "#151c2c";
+      ctx.textAlign = "center";
+      ctx.fillText(label, p.x, p.y + r + 12);
+    }
+  });
+
+  ctx.restore();
+}
+
+function renderInspector(node) {
+  const panel = document.getElementById("map-inspector");
+  if (!node) {
+    panel.innerHTML = `
+      <h2>Select a paper</h2>
+      <p class="meta-kv">Click any node in the citation network to inspect its audit verdict, flaw breakdown, citation count, and downstream blast radius.</p>`;
+    return;
+  }
+  const sev = nodeSeverity(node);
+  const blast = getBlastRadius(node.id);
+  const cites = Number(node.cited_by_count || 0);
+  panel.innerHTML = `
+    <div style="margin-bottom:8px;"><span class="badge badge-${esc(sev)}">${esc(sev)}</span></div>
+    <h2>${esc(node.title || node.id)}</h2>
+    ${node.authors ? `<p class="meta-kv">${esc(node.authors)}</p>` : ""}
+    <p class="meta-kv"><strong>Domain:</strong> ${esc(node.domain || "General & Interdisciplinary")}</p>
+    ${node.venue || node.year ? `<p class="meta-kv"><strong>Venue:</strong> ${esc(node.venue || "—")} ${node.year ? `(${node.year})` : ""}</p>` : ""}
+    <p class="meta-kv"><strong>Flaws:</strong> ${Number(node.flaw_count || 0)}</p>
+    <p class="meta-kv"><strong>Citations:</strong> ${cites ? cites.toLocaleString() : "—"}</p>
+    <p class="meta-kv"><strong>Downstream citing (1-hop / 2-hop):</strong> ${blast.hop1.size} / ${blast.hop2.size}</p>
+    ${node.summary ? `<p class="meta-kv" style="margin-top:8px;color:#273145;">${esc(node.summary)}</p>` : ""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+      ${node.audit_url ? `<a class="map-cta" href="${esc(node.audit_url)}">Read full audit</a>` : ""}
+      ${node.doi ? `<a class="map-cta" style="background:var(--surface-subtle);color:var(--ink);border:1px solid var(--border-strong);" href="https://doi.org/${esc(node.doi)}" target="_blank" rel="noopener">DOI</a>` : ""}
+    </div>`;
+}
+
+function applyFilters() {
+  const q = state.q.trim().toLowerCase();
+  filteredNodes = GRAPH.nodes.filter((n) => {
+    const sev = nodeSeverity(n);
+    if (state.severity && sev !== state.severity) return false;
+    if (state.domain && (n.domain || "General & Interdisciplinary") !== state.domain) return false;
+    if (q) {
+      const hay = [n.title, n.authors, n.doi, n.venue, n.domain, n.id].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const keep = new Set(filteredNodes.map((n) => n.id));
+  filteredEdges = GRAPH.edges.filter((e) => keep.has(e.source) && keep.has(e.target));
+  const rect = canvas.getBoundingClientRect();
+  layoutNodes(filteredNodes, filteredEdges, rect.width || 680, rect.height || 540);
+  if (state.selectedId && !keep.has(state.selectedId)) {
+    state.selectedId = null;
+    renderInspector(null);
+  }
+  const edgeNote = filteredEdges.length
+    ? `${filteredEdges.length} citation edges`
+    : "0 citation edges yet (crawl with `apr graph seed` to populate blast radius)";
+  document.getElementById("map-status").textContent =
+    `${filteredNodes.length} papers · ${edgeNote}`;
+  draw();
+}
+
+function screenToWorld(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (clientX - rect.left - camera.x) / camera.zoom,
+    y: (clientY - rect.top - camera.y) / camera.zoom,
+  };
+}
+
+canvas.addEventListener("mousedown", (e) => {
+  drag = { x: e.clientX, y: e.clientY, camX: camera.x, camY: camera.y, moved: false };
+});
+window.addEventListener("mousemove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
+  camera.x = drag.camX + dx;
+  camera.y = drag.camY + dy;
+  draw();
+});
+window.addEventListener("mouseup", (e) => {
+  if (!drag) return;
+  const wasClick = !drag.moved;
+  drag = null;
+  if (!wasClick) return;
+  const pt = screenToWorld(e.clientX, e.clientY);
+  let hit = null;
+  for (const n of filteredNodes) {
+    const p = positions.get(n.id);
+    if (!p) continue;
+    const r = nodeRadius(n) + 4;
+    if ((pt.x - p.x) ** 2 + (pt.y - p.y) ** 2 <= r * r) {
+      hit = n;
+      break;
+    }
+  }
+  state.selectedId = hit ? hit.id : null;
+  renderInspector(hit);
+  draw();
+});
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  camera.zoom = Math.max(0.4, Math.min(3.5, camera.zoom * factor));
+  draw();
+}, { passive: false });
+
+document.getElementById("reset-view").addEventListener("click", () => {
+  camera = { x: 0, y: 0, zoom: 1 };
+  draw();
+});
+
+document.querySelectorAll("#map-sev-tabs .stab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#map-sev-tabs .stab").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.severity = btn.dataset.v;
+    applyFilters();
+  });
+});
+document.getElementById("map-search").addEventListener("input", (e) => {
+  state.q = e.target.value;
+  applyFilters();
+});
+document.getElementById("map-domain").addEventListener("change", (e) => {
+  state.domain = e.target.value;
+  applyFilters();
+});
+
+fetch("data/graph.json")
+  .then((r) => { if (!r.ok) throw new Error("Failed to load graph.json"); return r.json(); })
+  .then((data) => {
+    GRAPH = {
+      nodes: data.nodes || [],
+      edges: data.edges || [],
+      stats: data.stats || {},
+    };
+    const domSel = document.getElementById("map-domain");
+    const domains = [...new Set(GRAPH.nodes.map((n) => n.domain || "General & Interdisciplinary"))].sort();
+    domains.forEach((d) => {
+      const opt = document.createElement("option");
+      opt.value = d; opt.textContent = d;
+      domSel.appendChild(opt);
+    });
+    document.getElementById("mc-all").textContent = GRAPH.nodes.length;
+    document.getElementById("mc-crit").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "critical").length;
+    document.getElementById("mc-major").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "major").length;
+    document.getElementById("mc-minor").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "minor").length;
+    document.getElementById("mc-clean").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "clean").length;
+    document.getElementById("mc-un").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "unaudited").length;
+    applyFilters();
+  })
+  .catch(() => {
+    document.getElementById("map-status").textContent = "Unable to load data/graph.json.";
+  });
+
+window.addEventListener("resize", () => {
+  applyFilters();
+  if (window.applyJustice) window.applyJustice();
+});
+if (document.fonts && document.fonts.ready && window.applyJustice) {
+  document.fonts.ready.then(window.applyJustice);
+}
+</script>
+</body>
+</html>

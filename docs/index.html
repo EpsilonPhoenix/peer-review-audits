@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audited Literature — Auto-Peer-Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Audits</a>
+        <a href="citation-map.html">Citation Map</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section class="intro">
+      <h1 class="intro-title">Audited literature</h1>
+      <p class="intro-description j-prose">Automated statistical forensics and adversarial multi-agent peer review of published research. Every reported flaw is backed by verbatim source anchors, standalone reproducible verification scripts, and full review logs.</p>
+    </section>
+
+    <div class="filter-panel">
+      <div class="sev-tabs" id="sev-tabs" role="group" aria-label="Filter by severity">
+        <button class="stab active" data-v="" type="button"><span>All</span><span class="cnt" id="cnt-all">20</span></button>
+        <button class="stab" data-v="critical" type="button"><span>Critical</span><span class="cnt" id="cnt-crit">2</span></button>
+        <button class="stab" data-v="major" type="button"><span>Major</span><span class="cnt" id="cnt-major">8</span></button>
+        <button class="stab" data-v="minor" type="button"><span>Minor</span><span class="cnt" id="cnt-minor">0</span></button>
+        <button class="stab" data-v="clean" type="button"><span>Clean</span><span class="cnt" id="cnt-clean">10</span></button>
+      </div>
+
+      <form class="catalogue-tools" onsubmit="return false;">
+        <input type="search" id="search" aria-label="Search audits" placeholder="Search title, author, DOI, or flaw (e.g. GRIM, kappa, DiD)">
+        <select id="domain" aria-label="Filter by domain"><option value="">All domains</option></select>
+      </form>
+    </div>
+
+    <div class="catalogue-summary">
+      <span id="results-count">Loading audits…</span>
+      <button class="text-button" id="clear-filters" type="button">Reset filters</button>
+    </div>
+
+    <div class="result-list" id="result-list"></div>
+    <nav class="pagination" id="pagination" aria-label="Pagination"></nav>
+  </main>
+<script src="assets/justice.js"></script>
+<script>
+const PAGE_SIZE = 25;
+const state = { q: "", severity: "", domain: "", page: 1 };
+let AUDITS = [];
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
+  {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]
+));
+
+function formatBreakdown(a) {
+  if (a.severity === "clean") return "No verifiable flaws (yet)";
+  const parts = [];
+  if (a.counts && a.counts.critical) parts.push(`${a.counts.critical} critical`);
+  if (a.counts && a.counts.major) parts.push(`${a.counts.major} major`);
+  if (a.counts && a.counts.minor) parts.push(`${a.counts.minor} minor`);
+  return parts.join(" · ") || `${a.n_flaws} flaw${a.n_flaws === 1 ? "" : "s"}`;
+}
+
+function buildPageList(current, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  const left = Math.max(2, current - 1);
+  const right = Math.min(total - 1, current + 1);
+  if (left > 2) pages.push("...");
+  for (let p = left; p <= right; p++) pages.push(p);
+  if (right < total - 1) pages.push("...");
+  pages.push(total);
+  return pages;
+}
+
+function render() {
+  const q = state.q.trim().toLowerCase();
+  const filtered = AUDITS.filter((a) => {
+    if (state.severity && a.severity !== state.severity) return false;
+    if (state.domain && a.domain !== state.domain) return false;
+    if (q) {
+      const hay = [
+        a.title, a.authors, a.venue, a.doi, a.domain, a.subfield,
+        a.summary, (a.vtypes || []).join(" ")
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (state.page > totalPages) state.page = totalPages;
+  const start = (state.page - 1) * PAGE_SIZE;
+  const visible = filtered.slice(start, start + PAGE_SIZE);
+
+  document.getElementById("results-count").textContent = filtered.length
+    ? `Showing ${start + 1}–${start + visible.length} of ${filtered.length} papers · Page ${state.page} of ${totalPages}`
+    : "0 papers matching filters";
+
+  const list = document.getElementById("result-list");
+  if (!visible.length) {
+    list.innerHTML = `<div style="padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);color:var(--muted);font-size:0.88rem;">No audits match the current filters.</div>`;
+  } else {
+    list.innerHTML = visible.map((a) => {
+      const tags = (a.vtypes || []).slice(0, 3).map((t) => `<span class="micro-tag">${esc(t)}</span>`).join("");
+      const href = esc(a.audit_url || `audits/${a.id}/index.html`);
+      return `
+        <article class="result-card">
+          <div class="result-main">
+            <div class="result-meta">
+              <span>${esc(a.domain)}</span>
+              ${a.venue || a.year ? `<span>·</span><span>${esc(a.venue || "")}${a.year ? (a.venue ? ` (${a.year})` : `${a.year}`) : ""}</span>` : ""}
+              ${a.cites ? `<span>·</span><span>${esc(a.cites)}</span>` : ""}
+            </div>
+            <h2 class="result-title"><a href="${href}">${esc(a.title)}</a></h2>
+            ${a.authors ? `<div class="result-authors">${esc(a.authors)}</div>` : ""}
+            ${a.summary ? `<p class="result-summary j-prose">${esc(a.summary)}</p>` : ""}
+            ${tags ? `<div class="tag-strip">${tags}</div>` : ""}
+          </div>
+          <div class="result-side">
+            <span class="badge badge-${esc(a.severity)}">${esc(a.severity)}</span>
+            <div class="flaw-breakdown">${esc(formatBreakdown(a))}</div>
+            <div class="result-links">
+              <a href="${href}">Read audit</a>
+              ${a.doi ? `<a href="https://doi.org/${esc(a.doi)}" target="_blank" rel="noopener">DOI</a>` : ""}
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  const pag = document.getElementById("pagination");
+  const pageItems = buildPageList(state.page, totalPages);
+  const pageNums = pageItems.map((item) => {
+    if (item === "...") return `<span class="pg-ellipsis">…</span>`;
+    return `<button class="pg-btn${item === state.page ? " active" : ""}" data-pg="${item}" type="button">${item}</button>`;
+  }).join("");
+
+  pag.innerHTML = `
+    <span>Page ${state.page} of ${totalPages} · ${PAGE_SIZE} per page</span>
+    <div class="page-btns">
+      <button class="pg-btn" data-pg="${state.page - 1}" type="button"${state.page <= 1 ? " disabled" : ""}>← Prev</button>
+      ${pageNums}
+      <button class="pg-btn" data-pg="${state.page + 1}" type="button"${state.page >= totalPages ? " disabled" : ""}>Next →</button>
+    </div>`;
+
+  pag.querySelectorAll("[data-pg]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = parseInt(btn.getAttribute("data-pg"), 10);
+      if (p >= 1 && p <= totalPages) {
+        state.page = p;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  });
+
+  if (window.applyJustice) window.applyJustice();
+}
+
+function hydrateCatalog(data) {
+  AUDITS = Array.isArray(data) ? data : (data.audits || []);
+  const domainSel = document.getElementById("domain");
+  const domains = [...new Set(AUDITS.map((a) => a.domain).filter(Boolean))].sort();
+  domainSel.innerHTML = '<option value="">All domains</option>';
+  domains.forEach((d) => {
+    const opt = document.createElement("option");
+    opt.value = d;
+    opt.textContent = d;
+    domainSel.appendChild(opt);
+  });
+
+  document.getElementById("cnt-all").textContent = AUDITS.length;
+  document.getElementById("cnt-crit").textContent = AUDITS.filter((a) => a.severity === "critical").length;
+  document.getElementById("cnt-major").textContent = AUDITS.filter((a) => a.severity === "major").length;
+  document.getElementById("cnt-minor").textContent = AUDITS.filter((a) => a.severity === "minor").length;
+  document.getElementById("cnt-clean").textContent = AUDITS.filter((a) => a.severity === "clean").length;
+
+  render();
+}
+
+document.querySelectorAll("#sev-tabs .stab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#sev-tabs .stab").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.severity = btn.dataset.v;
+    state.page = 1;
+    render();
+  });
+});
+document.getElementById("search").addEventListener("input", (e) => {
+  state.q = e.target.value;
+  state.page = 1;
+  render();
+});
+document.getElementById("domain").addEventListener("change", (e) => {
+  state.domain = e.target.value;
+  state.page = 1;
+  render();
+});
+document.getElementById("clear-filters").addEventListener("click", () => {
+  state.q = ""; state.severity = ""; state.domain = ""; state.page = 1;
+  document.getElementById("search").value = "";
+  document.getElementById("domain").value = "";
+  document.querySelectorAll("#sev-tabs .stab").forEach((b) => b.classList.toggle("active", b.dataset.v === ""));
+  render();
+});
+
+fetch("data/catalog.json")
+  .then((r) => { if (!r.ok) throw new Error("Failed to load catalog.json"); return r.json(); })
+  .then(hydrateCatalog)
+  .catch(() => {
+    document.getElementById("result-list").innerHTML =
+      '<div style="padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);color:var(--muted);font-size:0.88rem;">Unable to load data/catalog.json. Serve this directory over HTTP or view on GitHub Pages.</div>';
+  });
+
+if (document.fonts && document.fonts.ready && window.applyJustice) {
+  document.fonts.ready.then(window.applyJustice);
+}
+if (window.applyJustice) window.addEventListener("resize", window.applyJustice);
+</script>
+</body>
+</html>

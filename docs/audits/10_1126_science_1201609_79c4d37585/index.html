@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Large and Persistent Carbon Sink in the World’s Forests — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>A Large and Persistent Carbon Sink in the World’s Forests</h1>
+      <p class="article-submeta">Yude Pan, Richard A. Birdsey, Jingyun Fang, R. A. Houghton, Pekka E. Kauppi, Werner A. Kurz, Oliver L. Phillips, А. Shvidenko et al. (18 authors) · Science (2011) · DOI: <a href="https://doi.org/10.1126/science.1201609" target="_blank" rel="noopener">10.1126/science.1201609</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/earth-system-science/forest-ecology-biogeochemistry/2011_10_1126_science_1201609_79c4d37585/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/earth-system-science/forest-ecology-biogeochemistry/2011_10_1126_science_1201609_79c4d37585/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/earth-system-science/forest-ecology-biogeochemistry/2011_10_1126_science_1201609_79c4d37585/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. The reported global forest carbon stock uncertainty of +/-66 Pg C (p. 1) is smaller than the tropical component alone (+/-93 Pg C) and far below the +/-96 Pg C implied by combining the biome uncertainties.</h2>
+        <p class="prose-p j-prose">On pp. 1-2 the total forest carbon stock is reported as 861 +/- 66 PgC, but the tropical component alone is 471 +/- 93 PgC, a 40.9% larger uncertainty than the total. Combining the three biome uncertainties (tropical +/-93, boreal +/-23, temperate +/-6 PgC) in quadrature, as done elsewhere in the paper, gives +/-96.0 PgC, 45.4% above +/-66 PgC; reconciling +/-66 PgC would require a correlation of -1.099 between tropical and other stock errors, which is impossible. The pool uncertainties (+/-30, +/-28, +/-6, +/-3 PgC) also add linearly to 67 PgC rather than in quadrature (41.6 PgC).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main Text, Page 1 (Global forest C stocks and changes, lines 61–68)</span>
+          “The current C stock in the world’s forests is estimated to be 861 ± 66 PgC, with 383 ± 30 PgC (44%) in soil (to 1m depth), 363 ± 28 PgC (42%) in live biomass (above- and below-ground), 73 ± 6 PgC (8%) in deadwood, and 43 ± 3 PgC (5%) in litter (table S3). Geographically, 471 ± 93 PgC (55%) is stored in tropical forests, with 272 ± 23 PgC (32%) in boreal and 119 ± 6 PgC (13%) in temperate forests.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_stock_uncertainty.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Page 1: stock 861 +/-66 PgC; biomes 471+/-93, 272+/-23, 119+/-6.</span>
+<span class="tok-kw">import</span> math
+
+total, sig_total = <span class="tok-num">861</span>, <span class="tok-num">66</span>
+biomes = [<span class="tok-num">471</span>, <span class="tok-num">272</span>, <span class="tok-num">119</span>]
+sig_biome = [<span class="tok-num">93</span>, <span class="tok-num">23</span>, <span class="tok-num">6</span>]  <span class="tok-com"># tropical, boreal, temperate (p. 1)</span>
+pools_sig = [<span class="tok-num">30</span>, <span class="tok-num">28</span>, <span class="tok-num">6</span>, <span class="tok-num">3</span>]  <span class="tok-com"># soil, biomass, deadwood, litter (p. 1)</span>
+quad = math.sqrt(<span class="tok-bi">sum</span>(s * s <span class="tok-kw">for</span> s <span class="tok-kw">in</span> sig_biome))
+sig_nt = math.sqrt(sig_biome[<span class="tok-num">1</span>] ** <span class="tok-num">2</span> + sig_biome[<span class="tok-num">2</span>] ** <span class="tok-num">2</span>)
+rho = (sig_total**<span class="tok-num">2</span> - <span class="tok-num">93</span>**<span class="tok-num">2</span> - sig_nt**<span class="tok-num">2</span>) / (<span class="tok-num">2</span> * <span class="tok-num">93</span> * sig_nt)
+pool_quad = math.sqrt(<span class="tok-bi">sum</span>(s * s <span class="tok-kw">for</span> s <span class="tok-kw">in</span> pools_sig))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;biome stocks sum={sum(biomes)} vs total {total} PgC&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;biome quadrature sigma={quad:.2f} vs reported 66 PgC&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;excess={quad - 66:.1f} PgC ({(quad / 66 - 1):.1%} higher)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;tropical alone 93 PgC exceeds global 66 by {93 - 66} PgC&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;sigma(boreal+temperate)={sig_nt:.2f}; required rho={rho:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;pool quadrature={pool_quad:.2f}; pool linear sum={sum(pools_sig)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: required rho &lt; -1 is impossible (Cauchy-Schwarz).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">biome stocks sum=862 vs total 861 PgC
+biome quadrature sigma=95.99 vs reported 66 PgC
+excess=30.0 PgC (45.4% higher)
+tropical alone 93 PgC exceeds global 66 by 27 PgC
+sigma(boreal+temperate)=23.77; required rho=-1.0988
+pool quadrature=41.58; pool linear sum=67
+Conclusion: required rho &lt; -1 is impossible (Cauchy-Schwarz).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="In the Global forest C stocks section (pp. 1–2; Claim C3), the total global forest carbon stock is reported as 861 ± 66 PgC, yet the uncertainty of a single disjoint constituent biome—tropical forests (471 ± 93 PgC)—is 41% larger than the reported global total uncertainty. Under the independent quadrature error propagation used throughout…" data-full="In the Global forest C stocks section (pp. 1–2; Claim C3), the total global forest carbon stock is reported as 861 ± 66 PgC, yet the uncertainty of a single disjoint constituent biome—tropical forests (471 ± 93 PgC)—is 41% larger than the reported global total uncertainty. Under the independent quadrature error propagation used throughout Tables 1–3, the three biome uncertainties (tropical ±93, boreal ±23, temperate ±6 PgC) imply a global uncertainty of ±96.0 PgC (+45% larger than ±66 PgC). Even allowing arbitrary correlations, if boreal and temperate uncertainties are independent, achieving ±66 PgC globally requires a correlation of -1.099 &lt; -1 between tropical and extratropical stock errors (violating the Cauchy–Schwarz inequality). Simultaneously, the four pool uncertainties (±30, ±28, ±6, ±3 PgC) sum linearly to 67 ≈ 66 PgC (each ~7.7% of its pool) rather than in quadrature (41.6 PgC), confirming an internal uncertainty-propagation inconsistency in Claim C3." data-expanded="0">In the Global forest C stocks section (pp. 1–2; Claim C3), the total global forest carbon stock is reported as 861 ± 66 PgC, yet the uncertainty of a single disjoint constituent biome—tropical forests (471 ± 93 PgC)—is 41% larger than the reported global total uncertainty. Under the independent quadrature error propagation used throughout…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently verified against both parsed/paper.md (lines 61-68) and raw/paper.pdf (Page 1), and stress-tested against potential author defenses. All three geographic biomes are disjoint and partition global forest C stock (471 + 272 + 119 = 862 PgC vs. 861 PgC; areas 1949 + 1135 + 767 = 3851 Mha ~ 3.9 billion ha). Across Tables 1-3, eve…" data-full="Independently verified against both parsed/paper.md (lines 61-68) and raw/paper.pdf (Page 1), and stress-tested against potential author defenses. All three geographic biomes are disjoint and partition global forest C stock (471 + 272 + 119 = 862 PgC vs. 861 PgC; areas 1949 + 1135 + 767 = 3851 Mha ~ 3.9 billion ha). Across Tables 1-3, every regional/biome subtotal and global total propagates uncertainty via independent quadrature (sqrt(sum(sigma_i^2))); applying the same rule to the reported biome stock uncertainties yields sqrt(93^2 + 23^2 + 6^2) = 95.99 PgC (+45.4% above reported ±66 PgC), and tropical forests alone (±93 PgC) exceed the reported global uncertainty (±66 PgC) by +40.9%. Adversarial counter-hypotheses fail: (1) Under independent boreal and temperate errors (sigma_NT = 23.77 PgC), achieving ±66 PgC globally requires corr(Tropical, Boreal+Temperate) = -1.0988 &lt; -1 (violating Cauchy-Schwarz); even at the extreme corr(Boreal, Temperate) = +1 (sigma_NT = 29 PgC), it still requires an implausible rho = -0.9518 across independent continental inventory systems. (2) A scale-factor mismatch (1-sigma vs. 1.96-sigma or 2-sigma) also fails to reconcile ±66 PgC (halving tropical uncertainty gives ±52.22 PgC; dividing by 1.96 gives ±53.07 PgC; scaling all three biomes by 1/1.96 or 1/2 gives ±48.97 or ±47.99 PgC). (3) The four pool uncertainties (±30, ±28, ±6, ±3 PgC) each equal ~7.0-8.2% of their pool (matching global 66/861 = 7.67%) and sum linearly to 67 PgC rather than in quadrature (41.58 PgC), confirming an internal uncertainty-propagation error in Claim C3. No footnote, limitation, or caveat in the paper resolves this contradiction." data-expanded="0">Independently verified against both parsed/paper.md (lines 61-68) and raw/paper.pdf (Page 1), and stress-tested against potential author defenses. All three geographic biomes are disjoint and partition global forest C stock (471 + 272 + 119 = 862 PgC vs. 861 PgC; areas 1949 + 1135 + 767 = 3851 Mha ~ 3.9 billion ha). Across Tables 1-3, eve…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. The text (p. 2) says Canada&#x27;s managed-forest biomass sink was &#x27;reduced by half,&#x27; but Table 2 (p. 8) shows it reversed from +6 to -53 Tg C yr-1.</h2>
+        <p class="prose-p j-prose">Page 2 states that &#x27;the biomass C sink in Canadian managed forests was reduced by half between the two periods.&#x27; Table 2 (p. 8) instead shows Canada&#x27;s biomass flux reversing from +6 Tg C yr-1 in 1990-1999 to -53 Tg C yr-1 in 2000-2007, a -59 Tg C yr-1 (-983.3%) swing from sink to source, not a halving to +3 Tg C yr-1. Canada&#x27;s total sink fell 61.5% (26 to 10 Tg C yr-1), and its ecosystem pools excluding harvested wood products reversed from +2 to -11 Tg C yr-1.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main Text, Page 2 (Forest carbon sinks by regions, biomes, and pools, lines 122–127)</span>
+          “In contrast to the large increase of biomass sinks in European Russia and northern Europe, the biomass C sink in Canadian managed forests was reduced by half between the two periods, mostly due to the biomass loss from intensified wildfires and insect outbreaks (9, 10).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Boreal — Canada row (Page 8)</span>
+          “Canada | 6 | ‐24 | 14 | 6 23 | 26 | 6 | 0.11 | ‐53 | 16 | 19 | 7 21 | 10 | 3 | 0.04”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Boreal — Subtotal row (Page 8)</span>
+          “Subtotal | 117 | 53 | 103 | 125 94 | 493 | 76 | 0.45 | 120 | 132 | 100 | 73 73 | 499 | 83 | 0.44”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_canada_biomass.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Text p. 2: Canada biomass sink &#x27;reduced by half&#x27;.</span>
+<span class="tok-com"># Table 2 (p. 8), Canada row, Tg C/yr: biomass +6 -&gt; -53.</span>
+b1, b2 = <span class="tok-num">6</span>, -<span class="tok-num">53</span>  <span class="tok-com"># Canada biomass, 1990-1999 and 2000-2007</span>
+row2 = [-<span class="tok-num">53</span>, <span class="tok-num">16</span>, <span class="tok-num">19</span>, <span class="tok-num">7</span>, <span class="tok-num">21</span>]  <span class="tok-com"># biomass, deadwood, litter, soil, HWP</span>
+row1 = [<span class="tok-num">6</span>, -<span class="tok-num">24</span>, <span class="tok-num">14</span>, <span class="tok-num">6</span>, <span class="tok-num">23</span>]
+<span class="tok-com"># Boreal biomass subtotal 2000-07 (p. 8): 69 + 84 - 53 + 20 = 120.</span>
+subtotal2 = <span class="tok-num">69</span> + <span class="tok-num">84</span> - <span class="tok-num">53</span> + <span class="tok-num">20</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Canada biomass {b1} -&gt; {b2} Tg C/yr (Table 2, p. 8)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;change={b2 - b1} Tg C/yr ({(b2 - b1) / b1:.1%}); halved={b1 / 2}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;2000-07 pools sum={sum(row2)} vs reported total 10&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Boreal biomass subtotal check={subtotal2} vs reported 120&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Canada total 26 -&gt; 10 ({(10 - 26) / 26:.1%})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ecosystem excl. HWP: {sum(row1[:4])} -&gt; {sum(row2[:4])}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: sign reversal to a source, not &#x27;reduced by half&#x27;.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Canada biomass 6 -&gt; -53 Tg C/yr (Table 2, p. 8)
+change=-59 Tg C/yr (-983.3%); halved=3.0
+2000-07 pools sum=10 vs reported total 10
+Boreal biomass subtotal check=120 vs reported 120
+Canada total 26 -&gt; 10 (-61.5%)
+ecosystem excl. HWP: 2 -&gt; -11
+Conclusion: sign reversal to a source, not &#x27;reduced by half&#x27;.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="On Page 2, the main text claims that &#x27;the biomass C sink in Canadian managed forests was reduced by half between the two periods, mostly due to the biomass loss from intensified wildfires and insect outbreaks (9, 10).&#x27; However, Table 2 reports that Canada&#x27;s biomass C flux did not decrease by half (which would imply +3 Tg C yr-1); instead,…" data-full="On Page 2, the main text claims that &#x27;the biomass C sink in Canadian managed forests was reduced by half between the two periods, mostly due to the biomass loss from intensified wildfires and insect outbreaks (9, 10).&#x27; However, Table 2 reports that Canada&#x27;s biomass C flux did not decrease by half (which would imply +3 Tg C yr-1); instead, it reversed sign from a small net sink of +6 Tg C yr-1 in 1990–1999 to a large net carbon source of -53 Tg C yr-1 in 2000–2007 (a -59 Tg C yr-1 / -983.3% swing). Even for Canada&#x27;s total forest-sector sink (which stays positive only due to +21 Tg C yr-1 in harvested wood products and positive deadwood/litter/soil transfers), Table 2 shows a 61.5% drop from 26 ± 6 to 10 ± 3 Tg C yr-1, while forest ecosystem pools excluding HWP also reversed from +2 to -11 Tg C yr-1." data-expanded="0">On Page 2, the main text claims that &#x27;the biomass C sink in Canadian managed forests was reduced by half between the two periods, mostly due to the biomass loss from intensified wildfires and insect outbreaks (9, 10).&#x27; However, Table 2 reports that Canada&#x27;s biomass C flux did not decrease by half (which would imply +3 Tg C yr-1); instead,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently verified against parsed/paper.md (Page 2, lines 122-134), parsed/tables/table_2.json, and raw/paper.pdf (Pages 2 and 8), and stress-tested against every plausible author defense. (1) Could the prose have intended Canada&#x27;s total sink rather than biomass? Refuted directly by the contrast in the same sentence (&#x27;In contrast to t…" data-full="Independently verified against parsed/paper.md (Page 2, lines 122-134), parsed/tables/table_2.json, and raw/paper.pdf (Pages 2 and 8), and stress-tested against every plausible author defense. (1) Could the prose have intended Canada&#x27;s total sink rather than biomass? Refuted directly by the contrast in the same sentence (&#x27;In contrast to the large increase of biomass sinks in European Russia and northern Europe&#x27;): in Table 2, European boreal (northern Europe) saw its total sink fall by 58.5% (65 to 27 Tg C yr-1 due to soil C loss +38 to -10), whereas only its biomass sink increased (13 to 20 Tg C yr-1, +53.8%). Two sentences later the text again specifies &#x27;a net reduction in Canadian biomass sink offset by increased biomass sink in all other boreal regions.&#x27; Even for Canada&#x27;s total sink, the decline is -61.5% (26 to 10 Tg C yr-1) and ecosystem pools excluding HWP reversed from +2 to -11 Tg C yr-1. (2) Could &#x27;-53&#x27; in Table 2 be a table typo? Refuted by both horizontal and vertical accounting checks: Canada&#x27;s 2000-2007 pools sum exactly to its total (-53 + 16 + 19 + 7 + 21 = 10), and Boreal 2000-2007 biomass sums exactly to the Boreal Subtotal (69 + 84 - 53 + 20 = 120). (3) Could &#x27;Canadian managed forests&#x27; differ from Table 2&#x27;s &#x27;Canada&#x27; row? Refuted by Page 3 and Table 2 Footnote (9), which explicitly exclude unmanaged Northern Canada (118 x 10^6 ha), confirming Table 2&#x27;s Canada row represents Canadian managed forests. Thus the prose factually misstates both the magnitude and sign of Canada&#x27;s biomass C flux reversal (+6 to -53 Tg C yr-1, a -59 Tg C yr-1 / -983.3% swing to a large net carbon source) as &#x27;reduced by half.&#x27;" data-expanded="0">Independently verified against parsed/paper.md (Page 2, lines 122-134), parsed/tables/table_2.json, and raw/paper.pdf (Pages 2 and 8), and stress-tested against every plausible author defense. (1) Could the prose have intended Canada&#x27;s total sink rather than biomass? Refuted directly by the contrast in the same sentence (&#x27;In contrast to t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

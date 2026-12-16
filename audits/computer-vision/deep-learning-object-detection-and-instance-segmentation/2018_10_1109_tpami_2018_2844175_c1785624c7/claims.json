@@ -1,0 +1,87 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer Vision / Deep Learning (Object Detection and Instance Segmentation)",
+  "identification_strategy": "Controlled benchmark evaluation and ablation experiments on COCO (trainval35k/minival/test-dev) and Cityscapes (val/test), comparing architectural variants (RoIAlign vs. RoIPool/RoIWarp, per-class sigmoid vs. multinomial softmax mask loss, FCN vs. MLP mask head, backbone depth/FPN/ResNeXt) and multi-task training against prior state-of-the-art baselines.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Mask R-CNN outperforms all prior single-model state-of-the-art entries on COCO test-dev instance segmentation, achieving 35.7 mask AP with ResNet-101-FPN (at ~5 fps) and 37.1 mask AP with ResNeXt-101-FPN, surpassing the COCO 2016 winner FCIS+++ +OHEM (33.6 AP).",
+      "location": "Abstract, Section 1 (p. 1), Section 4.1 (p. 5), Table 1",
+      "supporting_tables": [
+        "Table 1"
+      ],
+      "supporting_stats": [
+        "Mask R-CNN ResNet-101-FPN: 35.7 AP, 58.0 AP50, 37.8 AP75 (test-dev)",
+        "Mask R-CNN ResNeXt-101-FPN: 37.1 AP, 60.0 AP50, 39.4 AP75 (test-dev)",
+        "FCIS+++ +OHEM: 33.6 AP, 54.5 AP50 (test-dev)",
+        "MNC: 24.6 AP, 44.3 AP50, 24.8 AP75 (test-dev)",
+        "Inference speed: 195ms GPU + 15ms CPU (~5 fps) for ResNet-101-FPN"
+      ],
+      "exact_quote": "Without bells and whistles, Mask R-CNN surpasses all previous state-of-the-art single-model results on the COCO instance segmentation task [28]"
+    },
+    {
+      "claim_id": "C2",
+      "text": "Replacing quantization-based RoIPool (or RoIWarp) with quantization-free RoIAlign substantially improves mask and box accuracy, yielding ~3.3 mask AP gain on stride-16 ResNet-50-C4 features and +7.3 mask AP (+10.5 AP75, a 50% relative improvement) on stride-32 ResNet-50-C5 features.",
+      "location": "Section 1 (p. 1), Section 3 (p. 3), Section 4.2 (p. 6), Table 2c, Table 2d",
+      "supporting_tables": [
+        "Table 2c",
+        "Table 2d"
+      ],
+      "supporting_stats": [
+        "ResNet-50-C4 (Table 2c): RoIAlign (ave) 30.3 AP / 31.5 AP75 vs. RoIPool 26.9 AP / 26.4 AP75 and RoIWarp (max) 27.2 AP / 27.1 AP75",
+        "ResNet-50-C5 stride 32 (Table 2d): RoIAlign 30.9 AP / 32.1 AP75 vs. RoIPool 23.6 AP / 21.6 AP75 (+7.3 AP, +10.5 AP75)",
+        "ResNet-50-C5 box AP (Table 2d): RoIAlign 34.0 APbb vs. RoIPool 28.2 APbb (+5.8 APbb)"
+      ],
+      "exact_quote": "Table 2d shows that RoIAlign improves mask AP by a massive 7.3 points, and mask AP75 by 10.5 points"
+    },
+    {
+      "claim_id": "C3",
+      "text": "Decoupling mask and class prediction via per-class binary masks with sigmoid and binary cross-entropy loss outperforms coupled per-pixel softmax with multinomial loss by 5.5 mask AP on COCO minival (30.3 vs. 24.8 AP).",
+      "location": "Section 1 (p. 1), Section 4.2 (p. 6), Table 2b",
+      "supporting_tables": [
+        "Table 2b"
+      ],
+      "supporting_stats": [
+        "ResNet-50-C4 sigmoid (independent masks): 30.3 AP, 51.2 AP50, 31.5 AP75",
+        "ResNet-50-C4 softmax (multinomial masks): 24.8 AP, 44.1 AP50, 25.1 AP75",
+        "Gain: +5.5 AP, +7.1 AP50, +6.4 AP75"
+      ],
+      "exact_quote": "This alternative couples the tasks of mask and class prediction, and results in a severe loss in mask AP (5.5 points)."
+    },
+    {
+      "claim_id": "C4",
+      "text": "Mask R-CNN also advances COCO test-dev bounding-box object detection, achieving 38.2 APbb with ResNet-101-FPN (+0.9 APbb from multi-task mask training over Faster R-CNN with RoIAlign at 37.3 APbb) and 39.8 APbb with ResNeXt-101-FPN (+3.0 APbb over prior best single-model Faster R-CNN w TDM).",
+      "location": "Section 4.3 (pp. 6-7), Table 3",
+      "supporting_tables": [
+        "Table 3"
+      ],
+      "supporting_stats": [
+        "Mask R-CNN ResNet-101-FPN: 38.2 APbb, 60.3 APbb50, 41.7 APbb75",
+        "Mask R-CNN ResNeXt-101-FPN: 39.8 APbb, 62.3 APbb50, 43.4 APbb75",
+        "Faster R-CNN w RoIAlign (no mask branch): 37.3 APbb (multi-task gain = +0.9 APbb)",
+        "Faster R-CNN w TDM (prior best single model): 36.8 APbb"
+      ],
+      "exact_quote": "with a margin of 3.0 points box AP over the best previous single model entry from [39] (which used Inception-ResNet-v2-TDM)."
+    },
+    {
+      "claim_id": "C5",
+      "text": "Mask R-CNN generalizes to human pose estimation on COCO keypoints (achieving 62.7 APkp keypoint-only and 63.1 APkp joint keypoint & mask on test-dev at 5 fps, surpassing COCO 2016 winner CMU-Pose+++ at 61.8 APkp) and to Cityscapes instance segmentation (26.2 AP fine-only and 32.0 AP with COCO pre-training).",
+      "location": "Section 5 (pp. 7-8), Section 6 / Appendix A (pp. 8-9), Table 4, Table 5, Table 6, Table 7",
+      "supporting_tables": [
+        "Table 4",
+        "Table 5",
+        "Table 6",
+        "Table 7"
+      ],
+      "supporting_stats": [
+        "COCO test-dev keypoints (Table 4): Mask R-CNN keypoint-only 62.7 APkp, keypoint & mask 63.1 APkp vs. CMU-Pose+++ 61.8 APkp and G-RMI 62.4 APkp",
+        "COCO minival RoIAlign vs. RoIPool for keypoints (Table 6): 64.2 APkp vs. 59.8 APkp (+4.4 APkp)",
+        "Cityscapes test instance segmentation (Table 7): Mask R-CNN fine-only 26.2 AP (val 31.5), fine+COCO 32.0 AP (val 36.4) vs. SGN 25.0 AP (fine+coarse)"
+      ],
+      "exact_quote": "Table 4 shows that our result (62.7 APkp) is 0.9 points higher than the COCO 2016 keypoint detection winner [6]"
+    }
+  ],
+  "tables_summary": "Nine JSON tables extracted in parsed/tables/ (note: parsed Table 2 is split across table_2.json and table_3.json, shifting subsequent table_N.json indices by 1 relative to paper table numbers for Tables 3-4, while Paper Table 5 is inline in paper.md): table_1.json (Paper Table 1): COCO test-dev instance segmentation mask AP comparing MNC, FCIS+OHEM, FCIS++++OHEM, and Mask R-CNN (ResNet-101-C4: 33.1, ResNet-101-FPN: 35.7, ResNeXt-101-FPN: 37.1). table_2.json (Paper Table 2a-2c): COCO minival ablations on backbone depth/FPN/ResNeXt (2a), softmax vs. sigmoid mask loss (2b: 24.8 vs. 30.3 AP), and RoIPool vs. RoIWarp vs. RoIAlign on ResNet-50-C4 (2c: 26.9 vs. 27.2 vs. 30.3 AP). table_3.json (Paper Table 2d-2e): RoIAlign vs. RoIPool on stride-32 ResNet-50-C5 (2d: 30.9 vs. 23.6 mask AP; 34.0 vs. 28.2 box AP) and MLP vs. FCN mask branch on ResNet-50-FPN (2e: 31.5 vs. 33.6 AP). table_4.json (Paper Table 3): COCO test-dev single-model bounding-box detection AP (Mask R-CNN ResNet-101-FPN 38.2, ResNeXt-101-FPN 39.8 vs. Faster R-CNN RoIAlign 37.3 and prior SOTA 34.7-36.8). table_5.json (Paper Table 4): COCO test-dev keypoint detection APkp (Mask R-CNN keypoint-only 62.7, keypoint & mask 63.1 vs. CMU-Pose+++ 61.8, G-RMI 62.4); also includes inline Paper Table 5 columns on minival multi-task learning. table_6.json (Paper Table 6): COCO minival RoIAlign (64.2 APkp) vs. RoIPool (59.8 APkp) for keypoint detection. table_7.json (Paper Table 7): Cityscapes val and test instance segmentation AP across 8 classes (Mask R-CNN fine-only 26.2 test AP, fine+COCO 32.0 test AP vs. SGN 25.0). table_8.json (Paper Table 8, Appendix B): Enhanced COCO mask and box AP progression on X-101-FPN / X-152-FPN-NL from 36.7/39.6 up to 41.8 mask AP and 47.3 box AP. table_9.json (Paper Table 9, Appendix B): Enhanced COCO minival keypoint APkp progression from 64.2 (R-50-FPN) up to 70.4 (X-101-FPN with data distillation and test-time augmentation).",
+  "replication_notes": "Official replication repository cloned in replication/files/facebookresearch-Detectron-04155a0/ (223 files indexed in replication/manifest.json, sourced from https://github.com/facebookresearch/Detectron). Built on Caffe2/Python with custom C++/CUDA ops (detectron/ops/). Includes full model definitions (detectron/modeling/FPN.py, ResNet.py, mask_rcnn_heads.py, keypoint_rcnn_heads.py, fast_rcnn_heads.py, rpn_heads.py), training/evaluation scripts (tools/train_net.py, tools/test_net.py, tools/reval.py), dataset evaluators for COCO and Cityscapes (detectron/datasets/json_dataset_evaluator.py, cityscapes_json_dataset_evaluator.py), unit tests (detectron/tests/), Docker setup, MODEL_ZOO.md, and YAML configs in configs/12_2017_baselines/ and configs/04_2018_gn_baselines/ covering Mask R-CNN, Faster R-CNN, and Keypoint R-CNN baselines. Note: Detectron relies on Caffe2 + CUDA GPUs and external COCO/Cityscapes datasets, so full training/inference cannot be executed offline without dataset downloads and Caffe2 runtime.",
+  "recommended_subpackets": []
+}

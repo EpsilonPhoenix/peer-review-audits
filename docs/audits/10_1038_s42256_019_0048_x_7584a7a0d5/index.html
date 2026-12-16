@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Computer Science &amp; AI</span></nav>
+    <header class="article-header">
+      <h1>Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead</h1>
+      <p class="article-submeta">Cynthia D Rudin · Nature Machine Intelligence (2019) · DOI: <a href="https://doi.org/10.1038/s42256-019-0048-x" target="_blank" rel="noopener">10.1038/s42256-019-0048-x</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/computer-science/machine-learning-interpretable-ml-and-ai-governance/2019_10_1038_s42256_019_0048_x_7584a7a0d5/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/computer-science/machine-learning-interpretable-ml-and-ai-governance/2019_10_1038_s42256_019_0048_x_7584a7a0d5/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/computer-science/machine-learning-interpretable-ml-and-ai-governance/2019_10_1038_s42256_019_0048_x_7584a7a0d5/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Displayed RiskSLIM objective omits labels and intercept, so it cannot produce Figure 4.</h2>
+        <p class="prose-p j-prose">In Challenge #2 (pp. 11-12), the displayed RiskSLIM mixed-integer nonlinear program claims to minimize logistic loss plus an L0 sparsity penalty to produce the Figure 4 scoring system (with nonzero integer coefficients +1 and -1), but it omits the binary training outcome labels y_i (and never defines x_{i,j} as label-signed covariates) as well as the intercept b_0. As written, the objective is label-free and strictly decreasing in b_k whenever covariates are non-negative, as in Figure 4&#x27;s binary indicators, so no minimizer can contain the negative point score b_5 = -1 (&#x27;Age at Release &gt;= 40&#x27;). Figure 4&#x27;s SCORE-to-RISK table also requires the omitted intercept b_0 = -1. The cited RiskSLIM sources formulate the problem correctly, so this error undermines the equations as reproduced here rather than the underlying Figure 4 scoring system or the paper&#x27;s broader thesis.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section: Algorithmic Challenges in Interpretable ML — Challenge #2, pp. 11-12</span>
+          “The model in Figure 4 arose from the solution to a very hard optimization problem. Let us discuss this optimization problem brieﬂy. The goal is to ﬁnd the coefﬁcients bj, j = 1...p for the linear predictive model f(z) = P j bjzj where zj is the jth covariate of a test observation z. In Figure 4, the bj’s are the point scores, 11 which turned out to be 1, -1, and 0 as a result of optimization, where only the nonzero coefﬁcients are displayed in the ﬁgure. In particular, we want to solve:”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section: Algorithmic Challenges in Interpretable ML — Challenge #2, p. 12 (displayed MINLP equation)</span>
+          “min b1,b2,..,bp∈{−10,−9,...,9,10} 1 n n X i=1 log  1 + exp  − p X j=1 bjxi,j    + λ X j 1[bj̸=0], where the point scores bj are constrained to be integers between -10 and 10, the training observations are indexed by i = 1, ..., n, and p is the total number of covariates for our data. Here the model size is the number of non-zero coefﬁcients, and again λ is the trade-off parameter. The ﬁrst term is the logistic loss used in logistic regression. The problem is hard, speciﬁcally it is a mixed-integer-nonlinear program (MINLP) whose domain is the integer lattice.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_riskslim_objective.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Rudin (2019) p.12, Challenge #2: displayed RiskSLIM objective.</span>
+<span class="tok-com"># As written it has no labels y_i; Figure 4 needs b_0=-1 (p.12).</span>
+<span class="tok-kw">import</span> math
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> sympy <span class="tok-kw">as</span> sp
+
+bk, rest = sp.symbols(<span class="tok-str">&quot;bk rest&quot;</span>, real=<span class="tok-kw">True</span>)
+xp = sp.Symbol(<span class="tok-str">&quot;xp&quot;</span>, positive=<span class="tok-kw">True</span>)
+loss = sp.log(<span class="tok-num">1</span> + sp.exp(-(rest + bk * xp)))
+deriv = sp.simplify(sp.diff(loss, bk))
+target = -xp / (sp.exp(bk * xp + rest) + <span class="tok-num">1</span>)
+<span class="tok-kw">assert</span> deriv.equals(target) <span class="tok-kw">and</span> deriv.is_negative <span class="tok-kw">is</span> <span class="tok-kw">True</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;derivative = {deriv} (&lt;0 for x&gt;0)&quot;</span>)
+
+rng = np.random.default_rng(<span class="tok-num">0</span>)
+n = <span class="tok-num">500</span>
+priors = rng.integers(<span class="tok-num">0</span>, <span class="tok-num">8</span>, size=n)
+age = rng.integers(<span class="tok-num">18</span>, <span class="tok-num">60</span>, size=n)
+X = np.column_stack([
+    (priors &gt;= <span class="tok-num">2</span>).astype(<span class="tok-bi">float</span>),
+    (priors &gt;= <span class="tok-num">5</span>).astype(<span class="tok-bi">float</span>),
+    rng.integers(<span class="tok-num">0</span>, <span class="tok-num">2</span>, size=n).astype(<span class="tok-bi">float</span>),
+    ((age &gt;= <span class="tok-num">18</span>) &amp; (age &lt;= <span class="tok-num">24</span>)).astype(<span class="tok-bi">float</span>),
+    (age &gt;= <span class="tok-num">40</span>).astype(<span class="tok-bi">float</span>),
+])
+
+
+<span class="tok-kw">def</span> obj(b, lam=<span class="tok-num">0.01</span>):
+    b = np.asarray(b, dtype=<span class="tok-bi">float</span>)
+    <span class="tok-kw">return</span> <span class="tok-bi">float</span>(np.mean(np.log1p(np.exp(-(X @ b)))) + lam * np.<span class="tok-bi">sum</span>(b != <span class="tok-num">0</span>))
+
+
+v_fig4 = obj([<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, -<span class="tok-num">1</span>])
+v_drop = obj([<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>])
+v_ten = obj([<span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-num">10</span>])
+<span class="tok-kw">assert</span> v_drop &lt; v_fig4 <span class="tok-kw">and</span> v_ten &lt; v_drop
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;obj Fig4 b5=-1: {v_fig4:.6f} &gt; b5=0: {v_drop:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;obj all b=10: {v_ten:.6f} (label-free objective falls as b rises)&quot;</span>)
+reported = {-<span class="tok-num">1</span>: <span class="tok-num">11.9</span>, <span class="tok-num">0</span>: <span class="tok-num">26.9</span>, <span class="tok-num">1</span>: <span class="tok-num">50.0</span>, <span class="tok-num">2</span>: <span class="tok-num">73.1</span>, <span class="tok-num">3</span>: <span class="tok-num">88.1</span>, <span class="tok-num">4</span>: <span class="tok-num">95.3</span>}
+err0 = <span class="tok-bi">max</span>(<span class="tok-bi">abs</span>(<span class="tok-num">100</span> / (<span class="tok-num">1</span> + math.exp(-(s - <span class="tok-num">1</span>))) - p) <span class="tok-kw">for</span> s, p <span class="tok-kw">in</span> reported.items())
+err_no = <span class="tok-bi">max</span>(<span class="tok-bi">abs</span>(<span class="tok-num">100</span> / (<span class="tok-num">1</span> + math.exp(-s)) - p) <span class="tok-kw">for</span> s, p <span class="tok-kw">in</span> reported.items())
+<span class="tok-kw">assert</span> err0 &lt; <span class="tok-num">0.05</span> <span class="tok-kw">and</span> err_no &gt; <span class="tok-num">20</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Figure 4 risk: max err with b0=-1 {err0:.4f} pp; without {err_no:.2f} pp&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Written objective cannot yield b5=-1; Figure 4 requires b0=-1.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">derivative = -xp/(exp(bk*xp + rest) + 1) (&lt;0 for x&gt;0)
+obj Fig4 b5=-1: 0.402871 &gt; b5=0: 0.253013
+obj all b=10: 0.081891 (label-free objective falls as b rises)
+Figure 4 risk: max err with b0=-1 0.0426 pp; without 23.11 pp
+Written objective cannot yield b5=-1; Figure 4 requires b0=-1.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="In Challenge #2 (pp. 11-12), the displayed RiskSLIM mixed-integer nonlinear program (MINLP) claims to minimize logistic loss plus an L0 sparsity penalty to produce the Figure 4 scoring system (with nonzero integer coefficients +1 and -1), but completely omits the binary training outcome labels y_i (and never defines x_{i,j} as label-signe…" data-full="In Challenge #2 (pp. 11-12), the displayed RiskSLIM mixed-integer nonlinear program (MINLP) claims to minimize logistic loss plus an L0 sparsity penalty to produce the Figure 4 scoring system (with nonzero integer coefficients +1 and -1), but completely omits the binary training outcome labels y_i (and never defines x_{i,j} as label-signed covariates) as well as the intercept b_0. As written, the objective is label-free and strictly decreasing in b_k whenever covariates are non-negative (as in Figure 4&#x27;s binary indicators), making it mathematically impossible for any minimizer to contain the negative point score b_5 = -1 (&#x27;Age at Release &gt;= 40&#x27;). In addition, Figure 4&#x27;s RISK lookup table requires an omitted intercept b_0 = -1." data-expanded="0">In Challenge #2 (pp. 11-12), the displayed RiskSLIM mixed-integer nonlinear program (MINLP) claims to minimize logistic loss plus an L0 sparsity penalty to produce the Figure 4 scoring system (with nonzero integer coefficients +1 and -1), but completely omits the binary training outcome labels y_i (and never defines x_{i,j} as label-signe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently verified against both parsed/paper.md and the rendered source PDF (raw/paper.pdf, pp. 11-12), confirming this is not a PDF-parsing artifact. In Challenge #2, the displayed RiskSLIM MINLP literally omits the binary outcome labels y_i (and nowhere in the main text, appendices, or footnotes defines x_{i,j} as label-signed covar…" data-full="Independently verified against both parsed/paper.md and the rendered source PDF (raw/paper.pdf, pp. 11-12), confirming this is not a PDF-parsing artifact. In Challenge #2, the displayed RiskSLIM MINLP literally omits the binary outcome labels y_i (and nowhere in the main text, appendices, or footnotes defines x_{i,j} as label-signed covariates), and both f(z) = sum_j b_j z_j and the MINLP omit the intercept b_0 while explicitly stating that Figure 4 is a 5-term model where &#x27;only the nonzero coefficients are displayed in the figure.&#x27; Independent SymPy analysis confirms that for any non-negative covariates (all five features in Figure 4 are {0, 1} indicators) and any lambda &gt; 0, replacing any negative coefficient b_k &lt; 0 (such as b_5 = -1 for &#x27;Age at Release &gt;= 40&#x27;) with b_k = 0 strictly lowers the displayed objective by at least lambda (strictly decreasing both the logistic loss whenever any x_{i,k} = 1 and the L0 penalty by lambda), so Figure 4 cannot be a minimizer of the written problem. Independent SciPy nonlinear least-squares fitting of Figure 4&#x27;s SCORE-to-RISK table confirms unit slope (c = 1.0006) and an omitted nonzero intercept b_0 = -1 (b_0 = -1.0006; exact (c=1, b_0=-1) matches all six reported percentages within 0.0426 percentage points vs 23.11 percentage points without an intercept). The Reviewer&#x27;s severity (&#x27;medium&#x27;) and scope caveat (acknowledging [21, 44] formulate RiskSLIM properly) are well-calibrated." data-expanded="0">Independently verified against both parsed/paper.md and the rendered source PDF (raw/paper.pdf, pp. 11-12), confirming this is not a PDF-parsing artifact. In Challenge #2, the displayed RiskSLIM MINLP literally omits the binary outcome labels y_i (and nowhere in the main text, appendices, or footnotes defines x_{i,j} as label-signed covar…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Text claims Figure 3 uses only age and priors, but its first rule also uses sex.</h2>
+        <p class="prose-p j-prose">In Section &#x27;Key Issues with Interpretable ML (i)&#x27; (p. 6), the prose introduces Figure 3 as a three-rule model &#x27;involving only age and number of past crimes shown in Figure 3 below.&#x27; However, Rule 1 of Figure 3 explicitly conditions on sex (&#x27;age between 18-20 and sex is male&#x27;), and Table 1 immediately below lists &#x27;only age, priors, (optional) gender&#x27;. For a defendant aged 18-20 with no more than 3 priors, Figure 3&#x27;s prediction therefore depends on sex alone, directly contradicting the sentence that points to Figure 3. Sex is not optional within the specific model displayed, even though gender-free variants are reported elsewhere in the cited work.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section: Key Issues with Interpretable ML (i), p. 6</span>
+          “The COMPAS model is equally accurate for recidivism prediction as the very simple three rule interpretable machine learning model involving only age and number of past crimes shown in Figure 3 below. However, there”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 3 / Table 2 (p. 6), Rule 1</span>
+          “IF | age between 18-20 and sex is male | THEN predict arrest (within 2 years)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 (p. 6), CORELS column</span>
+          “only age, priors, (optional) gender”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Rudin (2019) p.6: prose vs Figure 3 and Table 1.</span>
+<span class="tok-com"># Prose: &quot;involving only age and number of past crimes&quot;.</span>
+<span class="tok-com"># Figure 3 Rule 1: &quot;age between 18-20 and sex is male&quot;.</span>
+CLAIMED = {<span class="tok-str">&quot;age&quot;</span>, <span class="tok-str">&quot;priors&quot;</span>}
+FIG3_FEATURES = {<span class="tok-str">&quot;age&quot;</span>, <span class="tok-str">&quot;priors&quot;</span>, <span class="tok-str">&quot;sex&quot;</span>}  <span class="tok-com"># Rule 1 adds sex</span>
+TABLE1 = <span class="tok-str">&quot;only age, priors, (optional) gender&quot;</span>
+
+
+<span class="tok-kw">def</span> predict(age, sex, priors):
+    <span class="tok-kw">if</span> <span class="tok-num">18</span> &lt;= age &lt;= <span class="tok-num">20</span> <span class="tok-kw">and</span> sex == <span class="tok-str">&quot;male&quot;</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;predict arrest (within 2 years)&quot;</span>
+    <span class="tok-kw">if</span> <span class="tok-num">21</span> &lt;= age &lt;= <span class="tok-num">23</span> <span class="tok-kw">and</span> <span class="tok-num">2</span> &lt;= priors &lt;= <span class="tok-num">3</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;predict arrest (within 2 years)&quot;</span>
+    <span class="tok-kw">if</span> priors &gt; <span class="tok-num">3</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;predict arrest (within 2 years)&quot;</span>
+    <span class="tok-kw">return</span> <span class="tok-str">&quot;predict no arrest&quot;</span>
+
+
+male = predict(<span class="tok-num">19</span>, <span class="tok-str">&quot;male&quot;</span>, <span class="tok-num">0</span>)
+female = predict(<span class="tok-num">19</span>, <span class="tok-str">&quot;female&quot;</span>, <span class="tok-num">0</span>)
+<span class="tok-kw">assert</span> male != female  <span class="tok-com"># same age/priors, only sex differs</span>
+<span class="tok-kw">assert</span> FIG3_FEATURES - CLAIMED == {<span class="tok-str">&quot;sex&quot;</span>}
+<span class="tok-kw">assert</span> <span class="tok-str">&quot;gender&quot;</span> <span class="tok-kw">in</span> TABLE1
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;claimed features (p.6 prose): {sorted(CLAIMED)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Figure 3 features: {sorted(FIG3_FEATURES)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 1 CORELS row: {TABLE1!r}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;age=19, priors=0, male -&gt; {male}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;age=19, priors=0, female -&gt; {female}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Sex is in Figure 3 but absent from the prose claim: contradiction.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">claimed features (p.6 prose): [&#x27;age&#x27;, &#x27;priors&#x27;]
+Figure 3 features: [&#x27;age&#x27;, &#x27;priors&#x27;, &#x27;sex&#x27;]
+Table 1 CORELS row: &#x27;only age, priors, (optional) gender&#x27;
+age=19, priors=0, male -&gt; predict arrest (within 2 years)
+age=19, priors=0, female -&gt; predict no arrest
+Sex is in Figure 3 but absent from the prose claim: contradiction.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="In Section &#x27;Key Issues with Interpretable ML (i)&#x27; (p. 6), the prose introduces Figure 3 as a three-rule model &#x27;involving only age and number of past crimes shown in Figure 3 below.&#x27; However, the first rule of Figure 3 (extracted as table_2) explicitly conditions on sex (&#x27;age between 18-20 and sex is male&#x27;), and Table 1 immediately below l…" data-full="In Section &#x27;Key Issues with Interpretable ML (i)&#x27; (p. 6), the prose introduces Figure 3 as a three-rule model &#x27;involving only age and number of past crimes shown in Figure 3 below.&#x27; However, the first rule of Figure 3 (extracted as table_2) explicitly conditions on sex (&#x27;age between 18-20 and sex is male&#x27;), and Table 1 immediately below lists &#x27;only age, priors, (optional) gender&#x27;. Misstating that the displayed criminal-recidivism rule list excludes sex directly contradicts Figure 3 on a protected demographic attribute." data-expanded="0">In Section &#x27;Key Issues with Interpretable ML (i)&#x27; (p. 6), the prose introduces Figure 3 as a three-rule model &#x27;involving only age and number of past crimes shown in Figure 3 below.&#x27; However, the first rule of Figure 3 (extracted as table_2) explicitly conditions on sex (&#x27;age between 18-20 and sex is male&#x27;), and Table 1 immediately below l…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-neon-high)<br>
+            <span class="round-txt" data-short="Independently verified against parsed/paper.md, raw/paper.pdf (p. 6), table_1.json, and table_2.json, with full-document check across all sections and Appendices A-E. The main text on p. 6 explicitly states that COMPAS is matched by &#x27;the very simple three rule interpretable machine learning model involving only age and number of past crim…" data-full="Independently verified against parsed/paper.md, raw/paper.pdf (p. 6), table_1.json, and table_2.json, with full-document check across all sections and Appendices A-E. The main text on p. 6 explicitly states that COMPAS is matched by &#x27;the very simple three rule interpretable machine learning model involving only age and number of past crimes shown in Figure 3 below.&#x27; However, Rule 1 of Figure 3 directly below explicitly conditions on sex (&#x27;age between 18-20 and sex is male&#x27;), so for any defendant aged 18-20 with &lt;= 3 prior offenses Figure 3 predicts arrest for males and no arrest for females. While Table 1 below lists &#x27;only age, priors, (optional) gender&#x27; (reflecting that CORELS in [32] can also be trained without gender), sex is not optional within the specific model displayed in Figure 3, and no footnote or appendix reconciles the prose misstatement. Because the contradiction is factual, grounded on the same page, and appropriately scoped at &#x27;low&#x27; severity by the Reviewer, it stands as a consensus flaw." data-expanded="0">Independently verified against parsed/paper.md, raw/paper.pdf (p. 6), table_1.json, and table_2.json, with full-document check across all sections and Appendices A-E. The main text on p. 6 explicitly states that COMPAS is matched by &#x27;the very simple three rule interpretable machine learning model involving only age and number of past crim…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

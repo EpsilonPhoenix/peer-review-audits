@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R-FCN: Object Detection via Region-based Fully Convolutional Networks — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>R-FCN: Object Detection via Region-based Fully Convolutional Networks</h1>
+      <p class="article-submeta">Jifeng Dai, Yi Li, Kaiming He, Jian Zhong Sun · neural information processing systems (2016) · DOI: <a href="https://doi.org/10.48550/arxiv.1605.06409" target="_blank" rel="noopener">10.48550/arxiv.1605.06409</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">1 flaw</span><span class="meta-chip">6,662 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_10_48550_arxiv_1605_06409_69e6125fdb/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_10_48550_arxiv_1605_06409_69e6125fdb/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2016_10_48550_arxiv_1605_06409_69e6125fdb/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The tests meant to prove the new spatial feature are not comparing like with like, so they cannot show that feature alone caused the improvement.</h2>
+        <p class="prose-p j-prose">In Table 2 of the paper, R-FCN with 7 by 7 bins scores 76.6% on VOC 2007, compared with 68.9% for the naive Faster R-CNN, 67.6% for the class-specific RPN and 76.4% for standard Faster R-CNN, and the text says the failure of the single-bin R-FCN further demonstrates the importance of position-sensitivity. Those rivals are not single-change versions of R-FCN: the naive model pools features after conv5 and then applies a learned 21-class layer to each region, whereas R-FCN has no learned layer after its pooling and pools score maps by averaging; the class-specific RPN is a differently trained dense detector whose classifier is replaced and which is placed on conv5. The single-bin R-FCN also shrinks the final scoring layer from 1,029 channels (49 bins times 21 classes) to 21 channels, and the paper itself reports that the similarly single-bin naive model does converge, reaching 61.7%, because it pools rich features into a learned layer. The reported scores can stand, but Table 2 does not isolate position-sensitive score maps as the cause of the gain.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Our approach</span>
+          “maps for each category, and thus has a k2(C + 1)-channel output layer with C object categories (+1”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Our approach</span>
+          “Figure 1, where a color represents a pair of (i, j). Eqn.(1) performs average pooling (as we use”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Our approach</span>
+          “that shepherds learning of the score maps for object detection. There is no learnable layer after”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Hardcoded numbers from Table 2 in the paper (VOC 2007 test mAP, percent)</span>
+<span class="tok-com"># and the channel formula k^2 * (C + 1) with C = 20 object categories plus background.</span>
+rfcn_7x7 = <span class="tok-num">76.6</span>
+faster_rcnn = <span class="tok-num">76.4</span>
+naive_7x7 = <span class="tok-num">68.9</span>
+naive_1x1 = <span class="tok-num">61.7</span>
+class_specific_rpn = <span class="tok-num">67.6</span>
+cats_plus_background = <span class="tok-num">20</span> + <span class="tok-num">1</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;R-FCN 7x7 minus naive 7x7 = {round(rfcn_7x7 - naive_7x7, 1)} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;R-FCN 7x7 minus class-specific RPN = {round(rfcn_7x7 - class_specific_rpn, 1)} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;R-FCN 7x7 minus standard Faster R-CNN = {round(rfcn_7x7 - faster_rcnn, 1)} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Both single-bin variants: naive 1x1 converged at {naive_1x1}%, R-FCN k=1 reported as fail&quot;</span>)
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> (<span class="tok-num">1</span>, <span class="tok-num">3</span>, <span class="tok-num">7</span>):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;k={k}: scoring channels = {k*k*cats_plus_background}, box channels = {4*k*k}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Scoring-channel ratio k=7/k=1 = {(49*cats_plus_background)//cats_plus_background}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">R-FCN 7x7 minus naive 7x7 = 7.7 points
+R-FCN 7x7 minus class-specific RPN = 9.0 points
+R-FCN 7x7 minus standard Faster R-CNN = 0.2 points
+Both single-bin variants: naive 1x1 converged at 61.7%, R-FCN k=1 reported as fail
+k=1: scoring channels = 21, box channels = 4
+k=3: scoring channels = 189, box channels = 36
+k=7: scoring channels = 1029, box channels = 196
+Scoring-channel ratio k=7/k=1 = 49</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 2 of the paper, R-FCN with 7 by 7 bins scores 76.6% on VOC 2007, compared with 68.9% for the naive Faster R-CNN, 67.6% for the class-specific RPN and 76.4% for standard Faster R-CNN, and the text says the failure of the single-bin R-FCN further demonstrates the importance of position-sensitivity. Those rivals are not single-chang…" data-full="In Table 2 of the paper, R-FCN with 7 by 7 bins scores 76.6% on VOC 2007, compared with 68.9% for the naive Faster R-CNN, 67.6% for the class-specific RPN and 76.4% for standard Faster R-CNN, and the text says the failure of the single-bin R-FCN further demonstrates the importance of position-sensitivity. Those rivals are not single-change versions of R-FCN: the naive model pools features after conv5 and then applies a learned 21-class layer to each region, whereas R-FCN has no learned layer after its pooling and pools score maps by averaging; the class-specific RPN is a differently trained dense detector whose classifier is replaced and which is placed on conv5. The single-bin R-FCN also shrinks the final scoring layer from 1,029 channels (49 bins times 21 classes) to 21 channels, and the paper itself reports that the similarly single-bin naive model does converge, reaching 61.7%, because it pools rich features into a learned layer. The reported scores can stand, but Table 2 does not isolate position-sensitive score maps as the cause of the gain." data-expanded="0">In Table 2 of the paper, R-FCN with 7 by 7 bins scores 76.6% on VOC 2007, compared with 68.9% for the naive Faster R-CNN, 67.6% for the class-specific RPN and 76.4% for standard Faster R-CNN, and the text says the failure of the single-bin R-FCN further demonstrates the importance of position-sensitivity. Those rivals are not single-chang…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed after checking the full text, tables, and conclusion (no appendix, footnote, or limitation provides a capacity-matched control). The paper does use Table 2 as evidence for the mechanism, stating that the importance of position-sensitivity is &#x27;further demonstrated&#x27; by k=1 and that the results indicate the position-sensitive strat…" data-full="Confirmed after checking the full text, tables, and conclusion (no appendix, footnote, or limitation provides a capacity-matched control). The paper does use Table 2 as evidence for the mechanism, stating that the importance of position-sensitivity is &#x27;further demonstrated&#x27; by k=1 and that the results indicate the position-sensitive strategy encodes useful spatial information. That attribution is not isolated: (1) changing k from 1 to 7 necessarily changes the final scoring layer from 1*21=21 to 49*21=1029 channels (and the sibling box layer from 4 to 196), so head capacity/optimisation co-varies with bin count and no control holds the 49-map bank fixed while removing the bin-to-map assignment; (2) the naive rival pools conv5 features and then applies a learned 21-class layer per region, whereas R-FCN has no learnable layer after pooling and averages score maps, so head placement and pooling co-vary with the 76.6 vs 68.9 gap; (3) most tellingly, both single-bin variants lack within-region spatial bins yet naive 1x1 converges at 61.7% while R-FCN k=1 reportedly fails, which bin count alone cannot explain and which points to the documented head/pooling difference; (4) the class-specific RPN is a differently trained dense detector with its classifier replaced, placed on conv5 with the a trous trick, and the paper itself likens it to dense sliding-window Fast R-CNN. The reported system scores can stand, but Table 2 establishes that the whole R-FCN design works well, not that position-sensitive score maps alone cause the gain. No valid defence in the text cures this identification gap." data-expanded="0">Confirmed after checking the full text, tables, and conclusion (no appendix, footnote, or limitation provides a capacity-matched control). The paper does use Table 2 as evidence for the mechanism, stating that the importance of position-sensitivity is &#x27;further demonstrated&#x27; by k=1 and that the results indicate the position-sensitive strat…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

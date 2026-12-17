@@ -1,0 +1,78 @@
+{
+  "paper_type": "empirical_experimental",
+  "discipline": "Computer Science — Machine Learning / Generative AI",
+  "identification_strategy": "Controlled computational experiment: iterative fine-tuning chain of OPT-125m on wikitext2 and self-generated continuations (five-way beam search, five independent runs/seeds, two data-retention regimes), supported by theoretical analysis (Markov-chain absorption argument for discrete distributions and a Gaussian recursion theorem, Theorem 3.1).",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Sequentially fine-tuning OPT-125m on model-generated wikitext2 data with no original data retained (five epochs) still lets the model adapt to the task but degrades performance, with the paper reporting a loss of 20 to 28 perplexity points, whereas the model fine-tuned on real wikitext2 data obtains 34 mean perplexity versus a 115 zero-shot baseline (Fig. 1b).",
+      "location": "Section 'Model collapse in language models' — 'Five epochs, no original training data' experiment and Fig. 1b (parsed/paper.md line 213)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "model: OPT-125m",
+        "dataset: wikitext2",
+        "generation: five-way beam search, 64-token blocks",
+        "5 independent runs with different randomness seeds",
+        "real-data fine-tuned model: 34 mean perplexity; zero-shot baseline: 115",
+        "performance loss reported 'from 20 to 28 perplexity points'"
+      ],
+      "exact_quote": "We find that training with generated data allows us to adapt to the underlying task, losing some performance, from 20 to 28 perplexity points."
+    },
+    {
+      "claim_id": "C2",
+      "text": "Preserving a random 10% of the original training data at each generation (ten epochs) allows better fine-tuning and leads to only minor degradation of performance across generations (Fig. 1c).",
+      "location": "Section 'Model collapse in language models' — 'Ten epochs, 10% of original training data preserved' experiment and Fig. 1c (parsed/paper.md line 213)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "model: OPT-125m",
+        "ten epochs of training on the original dataset",
+        "random 10% of original data points sampled per new generation",
+        "result: 'only minor degradation of performance'"
+      ],
+      "exact_quote": "We find that preservation of the original data allows for better model fine-tuning and leads to only minor degradation of performance."
+    },
+    {
+      "claim_id": "C3",
+      "text": "Theorem 3.1 (Gaussian model collapse): when each generation is fit recursively using unbiased sample mean and variance estimators with fixed sample size, the expected squared Wasserstein-2 distance between the nth-generation Gaussian approximation and the original distribution D0 diverges to infinity while the covariance Sigma_n converges almost surely to 0 as n goes to infinity (late-stage collapse to zero variance).",
+      "location": "Section 'Theoretical intuition' — 'Multidimensional Gaussian', Theorem 3.1 (Gaussian model collapse) (parsed/paper.md lines 162-202)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "Theorem 3.1",
+        "E[W_2^2(N(mu_n, Sigma_n), D_0)] -> infinity as n -> infinity",
+        "Sigma_n -> 0 almost surely as n -> infinity",
+        "D_0 (original data) not necessarily Gaussian, with non-zero sample variance",
+        "fixed sample size across generations"
+      ],
+      "exact_quote": "In words, this implies that not only does the nth generation approximation diverge arbitrarily far from the original one but it also collapses to be zero variance as the number of generations increases, with probability 1."
+    },
+    {
+      "claim_id": "C4",
+      "text": "For discrete distributions with exact functional approximation (F(p)=p), sampling/statistical error alone causes low-probability tails to disappear and the support to shrink, and the Markov chain converges with probability 1 to an absorbing delta-function state; both early model collapse (tail loss) and late model collapse (single mode) must arise in this setting.",
+      "location": "Section 'Theoretical intuition' — 'Discrete distributions with exact approximation' (parsed/paper.md lines 96-154)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "F(p)=p (no functional approximation or expressivity error)",
+        "states with probability q <= 1/M have expected sample count < 1",
+        "paper states probability of losing information equals 1 - q",
+        "Markov chain has at least one absorbing state; only absorbing states are delta functions",
+        "convergence to an absorbing state with probability 1"
+      ],
+      "exact_quote": "On the basis of the discussion above, we see how both early model collapse, in which only the low-probability events get cut off, and late stage model collapse, in which the process begins to collapse into a single mode, must arise in the case of discrete distributions with perfect functional approximation."
+    },
+    {
+      "claim_id": "C5",
+      "text": "A repetition ablation that adds a repeating penalty of 2.0 to discourage repeated phrases does not prevent model collapse: the models produce lower-scoring continuations, consequent models perform even worse, and for the LLM experiments perplexity doubles compared with the original, leaving models as susceptible to collapse, if not more.",
+      "location": "Section 'Model collapse in language models' — 'Ablation: Repetitions' (parsed/paper.md lines 226-231)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "repeating penalty: 2.0",
+        "LLM experiment perplexity doubles compared with the original",
+        "'Models remain as susceptible to model collapse, if not more.'"
+      ],
+      "exact_quote": "In particular, enforcing this for the LLM experiments causes the perplexity to double compared with the original. Models remain as susceptible to model collapse, if not more."
+    }
+  ],
+  "tables_summary": "No tables are present in the parsed main text (0 parsed tables; parsed figures list is also empty). All quantitative main-text results are reported in prose and in Figure 1 (panel a schematic of the feedback loop; panels b,c histograms and per-run average perplexity +/- s.d. across generations for OPT-125m on wikitext2). GMM, VAE and additional LLM results are deferred to Supplementary Materials, which are not included in the workspace.",
+  "replication_notes": "No replication code or data are bundled in the workspace (replication/ is empty; replication_urls is empty). The paper points to public code in ref. 13 (Shumailov & Shumaylov, Zenodo 10.5281/zenodo.10866595), data for VAE experiments in ref. 22 (MNIST), data for LLM experiments in ref. 16 (wikitext2), and Supplementary Information/Data files that are referenced in the XML but not downloaded. The parsed main text contains no tables, no figure images/underlying data, and no supplementary theorems or proofs, so reported numbers (e.g., 34 vs 115 mean perplexity, 20-28 point loss, doubled perplexity under the 2.0 repetition penalty) cannot be recomputed from workspace files alone. The footnotes also record a 2025 correction (10.1038/s41586-025-08905-3) whose content is not available here.",
+  "recommended_subpackets": []
+}

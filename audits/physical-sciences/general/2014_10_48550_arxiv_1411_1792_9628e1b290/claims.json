@@ -1,0 +1,130 @@
+{
+  "paper_type": "empirical_experimental",
+  "discipline": "Computer science - machine learning / deep learning (computer vision)",
+  "identification_strategy": "Controlled computational experiments (no econometric identification strategy): an eight-layer AlexNet-style convolutional network is trained on disjoint ImageNet A/B classification splits (random similar splits and a man-made vs. natural dissimilar split). For each cut layer n=1..7, the first n layers are copied into a new network with randomly initialized upper layers (frozen vs. fine-tuned), comparing selffer controls (same-task BnB/BnB+), transfer treatments (AnB/AnB+), fully trained base networks, and random-weight controls, evaluated by top-1 validation accuracy.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Fragile co-adaptation: in the same-task selffer control (BnB, copied first n layers frozen, random A/B splits), performance is unchanged at layers 1-2 but drops at layers 3-6, particularly layers 4 and 5, returning to near the base level by layers 6-7; fine-tuning the copied layers (BnB+) prevents this drop, which the authors interpret as loss of fragile co-adaptation between neighbouring layers when the network is split and retrained.",
+      "location": "Section 4.1, interpretations 2-3, Figure 2",
+      "supporting_tables": [
+        "Figure 2"
+      ],
+      "supporting_stats": [
+        "Base case: 500-class baseB top-1 accuracy 0.625 (37.5% error)",
+        "BnB frozen selffer drops at layers 3, 4, 5 and 6, particularly layers 4 and 5; near base level again at layers 6 and 7",
+        "BnB+ fine-tuned selffer performance similar to base case at all layers"
+      ],
+      "exact_quote": "and 6, particularly 4 and 5, exhibit worse performance."
+    },
+    {
+      "claim_id": "C2",
+      "text": "General-to-specific transition under frozen transfer (AnB, similar random splits): layers 1 and 2 transfer almost perfectly from A to B, layer 3 shows a slight drop, and layers 4-7 show a more significant drop. The authors decompose this drop into two effects - lost co-adaptation dominates at layers 3-5, whereas representation specificity dominates at layers 6-7.",
+      "location": "Section 4.1, interpretation 4, Figure 2",
+      "supporting_tables": [
+        "Figure 2"
+      ],
+      "supporting_stats": [
+        "AnB layers 1-2 transfer almost perfectly relative to baseB top-1 accuracy 0.625",
+        "AnB layer 3 slight drop; layers 4-7 more significant drop",
+        "Decomposition: co-adaptation dominates layers 3-5, specificity dominates layers 6-7"
+      ],
+      "exact_quote": "the specificity of representation dominates the drop in performance."
+    },
+    {
+      "claim_id": "C3",
+      "text": "Transfer followed by fine-tuning boosts generalization even on the large target dataset: AnB+ outperforms direct training by a mean of 1.6 percentage points over baseB when layers 1-7 are aggregated (1.8% for layers 3-7, 2.1% for layers 5-7), and by 1.4%, 1.4% and 1.7% respectively over the equally long-trained selffer BnB+ control, persisting after 450k fine-tuning iterations.",
+      "location": "Section 4.1, interpretation 5, Table 1",
+      "supporting_tables": [
+        "Table 1"
+      ],
+      "supporting_stats": [
+        "Table 1 mean boost over baseB: 1.6% (layers 1-7), 1.8% (3-7), 2.1% (5-7)",
+        "Table 1 mean boost over selffer BnB+: 1.4% (layers 1-7), 1.4% (3-7), 1.7% (5-7)",
+        "Training length control: 450k base iterations + 450k fine-tuned iterations for AnB+ and BnB+ vs. 450k for baseB"
+      ],
+      "exact_quote": "boost across layers 1 to 7 is 1.6% over the base case, and the average if we keep at least five"
+    },
+    {
+      "claim_id": "C4",
+      "text": "Transferability decreases as base and target tasks become more dissimilar: with frozen features, the performance gap grows more quickly with the number of transferred layers for the dissimilar man-made/natural split than for similar random splits, reaching a drop by the final layer of only 8% for similar tasks vs. 25% for dissimilar tasks (relative to each task's own base performance).",
+      "location": "Sections 4.2-4.3, Figure 3 (top-left and bottom panels)",
+      "supporting_tables": [
+        "Figure 3"
+      ],
+      "supporting_stats": [
+        "Dissimilar split: 551 man-made classes vs. 449 natural classes",
+        "Final-layer drop vs. own base: 8% for similar random splits vs. 25% for man-made/natural split",
+        "Figure 3 bottom panel: mean AnB random splits vs. mean AnB man-made/natural split, normalized by subtracting base performance"
+      ],
+      "exact_quote": "(diamonds), with a drop by the final layer for similar tasks of only 8% vs. 25% for dissimilar tasks."
+    },
+    {
+      "claim_id": "C5",
+      "text": "Random versus trained filters in this AlexNet/ImageNet setup: using random untrained filters for the first n layers, performance falls off quickly at layers 1-2 and drops to near-chance levels for layers 3 and above (the 3-random-layer network failed to converge), yet transferring features even from a distant dissimilar task remains better than using random filters.",
+      "location": "Section 4.3, Figure 3 (top-right and bottom panels)",
+      "supporting_tables": [
+        "Figure 3"
+      ],
+      "supporting_stats": [
+        "Random filters: quick falloff at layers 1-2, near-chance (approx. 0.001-0.002 top-1, i.e. chance for 500-1000 classes) at layers 3+",
+        "Footnote 5: training loss with three random layers failed to converge, producing only chance-level validation performance",
+        "Figure 3 bottom: normalized transfer curves lie above the random-features line at comparable n"
+      ],
+      "exact_quote": "Second, transferring even from a distant task is better than using random filters."
+    }
+  ],
+  "tables_summary": "Table 1 (parsed as table_1): Performance boost of fine-tuned transfer AnB+ over controls, averaged over layers aggregated - mean boost over baseB is 1.6% (layers 1-7), 1.8% (3-7), 2.1% (5-7); mean boost over selffer BnB+ is 1.4%, 1.4%, 1.7% respectively. Table S1 (parsed as table_2, supplementary): Top-1 validation accuracy for the full 1000-class AlexNet trained on reduced datasets by examples per class - 1300: 0.55176, 1000: 0.54094, 750: 0.51470, 500: 0.47568, 250: 0.38428, then failure to converge at 100/50/25/10/5 examples per class (approx. 0.0011, chance level), with 2: 0.00444 and 1: 0.00379. The main layer-by-layer results are in Figures 2-3 rather than tables; the parsed table_1/table_2 JSON each collapse all rows into a single newline-separated cell.",
+  "replication_notes": "No replication files are present in the workspace (replication/ is empty; packet lists 0 replication files). The paper states that code and parameter files are available at http://yosinski.com/transfer and that it uses the Caffe reference AlexNet implementation (Jia et al., 2014) with minor departures from Krizhevsky et al. (2012) detailed in the supplement. Main training: SGD with momentum 0.9, batch size 256, weight decay 0.0005, initial learning rate 0.01 annealed by 10x every 100,000 iterations, stopped after 450,000 iterations (approx. 9.5 days per network on an Nvidia K20 GPU); each image warped to 256x256, dropout on fully connected layers. Base 1000-class model top-1 validation error 42.5%. The supplementary overfitting experiment (Table S1/Figure S1) used a faster schedule only for that section: learning rate 0.0125, anneal every 64,000 iterations, stop after 200,000 iterations (approx. 4 days per run). The man-made/natural class lists are stated to be at http://yosinski.com/transfer. Forensics (forensics.json) reports 0 flags across statcheck/grim/table_math/sample_drift/p_density/retractions/prompt_injection/seeded_rng/matrix_sem.",
+  "recommended_subpackets": [
+    {
+      "scope_label": "random_split_transfer",
+      "description": "Audit the main random A/B split layer-by-layer experiments: frozen selffer vs. transfer decomposition into fragile co-adaptation vs. representation specificity, fine-tuning recovery, and the AnB+ generalization boost in Table 1.",
+      "target_sections": [
+        "Generality vs. Specificity Measured as Transfer Performance",
+        "4.1 Similar Datasets: Random A/B splits"
+      ],
+      "target_tables": [
+        "Table 1",
+        "Figure 2"
+      ],
+      "target_claims": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "dissimilar_and_random_weights",
+      "description": "Audit the dissimilar-task (man-made vs. natural) transfer experiment and the random-untrained-filters comparison, including the normalized 8% vs. 25% final-layer drops and the near-chance random-filter results.",
+      "target_sections": [
+        "4.2 Dissimilar Datasets: Splitting Man-made and Natural Classes",
+        "4.3 Random Weights",
+        "Man-made vs. Natural Split (supplement)"
+      ],
+      "target_tables": [
+        "Figure 3"
+      ],
+      "target_claims": [
+        "C4",
+        "C5"
+      ],
+      "priority": 2
+    },
+    {
+      "scope_label": "supplementary_overfitting",
+      "description": "Audit the supplementary reduced-dataset-size experiment (Table S1/Figure S1) used to argue AlexNet on ImageNet is only slightly overfit, including the non-converged runs at 5-100 examples per class and the separate faster training schedule.",
+      "target_sections": [
+        "How Much Does an AlexNet Architecture Overfit?",
+        "Training Details"
+      ],
+      "target_tables": [
+        "Table S1",
+        "Figure S1"
+      ],
+      "target_claims": [],
+      "priority": 3
+    }
+  ]
+}

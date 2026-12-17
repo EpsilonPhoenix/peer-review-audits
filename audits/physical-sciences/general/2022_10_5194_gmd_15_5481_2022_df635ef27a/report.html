@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Root-mean-square error (RMSE) or mean absolute error (MAE): when to use them or not</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Root-mean-square error (RMSE) or mean absolute error (MAE): when to use them or not</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_5194_gmd_15_5481_2022_df635ef27a</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Timothy Hodson</div><div class="meta-item"><span class="meta-label">Year</span>2022</div><div class="meta-item"><span class="meta-label">Venue</span>Geoscientific model development</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.5194/gmd-15-5481-2022</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>No causal identification strategy; theoretical derivation via maximum likelihood. The paper starts from Bayes&#x27; theorem and a flat prior, then shows minimization of MSE/RMSE or MAE is equivalent to likelihood maximization under specific error distributions (normal-iid for RMSE/MSE, Laplacian for MAE).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-17 23:03:54 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract]</span>: Neither RMSE nor MAE is inherently better: RMSE is optimal for normal (Gaussian) errors and MAE is optimal for Laplacian errors, and when errors deviate from these distributions other metrics are superior, so the RMSE-versus-MAE comparison is a false dichotomy.<blockquote>inherently better: RMSE is optimal for normal (Gaussian) errors, and MAE is optimal for Laplacian errors.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 3 (The normal case), Eqs. (8)-(11)]</span>: For normal iid errors, maximizing the Gaussian log-likelihood is equivalent to minimizing the sum of squared errors, the MSE, or RMSE, so the model that minimizes MSE/RMSE is the most likely model, all other things being equal.<blockquote>MSE. Thus, for normal iid errors, the model that minimizes</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4 (The Laplace case), Eqs. (12)-(14)]</span>: For Laplacian errors, maximizing the Laplace log-likelihood is equivalent to minimizing the sum of absolute errors (the L1 norm), so the model that minimizes MAE also maximizes the likelihood.<blockquote>the MAE (or the L1-norm) also maximizes the likelihood.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 5 (Other options), Sections 5.2-5.4; reinforced in Conclusions (Section 7)]</span>: When errors are neither normal, Laplacian, nor iid, practitioners should consider transforming the data, using robust methods, or constructing a formal likelihood; formal likelihood-based inference is presented as the most versatile option and subsumes the others.<blockquote>The final option, likelihood-based inference, is the most versatile and subsumes the others in that each can be incorporated within its framework.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section 5.3 (Robust inference), Eq. (15), and Section 6 (Why not use both RMSE and MAE?)]</span>: MAD (median absolute deviation, scaled by b=1.483 to match the normal standard deviation) is claimed, on cited empirical evidence, to be more robust than MAE, despite being less theoretically grounded and relatively inefficient for normal distributions; presenting both RMSE and MAE is unnecessary and potentially confusing when the evidence strongly supports one over the other.<blockquote>Although MAD is less theoretically grounded, empirical evidence indicates it is more robust than MAE.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Equation (15) defines MAD with predictions minus the median observation, rewarding a constant prediction over a perfect one</h3></div><div class="ticket-meta">ID: <code>tkt_20d7aca23efd</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In Section 5.3, Equation (15) is printed as the median of the model predictions minus the median observed value, multiplied by 1.483. That is not a measure of prediction error: a perfect model would still score above zero whenever the observations vary, while a model that always predicts the median observation would score exactly zero and therefore look best. The correct median absolute deviation for model errors would centre each error on the median error (or, for the observations themselves, use the observed values, not the predictions). As printed, the formula reverses the ranking of a perfect and a useless constant model, so the paper&#x27;s presentation of MAD as a more robust error measure cannot be followed from Equation (15). This does not overturn the main normal-versus-Laplace argument for RMSE and MAE, but it undermines the specific robust alternative offered in Section 5.3.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 5.3 (Robust inference), paragraph introducing Equation (15)</strong> (<code>text</code>)</div><blockquote>emerged, including the median absolute deviation or MAD,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3, Equation (15)</strong> (<code>text</code>)</div><blockquote>MAD = bmediann
+i=1| ˆyi −median(y)|,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3, text following Equation (15) on MAD robustness</strong> (<code>text</code>)</div><blockquote>MADσ). Although MAD is less theoretically grounded, empirical evidence indicates it is more robust than MAE. MAD</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Equation (15) as printed is MAD = b * median_i |yhat_i - median(y)| with b = 1.483. yhat_i is a prediction for observation i, while median(y) is a single number from the observations, so the expression measures how spread out the predictions are around the observed median; it never compares a prediction with its own observation. Take y = [1, 2, 3, 4, 10], whose median is 3. For perfect predictions yhat = y, |yhat_i - 3| = [2, 1, 0, 1, 7], whose median is 1, so printed MAD = 1.483. For constant predictions yhat_i = 3 for every i, every |yhat_i - 3| is 0, so printed MAD = 0. Minimising the printed quantity therefore prefers the constant model, even though its mean absolute error is 2.2 versus 0 for the perfect model. The median absolute deviation of the errors, b * median_i |(y_i - yhat_i) - median(y - yhat)|, gives the sensible ordering: 0 for perfect predictions and 1.483 for the constant median model in this example. The printed formula mixes the wrong variable (predictions instead of observations or errors) with the wrong centre (median of y instead of median of the quantity inside the absolute value).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Section 5.3, Equation (15) is printed as the median of the model predictions minus the median observed value, multiplied by 1.483. That is not a measure of prediction error: a perfect model would still score above zero whenever the observations vary, while a model that always predicts the median observation would score exactly zero and therefore look best. The correct median absolute deviation for model errors would centre each error on the median error (or, for the observations themselves, use the observed values, not the predictions). As printed, the formula reverses the ranking of a perfect and a useless constant model, so the paper&#x27;s presentation of MAD as a more robust error measure cannot be followed from Equation (15). This does not overturn the main normal-versus-Laplace argument for RMSE and MAE, but it undermines the specific robust alternative offered in Section 5.3.</p><div class="anchor-block"><div class="muted"><strong>Section 5.3 (Robust inference), paragraph introducing Equation (15)</strong> (<code>text</code>)</div><blockquote>emerged, including the median absolute deviation or MAD,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3, Equation (15)</strong> (<code>text</code>)</div><blockquote>MAD = bmediann
+i=1| ˆyi −median(y)|,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3, text following Equation (15) on MAD robustness</strong> (<code>text</code>)</div><blockquote>MADσ). Although MAD is less theoretically grounded, empirical evidence indicates it is more robust than MAE. MAD</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Section 5.3 as printed and re-ran the standalone check with hardcoded y = [1, 2, 3, 4, 10] and b = 1.483. Equation (15) is b times the median of |predicted value minus median(observed y)|, so it never compares a prediction with its own observation. The printed formula gives 1.483 for perfect predictions and 0.0 for the constant median prediction, reversing the sensible MAE ordering of 0.0 versus 2.2. A median absolute deviation of the errors, centred on the median error, gives 0.0 for perfect predictions instead. I checked the following discussion, Section 6, the Conclusions, and the whole paper for a footnote, appendix, erratum, or alternative reading that redefines the symbols; none corrects Equation (15), and the text instead presents MAD as an error-scale measure whose magnitude corresponds to the typical error. The flaw is therefore real as printed, major for the specific robust alternative in Section 5.3, while not overturning the separate normal-versus-Laplace argument for RMSE and MAE.</p><div class="anchor-block"><div class="muted"><strong>Section 5.3 (Robust inference), paragraph introducing Equation (15)</strong> (<code>text</code>)</div><blockquote>emerged, including the median absolute deviation or MAD,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3, Equation (15)</strong> (<code>text</code>)</div><blockquote>MAD = bmediann
+i=1| ˆyi −median(y)|,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3, text following Equation (15) on MAD robustness</strong> (<code>text</code>)</div><blockquote>MADσ). Although MAD is less theoretically grounded, empirical evidence indicates it is more robust than MAE. MAD</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3, paragraph beginning In addition to being robust, MAD and MAE also preserve scale</strong> (<code>text</code>)</div><blockquote>scalepreserving error metrics have the same units as the data, such
+that their magnitude roughly corresponds to the magnitude of
+the typical error.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Equations (8), (9) and (12) omit the per-observation normalising factor/product, and Equation (11) misnames the sum of squares as the L2 norm</h3></div><div class="ticket-meta">ID: <code>tkt_5d342b8d5692</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Several displayed formulas in Sections 3 and 4 are misstated as printed. In Equations (8) and (9) the Gaussian normalising constant 1/sqrt(2 pi sigma^2) is written once outside the product over observations instead of once per observation (equivalently, raised to the power n). Equation (12) gives a single Laplace term with no product over observations and writes y instead of y_i inside a sum indexed by i in the surrounding derivation. Equation (11) also calls the sum of squared errors itself the L2 norm. The later log-likelihoods in Equations (10) and (13) use the correct per-observation factors and sums, and dividing the sum of squares by n does give the mean squared error, so the model rankings and the main conclusions are unchanged when the scale parameter is held fixed; the errors are in the printed intermediate formulas, not in the final equivalence.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 3, text after Equation (8) describing the product</strong> (<code>text</code>)</div><blockquote>where 5 is the product of the terms, μ is the population</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, Equation (10)</strong> (<code>text</code>)</div><blockquote>logL = −nlogσ −n</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, Equation (11)</strong> (<code>text</code>)</div><blockquote>(y −f (θ,xi))2,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, text after Equation (11)</strong> (<code>text</code>)</div><blockquote>which is the L2 norm. Dividing by n also has no effect on the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (12)</strong> (<code>text</code>)</div><blockquote>L(θ,b|y,x) = 1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (12), term inside the absolute value</strong> (<code>text</code>)</div><blockquote>−|y −f (θ,xi)|</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (13)</strong> (<code>text</code>)</div><blockquote>logL = −nlog(2b) −1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (13), summed term</strong> (<code>text</code>)</div><blockquote>|yi −f (θ,xi)|,</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For n independent normal observations the likelihood must contain the normalising constant once per observation: prod_i [(2 pi sigma^2)^(-1/2) exp(-(y_i-mu)^2/(2 sigma^2))] = (2 pi sigma^2)^(-n/2) prod_i exp(...). Equations (8) and (9) as printed place a single 1/sqrt(2 pi sigma^2) outside the product. Taking logs of the printed Equation (8) gives -0.5 log(2 pi sigma^2) - sum e_i^2/(2 sigma^2), whereas Equation (10) correctly gives -n log sigma - (n/2) log(2 pi) - sum e_i^2/(2 sigma^2); with n = 3, sigma = 2 and errors [1, -1, 2] these are -2.3621 as printed versus -5.5863 from Equation (10), a gap of (n-1)/2 * log(2 pi sigma^2) = 3.2242. Equation (12) as printed is a single term (1/(2b)) exp(-|y - f(theta, x_i)|/b) with no product over i and y lacking subscript i, while Equation (13) correctly has -n log(2b) - (1/b) sum_i |y_i - f(theta, x_i)|; for b = 1.5 and the same errors the single-term log value is -1.7653 versus -5.9625 from Equation (13). Finally, Equation (11) is sum_i e_i^2 = 25 for e = [3, 4]; the L2 norm is sqrt(25) = 5, and (L2 norm)/n = 2.5, not the mean squared error 12.5 (the sum of squares divided by n, in squared units). Because the discrepancies in Equations (8)-(9) and (12) are constant with respect to theta when sigma or b is fixed, and because Equations (10) and (13) state the correct sums, the minimising/maximising equivalence for theta survives; hence minor impact.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Several displayed formulas in Sections 3 and 4 are misstated as printed. In Equations (8) and (9) the Gaussian normalising constant 1/sqrt(2 pi sigma^2) is written once outside the product over observations instead of once per observation (equivalently, raised to the power n). Equation (12) gives a single Laplace term with no product over observations and writes y instead of y_i inside a sum indexed by i in the surrounding derivation. Equation (11) also calls the sum of squared errors itself the L2 norm. The later log-likelihoods in Equations (10) and (13) use the correct per-observation factors and sums, and dividing the sum of squares by n does give the mean squared error, so the model rankings and the main conclusions are unchanged when the scale parameter is held fixed; the errors are in the printed intermediate formulas, not in the final equivalence.</p><div class="anchor-block"><div class="muted"><strong>Section 3, text after Equation (8) describing the product</strong> (<code>text</code>)</div><blockquote>where 5 is the product of the terms, μ is the population</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, Equation (10)</strong> (<code>text</code>)</div><blockquote>logL = −nlogσ −n</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, Equation (11)</strong> (<code>text</code>)</div><blockquote>(y −f (θ,xi))2,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, text after Equation (11)</strong> (<code>text</code>)</div><blockquote>which is the L2 norm. Dividing by n also has no effect on the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (12)</strong> (<code>text</code>)</div><blockquote>L(θ,b|y,x) = 1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (12), term inside the absolute value</strong> (<code>text</code>)</div><blockquote>−|y −f (θ,xi)|</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (13)</strong> (<code>text</code>)</div><blockquote>logL = −nlog(2b) −1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (13), summed term</strong> (<code>text</code>)</div><blockquote>|yi −f (θ,xi)|,</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in the printed PDF and parsed text, and re-ran the standalone numerical check. Equations (8) and (9) place a single 1/sqrt(2 pi sigma squared) outside the product over observations instead of once per observation. With errors [1, -1, 2], n = 3 and sigma = 2, the literal Equation (8) log-likelihood is -2.362085713764618 whereas Equation (10) gives -5.586257141293854, a difference of -3.2241714275292357 matching (n-1)/2 times log(2 pi sigma squared). Equation (12) is a single Laplace term with y lacking the i subscript and no product over observations: for b = 1.5 its literal log value is -1.7652789553347765 versus -5.962503532670995 from Equation (13). Equation (11), the sum of squared errors, is also misnamed: for errors [3, 4] the sum of squares is 25.0, the L2 norm is 5.0 and that divided by n is 2.5, not the mean squared error 12.5. No footnote, appendix, discussion passage, or conclusion corrects these printed intermediate formulas. I agree the impact is minor rather than major because Equations (10) and (13) state the correct per-observation sums, and the discrepancies do not change the minimising/maximising ranking for the model parameters when the scale is held fixed or profiled in the usual monotonic way.</p><div class="anchor-block"><div class="muted"><strong>Section 3, text after Equation (8) describing the product</strong> (<code>text</code>)</div><blockquote>where 5 is the product of the terms, μ is the population</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, Equation (10)</strong> (<code>text</code>)</div><blockquote>logL = −nlogσ −n</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, Equation (11)</strong> (<code>text</code>)</div><blockquote>(y −f (θ,xi))2,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3, text after Equation (11)</strong> (<code>text</code>)</div><blockquote>which is the L2 norm. Dividing by n also has no effect on the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (12)</strong> (<code>text</code>)</div><blockquote>L(θ,b|y,x) = 1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (12), term inside the absolute value</strong> (<code>text</code>)</div><blockquote>−|y −f (θ,xi)|</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (13)</strong> (<code>text</code>)</div><blockquote>logL = −nlog(2b) −1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Equation (13), summed term</strong> (<code>text</code>)</div><blockquote>|yi −f (θ,xi)|,</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

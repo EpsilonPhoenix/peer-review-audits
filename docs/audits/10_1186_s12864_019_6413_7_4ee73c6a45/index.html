@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation</h1>
+      <p class="article-submeta">Davide Chicco, Giuseppe Jurman · BMC Genomics (2020) · DOI: <a href="https://doi.org/10.1186/s12864-019-6413-7" target="_blank" rel="noopener">10.1186/s12864-019-6413-7</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">8 flaws</span><span class="meta-chip">8,348 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 8</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. non significant spin</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li><li><a href="#flaw-6">6. other</a></li><li><a href="#flaw-7">7. table arithmetic error</a></li><li><a href="#flaw-8">8. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1186_s12864_019_6413_7_4ee73c6a45/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1186_s12864_019_6413_7_4ee73c6a45/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_10_1186_s12864_019_6413_7_4ee73c6a45/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The top two methods were trained on more patients than the others</h2>
+        <p class="prose-p j-prose">In the colon-cancer test, gradient boosting and the decision tree learned from 80% of the 62 patients, while k-nearest neighbors and both support vector machines learned from only 60% and used another 20% to choose settings by Matthews correlation coefficient. The paper does not state that the chosen settings were then retrained on the combined 80%. Table 5 ranks all five methods together, and the two 80% methods sit at the top of the Matthews ranking (0.55 and 0.53). The ranking therefore mixes a larger training share for two methods with tuning by the same score used for ranking for the other three, so it cannot show that the ranking score alone explains who comes first.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Experiment design paragraph</span>
+          “For gradient boosting and decision tree, we trained the classifiers on a training set containing 80% of randomly selected data instances, and test them on the test set containing the remaining 20% data instances.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Experiment design paragraph</span>
+          “For k-NN and SVMs, we split the dataset into training set (60% data instances, randomly selected), validation set (20% data instances, randomly selected), and the test set (remaining 20% data instances).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Experiment design paragraph</span>
+          “We trained each model having a different hyper-parameter on the training set, applied it to the validation set, and then picked the one obtaining the highest MCC as final model to be applied to the test set.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from the colon-cancer genomics section and Table 5:</span>
+<span class="tok-com"># 62 patients in total; gradient boosting and decision tree use 80% training;</span>
+<span class="tok-com"># k-NN and both SVMs use 60% training; Table 5 MCC ranking values are below.</span>
+n_total = <span class="tok-num">62</span>
+train_80pct = <span class="tok-num">0.80</span> * n_total
+train_60pct = <span class="tok-num">0.60</span> * n_total
+mcc_ranking = [
+    (<span class="tok-str">&quot;Gradient boosting (80% group)&quot;</span>, <span class="tok-num">0.55</span>),
+    (<span class="tok-str">&quot;Decision tree (80% group)&quot;</span>, <span class="tok-num">0.53</span>),
+    (<span class="tok-str">&quot;k-nearest neighbors (60% group)&quot;</span>, <span class="tok-num">0.48</span>),
+    (<span class="tok-str">&quot;Linear SVM (60% group)&quot;</span>, <span class="tok-num">0.41</span>),
+    (<span class="tok-str">&quot;Radial SVM (60% group)&quot;</span>, <span class="tok-num">0.29</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;80% of 62 = {train_80pct:.1f} patients&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;60% of 62 = {train_60pct:.1f} patients&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference = {train_80pct - train_60pct:.1f} patients&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;80% group has {(train_80pct / train_60pct - 1) * 100:.1f}% more training patients than the 60% group&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;top two in MCC ranking: {[name for name, _ in mcc_ranking[:2]]}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">80% of 62 = 49.6 patients
+60% of 62 = 37.2 patients
+difference = 12.4 patients
+80% group has 33.3% more training patients than the 60% group
+top two in MCC ranking: [&#x27;Gradient boosting (80% group)&#x27;, &#x27;Decision tree (80% group)&#x27;]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the colon-cancer test, gradient boosting and the decision tree learned from 80% of the 62 patients, while k-nearest neighbors and both support vector machines learned from only 60% and used another 20% to choose settings by Matthews correlation coefficient. The paper does not state that the chosen settings were then retrained on the co…" data-full="In the colon-cancer test, gradient boosting and the decision tree learned from 80% of the 62 patients, while k-nearest neighbors and both support vector machines learned from only 60% and used another 20% to choose settings by Matthews correlation coefficient. The paper does not state that the chosen settings were then retrained on the combined 80%. Table 5 ranks all five methods together, and the two 80% methods sit at the top of the Matthews ranking (0.55 and 0.53). The ranking therefore mixes a larger training share for two methods with tuning by the same score used for ranking for the other three, so it cannot show that the ranking score alone explains who comes first." data-expanded="0">In the colon-cancer test, gradient boosting and the decision tree learned from 80% of the 62 patients, while k-nearest neighbors and both support vector machines learned from only 60% and used another 20% to choose settings by Matthews correlation coefficient. The paper does not state that the chosen settings were then retrained on the co…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the genomics Experiment design paragraph: gradient boosting and decision tree are trained on 80% and tested on the remaining 20%, while k-NN and both SVMs are trained on 60%, tuned on a separate 20% validation set by highest MCC, and the picked model is applied to the test set with no statement of retraining on t…" data-full="Independently verified in the genomics Experiment design paragraph: gradient boosting and decision tree are trained on 80% and tested on the remaining 20%, while k-NN and both SVMs are trained on 60%, tuned on a separate 20% validation set by highest MCC, and the picked model is applied to the test set with no statement of retraining on training-plus-validation data. Table 5 then ranks all five together and the two 80%-trained methods occupy the top two MCC places (0.55 and 0.53). I checked the Conclusions limitations paragraph, Table 5 footnote, and supplementary captions (which cover only the synthetic use cases); none acknowledges or cures this unequal protocol, and there are no replication files. Training share (49.6 vs 37.2 of 62 patients, 33.3% more) is therefore confounded with the ranking score, as claimed." data-expanded="0">Independently verified in the genomics Experiment design paragraph: gradient boosting and decision tree are trained on 80% and tested on the remaining 20%, while k-NN and both SVMs are trained on 60%, tuned on a separate 20% validation set by highest MCC, and the picked model is applied to the test set with no statement of retraining on t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>2. Close rankings are presented without any sign of run-to-run variation</h2>
+        <p class="prose-p j-prose">Each method was run ten times and only the averages are shown; the Table 5 footnote says standard deviations were left out. Each run&#x27;s test set is 20% of 62 patients, about 12 patients (roughly 8 with cancer and 4 to 5 healthy). The top accuracy values are separated by only 0.01 to 0.02 and the top Matthews values by 0.02, yet no spread or interval is given to judge whether the order would stay the same on another set of splits. Reusing the same 62 patients in ten overlapping splits also means ten runs are not ten independent datasets.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Dataset paragraph</span>
+          “The dataset contains 2,000 gene probsets for 62 patients, of which 22 are healthy controls and 40 have colon cancer (35.48% negatives and 64.52% positives) [106].”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Experiment design paragraph</span>
+          “For all the classifiers, we repeated the experiment execution ten times and recorded the average results for MCC, F1 score, accuracy, true positive (TP) rate, and true negative (TN) rate.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5 footnote</span>
+          “To avoid additional complexity and keep this table simple to read, we prefered to exclude the standard deviation of each result metric.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Numbers hardcoded from the colon-cancer genomics section and Table 5.</span>
+<span class="tok-com"># Dataset: 62 patients (40 positive / cancer, 22 negative / healthy).</span>
+<span class="tok-com"># Test set is 20% in each repetition; experiments are repeated ten times.</span>
+<span class="tok-com"># Table 5 MCC values (descending) and accuracy values (descending) are below.</span>
+<span class="tok-kw">import</span> math
+
+n_total = <span class="tok-num">62</span>
+n_pos = <span class="tok-num">40</span>
+n_neg = <span class="tok-num">22</span>
+test_size = <span class="tok-num">0.20</span> * n_total
+expected_pos_test = <span class="tok-num">0.20</span> * n_pos
+expected_neg_test = <span class="tok-num">0.20</span> * n_neg
+mcc_desc = [<span class="tok-num">0.55</span>, <span class="tok-num">0.53</span>, <span class="tok-num">0.48</span>, <span class="tok-num">0.41</span>, <span class="tok-num">0.29</span>]
+acc_desc = [<span class="tok-num">0.80</span>, <span class="tok-num">0.78</span>, <span class="tok-num">0.77</span>, <span class="tok-num">0.76</span>, <span class="tok-num">0.67</span>]
+mcc_gaps = [<span class="tok-bi">round</span>(mcc_desc[i] - mcc_desc[i + <span class="tok-num">1</span>], <span class="tok-num">2</span>) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-bi">len</span>(mcc_desc) - <span class="tok-num">1</span>)]
+acc_gaps = [<span class="tok-bi">round</span>(acc_desc[i] - acc_desc[i + <span class="tok-num">1</span>], <span class="tok-num">2</span>) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-bi">len</span>(acc_desc) - <span class="tok-num">1</span>)]
+se_scale_all62 = math.sqrt(<span class="tok-num">0.80</span> * <span class="tok-num">0.20</span> / n_total)
+one_negative_step_single_split = <span class="tok-num">1</span> / expected_neg_test
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;test size per repetition = 20% of 62 = {test_size:.1f} patients&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;expected positives in test = {expected_pos_test:.1f}, expected negatives = {expected_neg_test:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;adjacent MCC gaps in Table 5 ranking = {mcc_gaps}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;adjacent accuracy gaps in Table 5 ranking = {acc_gaps}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;optimistic binomial scale using all 62 unique patients, sqrt(0.8*0.2/62) = {se_scale_all62:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;one negative patient changes single-split TN rate by about 1/{expected_neg_test:.1f} = {one_negative_step_single_split:.4f}; averaged over 10 runs = {one_negative_step_single_split / 10:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">test size per repetition = 20% of 62 = 12.4 patients
+expected positives in test = 8.0, expected negatives = 4.4
+adjacent MCC gaps in Table 5 ranking = [0.02, 0.05, 0.07, 0.12]
+adjacent accuracy gaps in Table 5 ranking = [0.02, 0.01, 0.01, 0.09]
+optimistic binomial scale using all 62 unique patients, sqrt(0.8*0.2/62) = 0.0508
+one negative patient changes single-split TN rate by about 1/4.4 = 0.2273; averaged over 10 runs = 0.0227</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Each method was run ten times and only the averages are shown; the Table 5 footnote says standard deviations were left out. Each run&#x27;s test set is 20% of 62 patients, about 12 patients (roughly 8 with cancer and 4 to 5 healthy). The top accuracy values are separated by only 0.01 to 0.02 and the top Matthews values by 0.02, yet no spread o…" data-full="Each method was run ten times and only the averages are shown; the Table 5 footnote says standard deviations were left out. Each run&#x27;s test set is 20% of 62 patients, about 12 patients (roughly 8 with cancer and 4 to 5 healthy). The top accuracy values are separated by only 0.01 to 0.02 and the top Matthews values by 0.02, yet no spread or interval is given to judge whether the order would stay the same on another set of splits. Reusing the same 62 patients in ten overlapping splits also means ten runs are not ten independent datasets." data-expanded="0">Each method was run ten times and only the averages are shown; the Table 5 footnote says standard deviations were left out. Each run&#x27;s test set is 20% of 62 patients, about 12 patients (roughly 8 with cancer and 4 to 5 healthy). The top accuracy values are separated by only 0.01 to 0.02 and the top Matthews values by 0.02, yet no spread o…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified: the paper states each classifier was repeated ten times and only averages were recorded, and the Table 5 footnote explicitly says standard deviations were excluded for simplicity. With 62 patients (40 positive, 22 negative) each test set is about 12.4 patients (about 8.0 positive and 4.4 negative), while adjacent Table 5 gaps at…" data-full="Verified: the paper states each classifier was repeated ten times and only averages were recorded, and the Table 5 footnote explicitly says standard deviations were excluded for simplicity. With 62 patients (40 positive, 22 negative) each test set is about 12.4 patients (about 8.0 positive and 4.4 negative), while adjacent Table 5 gaps at the top are only 0.02 for MCC (0.55 vs 0.53) and 0.02 for accuracy (0.80 vs 0.78), and 0.01 in the middle of the accuracy ranking. The footnote discloses the omission but does not supply the spread, and no per-run results, intervals, or discussion of overlap between ten random splits of the same 62 patients appear elsewhere in the text, Conclusions, or supplements. The reviewer&#x27;s scale arithmetic (sqrt(0.8*0.2/62)=0.0508; one negative patient is about 0.2273 of a single-split TN rate) is correct. Ranking stability therefore cannot be judged from what is reported, yet the text treats the changing top classifier as substantive evidence for C5/C1." data-expanded="0">Verified: the paper states each classifier was repeated ten times and only averages were recorded, and the Table 5 footnote explicitly says standard deviations were excluded for simplicity. With 62 patients (40 positive, 22 negative) each test set is about 12.4 patients (about 8.0 positive and 4.4 negative), while adjacent Table 5 gaps at…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. Tuning used only about a dozen patients and cannot be repeated from the description</h2>
+        <p class="prose-p j-prose">For k-nearest neighbors and both support vector machines, settings were chosen by trying values on the training data, scoring them by Matthews correlation coefficient on a 20% validation set (about 12.4 of 62 patients, roughly 4 to 5 healthy controls), and picking the highest. One healthy validation patient changes that split&#x27;s healthy-correct rate by about 0.23, so the chosen setting can chase noise in a very small validation set. The description does not give the tried values, random seeds, whether splits kept the class balance fixed, or how a non-integer size such as 12.4 patients was rounded, so the tuned results cannot be recreated exactly from the paper alone.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Experiment design paragraph</span>
+          “For k-NN and SVMs, we split the dataset into training set (60% data instances, randomly selected), validation set (20% data instances, randomly selected), and the test set (remaining 20% data instances).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Experiment design paragraph</span>
+          “We used the validation set for the hyper-parameter optimization grid search [97]: number k of neighbors for k-NN, and cost C hyper-parameter for the SVMs.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Experiment design paragraph</span>
+          “We trained each model having a different hyper-parameter on the training set, applied it to the validation set, and then picked the one obtaining the highest MCC as final model to be applied to the test set.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Validation-set size for hyper-parameter tuning in the colon-cancer section.</span>
+<span class="tok-com"># Dataset: 62 patients (40 positive, 22 negative); validation set is 20%.</span>
+n_total = <span class="tok-num">62</span>
+n_pos = <span class="tok-num">40</span>
+n_neg = <span class="tok-num">22</span>
+validation_size = <span class="tok-num">0.20</span> * n_total
+expected_pos_validation = <span class="tok-num">0.20</span> * n_pos
+expected_neg_validation = <span class="tok-num">0.20</span> * n_neg
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;validation size = 20% of 62 = {validation_size:.1f} patients (not a whole number, so rounding is unspecified)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;expected positives in validation = {expected_pos_validation:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;expected negatives in validation = {expected_neg_validation:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;one negative validation patient changes single-split TN rate by about 1/{expected_neg_validation:.1f} = {1 / expected_neg_validation:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;60% training = {0.60 * n_total:.1f} patients, 80% training = {0.80 * n_total:.1f} patients (also non-integers)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">validation size = 20% of 62 = 12.4 patients (not a whole number, so rounding is unspecified)
+expected positives in validation = 8.0
+expected negatives in validation = 4.4
+one negative validation patient changes single-split TN rate by about 1/4.4 = 0.2273
+60% training = 37.2 patients, 80% training = 49.6 patients (also non-integers)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For k-nearest neighbors and both support vector machines, settings were chosen by trying values on the training data, scoring them by Matthews correlation coefficient on a 20% validation set (about 12.4 of 62 patients, roughly 4 to 5 healthy controls), and picking the highest. One healthy validation patient changes that split&#x27;s healthy-co…" data-full="For k-nearest neighbors and both support vector machines, settings were chosen by trying values on the training data, scoring them by Matthews correlation coefficient on a 20% validation set (about 12.4 of 62 patients, roughly 4 to 5 healthy controls), and picking the highest. One healthy validation patient changes that split&#x27;s healthy-correct rate by about 0.23, so the chosen setting can chase noise in a very small validation set. The description does not give the tried values, random seeds, whether splits kept the class balance fixed, or how a non-integer size such as 12.4 patients was rounded, so the tuned results cannot be recreated exactly from the paper alone." data-expanded="0">For k-nearest neighbors and both support vector machines, settings were chosen by trying values on the training data, scoring them by Matthews correlation coefficient on a 20% validation set (about 12.4 of 62 patients, roughly 4 to 5 healthy controls), and picking the highest. One healthy validation patient changes that split&#x27;s healthy-co…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified as a minor, localized flaw: k, C and the SVM settings were picked by highest MCC on a 20% validation set, i.e. about 12.4 of 62 patients with about 4.4 expected negatives, so one healthy validation patient is about 1/4.4 = 0.2273 of that split&#x27;s TN rate and the selected setting can chase small-sample noise. I searched the full te…" data-full="Verified as a minor, localized flaw: k, C and the SVM settings were picked by highest MCC on a 20% validation set, i.e. about 12.4 of 62 patients with about 4.4 expected negatives, so one healthy validation patient is about 1/4.4 = 0.2273 of that split&#x27;s TN rate and the selected setting can chase small-sample noise. I searched the full text, Conclusions limitations, footnotes and supplementary captions for the tried grid values, random seeds, stratification/class-balance handling, and a rounding rule for non-integer counts such as 37.2 (60%) and 49.6 (80%); none is given, and no replication code is present. This does not prove the Table 5 values are wrong, which matches the reviewer&#x27;s minor impact tier, but the tuned results cannot be recreated exactly from the paper alone." data-expanded="0">Verified as a minor, localized flaw: k, C and the SVM settings were picked by highest MCC on a 20% validation set, i.e. about 12.4 of 62 patients with about 4.4 expected negatives, so one healthy validation patient is about 1/4.4 = 0.2273 of that split&#x27;s TN rate and the selected setting can chase small-sample noise. I searched the full te…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. The summary paragraph names the wrong majority group for three of the six examples.</h2>
+        <p class="prose-p j-prose">In the Recap paragraphs after the six examples, Use case A1 is called negatively imbalanced and Use cases C1 and C2 are called positively imbalanced. That reverses the labels used in the individual example headings and in Table 4: A1 has 91 positives and 9 negatives, while C1 has 10 positives and 90 negatives and C2 has 11 positives and 89 negatives. The scores themselves are unaffected, but a reader following the Recap is told the wrong group is in the majority in half the examples.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Use case A1 row</span>
+          “Use case A1 Positively imbalanced dataset | 91 | 9 | 90 | 1 | 0 | 9 | 0.90 | 0.95”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Recap paragraph for Use case A1</span>
+          “For the Use case A1 (negatively imbalanced dataset)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Use case C1 row</span>
+          “Use case C1 Negatively imbalanced dataset | 10 | 90 | 9 | 1 | 1 | 89 | 0.10 | 0.17”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4">cases = [
+    <span class="tok-com"># Table 4 balances: (use case, positives, negatives, label used in the Recap paragraphs)</span>
+    (<span class="tok-str">&quot;A1&quot;</span>, <span class="tok-num">91</span>, <span class="tok-num">9</span>, <span class="tok-str">&quot;negatively&quot;</span>),
+    (<span class="tok-str">&quot;C1&quot;</span>, <span class="tok-num">10</span>, <span class="tok-num">90</span>, <span class="tok-str">&quot;positively&quot;</span>),
+    (<span class="tok-str">&quot;C2&quot;</span>, <span class="tok-num">11</span>, <span class="tok-num">89</span>, <span class="tok-str">&quot;positively&quot;</span>),
+]
+<span class="tok-kw">for</span> name, pos, neg, recap_label <span class="tok-kw">in</span> cases:
+    correct_label = <span class="tok-str">&quot;positively&quot;</span> <span class="tok-kw">if</span> pos &gt; neg <span class="tok-kw">else</span> <span class="tok-str">&quot;negatively&quot;</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: positives={pos}, negatives={neg}, majority class implied by counts={correct_label}, Recap label={recap_label}, match={correct_label == recap_label}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">A1: positives=91, negatives=9, majority class implied by counts=positively, Recap label=negatively, match=False
+C1: positives=10, negatives=90, majority class implied by counts=negatively, Recap label=positively, match=False
+C2: positives=11, negatives=89, majority class implied by counts=negatively, Recap label=positively, match=False</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the Recap paragraphs after the six examples, Use case A1 is called negatively imbalanced and Use cases C1 and C2 are called positively imbalanced. That reverses the labels used in the individual example headings and in Table 4: A1 has 91 positives and 9 negatives, while C1 has 10 positives and 90 negatives and C2 has 11 positives and 8…" data-full="In the Recap paragraphs after the six examples, Use case A1 is called negatively imbalanced and Use cases C1 and C2 are called positively imbalanced. That reverses the labels used in the individual example headings and in Table 4: A1 has 91 positives and 9 negatives, while C1 has 10 positives and 90 negatives and C2 has 11 positives and 89 negatives. The scores themselves are unaffected, but a reader following the Recap is told the wrong group is in the majority in half the examples." data-expanded="0">In the Recap paragraphs after the six examples, Use case A1 is called negatively imbalanced and Use cases C1 and C2 are called positively imbalanced. That reverses the labels used in the individual example headings and in Table 4: A1 has 91 positives and 9 negatives, while C1 has 10 positives and 90 negatives and C2 has 11 positives and 8…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I independently verified the label swap in the paper itself. The example headings and Table 4 call A1 positively imbalanced (91 positives, 9 negatives), C1 negatively imbalanced (10 positives, 90 negatives), and C2 negatively imbalanced (11 positives, 89 negatives). The Recap paragraphs call A1 negatively imbalanced and C1 and C2 positive…" data-full="I independently verified the label swap in the paper itself. The example headings and Table 4 call A1 positively imbalanced (91 positives, 9 negatives), C1 negatively imbalanced (10 positives, 90 negatives), and C2 negatively imbalanced (11 positives, 89 negatives). The Recap paragraphs call A1 negatively imbalanced and C1 and C2 positively imbalanced, the exact reverse. No footnote, appendix, or later definition explains a different labelling rule, and a later summary sentence again calls A1 positively imbalanced. This is a genuine flaw, although it does not change any score." data-expanded="0">I independently verified the label swap in the paper itself. The example headings and Table 4 call A1 positively imbalanced (91 positives, 9 negatives), C1 negatively imbalanced (10 positives, 90 negatives), and C2 negatively imbalanced (11 positives, 89 negatives). The Recap paragraphs call A1 negatively imbalanced and C1 and C2 positive…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. The summary calls accuracy misleadingly high in two examples where it was actually very low.</h2>
+        <p class="prose-p j-prose">For Use case A2 the Recap says accuracy showed an excessively high result and credits only F1 and the Matthews score with reflecting the poor prediction. For Use case C1 the Recap again calls accuracy overoptimistic and inflated. Both statements contradict the example sections and Table 4: in A2 accuracy is 0.24 and in C1 it is 0.10, the individual sections describe all three scores as low, and Table 4 lists accuracy among the informative responses for both cases. The Recap therefore misstates which scores warned about the poor predictions in these two examples.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Recap paragraph for Use case A2</span>
+          “Even if accuracy showed an excessively high result score, the values of F1 and MCC correctly reflected the low quality of the prediction.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Use case A2 description</span>
+          “all three statistical rates showed a low score which emphasized the deficiency in the prediction process (accuracy = 0.24, F1”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Recap paragraph for Use case C1</span>
+          “Here, accuracy again generated an overoptimistic inflated score, while F1 and the MCC correctly produced low results that indicated a problem in the prediction process.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5">cases = [
+    <span class="tok-com"># Table 4 confusion matrices: (use case, TP, FN, TN, FP)</span>
+    (<span class="tok-str">&quot;A2&quot;</span>, <span class="tok-num">5</span>, <span class="tok-num">70</span>, <span class="tok-num">19</span>, <span class="tok-num">6</span>),
+    (<span class="tok-str">&quot;C1&quot;</span>, <span class="tok-num">9</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">89</span>),
+]
+<span class="tok-kw">for</span> name, tp, fn, tn, fp <span class="tok-kw">in</span> cases:
+    total = tp + fn + tn + fp
+    accuracy = (tp + tn) / total
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: accuracy = ({tp} + {tn}) / {total} = {accuracy:.2f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">A2: accuracy = (5 + 19) / 100 = 0.24
+C1: accuracy = (9 + 1) / 100 = 0.10</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For Use case A2 the Recap says accuracy showed an excessively high result and credits only F1 and the Matthews score with reflecting the poor prediction. For Use case C1 the Recap again calls accuracy overoptimistic and inflated. Both statements contradict the example sections and Table 4: in A2 accuracy is 0.24 and in C1 it is 0.10, the…" data-full="For Use case A2 the Recap says accuracy showed an excessively high result and credits only F1 and the Matthews score with reflecting the poor prediction. For Use case C1 the Recap again calls accuracy overoptimistic and inflated. Both statements contradict the example sections and Table 4: in A2 accuracy is 0.24 and in C1 it is 0.10, the individual sections describe all three scores as low, and Table 4 lists accuracy among the informative responses for both cases. The Recap therefore misstates which scores warned about the poor predictions in these two examples." data-expanded="0">For Use case A2 the Recap says accuracy showed an excessively high result and credits only F1 and the Matthews score with reflecting the poor prediction. For Use case C1 the Recap again calls accuracy overoptimistic and inflated. Both statements contradict the example sections and Table 4: in A2 accuracy is 0.24 and in C1 it is 0.10, the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I recomputed both accuracies from the stated counts and checked the surrounding text. For A2, (5 true positives + 19 true negatives) / 100 = 0.24. For C1, (9 + 1) / 100 = 0.10. Both are low scores, and the individual example sections say all three scores were low, while the Table 4 footnote says all three rates were able to show the probl…" data-full="I recomputed both accuracies from the stated counts and checked the surrounding text. For A2, (5 true positives + 19 true negatives) / 100 = 0.24. For C1, (9 + 1) / 100 = 0.10. Both are low scores, and the individual example sections say all three scores were low, while the Table 4 footnote says all three rates were able to show the problem for A2, B2 and C1. The Recap instead calls accuracy excessively high in A2 and overoptimistically inflated in C1. That directly contradicts the numbers and the rest of the paper, so the ticket stands." data-expanded="0">I recomputed both accuracies from the stated counts and checked the surrounding text. For A2, (5 true positives + 19 true negatives) / 100 = 0.24. For C1, (9 + 1) / 100 = 0.10. Both are low scores, and the individual example sections say all three scores were low, while the Table 4 footnote says all three rates were able to show the probl…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>6. The summary blames the wrong class for the mistakes in the final example.</h2>
+        <p class="prose-p j-prose">The Recap for Use case C2 says the classifier failed on negative cases and had few correctly identified negatives. The example itself shows the opposite: 88 of 89 healthy (negative) cases were correctly identified, while only 2 of 11 sick (positive) cases were correctly found. Accuracy is high precisely because the large negative group was handled well; the poor sick-case detection is what F1 and the Matthews score expose.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Recap paragraph for Use case C2</span>
+          “the prediction technique failed in predicting negative elements, and therefore its confusion matrix showed a low percentage of true negatives.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Use case C2 description</span>
+          “correctly identify multiple negative data instances (88 healthy patients out of 89)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Use case C2 description</span>
+          “but unable to correctly predict most of sick patients (only 2 true positives out of 11 possible elements)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Table 4, Use case C2: TP=2, FN=9, TN=88, FP=1</span>
+tp, fn, tn, fp = <span class="tok-num">2</span>, <span class="tok-num">9</span>, <span class="tok-num">88</span>, <span class="tok-num">1</span>
+tp_rate = tp / (tp + fn)
+tn_rate = tn / (tn + fp)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;C2: TP rate = 2 / (2 + 9) = {tp_rate:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;C2: TN rate = 88 / (88 + 1) = {tn_rate:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">C2: TP rate = 2 / (2 + 9) = 0.1818
+C2: TN rate = 88 / (88 + 1) = 0.9888</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Recap for Use case C2 says the classifier failed on negative cases and had few correctly identified negatives. The example itself shows the opposite: 88 of 89 healthy (negative) cases were correctly identified, while only 2 of 11 sick (positive) cases were correctly found. Accuracy is high precisely because the large negative group wa…" data-full="The Recap for Use case C2 says the classifier failed on negative cases and had few correctly identified negatives. The example itself shows the opposite: 88 of 89 healthy (negative) cases were correctly identified, while only 2 of 11 sick (positive) cases were correctly found. Accuracy is high precisely because the large negative group was handled well; the poor sick-case detection is what F1 and the Matthews score expose." data-expanded="0">The Recap for Use case C2 says the classifier failed on negative cases and had few correctly identified negatives. The example itself shows the opposite: 88 of 89 healthy (negative) cases were correctly identified, while only 2 of 11 sick (positive) cases were correctly found. Accuracy is high precisely because the large negative group wa…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I verified the C2 counts directly. The stated matrix is 2 true positives, 9 false negatives, 88 true negatives and 1 false positive. So 88 of 89 healthy (negative) cases were correctly identified, about 98.9%, while only 2 of 11 sick (positive) cases were found, about 18.2%. The example text says exactly that. The Recap reverses it, claim…" data-full="I verified the C2 counts directly. The stated matrix is 2 true positives, 9 false negatives, 88 true negatives and 1 false positive. So 88 of 89 healthy (negative) cases were correctly identified, about 98.9%, while only 2 of 11 sick (positive) cases were found, about 18.2%. The example text says exactly that. The Recap reverses it, claiming failure on negative cases and few true negatives. The ticket is correct and no other part of the paper defends the Recap sentence." data-expanded="0">I verified the C2 counts directly. The stated matrix is 2 true positives, 9 false negatives, 88 true negatives and 1 false positive. So 88 of 89 healthy (negative) cases were correctly identified, about 98.9%, while only 2 of 11 sick (positive) cases were found, about 18.2%. The example text says exactly that. The Recap reverses it, claim…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-7">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>7. One classifier is given two different accuracy values</h2>
+        <p class="prose-p j-prose">The text says k-nearest neighbors had accuracy 0.81, while Table 5 gives 0.80 for the same averaged result in each ranking block. A reader cannot tell which rounded average the authors intended. The difference does not change any conclusion, because both 0.81 and 0.80 remain above the next-highest accuracy, gradient boosting at 0.78, so this is a small internal inconsistency only.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Genomics scenario: colon cancer gene expression section, Results paragraph</span>
+          “while in the F1 score ranking and in the accuracy ranking the best classifier resulted being k-NN (F1 score = 0.87 and accuracy = 0.81)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, colon cancer prediction rankings</span>
+          “k-nearest neighbors | +0.48 | 0.87 | 0.80 | 0.92 | 0.52”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_7.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="7">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-7"><span class="tok-com"># k-NN accuracy for the colon-cancer data: text value vs Table 5 value.</span>
+<span class="tok-com"># Next-highest accuracy in Table 5 is gradient boosting at 0.78.</span>
+text_accuracy = <span class="tok-num">0.81</span>
+table_accuracy = <span class="tok-num">0.80</span>
+next_highest_accuracy = <span class="tok-num">0.78</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;text accuracy = {text_accuracy:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 5 accuracy = {table_accuracy:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference = {text_accuracy - table_accuracy:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;both values still exceed next-highest accuracy 0.78: text {text_accuracy &gt; next_highest_accuracy}, table {table_accuracy &gt; next_highest_accuracy}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">text accuracy = 0.81
+Table 5 accuracy = 0.80
+difference = 0.01
+both values still exceed next-highest accuracy 0.78: text True, table True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The text says k-nearest neighbors had accuracy 0.81, while Table 5 gives 0.80 for the same averaged result in each ranking block. A reader cannot tell which rounded average the authors intended. The difference does not change any conclusion, because both 0.81 and 0.80 remain above the next-highest accuracy, gradient boosting at 0.78, so t…" data-full="The text says k-nearest neighbors had accuracy 0.81, while Table 5 gives 0.80 for the same averaged result in each ranking block. A reader cannot tell which rounded average the authors intended. The difference does not change any conclusion, because both 0.81 and 0.80 remain above the next-highest accuracy, gradient boosting at 0.78, so this is a small internal inconsistency only." data-expanded="0">The text says k-nearest neighbors had accuracy 0.81, while Table 5 gives 0.80 for the same averaged result in each ranking block. A reader cannot tell which rounded average the authors intended. The difference does not change any conclusion, because both 0.81 and 0.80 remain above the next-highest accuracy, gradient boosting at 0.78, so t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified verbatim: the Results text gives k-NN accuracy as 0.81 while every Table 5 ranking block gives the same averaged k-NN result as 0.80 (MCC +0.48, F1 0.87, TP rate 0.92, TN rate 0.52). The difference is 0.01 and, as the reviewer states, does not change any conclusion because both values exceed the next-highest accuracy (gradient bo…" data-full="Verified verbatim: the Results text gives k-NN accuracy as 0.81 while every Table 5 ranking block gives the same averaged k-NN result as 0.80 (MCC +0.48, F1 0.87, TP rate 0.92, TN rate 0.52). The difference is 0.01 and, as the reviewer states, does not change any conclusion because both values exceed the next-highest accuracy (gradient boosting, 0.78). No footnote or other passage reconciles the two rounded values. This is correctly scoped as a minor internal inconsistency only." data-expanded="0">Verified verbatim: the Results text gives k-NN accuracy as 0.81 while every Table 5 ranking block gives the same averaged k-NN result as 0.80 (MCC +0.48, F1 0.87, TP rate 0.92, TN rate 0.52). The difference is 0.01 and, as the reviewer states, does not change any conclusion because both values exceed the next-highest accuracy (gradient bo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-8">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>8. Two worked examples give the wrong number of correctly recognised patients in the text.</h2>
+        <p class="prose-p j-prose">In Use case A1 the text says 1 of 9 healthy individuals was correctly recognised, but the stated confusion matrix has 0 true negatives, so none of the 9 healthy individuals was correctly recognised. In Use case A2 the text says 5 of 70 sick patients were correctly identified, but the matrix (5 true positives and 70 false negatives) means there were 75 sick patients in total, so the correct fraction is 5 of 75. These slips do not change the reported scores for accuracy, F1 or the Matthews coefficient.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Use case A1 description</span>
+          “(only 1 healthy individual out of 9 was correctly recognized)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Use case A1 description</span>
+          “TP=90, FN=1, TN=0, FP=9”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Use cases section, Use case A2 description</span>
+          “(only 5 sick patients out of 70)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_8.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="8">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-8"><span class="tok-com"># Use case A1: TP=90, FN=1, TN=0, FP=9</span>
+a1_tp, a1_fn, a1_tn, a1_fp = <span class="tok-num">90</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">9</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;A1: correctly identified healthy controls = TN = {a1_tn} out of TN + FP = {a1_tn + a1_fp} negatives&quot;</span>)
+<span class="tok-com"># Use case A2: TP=5, FN=70, TN=19, FP=6</span>
+a2_tp, a2_fn, a2_tn, a2_fp = <span class="tok-num">5</span>, <span class="tok-num">70</span>, <span class="tok-num">19</span>, <span class="tok-num">6</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;A2: sick patients in total = TP + FN = {a2_tp + a2_fn}; correctly identified = TP = {a2_tp}, so {a2_tp} out of {a2_tp + a2_fn}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">A1: correctly identified healthy controls = TN = 0 out of TN + FP = 9 negatives
+A2: sick patients in total = TP + FN = 75; correctly identified = TP = 5, so 5 out of 75</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Use case A1 the text says 1 of 9 healthy individuals was correctly recognised, but the stated confusion matrix has 0 true negatives, so none of the 9 healthy individuals was correctly recognised. In Use case A2 the text says 5 of 70 sick patients were correctly identified, but the matrix (5 true positives and 70 false negatives) means…" data-full="In Use case A1 the text says 1 of 9 healthy individuals was correctly recognised, but the stated confusion matrix has 0 true negatives, so none of the 9 healthy individuals was correctly recognised. In Use case A2 the text says 5 of 70 sick patients were correctly identified, but the matrix (5 true positives and 70 false negatives) means there were 75 sick patients in total, so the correct fraction is 5 of 75. These slips do not change the reported scores for accuracy, F1 or the Matthews coefficient." data-expanded="0">In Use case A1 the text says 1 of 9 healthy individuals was correctly recognised, but the stated confusion matrix has 0 true negatives, so none of the 9 healthy individuals was correctly recognised. In Use case A2 the text says 5 of 70 sick patients were correctly identified, but the matrix (5 true positives and 70 false negatives) means…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I checked both counts against the stated matrices. In A1 there are 0 true negatives out of 9 negatives (0 true negatives + 9 false positives), so the text saying 1 healthy individual was correctly recognised is wrong; the correct count is 0 of 9. In A2 there are 5 true positives and 70 false negatives, so 75 sick patients in total, not 70…" data-full="I checked both counts against the stated matrices. In A1 there are 0 true negatives out of 9 negatives (0 true negatives + 9 false positives), so the text saying 1 healthy individual was correctly recognised is wrong; the correct count is 0 of 9. In A2 there are 5 true positives and 70 false negatives, so 75 sick patients in total, not 70; the correct fraction is 5 of 75, and 70 is the number missed. Both slips are real, although the reported accuracy, F1 and Matthews scores in Table 4 are unaffected." data-expanded="0">I checked both counts against the stated matrices. In A1 there are 0 true negatives out of 9 negatives (0 true negatives + 9 false positives), so the text saying 1 healthy individual was correctly recognised is wrong; the correct count is 0 of 9. In A2 there are 5 true positives and 70 false negatives, so 75 sick patients in total, not 70…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

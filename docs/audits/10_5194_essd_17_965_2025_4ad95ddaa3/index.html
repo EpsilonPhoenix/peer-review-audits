@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Carbon Budget 2024 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Global Carbon Budget 2024</h1>
+      <p class="article-submeta">Pierre Friedlingstein, Michael O’Sullivan, Matthew W. Jones, Robbie M. Andrew, Judith Hauck, Peter Landschützer, Corinne Le Quéré, Hongmei Li et al. (121 authors) · Earth system science data (2025) · DOI: <a href="https://doi.org/10.5194/essd-17-965-2025" target="_blank" rel="noopener">10.5194/essd-17-965-2025</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">3 flaws</span><span class="meta-chip">1,489 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2025_10_5194_essd_17_965_2025_4ad95ddaa3/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2025_10_5194_essd_17_965_2025_4ad95ddaa3/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2025_10_5194_essd_17_965_2025_4ad95ddaa3/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. One comparison range for China&#x27;s 2024 emissions is written the wrong way round</h2>
+        <p class="prose-p j-prose">In Section 3.1.4 the paper says Carbon Monitor projects a 0.8% decrease in China&#x27;s fossil CO2 emissions in 2024, but the range printed next to that estimate is -1.3% to -1.4%. That range is written backwards and, even if the two numbers were swapped, the interval from -1.4% to -1.3% would still not reach the -0.8% estimate. One of the printed bounds must be a typo, and the intended range cannot be worked out from the paper itself. This only affects a side comparison: the Global Carbon Budget&#x27;s own China projection (a 0.1% increase) and the global 2024 projection are not changed by it.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1.4, Year 2024 projection, China paragraph</span>
+          “the Carbon Monitor estimate projects a 2024 decrease of”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1.4, Year 2024 projection, China paragraph</span>
+          “0.8 % (range −1.3 % to −1.4 %)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1.4, Year 2024 projection, China paragraph</span>
+          “increase slightly by 0.1 % (range −1.7 % to 1.9 %)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of the Carbon Monitor China range quoted in Section 3.1.4.</span>
+<span class="tok-com"># Numbers are hardcoded from the paper: a decrease of 0.8% (written as -0.8%),</span>
+<span class="tok-com"># with a stated range of -1.3% to -1.4%. No local files are read.</span>
+estimate_pct = -<span class="tok-num">0.8</span>
+lower_pct = -<span class="tok-num">1.3</span>
+upper_pct = -<span class="tok-num">1.4</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Carbon Monitor China 2024 estimate: {estimate_pct}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Stated range: {lower_pct}% to {upper_pct}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Lower bound &lt;= upper bound: {lower_pct &lt;= upper_pct}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Estimate inside stated range: {lower_pct &lt;= estimate_pct &lt;= upper_pct}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Width (upper - lower): {upper_pct - lower_pct:.1f} percentage points&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Carbon Monitor China 2024 estimate: -0.8%
+Stated range: -1.3% to -1.4%
+Lower bound &lt;= upper bound: False
+Estimate inside stated range: False
+Width (upper - lower): -0.1 percentage points</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Section 3.1.4 the paper says Carbon Monitor projects a 0.8% decrease in China&#x27;s fossil CO2 emissions in 2024, but the range printed next to that estimate is -1.3% to -1.4%. That range is written backwards and, even if the two numbers were swapped, the interval from -1.4% to -1.3% would still not reach the -0.8% estimate. One of the pri…" data-full="In Section 3.1.4 the paper says Carbon Monitor projects a 0.8% decrease in China&#x27;s fossil CO2 emissions in 2024, but the range printed next to that estimate is -1.3% to -1.4%. That range is written backwards and, even if the two numbers were swapped, the interval from -1.4% to -1.3% would still not reach the -0.8% estimate. One of the printed bounds must be a typo, and the intended range cannot be worked out from the paper itself. This only affects a side comparison: the Global Carbon Budget&#x27;s own China projection (a 0.1% increase) and the global 2024 projection are not changed by it." data-expanded="0">In Section 3.1.4 the paper says Carbon Monitor projects a 0.8% decrease in China&#x27;s fossil CO2 emissions in 2024, but the range printed next to that estimate is -1.3% to -1.4%. That range is written backwards and, even if the two numbers were swapped, the interval from -1.4% to -1.3% would still not reach the -0.8% estimate. One of the pri…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I confirmed this independently from the printed text. A decrease of 0.8% means an estimate of -0.8%, but the range printed next to it runs from -1.3% to -1.4%. The first number is larger than the second, so the range is written backwards, and -0.8% lies outside it. Simply swapping the two bounds to -1.4% to -1.3% does not help, because -0…" data-full="I confirmed this independently from the printed text. A decrease of 0.8% means an estimate of -0.8%, but the range printed next to it runs from -1.3% to -1.4%. The first number is larger than the second, so the range is written backwards, and -0.8% lies outside it. Simply swapping the two bounds to -1.4% to -1.3% does not help, because -0.8% is still above -1.3%. At least one printed bound must therefore be a typo, and the intended range cannot be recovered from the paper. I checked the nearby footnote about the leap-year adjustment, the methods sections, the discussion and the rest of Section 3.1.4: none of them explains or corrects this range, and a leap-year adjustment cannot reorder the bounds or move -0.8% into that interval. This affects only a side comparison with Carbon Monitor for China; the paper&#x27;s own China projection of a 0.1% increase with a range of -1.7% to 1.9% is correctly ordered and contains its estimate, and the global 2024 projection is unaffected." data-expanded="0">I confirmed this independently from the printed text. A decrease of 0.8% means an estimate of -0.8%, but the range printed next to it runs from -1.3% to -1.4%. The first number is larger than the second, so the range is written backwards, and -0.8% lies outside it. Simply swapping the two bounds to -1.4% to -1.3% does not help, because -0…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. The long-term carbon shares quoted in the closing section do not match the amounts printed alongside them.</h2>
+        <p class="prose-p j-prose">Section 3.9.1 states the percentage shares that go with its own cumulative amounts, but two of those shares are wrong. For 1850-2023 the amounts are atmosphere 285 GtC, ocean 185 GtC and land 220 GtC out of 710 GtC total emissions, i.e. 40%, 26% and 31%; the text nevertheless calls the land share 32%, while Section 3.7.1 correctly calls the same 220 GtC &#x27;31 % of total anthropogenic emissions&#x27;. Allowing for the stated rounding of Table 8 values to the nearest 5 GtC, the land share can be at most 31.45%, so it cannot round to 32%. For 1960-2023 the amounts 220, 130 and 150 GtC out of 500 GtC are 44%, 26% and 30%, but the text calls them 45%, 25% and 30%; the 45% and 25% pair is jointly impossible under nearest-5 rounding (see the trace). The underlying GtC amounts and budget imbalances are unaffected, so this is a localized reporting error in the descriptive percentages, not an error in the budget totals.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.9.1, cumulative 1850-2023 partitioning in the text; Table 8 gives the same 220 GtC land sink and 710 GtC total</span>
+          “(220 ± 60 GtC; 32 %)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.7.1, cumulative land sink since 1850</span>
+          “220 ± 60 GtC, 31 % of total anthropogenic emissions”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.9.1, cumulative 1960-2023 total emissions</span>
+          “amounted to 500 ± 50 GtC”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">from</span> fractions <span class="tok-kw">import</span> Fraction
+<span class="tok-kw">import</span> math
+
+<span class="tok-com"># --- 1850-2023 (Table 8 amounts, rounded to nearest 5 GtC; Sect. 3.9.1) ---</span>
+total_1850 = <span class="tok-num">710.0</span>   <span class="tok-com"># printed total emissions, GtC</span>
+land_1850 = <span class="tok-num">220.0</span>    <span class="tok-com"># printed cumulative land sink, GtC</span>
+atm_1850 = <span class="tok-num">285.0</span>
+ocean_1850 = <span class="tok-num">185.0</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;1850-2023 shares from printed amounts (%): &quot;</span>
+      <span class="tok-str">f&quot;atmosphere={100*atm_1850/total_1850:.2f}, ocean={100*ocean_1850/total_1850:.2f}, &quot;</span>
+      <span class="tok-str">f&quot;land={100*land_1850/total_1850:.2f}&quot;</span>)
+<span class="tok-com"># Nearest-5 rounding ranges: land in [217.5,222.5), total in [707.5,712.5)</span>
+land_max_pct = <span class="tok-num">100</span> * <span class="tok-num">222.5</span> / <span class="tok-num">707.5</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;1850-2023 maximum possible land share under nearest-5 rounding = {land_max_pct:.4f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;A share must be &gt;= 31.5% to round to 32%; maximum possible is below 31.5%, &quot;</span>
+      <span class="tok-str">&quot;so the printed 32% cannot come from the printed amounts (220/710 = 31.0%).&quot;</span>)
+
+<span class="tok-com"># --- 1960-2023 (Table 8 amounts, rounded to nearest 5 GtC; Sect. 3.9.1) ---</span>
+total_1960 = <span class="tok-num">500.0</span>
+atm_1960 = <span class="tok-num">220.0</span>
+ocean_1960 = <span class="tok-num">130.0</span>
+land_1960 = <span class="tok-num">150.0</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;1960-2023 shares from printed amounts (%): &quot;</span>
+      <span class="tok-str">f&quot;atmosphere={100*atm_1960/total_1960:.2f}, ocean={100*ocean_1960/total_1960:.2f}, &quot;</span>
+      <span class="tok-str">f&quot;land={100*land_1960/total_1960:.2f}&quot;</span>)
+<span class="tok-com"># Atmosphere rounds to 45%  =&gt;  A/T &gt;= 44.5% = 89/200, with A &lt;= 222.5</span>
+<span class="tok-com"># Ocean rounds to 25%       =&gt;  O/T &lt;  25.5% = 51/200, with O &gt;= 127.5</span>
+max_T_for_atm45 = Fraction(<span class="tok-num">445</span>, <span class="tok-num">2</span>) / Fraction(<span class="tok-num">89</span>, <span class="tok-num">200</span>)   <span class="tok-com"># 222.5 / 0.445</span>
+min_T_for_ocean25 = Fraction(<span class="tok-num">255</span>, <span class="tok-num">2</span>) / Fraction(<span class="tok-num">51</span>, <span class="tok-num">200</span>) <span class="tok-com"># 127.5 / 0.255 (strictly greater than this)</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Atmosphere 45% requires total &lt;= {float(max_T_for_atm45):.1f} GtC&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Ocean 25% requires total &gt; {float(min_T_for_ocean25):.1f} GtC&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;These contradict each other; at total = 500 GtC the shares are exactly 44.5% and 25.5%, &quot;</span>
+      <span class="tok-str">&quot;which round to 45% and 26% (not 25%).&quot;</span>)
+<span class="tok-com"># Brute-force confirmation on a fine grid over the nearest-5 ranges (half-up rounding)</span>
+<span class="tok-kw">def</span> rhu(x):
+    <span class="tok-kw">return</span> math.floor(x + <span class="tok-num">0.5</span>)
+solutions = <span class="tok-num">0</span>
+A = <span class="tok-num">217.5</span>
+<span class="tok-kw">while</span> A &lt; <span class="tok-num">222.5</span>:
+    O = <span class="tok-num">127.5</span>
+    <span class="tok-kw">while</span> O &lt; <span class="tok-num">132.5</span>:
+        T = <span class="tok-num">497.5</span>
+        <span class="tok-kw">while</span> T &lt; <span class="tok-num">502.5</span>:
+            <span class="tok-kw">if</span> rhu(<span class="tok-num">100</span>*A/T) == <span class="tok-num">45</span> <span class="tok-kw">and</span> rhu(<span class="tok-num">100</span>*O/T) == <span class="tok-num">25</span>:
+                solutions += <span class="tok-num">1</span>
+            T += <span class="tok-num">0.25</span>
+        O += <span class="tok-num">0.25</span>
+    A += <span class="tok-num">0.25</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Grid triples (0.25 GtC steps) satisfying BOTH 45% atmosphere and 25% ocean: {solutions}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">1850-2023 shares from printed amounts (%): atmosphere=40.14, ocean=26.06, land=30.99
+1850-2023 maximum possible land share under nearest-5 rounding = 31.4488%
+A share must be &gt;= 31.5% to round to 32%; maximum possible is below 31.5%, so the printed 32% cannot come from the printed amounts (220/710 = 31.0%).
+1960-2023 shares from printed amounts (%): atmosphere=44.00, ocean=26.00, land=30.00
+Atmosphere 45% requires total &lt;= 500.0 GtC
+Ocean 25% requires total &gt; 500.0 GtC
+These contradict each other; at total = 500 GtC the shares are exactly 44.5% and 25.5%, which round to 45% and 26% (not 25%).
+Grid triples (0.25 GtC steps) satisfying BOTH 45% atmosphere and 25% ocean: 0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.9.1 states the percentage shares that go with its own cumulative amounts, but two of those shares are wrong. For 1850-2023 the amounts are atmosphere 285 GtC, ocean 185 GtC and land 220 GtC out of 710 GtC total emissions, i.e. 40%, 26% and 31%; the text nevertheless calls the land share 32%, while Section 3.7.1 correctly calls t…" data-full="Section 3.9.1 states the percentage shares that go with its own cumulative amounts, but two of those shares are wrong. For 1850-2023 the amounts are atmosphere 285 GtC, ocean 185 GtC and land 220 GtC out of 710 GtC total emissions, i.e. 40%, 26% and 31%; the text nevertheless calls the land share 32%, while Section 3.7.1 correctly calls the same 220 GtC &#x27;31 % of total anthropogenic emissions&#x27;. Allowing for the stated rounding of Table 8 values to the nearest 5 GtC, the land share can be at most 31.45%, so it cannot round to 32%. For 1960-2023 the amounts 220, 130 and 150 GtC out of 500 GtC are 44%, 26% and 30%, but the text calls them 45%, 25% and 30%; the 45% and 25% pair is jointly impossible under nearest-5 rounding (see the trace). The underlying GtC amounts and budget imbalances are unaffected, so this is a localized reporting error in the descriptive percentages, not an error in the budget totals." data-expanded="0">Section 3.9.1 states the percentage shares that go with its own cumulative amounts, but two of those shares are wrong. For 1850-2023 the amounts are atmosphere 285 GtC, ocean 185 GtC and land 220 GtC out of 710 GtC total emissions, i.e. 40%, 26% and 31%; the text nevertheless calls the land share 32%, while Section 3.7.1 correctly calls t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed independently against Section 3.9.1, Section 3.7.1 and Table 8, with no valid defence in the Table 8 caption, Discussion or footnotes. For 1850-2023, 220/710 = 30.99% (285/710 = 40.14% and 185/710 = 26.06%), so the land share is 31%, as Section 3.7.1 correctly states for the same amount; the printed 32% cannot result from neares…" data-full="Confirmed independently against Section 3.9.1, Section 3.7.1 and Table 8, with no valid defence in the Table 8 caption, Discussion or footnotes. For 1850-2023, 220/710 = 30.99% (285/710 = 40.14% and 185/710 = 26.06%), so the land share is 31%, as Section 3.7.1 correctly states for the same amount; the printed 32% cannot result from nearest-5 rounding, because the land amount is at most 222.5 GtC and the total at least 707.5 GtC, giving a maximum share of 31.45%, below the 31.5% needed to round to 32%. For 1960-2023, 220/500 = 44.0%, 130/500 = 26.0% and 150/500 = 30.0%, not 45%, 25% and 30%; the 45%/25% pair is jointly impossible under nearest-5 rounding (atmosphere 45% requires total &lt;= 500.0 GtC while ocean 25% requires total &gt; 500.0 GtC, and a grid search/recomputation finds no combination). Recomputed with hardcoded printed amounts. This is a minor localized reporting error in descriptive percentages; the GtC amounts and budget imbalances are unaffected." data-expanded="0">Confirmed independently against Section 3.9.1, Section 3.7.1 and Table 8, with no valid defence in the Table 8 caption, Discussion or footnotes. For 1850-2023, 220/710 = 30.99% (285/710 = 40.14% and 185/710 = 26.06%), so the land share is 31%, as Section 3.7.1 correctly states for the same amount; the printed 32% cannot result from neares…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. The combined 2023 land and ocean uptake is quoted as more precise than its parts allow.</h2>
+        <p class="prose-p j-prose">Section 3.9.1 adds the 2023 sources and sinks as &#x27;11.1 ± 0.9 GtC yr-1&#x27; on both sides and calls the resulting budget imbalance of -0.02 GtC yr-1 a near-perfect closure. The sources side is correct: fossil emissions (10.1 ± 0.5) and land-use emissions (1.0 ± 0.7) combine in quadrature to sqrt(0.5^2+0.7^2)=0.86, i.e. ±0.9. The sinks side is not: atmospheric growth (±0.2), the ocean sink (±0.4) and the land sink (±1.0) combine to sqrt(0.2^2+0.4^2+1.0^2)=1.10, i.e. ±1.1, not ±0.9 - the ±0.9 appears to have been copied from the sources side. Even if every component uncertainty had been rounded down by 0.05, the combined uncertainty would still be 1.02, rounding to 1.0. The central budget imbalance (-0.02 GtC yr-1) is unchanged and remains near zero, so the closure conclusion survives; only the quoted precision of the combined sinks is overstated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.9.1, 2023 budget closure statement</span>
+          “(11.1 ± 0.9 GtC yr−1) leads to a BIM of −0.02 GtC, suggesting a near-perfect closure of the global carbon budget.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract, 2023 atmospheric growth and its uncertainty</span>
+          “GATM was 5.9 ± 0.2 GtC yr−1”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract, 2023 ocean and land sinks and their uncertainties</span>
+          “SOCEAN was 2.9 ± 0.4 GtC yr−1, and SLAND was 2.3 ± 1.0 GtC yr−1, with a near-zero BIM”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># 2023 components and 1-sigma uncertainties (GtC yr-1), Abstract / Table 7 / Sect. 3.9.1</span>
+<span class="tok-com"># Sources: EFOS 10.1 +- 0.5, ELUC 1.0 +- 0.7  -&gt; total 11.1 +- 0.9 (printed)</span>
+<span class="tok-com"># Sinks:   GATM 5.9 +- 0.2, SOCEAN 2.9 +- 0.4, SLAND 2.3 +- 1.0 -&gt; total 11.1 +- 0.9 (printed in Sect. 3.9.1)</span>
+sources_unc = math.sqrt(<span class="tok-num">0.5</span>**<span class="tok-num">2</span> + <span class="tok-num">0.7</span>**<span class="tok-num">2</span>)
+sinks_unc = math.sqrt(<span class="tok-num">0.2</span>**<span class="tok-num">2</span> + <span class="tok-num">0.4</span>**<span class="tok-num">2</span> + <span class="tok-num">1.0</span>**<span class="tok-num">2</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Sources uncertainty sqrt(0.5^2+0.7^2) = {sources_unc:.4f} -&gt; rounds to {sources_unc:.1f} (printed 0.9: correct)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Sinks uncertainty sqrt(0.2^2+0.4^2+1.0^2) = {sinks_unc:.4f} -&gt; rounds to {sinks_unc:.1f} (printed 0.9: incorrect)&quot;</span>)
+<span class="tok-com"># Robustness: even if every sink-component uncertainty were rounded down by 0.05</span>
+<span class="tok-com"># (0.15, 0.35, 0.95 instead of 0.2, 0.4, 1.0), quadrature still exceeds 0.9.</span>
+sinks_unc_min = math.sqrt(<span class="tok-num">0.15</span>**<span class="tok-num">2</span> + <span class="tok-num">0.35</span>**<span class="tok-num">2</span> + <span class="tok-num">0.95</span>**<span class="tok-num">2</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Minimum possible sinks uncertainty (components rounded down by 0.05) = {sinks_unc_min:.4f} &quot;</span>
+      <span class="tok-str">f&quot;-&gt; rounds to {sinks_unc_min:.1f}, still not 0.9&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Central sink total = 5.9+2.9+2.3 = {5.9+2.9+2.3:.1f} GtC yr-1; &quot;</span>
+      <span class="tok-str">f&quot;correct uncertainty is about {sinks_unc:.2f} GtC yr-1, not 0.9&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Sources uncertainty sqrt(0.5^2+0.7^2) = 0.8602 -&gt; rounds to 0.9 (printed 0.9: correct)
+Sinks uncertainty sqrt(0.2^2+0.4^2+1.0^2) = 1.0954 -&gt; rounds to 1.1 (printed 0.9: incorrect)
+Minimum possible sinks uncertainty (components rounded down by 0.05) = 1.0235 -&gt; rounds to 1.0, still not 0.9
+Central sink total = 5.9+2.9+2.3 = 11.1 GtC yr-1; correct uncertainty is about 1.10 GtC yr-1, not 0.9</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.9.1 adds the 2023 sources and sinks as &#x27;11.1 ± 0.9 GtC yr-1&#x27; on both sides and calls the resulting budget imbalance of -0.02 GtC yr-1 a near-perfect closure. The sources side is correct: fossil emissions (10.1 ± 0.5) and land-use emissions (1.0 ± 0.7) combine in quadrature to sqrt(0.5^2+0.7^2)=0.86, i.e. ±0.9. The sinks side is…" data-full="Section 3.9.1 adds the 2023 sources and sinks as &#x27;11.1 ± 0.9 GtC yr-1&#x27; on both sides and calls the resulting budget imbalance of -0.02 GtC yr-1 a near-perfect closure. The sources side is correct: fossil emissions (10.1 ± 0.5) and land-use emissions (1.0 ± 0.7) combine in quadrature to sqrt(0.5^2+0.7^2)=0.86, i.e. ±0.9. The sinks side is not: atmospheric growth (±0.2), the ocean sink (±0.4) and the land sink (±1.0) combine to sqrt(0.2^2+0.4^2+1.0^2)=1.10, i.e. ±1.1, not ±0.9 - the ±0.9 appears to have been copied from the sources side. Even if every component uncertainty had been rounded down by 0.05, the combined uncertainty would still be 1.02, rounding to 1.0. The central budget imbalance (-0.02 GtC yr-1) is unchanged and remains near zero, so the closure conclusion survives; only the quoted precision of the combined sinks is overstated." data-expanded="0">Section 3.9.1 adds the 2023 sources and sinks as &#x27;11.1 ± 0.9 GtC yr-1&#x27; on both sides and calls the resulting budget imbalance of -0.02 GtC yr-1 a near-perfect closure. The sources side is correct: fossil emissions (10.1 ± 0.5) and land-use emissions (1.0 ± 0.7) combine in quadrature to sqrt(0.5^2+0.7^2)=0.86, i.e. ±0.9. The sinks side is…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed independently from the Abstract/Table 7 component uncertainties and the paper&#x27;s own quadrature propagation. Sources: sqrt(0.5^2+0.7^2)=0.86, i.e. 0.9, matching the printed sources uncertainty. Sinks: sqrt(0.2^2+0.4^2+1.0^2)=1.095, i.e. 1.1, not the printed 0.9 in Section 3.9.1; even allowing each sink component uncertainty to be…" data-full="Confirmed independently from the Abstract/Table 7 component uncertainties and the paper&#x27;s own quadrature propagation. Sources: sqrt(0.5^2+0.7^2)=0.86, i.e. 0.9, matching the printed sources uncertainty. Sinks: sqrt(0.2^2+0.4^2+1.0^2)=1.095, i.e. 1.1, not the printed 0.9 in Section 3.9.1; even allowing each sink component uncertainty to be rounded down by 0.05 gives sqrt(0.15^2+0.35^2+0.95^2)=1.02, i.e. 1.0, still not 0.9. The Figure 14 caption states total-sink uncertainties are summed in quadrature, and the Figure 9 caption likewise propagates uncertainties in quadrature; no footnote, appendix, table note or Discussion passage defends a different combined sink uncertainty. Recomputed with hardcoded printed numbers. The central BIM of -0.02 GtC yr-1 and the near-closure conclusion are unchanged, so this is a minor overstatement of the quoted precision of the combined sinks only." data-expanded="0">Confirmed independently from the Abstract/Table 7 component uncertainties and the paper&#x27;s own quadrature propagation. Sources: sqrt(0.5^2+0.7^2)=0.86, i.e. 0.9, matching the printed sources uncertainty. Sinks: sqrt(0.2^2+0.4^2+1.0^2)=1.095, i.e. 1.1, not the printed 0.9 in Section 3.9.1; even allowing each sink component uncertainty to be…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

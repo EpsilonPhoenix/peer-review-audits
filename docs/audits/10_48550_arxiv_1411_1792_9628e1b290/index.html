@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How transferable are features in deep neural networks? — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>How transferable are features in deep neural networks?</h1>
+      <p class="article-submeta">Jason Yosinski, Jeff Clune, Yoshua Bengio, Hod Lipson · neural information processing systems (2014) · DOI: <a href="https://doi.org/10.48550/arxiv.1411.1792" target="_blank" rel="noopener">10.48550/arxiv.1411.1792</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">9,648 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_10_48550_arxiv_1411_1792_9628e1b290/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_10_48550_arxiv_1411_1792_9628e1b290/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2014_10_48550_arxiv_1411_1792_9628e1b290/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. Several tiny-data runs never really trained, so their scores cannot show how data size affects overfitting.</h2>
+        <p class="prose-p j-prose">In Table S1 the score falls from 0.38428 at 250 examples per class to 0.00110 at 100, essentially the 0.001 chance level for 1,000 classes, and stays at chance for 50, 25, 10 and 5 examples per class. It then rises to 0.00444 at 2 and 0.00379 at 1, more than three times the 5-per-class score despite using less data. The Figure S1 caption itself says the 5-to-100 runs showed poor convergence. Those points therefore record training failure rather than a smooth effect of dataset size on generalization, so including them in the same curve cannot support the supplement&#x27;s overfitting interpretation.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, &#x27;How Much Does an AlexNet Architecture Overfit?&#x27;, Figure S1 caption</span>
+          “class exhibit poor convergence and attain only chance level performance.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Table S1</span>
+          “250 0.38428 100 0.00110 50 0.00111”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Table S1</span>
+          “5 0.00108 2 0.00444 1 0.00379”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of Table S1 (supplement: reduced examples-per-class experiment).</span>
+<span class="tok-com"># Accuracies below are hardcoded exactly as printed in Table S1 / Figure S1.</span>
+data = {
+    <span class="tok-num">1300</span>: <span class="tok-num">0.55176</span>,
+    <span class="tok-num">1000</span>: <span class="tok-num">0.54094</span>,
+    <span class="tok-num">750</span>: <span class="tok-num">0.51470</span>,
+    <span class="tok-num">500</span>: <span class="tok-num">0.47568</span>,
+    <span class="tok-num">250</span>: <span class="tok-num">0.38428</span>,
+    <span class="tok-num">100</span>: <span class="tok-num">0.00110</span>,
+    <span class="tok-num">50</span>: <span class="tok-num">0.00111</span>,
+    <span class="tok-num">25</span>: <span class="tok-num">0.00107</span>,
+    <span class="tok-num">10</span>: <span class="tok-num">0.00106</span>,
+    <span class="tok-num">5</span>: <span class="tok-num">0.00108</span>,
+    <span class="tok-num">2</span>: <span class="tok-num">0.00444</span>,
+    <span class="tok-num">1</span>: <span class="tok-num">0.00379</span>,
+}
+chance = <span class="tok-num">1</span> / <span class="tok-num">1000</span>  <span class="tok-com"># 1000 classes, so random guessing is 0.001</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;chance_level_1000class = {chance:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_250 = {data[250]:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_100 = {data[100]:.5f}&quot;</span>)
+drop = data[<span class="tok-num">100</span>] - data[<span class="tok-num">250</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;change_250_to_100 = {drop:.5f} ({drop*100:.3f} percentage points)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_100_minus_chance = {data[100]-chance:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_5 = {data[5]:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_2 = {data[2]:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_1 = {data[1]:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_2_minus_acc_5 = {data[2]-data[5]:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_2_divided_by_acc_5 = {data[2]/data[5]:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;acc_1_divided_by_acc_5 = {data[1]/data[5]:.3f}&quot;</span>)
+sorted_ns = <span class="tok-bi">sorted</span>(data)
+violations = []
+<span class="tok-kw">for</span> lo, hi <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(sorted_ns, sorted_ns[<span class="tok-num">1</span>:]):
+    <span class="tok-kw">if</span> data[hi] &lt; data[lo]:
+        violations.append((lo, hi, data[lo], data[hi]))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;nonmonotonic_steps_as_n_increases = {violations}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;count_nonmonotonic_steps = {len(violations)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">chance_level_1000class = 0.00100
+acc_250 = 0.38428
+acc_100 = 0.00110
+change_250_to_100 = -0.38318 (-38.318 percentage points)
+acc_100_minus_chance = 0.00010
+acc_5 = 0.00108
+acc_2 = 0.00444
+acc_1 = 0.00379
+acc_2_minus_acc_5 = 0.00336
+acc_2_divided_by_acc_5 = 4.111
+acc_1_divided_by_acc_5 = 3.509
+nonmonotonic_steps_as_n_increases = [(2, 5, 0.00444, 0.00108), (5, 10, 0.00108, 0.00106), (50, 100, 0.00111, 0.0011)]
+count_nonmonotonic_steps = 3</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table S1 the score falls from 0.38428 at 250 examples per class to 0.00110 at 100, essentially the 0.001 chance level for 1,000 classes, and stays at chance for 50, 25, 10 and 5 examples per class. It then rises to 0.00444 at 2 and 0.00379 at 1, more than three times the 5-per-class score despite using less data. The Figure S1 caption…" data-full="In Table S1 the score falls from 0.38428 at 250 examples per class to 0.00110 at 100, essentially the 0.001 chance level for 1,000 classes, and stays at chance for 50, 25, 10 and 5 examples per class. It then rises to 0.00444 at 2 and 0.00379 at 1, more than three times the 5-per-class score despite using less data. The Figure S1 caption itself says the 5-to-100 runs showed poor convergence. Those points therefore record training failure rather than a smooth effect of dataset size on generalization, so including them in the same curve cannot support the supplement&#x27;s overfitting interpretation." data-expanded="0">In Table S1 the score falls from 0.38428 at 250 examples per class to 0.00110 at 100, essentially the 0.001 chance level for 1,000 classes, and stays at chance for 50, 25, 10 and 5 examples per class. It then rises to 0.00444 at 2 and 0.00379 at 1, more than three times the 5-per-class score despite using less data. The Figure S1 caption…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Table S1 numbers are correct, but the ticket as a major flaw is overstated and already addressed. The Figure S1 caption explicitly tells the reader that the 5-to-100-per-class networks exhibit poor convergence and attain only chance-level performance, so those runs are flagged as training failures rather than presented as valid measur…" data-full="The Table S1 numbers are correct, but the ticket as a major flaw is overstated and already addressed. The Figure S1 caption explicitly tells the reader that the 5-to-100-per-class networks exhibit poor convergence and attain only chance-level performance, so those runs are flagged as training failures rather than presented as valid measurements of how dataset size affects generalization. The supplement&#x27;s slight-overfit sentence is based on the rightmost points, and that 250-to-1300 segment is monotonic with decreasing gains (0.09140, 0.03902, 0.02624, 0.01082). The failed runs are uninformative, but because the authors disclose the failure and do not rest the asymptote inference on the failed segment, the claim that including them invalidates the supplement&#x27;s overfitting interpretation fails at the major level." data-expanded="0">The Table S1 numbers are correct, but the ticket as a major flaw is overstated and already addressed. The Figure S1 caption explicitly tells the reader that the 5-to-100-per-class networks exhibit poor convergence and attain only chance-level performance, so those runs are flagged as training failures rather than presented as valid measur…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Defended in narrowed form. The Meta-Reviewer is right that the caption flags the 5-to-100-per-class runs and that the rightmost 250-to-1300 segment is monotonic. That disclosure does not cure the defect, for a reason not in R1: the same caption positively highlights the even smaller 1- and 2-per-class runs as attaining 3.8% and 4.4% accur…" data-full="Defended in narrowed form. The Meta-Reviewer is right that the caption flags the 5-to-100-per-class runs and that the rightmost 250-to-1300 segment is monotonic. That disclosure does not cure the defect, for a reason not in R1: the same caption positively highlights the even smaller 1- and 2-per-class runs as attaining 3.8% and 4.4% accuracy, while Table S1 lists 0.00379 and 0.00444, which are 0.379% and 0.444% - a roughly tenfold overstatement (new verification ratios 10.03 and 9.91). So the plotted/enumerated curve presents a rebound at 1-2 examples per class as a success, above the chance-level 5-per-class point, rather than flagging the whole tiny-data region as training failure. Five of the twelve plotted points are chance-flagged, and the 250-to-100 step is a -99.71% relative collapse, so Figure S1/Table S1 as presented cannot be read as a smooth effect of dataset size on generalization." data-expanded="0">Defended in narrowed form. The Meta-Reviewer is right that the caption flags the 5-to-100-per-class runs and that the rightmost 250-to-1300 segment is monotonic. That disclosure does not cure the defect, for a reason not in R1: the same caption positively highlights the even smaller 1- and 2-per-class runs as attaining 3.8% and 4.4% accur…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="CONSENSUS_FLAW in the narrowed Round-3 form. The Round-2 point is accepted that the caption discloses poor convergence for the 5-100 examples-per-class runs and that the rightmost 250-1300 segment is monotonic. That disclosure does not cure the remaining defect, established by verified arithmetic: the same caption positively presents the…" data-full="CONSENSUS_FLAW in the narrowed Round-3 form. The Round-2 point is accepted that the caption discloses poor convergence for the 5-100 examples-per-class runs and that the rightmost 250-1300 segment is monotonic. That disclosure does not cure the remaining defect, established by verified arithmetic: the same caption positively presents the 1- and 2-per-class runs as attaining 3.8% and 4.4% accuracy, while Table S1 lists 0.00379 and 0.00444, i.e. 0.379% and 0.444% (ratios 10.03 and 9.91). Caption and table therefore conflict roughly tenfold, and the tiny-data points are presented as a rebound above the chance-level 5-per-class point rather than as part of the failed region. Five of the twelve enumerated points are the chance-flagged 5-100 runs, and the step from 250 (0.38428) to 100 (0.00110) is a -99.71% relative collapse to the 0.001 chance level. Figure S1/Table S1 as presented cannot be read as a smooth generalization-versus-dataset-size curve through that region." data-expanded="0">CONSENSUS_FLAW in the narrowed Round-3 form. The Round-2 point is accepted that the caption discloses poor convergence for the 5-100 examples-per-class runs and that the rightmost 250-1300 segment is monotonic. That disclosure does not cure the remaining defect, established by verified arithmetic: the same caption positively presents the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. Smaller datasets were looped over far more times, and the quick schedule also trained less than the main schedule.</h2>
+        <p class="prose-p j-prose">Every reduced-dataset run in the supplement was stopped after the same 200,000 iterations regardless of dataset size. With the stated batch size of 256, the nominal 1,300-per-class run makes about 39 passes over its data while the 1-per-class run makes about 51,200 passes, a 1,300-fold ratio; the first learning-rate drop at 64,000 iterations likewise occurs after about 13 passes at the top end but about 16,384 passes at the bottom end. Dataset size is therefore bundled together with number of passes and with when the learning rate drops. The quick schedule also differs from the main experiments (200,000 vs 450,000 iterations, higher starting rate, sooner drops) and the authors state it was used only in this section; at full data it reaches 0.55176 accuracy versus 0.575 for the main 1,000-class model (42.5% error), a 2.324 percentage-point gap. Flattening at the top of Figure S1 may thus reflect the step and pass limits of the quick schedule rather than a data-size asymptote for the main AlexNet training.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Training Details</span>
+          “batch size of 256, a momentum of 0.9, and a multiplicative weight decay (for those weights with”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Training Details</span>
+          “started at 0.01, and annealed over the course of training by dropping by a factor of 10 every 100,000”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Training Details</span>
+          “iterations. Learning stopped after 450,000 iterations. Each iteration took about”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of the supplementary fixed-step schedule versus the main schedule.</span>
+<span class="tok-com"># Numbers hardcoded from the paper:</span>
+<span class="tok-com"># - Training Details: batch size 256; main lr 0.01 annealed every 100,000 iterations,</span>
+<span class="tok-com">#   stopped after 450,000 iterations; base 1000-class top-1 error 42.5% (accuracy 0.575).</span>
+<span class="tok-com"># - Supplement overfitting section: lr 0.0125, annealing after 64,000 iterations,</span>
+<span class="tok-com">#   stopped after 200,000 iterations, for every reduced dataset size.</span>
+<span class="tok-com"># - 1000 classes; Table S1 accuracy at 1300 examples/class = 0.55176.</span>
+<span class="tok-com"># The supplement lists only lr/anneal/stopping changes, so batch 256 is carried over.</span>
+<span class="tok-com"># Epoch ratios across dataset sizes (1300/n) do not depend on the batch value.</span>
+<span class="tok-kw">import</span> math
+
+batch = <span class="tok-num">256</span>
+supp_iters = <span class="tok-num">200000</span>
+anneal_supp = <span class="tok-num">64000</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;n_per_class dataset_size iterations_per_epoch epochs_at_200k anneal_epoch&quot;</span>)
+<span class="tok-kw">for</span> n <span class="tok-kw">in</span> [<span class="tok-num">1300</span>, <span class="tok-num">1000</span>, <span class="tok-num">750</span>, <span class="tok-num">500</span>, <span class="tok-num">250</span>, <span class="tok-num">100</span>, <span class="tok-num">50</span>, <span class="tok-num">25</span>, <span class="tok-num">10</span>, <span class="tok-num">5</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>]:
+    dataset = n * <span class="tok-num">1000</span>
+    it_per_epoch = dataset / batch
+    epochs = supp_iters * batch / dataset
+    anneal_epoch = anneal_supp / it_per_epoch
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{n} {dataset} {it_per_epoch:.2f} {epochs:.2f} {anneal_epoch:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;epochs_ratio_1_vs_1300 = {(supp_iters*batch/1000)/(supp_iters*batch/1300000):.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;supp_iters_divided_by_main_iters = {supp_iters/450000:.4f}&quot;</span>)
+main_acc = <span class="tok-num">1</span> - <span class="tok-num">0.425</span>
+supp_full_acc = <span class="tok-num">0.55176</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;main_1000class_accuracy = {main_acc:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;supp_1300_accuracy = {supp_full_acc:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;main_minus_supp_full_accuracy = {main_acc-supp_full_acc:.5f}&quot;</span>)
+<span class="tok-com"># If annealed repeatedly at the stated intervals:</span>
+main_final_lr = <span class="tok-num">0.01</span> * (<span class="tok-num">0.1</span> ** math.floor(<span class="tok-num">450000</span> / <span class="tok-num">100000</span>))
+supp_final_lr = <span class="tok-num">0.0125</span> * (<span class="tok-num">0.1</span> ** math.floor(<span class="tok-num">200000</span> / <span class="tok-num">64000</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;main_final_lr_every_100k = {main_final_lr:.8f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;supp_final_lr_every_64k = {supp_final_lr:.8f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;supp_final_lr_divided_by_main = {supp_final_lr/main_final_lr:.1f}&quot;</span>)
+main_epochs_full = <span class="tok-num">450000</span> * batch / <span class="tok-num">1281167</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;main_epochs_on_1281167_training_images = {main_epochs_full:.2f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">n_per_class dataset_size iterations_per_epoch epochs_at_200k anneal_epoch
+1300 1300000 5078.12 39.38 12.60
+1000 1000000 3906.25 51.20 16.38
+750 750000 2929.69 68.27 21.85
+500 500000 1953.12 102.40 32.77
+250 250000 976.56 204.80 65.54
+100 100000 390.62 512.00 163.84
+50 50000 195.31 1024.00 327.68
+25 25000 97.66 2048.00 655.36
+10 10000 39.06 5120.00 1638.40
+5 5000 19.53 10240.00 3276.80
+2 2000 7.81 25600.00 8192.00
+1 1000 3.91 51200.00 16384.00
+epochs_ratio_1_vs_1300 = 1300.0
+supp_iters_divided_by_main_iters = 0.4444
+main_1000class_accuracy = 0.57500
+supp_1300_accuracy = 0.55176
+main_minus_supp_full_accuracy = 0.02324
+main_final_lr_every_100k = 0.00000100
+supp_final_lr_every_64k = 0.00001250
+supp_final_lr_divided_by_main = 12.5
+main_epochs_on_1281167_training_images = 89.92</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Every reduced-dataset run in the supplement was stopped after the same 200,000 iterations regardless of dataset size. With the stated batch size of 256, the nominal 1,300-per-class run makes about 39 passes over its data while the 1-per-class run makes about 51,200 passes, a 1,300-fold ratio; the first learning-rate drop at 64,000 iterati…" data-full="Every reduced-dataset run in the supplement was stopped after the same 200,000 iterations regardless of dataset size. With the stated batch size of 256, the nominal 1,300-per-class run makes about 39 passes over its data while the 1-per-class run makes about 51,200 passes, a 1,300-fold ratio; the first learning-rate drop at 64,000 iterations likewise occurs after about 13 passes at the top end but about 16,384 passes at the bottom end. Dataset size is therefore bundled together with number of passes and with when the learning rate drops. The quick schedule also differs from the main experiments (200,000 vs 450,000 iterations, higher starting rate, sooner drops) and the authors state it was used only in this section; at full data it reaches 0.55176 accuracy versus 0.575 for the main 1,000-class model (42.5% error), a 2.324 percentage-point gap. Flattening at the top of Figure S1 may thus reflect the step and pass limits of the quick schedule rather than a data-size asymptote for the main AlexNet training." data-expanded="0">Every reduced-dataset run in the supplement was stopped after the same 200,000 iterations regardless of dataset size. With the stated batch size of 256, the nominal 1,300-per-class run makes about 39 passes over its data while the 1-per-class run makes about 51,200 passes, a 1,300-fold ratio; the first learning-rate drop at 64,000 iterati…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The epoch arithmetic is correct, but the ticket overstates it as a major flaw in the asymptote inference and overlooks the authors&#x27; stated defense. The authors say the faster schedule was only used in this section and that its settings were chosen after looking at the base-case learning curves and estimating where learning had plateaued,…" data-full="The epoch arithmetic is correct, but the ticket overstates it as a major flaw in the asymptote inference and overlooks the authors&#x27; stated defense. The authors say the faster schedule was only used in this section and that its settings were chosen after looking at the base-case learning curves and estimating where learning had plateaued, which addresses the claim that the top-end flattening merely hit a step limit at full/base size. Fixing 200,000 updates is a disclosed common update budget for every run in the section. For the segment actually used for the asymptote claim, 1000 versus 1300 examples per class, the epoch ratio is only 1.30 (51.2 versus 39.38 epochs, with annealing at 16.38 versus 12.60 epochs); the 1300-fold ratio comes from the n=1 extreme among the already-flagged failed tiny runs. The different schedule does limit direct comparison with the main 450,000-iteration accuracy, but the authors scope the schedule to this section, so bundling the disclosed schedule difference and the tiny-data extreme into a major identification flaw for the top-end pattern is overstated." data-expanded="0">The epoch arithmetic is correct, but the ticket overstates it as a major flaw in the asymptote inference and overlooks the authors&#x27; stated defense. The authors say the faster schedule was only used in this section and that its settings were chosen after looking at the base-case learning curves and estimating where learning had plateaued,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Defended in narrowed form. The common 200,000-iteration budget is disclosed, the 1000-to-1300 epoch ratio is only 1.30, and the authors do state a plateau-based defense. The missed point is scope: the new anchor shows the schedule selections were made after looking at the base-case learning curves, so the plateau justification is establis…" data-full="Defended in narrowed form. The common 200,000-iteration budget is disclosed, the 1000-to-1300 epoch ratio is only 1.30, and the authors do state a plateau-based defense. The missed point is scope: the new anchor shows the schedule selections were made after looking at the base-case learning curves, so the plateau justification is established for the base/full case, not for each reduced dataset. Within the very segment used for the asymptote claim (250-to-1300 per class), the fixed-step schedule still gives 204.80 epochs at 250 versus 39.38 at 1300 (ratio 5.20), with first annealing at 65.54 versus 12.60 epochs. The schedule mismatch at full data is also large relative to the evidence: main accuracy 0.575 minus supplement 0.55176 equals 0.02324, which is 2.15 times the 0.01082 last-segment gain used to call the slope nearly zero. Dataset size therefore remains bundled with passes and annealing timing inside the relied-upon segment, not only at the n=1 extreme." data-expanded="0">Defended in narrowed form. The common 200,000-iteration budget is disclosed, the 1000-to-1300 epoch ratio is only 1.30, and the authors do state a plateau-based defense. The missed point is scope: the new anchor shows the schedule selections were made after looking at the base-case learning curves, so the plateau justification is establis…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="CONSENSUS_FLAW in the narrowed Round-3 form. The Round-2 points are accepted that the common 200,000-iteration budget is disclosed, that the faster schedule is scoped to this supplement section, and that the 1000-to-1300 epoch ratio alone is only 1.30. The defect nevertheless remains within the segment actually relied on for the asymptote…" data-full="CONSENSUS_FLAW in the narrowed Round-3 form. The Round-2 points are accepted that the common 200,000-iteration budget is disclosed, that the faster schedule is scoped to this supplement section, and that the 1000-to-1300 epoch ratio alone is only 1.30. The defect nevertheless remains within the segment actually relied on for the asymptote claim (the rightmost few points, 250-1300 per class): at a fixed 200,000 steps with batch 256, passes fall from 204.80 epochs at 250/class to 39.38 at 1300/class (ratio 5.20) and first annealing moves from 65.54 to 12.60 epochs, so dataset size is bundled with passes and annealing timing there, not only at the n=1 extreme. The authors&#x27; plateau justification is stated only for the base case (&#x27;learning curves for the base case&#x27;), not for each reduced dataset. The schedule mismatch at full data, main accuracy 0.575 minus supplement 0.55176 = 0.02324, is also 2.15 times the 0.01082 last-segment gain used to call the top slope nearly zero. The flattening therefore cannot be attributed cleanly to dataset size under this differing fixed-step schedule." data-expanded="0">CONSENSUS_FLAW in the narrowed Round-3 form. The Round-2 points are accepted that the common 200,000-iteration budget is disclosed, that the faster schedule is scoped to this supplement section, and that the 1000-to-1300 epoch ratio alone is only 1.30. The defect nevertheless remains within the segment actually relied on for the asymptote…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. A flattening last segment from single runs does not prove there is no gain from much more data.</h2>
+        <p class="prose-p j-prose">The Figure S1 caption calls the slope between 1,000 and 1,300 examples per class nearly zero and the text says the rightmost points appear to converge to an asymptote, so accuracy would not improve significantly with much more data and overfitting is not severe. The slope does fall across segments, but the last segment still gains 0.01082 accuracy (1.082 percentage points) for only 30% more data, equal to about 2.86 percentage points per doubling on a log scale; continuing the last linear slope from 1,300 to 2,600 per class would add 0.04689. Table S1 reports a single value per dataset size with no repeated runs, error bars or fitted learning curve, so run-to-run training variation cannot be separated from a true plateau and no asymptote is estimated. A flattening last segment from single runs, measured under the supplement&#x27;s fixed-step schedule, does not establish that much more data would not help or that overfitting is slight.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Figure S1 caption</span>
+          “and 1300 is nearly zero, indicating that the amount of overfit is slight. In this region the validation”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Figure S1 caption</span>
+          “accuracy rises by 0.010820 from 0.54094 to 0.55176. Bottom: logarithmic axes. It is interesting to”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, &#x27;How Much Does an AlexNet Architecture Overfit?&#x27;</span>
+          “top subplot of Figure S1 appear to converge, or nearly converge, to an asymptote, suggesting that”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone check of the Figure S1 / Table S1 asymptote wording.</span>
+<span class="tok-com"># Accuracies hardcoded exactly as printed in Table S1 (top end of the curve).</span>
+<span class="tok-kw">import</span> math
+
+data = {
+    <span class="tok-num">250</span>: <span class="tok-num">0.38428</span>,
+    <span class="tok-num">500</span>: <span class="tok-num">0.47568</span>,
+    <span class="tok-num">750</span>: <span class="tok-num">0.51470</span>,
+    <span class="tok-num">1000</span>: <span class="tok-num">0.54094</span>,
+    <span class="tok-num">1300</span>: <span class="tok-num">0.55176</span>,
+}
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;caption_rise_1000_to_1300 = {data[1300]-data[1000]:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;lo hi gain slope_per_example gain_per_doubling&quot;</span>)
+pairs = [(<span class="tok-num">250</span>, <span class="tok-num">500</span>), (<span class="tok-num">500</span>, <span class="tok-num">750</span>), (<span class="tok-num">750</span>, <span class="tok-num">1000</span>), (<span class="tok-num">1000</span>, <span class="tok-num">1300</span>)]
+<span class="tok-kw">for</span> lo, hi <span class="tok-kw">in</span> pairs:
+    gain = data[hi] - data[lo]
+    slope = gain / (hi - lo)
+    per_doubling = gain / math.log2(hi / lo)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{lo} {hi} {gain:.5f} {slope:.8f} {per_doubling:.5f}&quot;</span>)
+last_gain = data[<span class="tok-num">1300</span>] - data[<span class="tok-num">1000</span>]
+last_slope = last_gain / <span class="tok-num">300</span>
+last_per_doubling = last_gain / math.log2(<span class="tok-num">1300</span> / <span class="tok-num">1000</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;last_segment_gain_percentage_points = {last_gain*100:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;last_segment_per_doubling_percentage_points = {last_per_doubling*100:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;linear_extrapolation_gain_1300_to_2600 = {last_slope*1300:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;runs_reported_per_dataset_size = 1 (one Table S1 value per size, no replicates or error bars reported)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">caption_rise_1000_to_1300 = 0.010820
+lo hi gain slope_per_example gain_per_doubling
+250 500 0.09140 0.00036560 0.09140
+500 750 0.03902 0.00015608 0.06671
+750 1000 0.02624 0.00010496 0.06322
+1000 1300 0.01082 0.00003607 0.02859
+last_segment_gain_percentage_points = 1.082
+last_segment_per_doubling_percentage_points = 2.859
+linear_extrapolation_gain_1300_to_2600 = 0.04689
+runs_reported_per_dataset_size = 1 (one Table S1 value per size, no replicates or error bars reported)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Figure S1 caption calls the slope between 1,000 and 1,300 examples per class nearly zero and the text says the rightmost points appear to converge to an asymptote, so accuracy would not improve significantly with much more data and overfitting is not severe. The slope does fall across segments, but the last segment still gains 0.01082…" data-full="The Figure S1 caption calls the slope between 1,000 and 1,300 examples per class nearly zero and the text says the rightmost points appear to converge to an asymptote, so accuracy would not improve significantly with much more data and overfitting is not severe. The slope does fall across segments, but the last segment still gains 0.01082 accuracy (1.082 percentage points) for only 30% more data, equal to about 2.86 percentage points per doubling on a log scale; continuing the last linear slope from 1,300 to 2,600 per class would add 0.04689. Table S1 reports a single value per dataset size with no repeated runs, error bars or fitted learning curve, so run-to-run training variation cannot be separated from a true plateau and no asymptote is estimated. A flattening last segment from single runs, measured under the supplement&#x27;s fixed-step schedule, does not establish that much more data would not help or that overfitting is slight." data-expanded="0">The Figure S1 caption calls the slope between 1,000 and 1,300 examples per class nearly zero and the text says the rightmost points appear to converge to an asymptote, so accuracy would not improve significantly with much more data and overfitting is not severe. The slope does fall across segments, but the last segment still gains 0.01082…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The subtraction (0.55176-0.54094=0.010820) is correct and single unreplicated runs do leave uncertainty, but the ticket attacks a stronger claim than the authors make and relies on an invalid linear extrapolation. The authors hedge with &#x27;appear to converge, or nearly converge&#x27; and &#x27;suggesting&#x27;, presenting a suggestion rather than a fitted…" data-full="The subtraction (0.55176-0.54094=0.010820) is correct and single unreplicated runs do leave uncertainty, but the ticket attacks a stronger claim than the authors make and relies on an invalid linear extrapolation. The authors hedge with &#x27;appear to converge, or nearly converge&#x27; and &#x27;suggesting&#x27;, presenting a suggestion rather than a fitted asymptote proof. On the linear scale named in the caption, the per-example slope falls about tenfold, from 0.0003656 at 250-to-500 to 0.0000361 at 1000-to-1300, so &#x27;nearly zero&#x27; is a defensible relative description; the per-doubling gain likewise falls from 0.0914 to 0.02859. Continuing the last linear slope to 2600 (+0.04689) assumes the slope stays constant, contradicting the diminishing-slope trend the ticket itself computes. The lack of replicates is a real limitation on certainty, but it does not make the hedged diminishing-returns suggestion a major flaw as stated." data-expanded="0">The subtraction (0.55176-0.54094=0.010820) is correct and single unreplicated runs do leave uncertainty, but the ticket attacks a stronger claim than the authors make and relies on an invalid linear extrapolation. The authors hedge with &#x27;appear to converge, or nearly converge&#x27; and &#x27;suggesting&#x27;, presenting a suggestion rather than a fitted…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Defended in narrowed form, and the R1 constant-linear extrapolation is abandoned as the Meta-Reviewer correctly criticized it. The remaining core is new: the caption&#x27;s downstream conclusion is unhedged (&#x27;nearly zero, indicating that the amount of overfit is slight&#x27;) and the text concludes accuracy &#x27;would not improve significantly&#x27; with mu…" data-full="Defended in narrowed form, and the R1 constant-linear extrapolation is abandoned as the Meta-Reviewer correctly criticized it. The remaining core is new: the caption&#x27;s downstream conclusion is unhedged (&#x27;nearly zero, indicating that the amount of overfit is slight&#x27;) and the text concludes accuracy &#x27;would not improve significantly&#x27; with much more data, yet no asymptote is fitted and Table S1 gives a single run per size with no replicates or spread. A new diminishing-returns check (geometric decay of per-doubling gains, not a constant slope) shows the headroom is model-dependent and material: per-doubling gains fall to 0.02859 with last ratio 0.452, so even if successive per-doubling gains merely halve, remaining gain to the asymptote is 0.02859 (asymptote 0.58035), and if the last ratio continues it is 0.02359 (asymptote 0.57535) - both well above the 1300 point. Binomial sampling scale alone at the paper&#x27;s stated 50,000-image size is about 0.00222 per point, and run-to-run training variation is entirely unquantified, so &#x27;not significant&#x27; / &#x27;slight overfit&#x27; is unidentified from this single segment." data-expanded="0">Defended in narrowed form, and the R1 constant-linear extrapolation is abandoned as the Meta-Reviewer correctly criticized it. The remaining core is new: the caption&#x27;s downstream conclusion is unhedged (&#x27;nearly zero, indicating that the amount of overfit is slight&#x27;) and the text concludes accuracy &#x27;would not improve significantly&#x27; with mu…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="CONSENSUS_FLAW in the narrowed Round-3 form; the Round-1 constant-linear extrapolation is abandoned as invalid. The remaining flaw is conclusive: although the asymptote sentence is hedged with &#x27;appear to converge...suggesting&#x27;, the downstream conclusions are unhedged (&#x27;nearly zero, indicating that the amount of overfit is slight&#x27; and accu…" data-full="CONSENSUS_FLAW in the narrowed Round-3 form; the Round-1 constant-linear extrapolation is abandoned as invalid. The remaining flaw is conclusive: although the asymptote sentence is hedged with &#x27;appear to converge...suggesting&#x27;, the downstream conclusions are unhedged (&#x27;nearly zero, indicating that the amount of overfit is slight&#x27; and accuracy &#x27;would not improve significantly&#x27; with much more data), yet Table S1 reports a single run per dataset size with no replicates, spread, or fitted asymptote. Verified diminishing-returns scenarios (not a constant slope) show the headroom is model-dependent and material: per-doubling gains are [0.09140, 0.06671, 0.06322, 0.02859], the last ratio is 0.452, and even halving each successive per-doubling gain leaves 0.02859 remaining gain (asymptote 0.58035), while continuing the last ratio leaves 0.02359 (asymptote 0.57535). Binomial sampling scale alone at the stated 50,000-image size is about 0.00222 per point and run-to-run training variation is entirely unquantified, so &#x27;not significant&#x27; / &#x27;slight overfit&#x27; is unidentified from this unreplicated top segment." data-expanded="0">CONSENSUS_FLAW in the narrowed Round-3 form; the Round-1 constant-linear extrapolation is abandoned as invalid. The remaining flaw is conclusive: although the asymptote sentence is hedged with &#x27;appear to converge...suggesting&#x27;, the downstream conclusions are unhedged (&#x27;nearly zero, indicating that the amount of overfit is slight&#x27; and accu…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>4. The caption turns 0.38% and 0.44% accuracy into 3.8% and 4.4%.</h2>
+        <p class="prose-p j-prose">Table S1 lists top-1 accuracies of 0.00379 for 1 example per class and 0.00444 for 2 examples per class. Those are 0.379% and 0.444%, whereas the Figure S1 caption says the networks &#x27;manage to attain 3.8% or 4.4% accuracy&#x27;. The caption therefore overstates both tiny-data scores by a factor of about ten. Chance for 1,000 classes is 0.1%, so the corrected scores are about 3.8 and 4.4 times chance, not 3.8% and 4.4%. This is a localized caption error at the tiny-data end and does not by itself change the top-end points, but it misstates the values the caption highlights.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Figure S1 caption</span>
+          “to attain 3.8% or 4.4% accuracy, respectively. Networks trained on {5,10,25,50,100} examples per”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement, Table S1</span>
+          “2 0.00444 1 0.00379”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Standalone check of the Figure S1 caption percentage conversion.</span>
+<span class="tok-com"># Table S1 accuracies hardcoded exactly as printed; caption claims 3.8% (1/class) and 4.4% (2/class).</span>
+table = {<span class="tok-num">1</span>: <span class="tok-num">0.00379</span>, <span class="tok-num">2</span>: <span class="tok-num">0.00444</span>}
+caption_claimed_percent = {<span class="tok-num">1</span>: <span class="tok-num">3.8</span>, <span class="tok-num">2</span>: <span class="tok-num">4.4</span>}
+chance_percent = <span class="tok-num">100</span> * (<span class="tok-num">1</span> / <span class="tok-num">1000</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;chance_percent_1000classes = {chance_percent:.3f}&quot;</span>)
+<span class="tok-kw">for</span> n <span class="tok-kw">in</span> [<span class="tok-num">1</span>, <span class="tok-num">2</span>]:
+    acc = table[n]
+    actual_percent = acc * <span class="tok-num">100</span>
+    claimed = caption_claimed_percent[n]
+    <span class="tok-bi">print</span>(
+        <span class="tok-str">f&quot;n={n} table_accuracy={acc:.5f} actual_percent={actual_percent:.3f} &quot;</span>
+        <span class="tok-str">f&quot;caption_percent={claimed:.1f} claimed_divided_by_actual={claimed/actual_percent:.1f} &quot;</span>
+        <span class="tok-str">f&quot;accuracy_divided_by_chance={acc/(1/1000):.2f}&quot;</span>
+    )</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">chance_percent_1000classes = 0.100
+n=1 table_accuracy=0.00379 actual_percent=0.379 caption_percent=3.8 claimed_divided_by_actual=10.0 accuracy_divided_by_chance=3.79
+n=2 table_accuracy=0.00444 actual_percent=0.444 caption_percent=4.4 claimed_divided_by_actual=9.9 accuracy_divided_by_chance=4.44</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table S1 lists top-1 accuracies of 0.00379 for 1 example per class and 0.00444 for 2 examples per class. Those are 0.379% and 0.444%, whereas the Figure S1 caption says the networks &#x27;manage to attain 3.8% or 4.4% accuracy&#x27;. The caption therefore overstates both tiny-data scores by a factor of about ten. Chance for 1,000 classes is 0.1%, s…" data-full="Table S1 lists top-1 accuracies of 0.00379 for 1 example per class and 0.00444 for 2 examples per class. Those are 0.379% and 0.444%, whereas the Figure S1 caption says the networks &#x27;manage to attain 3.8% or 4.4% accuracy&#x27;. The caption therefore overstates both tiny-data scores by a factor of about ten. Chance for 1,000 classes is 0.1%, so the corrected scores are about 3.8 and 4.4 times chance, not 3.8% and 4.4%. This is a localized caption error at the tiny-data end and does not by itself change the top-end points, but it misstates the values the caption highlights." data-expanded="0">Table S1 lists top-1 accuracies of 0.00379 for 1 example per class and 0.00444 for 2 examples per class. Those are 0.379% and 0.444%, whereas the Figure S1 caption says the networks &#x27;manage to attain 3.8% or 4.4% accuracy&#x27;. The caption therefore overstates both tiny-data scores by a factor of about ten. Chance for 1,000 classes is 0.1%, s…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified and no defense found in the caption, text, or Table S1. Table S1 lists 0.00379 at 1 example per class and 0.00444 at 2 examples per class, which are 0.379% and 0.444%. The Figure S1 caption instead says 3.8% and 4.4%, overstating both by about tenfold (factors about 10.0 and 9.9 allowing for the caption&#x27;s one-decima…" data-full="Independently verified and no defense found in the caption, text, or Table S1. Table S1 lists 0.00379 at 1 example per class and 0.00444 at 2 examples per class, which are 0.379% and 0.444%. The Figure S1 caption instead says 3.8% and 4.4%, overstating both by about tenfold (factors about 10.0 and 9.9 allowing for the caption&#x27;s one-decimal rounding). Chance for 1000 classes is 0.1%, so the correct values are about 3.8 and 4.4 times chance, not 3.8% and 4.4% accuracy. This is a localized minor caption arithmetic error, but it is genuine." data-expanded="0">Independently verified and no defense found in the caption, text, or Table S1. Table S1 lists 0.00379 at 1 example per class and 0.00444 at 2 examples per class, which are 0.379% and 0.444%. The Figure S1 caption instead says 3.8% and 4.4%, overstating both by about tenfold (factors about 10.0 and 9.9 allowing for the caption&#x27;s one-decima…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

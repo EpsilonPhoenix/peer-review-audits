@@ -1,0 +1,80 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer Science - Natural Language Processing / LLM evaluation",
+  "identification_strategy": "Experimental within-item order-swap manipulation: each question-response pair is evaluated with the two candidate responses in both Assistant 1/Assistant 2 positions by GPT-4 and ChatGPT; methods without Balanced Position Calibration randomize order and average 100 runs; Multiple Evidence Calibration samples k=3 generations at temperature 1 (temperature 0 for deterministic single-generation methods); accuracy/kappa are measured against author majority-vote human annotations on the 80 Vicuna Benchmark questions.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "GPT-4 and ChatGPT as evaluators exhibit severe positional bias/sensitivity: merely swapping the order of the two candidate responses frequently reverses the judgment and changes a model's win rate, with ChatGPT strongly favouring the second position and GPT-4 favouring the first; conflicts are more likely when the underlying score gap is small.",
+      "location": "Section 2.2 Revealing the Positional Bias; Table 2 (parsed table_2); Figure 2",
+      "supporting_tables": [
+        "Table 2"
+      ],
+      "supporting_stats": [
+        "GPT-4 evaluator, Vicuna-13B vs ChatGPT conflict rate 37/80 (46.3%); Vicuna-13B vs Alpaca-13B 4/80 (5.0%)",
+        "ChatGPT evaluator, Vicuna-13B vs ChatGPT conflict rate 66/80 (82.5%); Vicuna-13B vs Alpaca-13B 42/80 (52.5%)",
+        "GPT-4 evaluator win rate for Vicuna-13B vs ChatGPT: 51.3% as Assistant 1 vs 23.8% as Assistant 2",
+        "ChatGPT evaluator win rate for Vicuna-13B vs ChatGPT: 2.5% as Assistant 1 vs 82.5% as Assistant 2",
+        "Figure 2: conflict more likely at small score gaps (gap <=1 unstable, gap >=3 relatively stable for GPT-4)"
+      ],
+      "exact_quote": "that GPT-4 exhibited conflict rates of 46.3% and"
+    },
+    {
+      "claim_id": "C2",
+      "text": "Combining Multiple Evidence Calibration (evidence before scores, k=3) with Balanced Position Calibration (evaluating in both positions and averaging) improves alignment with human majority-vote annotations over the vanilla conclusion-first evaluator for both GPT-4 and ChatGPT on the 80 annotated Vicuna items.",
+      "location": "Introduction; Section 4.3 Main Results; Table 4 (parsed table_3)",
+      "supporting_tables": [
+        "Table 4"
+      ],
+      "supporting_stats": [
+        "GPT-4: VANILLA accuracy 52.7% kappa 0.24 cost $2.00; MEC (k=3)+BPC (k=3) accuracy 62.5% kappa 0.37 cost $6.38 (+9.8 percentage points vs vanilla)",
+        "ChatGPT: VANILLA accuracy 44.4% kappa 0.06 cost $0.10; MEC (k=3)+BPC (k=3) accuracy 58.7% kappa 0.31 cost $0.34 (+14.3 percentage points vs vanilla)",
+        "GPT-4 EC (k=1) 56.5%/0.29 and MEC (k=3) 58.7%/0.30; ChatGPT EC (k=1) 52.6%/0.23 and MEC (k=3) 53.2%/0.24"
+      ],
+      "exact_quote": "accuracy is improved by 14.3%, and the kappa"
+    },
+    {
+      "claim_id": "C3",
+      "text": "At equal sampling/API budget, balancing positions in both orders (MEC k=3 + BPC k=3, six scores total) outperforms simply drawing six evidence samples in a single position (MEC k=6), indicating the gain is from position balancing rather than only from more samples.",
+      "location": "Section 4.3 Main Results point 4; Table 4 (parsed table_3)",
+      "supporting_tables": [
+        "Table 4"
+      ],
+      "supporting_stats": [
+        "GPT-4: MEC (k=6) 60.9% kappa 0.33 cost $6.38 vs MEC (k=3)+BPC (k=3) 62.5% kappa 0.37 cost $6.38",
+        "ChatGPT: MEC (k=6) 55.6% kappa 0.27 cost $0.34 vs MEC (k=3)+BPC (k=3) 58.7% kappa 0.31 cost $0.34"
+      ],
+      "exact_quote": "“MEC (k = 3) + BPC (k = 3)” outperforms “MEC (k = 6)”, demonstrating that LLMs"
+    },
+    {
+      "claim_id": "C4",
+      "text": "Human-in-the-Loop Calibration, sending only the top-beta=20% most BPDE-uncertain/biased examples for human assistance, raises alignment to about or above the average individual human annotator while reducing human annotation cost versus annotating all 80 items.",
+      "location": "Section 3.3 Human-in-the-Loop Calibration; Section 4.3 Main Results point 5; Table 4 (parsed table_3)",
+      "supporting_tables": [
+        "Table 4"
+      ],
+      "supporting_stats": [
+        "Human Average (each single annotator vs majority vote): accuracy 71.7% kappa 0.54 cost $30.0; Human 1 68.8%/0.50, Human 2 76.3%/0.62, Human 3 70.0%/0.50",
+        "GPT-4 MEC+BPC+HITLC (beta=20%): accuracy 73.8% kappa 0.56 cost $23.1",
+        "ChatGPT MEC+BPC+HITLC (beta=20%): accuracy 71.3% kappa 0.52 cost $18.3, i.e. $30 to $18.3 = 39% reduction as reported in text"
+      ],
+      "exact_quote": "comparable Human Average accuracy, while reducing the annotation cost from $30 to $18.3, a 39%"
+    },
+    {
+      "claim_id": "C5",
+      "text": "The calibration methods generalize beyond the SCORING template to the direct COMPARING template (ChatGPT evaluator), and MEC alone substantially reduces the position conflict rate relative to vanilla in both templates.",
+      "location": "Section 5.3 Generalization on the Pairwise Comparison Evaluation Template; Table 5 (parsed table_4)",
+      "supporting_tables": [
+        "Table 5"
+      ],
+      "supporting_stats": [
+        "SCORING ChatGPT: VANILLA accuracy 44.4% kappa 0.06 conflict rate 82.5%; MEC 53.2%/0.24/35.0%; MEC+BPC 58.7%/0.31/conflict N/A",
+        "COMPARING ChatGPT: VANILLA accuracy 50.2% kappa 0.18 conflict rate 50.0%; MEC 54.8%/0.27/42.5%; MEC+BPC 60.3%/0.35/conflict N/A"
+      ],
+      "exact_quote": "methods are applicable to both of these templates,"
+    }
+  ],
+  "tables_summary": "Four parsed tables (paper numbering differs from parsed file numbering for the last two). parsed/table_1 = paper Table 1: the Zheng et al. SCORING evaluation prompt template with {Q},{R1},{R2} slots telling the judge not to let order affect judgment; the parsed JSON for this table is garbled prompt text, not numeric data. parsed/table_2 = paper Table 2 (Section 2.2): Vicuna-13B win rates as Assistant 1 vs Assistant 2 and conflict rates (x/80) for GPT-4 and ChatGPT evaluators in Vicuna-13B vs ChatGPT and vs Alpaca-13B comparisons - supports C1. parsed/table_3 = paper Table 4 (Section 4.3): accuracy, Cohen's kappa vs final majority human vote, and USD cost on the 80 author-annotated Vicuna items for Human 1/2/3/Average and for GPT-4 and ChatGPT under VANILLA, EC (k=1), MEC (k=3), MEC (k=6), MEC(k=3)+BPC(k=3), and MEC+BPC+HITLC (beta=20%) - supports C2, C3, C4. parsed/table_4 = paper Table 5 (Section 5.3): ChatGPT evaluator only, SCORING vs COMPARING templates, accuracy/kappa/conflict rate for VANILLA, MEC, MEC+BPC - supports C5. Paper Table 3 (evidence-first template TEC) appears as in-text prompt layout in Section 3.1/Figure 3 area and is not among the four parsed numeric tables. Figures (not tables): Figure 2 conflict vs score gap, Figure 4 accuracy/kappa vs evidence number k and temperature t (ChatGPT), Figure 5 BPDE vs Vanilla DE vs Random human-selection accuracy by threshold Top-beta (ChatGPT), Figure 6 fine-grained accuracy by 9 question categories for vanilla vs MEC+BPC. Forensics table_math flags (ACCURACY in table_3 summing to 987.70%, ACC. in table_4 to 321.60%, C.R in table_4 to 210.00%) are expected artefacts: these columns are per-row accuracies/conflict rates across different methods/evaluators/templates, not shares of a whole, so they should not sum to 100%.",
+  "replication_notes": "No replication files are present in the workspace: replication/ is empty and packet.json lists 0 replication files. The paper states in the abstract that code and human annotations are released at https://github.com/i-Eval/FairEval (URL split across lines in parsed text; not present locally to verify). Experimental setup as reported in Section 4.2: OpenAI API, gpt-3.5-turbo-0301 for ChatGPT and gpt-4 for GPT-4; temperature 0 for non-sampling methods, temperature 1 with k=3 samples for MEC; methods without BPC randomize response order and average 100 runs; metrics are accuracy and kappa against the majority vote of three author annotators (researchers familiar with AI, responses shown in random order, ~3 minutes per item, 80 Vicuna Benchmark questions spanning 9 categories, win/tie/lose). Human cost $30/annotator is derived in a footnote from ~$7.5/hr minimum wage x 3 min x 80 items. Audit-relevant replication risks to flag downstream: single small dataset (n=80), annotators are three of the authors with no reported inter-annotator agreement beyond accuracy/kappa vs majority vote of each annotator (which is partly circular), API model versions are dated/snapshotted, and several headline deltas are reported as percents where the underlying quantities are percentage-point differences.",
+  "recommended_subpackets": []
+}

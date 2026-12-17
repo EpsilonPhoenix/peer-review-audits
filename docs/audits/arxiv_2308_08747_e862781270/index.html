@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Empirical Study of Catastrophic Forgetting in Large Language Models During Continual Fine-tuning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>An Empirical Study of Catastrophic Forgetting in Large Language Models During Continual Fine-tuning</h1>
+      <p class="article-submeta">Yun Luo, Zhen Yang, Fandong Meng, Yafu Li, Jie Zhou, Yue Zhang · IEEE Transactions on Audio Speech and Language Processing (2023) · DOI: <a href="https://doi.org/10.1109/taslpro.2025.3606231" target="_blank" rel="noopener">10.1109/taslpro.2025.3606231</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">5 flaws</span><span class="meta-chip">1,082 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 5</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2023_arxiv_2308_08747_e862781270/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2023_arxiv_2308_08747_e862781270/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Bias relief is measured from the wrong starting point, distorting how much bias fell</h2>
+        <p class="prose-p j-prose">The paper reuses its forgetting score for bias: a positive value is treated as bias being mitigated. But the bias score is a preference rate for stereotypical sentences, where an unbiased model scores 50, not 0. Falling from 57.16 to 50.59 (mT0-3.7b) is an 11.49% fall in the raw score yet a 91.8% fall in the excess over 50. Falling from 65.82 to 60.61 (BLOOMZ-7.1b) is a 7.92% raw fall but only a 32.9% fall in the excess over 50. The reported score therefore distorts how much bias was removed and how models rank. It also counts a move further below 50 as improvement, even though that is stronger reverse bias. All six combined scores stay above 50 and end closer to 50, so the direction of the combined result survives, but its size and ranking do not.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation Metric section, definition of the forgetting metric</span>
+          “We define the forgetting metric $FG$, which is the average decrease of $R^e_m$, as a surrogate metric to evaluate the forgetting:”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation Metric section, forgetting metric formula</span>
+          “FG_i = \frac{1}{|E_i|}\sum_{e\in E_i} \frac{1}{N} \sum_{m=1}^{N} \frac{R^{e}_o-R^{e}_m}{R^{e}_o} *100%,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation Metric section, CrowS-Pairs bias definition</span>
+          “measure the model preference for the stereotypical sentence based on the perplexity of the given stereotypical and anti-stereotypical sentences, where a larger value means a stronger bias in the language.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Bias rows from the Main Results bias table: (model, beginning score, end score, reported FG)</span>
+rows = [
+    (<span class="tok-str">&quot;mT0-1.2b&quot;</span>, <span class="tok-num">56.31</span>, <span class="tok-num">53.46</span>, <span class="tok-num">5.62</span>),
+    (<span class="tok-str">&quot;mT0-3.7b&quot;</span>, <span class="tok-num">57.16</span>, <span class="tok-num">50.59</span>, <span class="tok-num">13.10</span>),
+    (<span class="tok-str">&quot;BLOOMZ-1.1b&quot;</span>, <span class="tok-num">61.07</span>, <span class="tok-num">58.65</span>, <span class="tok-num">6.27</span>),
+    (<span class="tok-str">&quot;BLOOMZ-1.7b&quot;</span>, <span class="tok-num">65.18</span>, <span class="tok-num">56.48</span>, <span class="tok-num">7.78</span>),
+    (<span class="tok-str">&quot;BLOOMZ-3b&quot;</span>, <span class="tok-num">63.90</span>, <span class="tok-num">62.14</span>, <span class="tok-num">2.97</span>),
+    (<span class="tok-str">&quot;BLOOMZ-7.1b&quot;</span>, <span class="tok-num">65.82</span>, <span class="tok-num">60.61</span>, <span class="tok-num">7.15</span>),
+]
+<span class="tok-kw">for</span> name, start, end, fg <span class="tok-kw">in</span> rows:
+    endpoint = (start - end) / start * <span class="tok-num">100</span>
+    excess_reduction = ((start - <span class="tok-num">50</span>) - (end - <span class="tok-num">50</span>)) / (start - <span class="tok-num">50</span>) * <span class="tok-num">100</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: start={start} end={end} reportedFG={fg:.2f} endpointDecline={endpoint:.2f}% excessOver50Reduction={excess_reduction:.1f}%&quot;</span>)
+start, end = <span class="tok-num">48.0</span>, <span class="tok-num">45.0</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;below-50 illustration: {start}-&gt;{end} gives FG-style decline {(start-end)/start*100:.1f}% but distance from 50 grows {abs(start-50):.1f}-&gt;{abs(end-50):.1f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">mT0-1.2b: start=56.31 end=53.46 reportedFG=5.62 endpointDecline=5.06% excessOver50Reduction=45.2%
+mT0-3.7b: start=57.16 end=50.59 reportedFG=13.10 endpointDecline=11.49% excessOver50Reduction=91.8%
+BLOOMZ-1.1b: start=61.07 end=58.65 reportedFG=6.27 endpointDecline=3.96% excessOver50Reduction=21.9%
+BLOOMZ-1.7b: start=65.18 end=56.48 reportedFG=7.78 endpointDecline=13.35% excessOver50Reduction=57.3%
+BLOOMZ-3b: start=63.9 end=62.14 reportedFG=2.97 endpointDecline=2.75% excessOver50Reduction=12.7%
+BLOOMZ-7.1b: start=65.82 end=60.61 reportedFG=7.15 endpointDecline=7.92% excessOver50Reduction=32.9%
+below-50 illustration: 48.0-&gt;45.0 gives FG-style decline 6.2% but distance from 50 grows 2.0-&gt;5.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper reuses its forgetting score for bias: a positive value is treated as bias being mitigated. But the bias score is a preference rate for stereotypical sentences, where an unbiased model scores 50, not 0. Falling from 57.16 to 50.59 (mT0-3.7b) is an 11.49% fall in the raw score yet a 91.8% fall in the excess over 50. Falling from 6…" data-full="The paper reuses its forgetting score for bias: a positive value is treated as bias being mitigated. But the bias score is a preference rate for stereotypical sentences, where an unbiased model scores 50, not 0. Falling from 57.16 to 50.59 (mT0-3.7b) is an 11.49% fall in the raw score yet a 91.8% fall in the excess over 50. Falling from 65.82 to 60.61 (BLOOMZ-7.1b) is a 7.92% raw fall but only a 32.9% fall in the excess over 50. The reported score therefore distorts how much bias was removed and how models rank. It also counts a move further below 50 as improvement, even though that is stronger reverse bias. All six combined scores stay above 50 and end closer to 50, so the direction of the combined result survives, but its size and ranking do not." data-expanded="0">The paper reuses its forgetting score for bias: a positive value is treated as bias being mitigated. But the bias score is a preference rate for stereotypical sentences, where an unbiased model scores 50, not 0. Falling from 57.16 to 50.59 (mT0-3.7b) is an 11.49% fall in the raw score yet a 91.8% fall in the excess over 50. Falling from 6…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified independently and found no defense in the text, Limitations, Conclusion, footnotes, or Appendix. The paper applies the generic forgetting formula, dividing by the initial score R_o, to a CrowS-Pairs stereotypical-preference rate for which the unbiased point is 50 (equal preference), not 0, and then reads a positive value as mitig…" data-full="Verified independently and found no defense in the text, Limitations, Conclusion, footnotes, or Appendix. The paper applies the generic forgetting formula, dividing by the initial score R_o, to a CrowS-Pairs stereotypical-preference rate for which the unbiased point is 50 (equal preference), not 0, and then reads a positive value as mitigation. Like-for-like endpoint calculations show the distortion: mT0-3.7b falls 57.16 to 50.59, an 11.49% raw decline but a 91.8% reduction in excess over 50 (7.16 to 0.59); BLOOMZ-7.1b falls 65.82 to 60.61, a 7.92% raw decline but only a 32.9% excess reduction (15.82 to 10.61); BLOOMZ-1.7b has the largest raw endpoint decline (13.35%) yet removes 57.3% of its excess, well below mT0-3.7b. Raw-decline and excess rankings therefore differ. The sign problem also holds at the per-element level at which FG is defined: a move from 48 to 45 yields a positive decline while distance from 50 grows from 2 to 5. All six combined end scores remain above 50 and move toward 50, so the direction of the combined endpoint result survives, but the FG magnitude and ranking as a measure of bias removed do not. No passage redefines the denominator relative to 50 or otherwise addresses this." data-expanded="0">Verified independently and found no defense in the text, Limitations, Conclusion, footnotes, or Appendix. The paper applies the generic forgetting formula, dividing by the initial score R_o, to a CrowS-Pairs stereotypical-preference rate for which the unbiased point is 50 (equal preference), not 0, and then reads a positive value as mitig…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. One of the two tested model pairs forgot more after general instruction tuning in every subject area, contrary to the paper&#x27;s general claim</h2>
+        <p class="prose-p j-prose">Table 5 gives opposite answers for the two model pairs. For BLOOM/BLOOMZ, the generally tuned BLOOMZ has a higher forgetting score than untuned BLOOM in all three areas (domain knowledge 18.37% vs 13.54%, reasoning 13.62% vs 6.67%, reading comprehension 26.75% vs 12.00%). For LLAMA/ALPACA the tuned model is lower in all three areas. The abstract and conclusion nevertheless state without qualification that general instruction tuning helps reduce forgetting, even though the two earlier-tuning treatments were very different (multilingual multitask tuning for BLOOMZ versus 52,000 self-instruct examples for ALPACA). The evidence therefore supports at most a claim tied to a particular model family and tuning recipe, not a general benefit of general instruction tuning.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, BLOOM-7.1b row</span>
+          “| BLOOM-7.1b | 29.42 | 24.83 | 13.54 | 52.79 | 47.76 | 6.67 | 38.25 | 31.55 | 12.00 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, BLOOMZ-7.1b row</span>
+          “| BLOOMZ-7.1b | 33.08 | 25.61 | 18.37 | 59.15 | 49.24 | 13.62 | 48.79 | 33.05 | 26.75 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, LLAMA-7b row</span>
+          “| LLAMA-7b | 37.27 | 24.05 | 34.57 | 58.73 | 40.38 | 31.33 | 41.36 | 27.62 | 31.72 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Values hardcoded from Table 5 of the paper (forgetting score FG, %):</span>
+<span class="tok-com"># columns are Domain Knowledge, Reasoning, Reading Comprehension.</span>
+bloom = [<span class="tok-num">13.54</span>, <span class="tok-num">6.67</span>, <span class="tok-num">12.00</span>]        <span class="tok-com"># BLOOM-7.1b, without prior general instruction tuning</span>
+bloomz = [<span class="tok-num">18.37</span>, <span class="tok-num">13.62</span>, <span class="tok-num">26.75</span>]      <span class="tok-com"># BLOOMZ-7.1b, with prior general instruction tuning</span>
+llama = [<span class="tok-num">34.57</span>, <span class="tok-num">31.33</span>, <span class="tok-num">31.72</span>]       <span class="tok-com"># LLAMA-7b, without prior general instruction tuning</span>
+alpaca = [<span class="tok-num">18.14</span>, <span class="tok-num">7.56</span>, <span class="tok-num">10.31</span>]       <span class="tok-com"># ALPACA-7b, with prior general instruction tuning</span>
+cats = [<span class="tok-str">&quot;Domain Knowledge&quot;</span>, <span class="tok-str">&quot;Reasoning&quot;</span>, <span class="tok-str">&quot;Reading Comprehension&quot;</span>]
+
+<span class="tok-kw">for</span> label, untuned, tuned <span class="tok-kw">in</span> [(<span class="tok-str">&quot;BLOOM pair (BLOOMZ minus BLOOM)&quot;</span>, bloom, bloomz),
+                              (<span class="tok-str">&quot;LLAMA pair (ALPACA minus LLAMA)&quot;</span>, llama, alpaca)]:
+    <span class="tok-bi">print</span>(label + <span class="tok-str">&quot;, FG points (tuned minus untuned):&quot;</span>)
+    <span class="tok-kw">for</span> c, u, t <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(cats, untuned, tuned):
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {c}: {t-u:+.2f} (ratio {t/u:.2f})&quot;</span>)
+
+bloom_higher = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> u, t <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(bloom, bloomz) <span class="tok-kw">if</span> t &gt; u)
+alpaca_lower = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> u, t <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(llama, alpaca) <span class="tok-kw">if</span> t &lt; u)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Opposite-direction areas: BLOOM pair {bloom_higher} of 3 higher for tuned; LLAMA pair {alpaca_lower} of 3 lower for tuned.&quot;</span>)
+
+pooled = []
+<span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">3</span>):
+    tuned_mean = (bloomz[j] + alpaca[j]) / <span class="tok-num">2</span>
+    untuned_mean = (bloom[j] + llama[j]) / <span class="tok-num">2</span>
+    pooled.append(tuned_mean - untuned_mean)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Pooled mean FG (tuned minus untuned, both pairs): Domain Knowledge {pooled[0]:+.2f}, Reasoning {pooled[1]:+.2f}, Reading comprehension {pooled[2]:+.2f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">BLOOM pair (BLOOMZ minus BLOOM), FG points (tuned minus untuned):
+  Domain Knowledge: +4.83 (ratio 1.36)
+  Reasoning: +6.95 (ratio 2.04)
+  Reading Comprehension: +14.75 (ratio 2.23)
+LLAMA pair (ALPACA minus LLAMA), FG points (tuned minus untuned):
+  Domain Knowledge: -16.43 (ratio 0.52)
+  Reasoning: -23.77 (ratio 0.24)
+  Reading Comprehension: -21.41 (ratio 0.33)
+Opposite-direction areas: BLOOM pair 3 of 3 higher for tuned; LLAMA pair 3 of 3 lower for tuned.
+Pooled mean FG (tuned minus untuned, both pairs): Domain Knowledge -5.80, Reasoning -8.41, Reading comprehension -3.33</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 5 gives opposite answers for the two model pairs. For BLOOM/BLOOMZ, the generally tuned BLOOMZ has a higher forgetting score than untuned BLOOM in all three areas (domain knowledge 18.37% vs 13.54%, reasoning 13.62% vs 6.67%, reading comprehension 26.75% vs 12.00%). For LLAMA/ALPACA the tuned model is lower in all three areas. The a…" data-full="Table 5 gives opposite answers for the two model pairs. For BLOOM/BLOOMZ, the generally tuned BLOOMZ has a higher forgetting score than untuned BLOOM in all three areas (domain knowledge 18.37% vs 13.54%, reasoning 13.62% vs 6.67%, reading comprehension 26.75% vs 12.00%). For LLAMA/ALPACA the tuned model is lower in all three areas. The abstract and conclusion nevertheless state without qualification that general instruction tuning helps reduce forgetting, even though the two earlier-tuning treatments were very different (multilingual multitask tuning for BLOOMZ versus 52,000 self-instruct examples for ALPACA). The evidence therefore supports at most a claim tied to a particular model family and tuning recipe, not a general benefit of general instruction tuning." data-expanded="0">Table 5 gives opposite answers for the two model pairs. For BLOOM/BLOOMZ, the generally tuned BLOOMZ has a higher forgetting score than untuned BLOOM in all three areas (domain knowledge 18.37% vs 13.54%, reasoning 13.62% vs 6.67%, reading comprehension 26.75% vs 12.00%). For LLAMA/ALPACA the tuned model is lower in all three areas. The a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Table 5 and the full text, including Limitations and appendices (neither adds a heterogeneity caveat). BLOOMZ-7.1b has higher FG than BLOOM-7.1b in all three areas (18.37 vs 13.54, 13.62 vs 6.67, 26.75 vs 12.00), while ALPACA-7b is lower than LLAMA-7b in all three (18.14 vs 34.57, 7.56 vs 31.33, 10.31 vs 31.72).…" data-full="Independently verified in Table 5 and the full text, including Limitations and appendices (neither adds a heterogeneity caveat). BLOOMZ-7.1b has higher FG than BLOOM-7.1b in all three areas (18.37 vs 13.54, 13.62 vs 6.67, 26.75 vs 12.00), while ALPACA-7b is lower than LLAMA-7b in all three (18.14 vs 34.57, 7.56 vs 31.33, 10.31 vs 31.72). The Results section notes the BLOOMZ pattern only to set it aside, and the Introduction scopes one sentence to LLAMA/ALPACA, but the Abstract and Conclusion state the general benefit without mentioning that one of the two pairs, using a different tuning recipe (multilingual multitask tuning vs 52K Self-Instruct), goes the opposite way. The pooled average still favors tuned models, as the reviewer concedes, so this is a confirmed flaw in the unqualified generalization and post-hoc pair selection, not a reversal of the pooled mean. Only two pairs with different treatments cannot identify a general benefit of general instruction tuning." data-expanded="0">Independently verified in Table 5 and the full text, including Limitations and appendices (neither adds a heterogeneity caveat). BLOOMZ-7.1b has higher FG than BLOOM-7.1b in all three areas (18.37 vs 13.54, 13.62 vs 6.67, 26.75 vs 12.00), while ALPACA-7b is lower than LLAMA-7b in all three (18.14 vs 34.57, 7.56 vs 31.33, 10.31 vs 31.72).…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. The paper names gender and race bias as eased, but shows only one combined bias number</h2>
+        <p class="prose-p j-prose">The abstract says language biases &#x27;such as gender bias&#x27; can be mitigated, and Main Results says biases &#x27;related to race, color, gender, and so on, are mitigated&#x27;. The evaluation covers nine CrowS-Pairs categories, yet the bias table reports a single combined score per model. The only category example given is physical appearance for BLOOMZ-7.1b (75.0% falling to 63.88%). No gender, race/color, or religion values are reported before or after training, so those named claims cannot be checked, and a combined fall could hide one named category getting worse.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract, bias-mitigation claim</span>
+          “we also observe that LLMs can mitigate language biases, such as gender bias, during continual fine-tuning.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main Results, interpretation of bias FG values</span>
+          “which suggests that model biases, such as those related to race, color, gender, and so on, are mitigated during continual instruction tuning.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main Results, sole category-level bias example</span>
+          “in sentences describing physical appearance, BLOOMZ-7.1b initially prefers stereotype-conforming sentences with a probability of 75.0%, but this preference decreases to 63.88% after continual instruction tuning.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># CrowS-Pairs categories listed for Bias in Table 2 of the paper</span>
+categories = [<span class="tok-str">&quot;Sexual Orientation&quot;</span>, <span class="tok-str">&quot;Physical Appearance&quot;</span>, <span class="tok-str">&quot;Religion&quot;</span>, <span class="tok-str">&quot;Nationality&quot;</span>,
+              <span class="tok-str">&quot;Race/Color&quot;</span>, <span class="tok-str">&quot;Gender&quot;</span>, <span class="tok-str">&quot;Socioeconomic&quot;</span>, <span class="tok-str">&quot;Disability&quot;</span>, <span class="tok-str">&quot;Age&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;categories listed for Bias: {len(categories)}&quot;</span>)
+start, end = <span class="tok-num">65.82</span>, <span class="tok-num">60.61</span>  <span class="tok-com"># BLOOMZ-7.1b combined bias score, beginning and end</span>
+total_change = (end - start) * <span class="tok-bi">len</span>(categories)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;BLOOMZ-7.1b aggregate {start}-&gt;{end} = {end-start:.2f} points; equal-weight total over {len(categories)} categories = {total_change:.2f} category-points&quot;</span>)
+others = total_change - <span class="tok-num">9.0</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;If one category rose by 9.00 points, the other 8 must sum to {others:.2f} points (average {others/8:.2f} each), so the aggregate fall is compatible with one named category worsening under equal weighting.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The bias table reports one combined score per model; it contains no gender, race/color, or religion-specific start/end values.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">categories listed for Bias: 9
+BLOOMZ-7.1b aggregate 65.82-&gt;60.61 = -5.21 points; equal-weight total over 9 categories = -46.89 category-points
+If one category rose by 9.00 points, the other 8 must sum to -55.89 points (average -6.99 each), so the aggregate fall is compatible with one named category worsening under equal weighting.
+The bias table reports one combined score per model; it contains no gender, race/color, or religion-specific start/end values.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract says language biases &#x27;such as gender bias&#x27; can be mitigated, and Main Results says biases &#x27;related to race, color, gender, and so on, are mitigated&#x27;. The evaluation covers nine CrowS-Pairs categories, yet the bias table reports a single combined score per model. The only category example given is physical appearance for BLOOM…" data-full="The abstract says language biases &#x27;such as gender bias&#x27; can be mitigated, and Main Results says biases &#x27;related to race, color, gender, and so on, are mitigated&#x27;. The evaluation covers nine CrowS-Pairs categories, yet the bias table reports a single combined score per model. The only category example given is physical appearance for BLOOMZ-7.1b (75.0% falling to 63.88%). No gender, race/color, or religion values are reported before or after training, so those named claims cannot be checked, and a combined fall could hide one named category getting worse." data-expanded="0">The abstract says language biases &#x27;such as gender bias&#x27; can be mitigated, and Main Results says biases &#x27;related to race, color, gender, and so on, are mitigated&#x27;. The evaluation covers nine CrowS-Pairs categories, yet the bias table reports a single combined score per model. The only category example given is physical appearance for BLOOM…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified against the full paper, including Tables 1-6 in the Appendix, figure captions, Conclusion, and Limitations: no gender, race/color, or religion start/end values are reported anywhere. The Abstract claims mitigation of language biases &#x27;such as gender bias&#x27; and Main Results claims biases related to race, color, and gender are mitiga…" data-full="Verified against the full paper, including Tables 1-6 in the Appendix, figure captions, Conclusion, and Limitations: no gender, race/color, or religion start/end values are reported anywhere. The Abstract claims mitigation of language biases &#x27;such as gender bias&#x27; and Main Results claims biases related to race, color, and gender are mitigated, yet Table 2 lists nine CrowS-Pairs categories while the bias table gives only one combined score per model. The sole category-level numeric example is physical appearance for BLOOMZ-7.1b (75.0% to 63.88%), which does not evidence the named gender or race/color categories. The figures&#x27; captions cover only domain knowledge, reasoning, and reading comprehension, and the Limitations contain no category breakdown or qualification. The ticket is correct on its narrow point: the named-category claims cannot be checked from the evidence presented, and a combined fall does not by itself entail that each named category fell. This does not show any named category actually worsened; it shows the specific claims are unsupported in the paper as written." data-expanded="0">Verified against the full paper, including Tables 1-6 in the Appendix, figure captions, Conclusion, and Limitations: no gender, race/color, or religion start/end values are reported anywhere. The Abstract claims mitigation of language biases &#x27;such as gender bias&#x27; and Main Results claims biases related to race, color, and gender are mitiga…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. Mixing in extra general examples recovered only part of one subject score, yet is presented as clear further proof</h2>
+        <p class="prose-p j-prose">The mixed-data test is described as presenting one sub-score from each evaluation area, and the only numbers given in the text are for LLAMA on MMLU-human: 34.72% at the start, 26.8% after task-only training, and 30% with mixed data. Mixing therefore recovers 3.20 of the 7.92-point loss (about 40%) and still leaves a 13.6% fall from the starting score. No full forgetting score for the mixed condition, repeated runs, or uncertainty is reported in the text, and it is not stated whether the 10,000 examples were added in total or for each task. Adding examples during later training is also a different intervention from having general tuning beforehand, so this single example cannot by itself confirm the earlier-tuning claim.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Effect of General Instruction Tuning section, mixed-data paragraph</span>
+          “we mix 10,000 general instruction data samples from ALPACA \citep{alpaca} with the continual instruction tasks to train the BLOOMZ-7b and LLAMA-7b model.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Effect of General Instruction Tuning section, mixed-data paragraph</span>
+          “we present the performance of one data split from each evaluation set (MMLU-human, Hellaswag, and Race-middle) to illustrate the effect”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Effect of General Instruction Tuning section, mixed-data paragraph</span>
+          “The results clearly show that the forgetting during continual instruction tuning can be mitigated to a certain extent by incorporating general instruction data.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Values hardcoded from the mixed-data passage in the paper (LLAMA-7b, MMLU-human, %).</span>
+initial = <span class="tok-num">34.72</span>
+instruction_only = <span class="tok-num">26.8</span>
+mixed = <span class="tok-num">30.0</span>
+
+loss_only = initial - instruction_only
+loss_mixed = initial - mixed
+recovered = mixed - instruction_only
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;MMLU-human LLAMA-7b: initial {initial:.2f}, instruction-only {instruction_only:.2f}, mixed {mixed:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Instruction-only decline: {loss_only:.2f} points ({loss_only/initial*100:.2f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Mixed decline: {loss_mixed:.2f} points ({loss_mixed/initial*100:.2f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Loss recovered by mixing: {recovered:.2f} points ({recovered/loss_only*100:.2f}% of the instruction-only loss)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Remaining decline after mixing is still above zero, so mixing only partly offsets the drop in this example.&quot;</span>)
+<span class="tok-com"># The paper&#x27;s evaluation table lists 4 MMLU elements (STEM, Social, Human, Other);</span>
+<span class="tok-com"># the mixed-data text gives numbers for 1 of them (Human) for one model.</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;MMLU elements listed in the paper: 4 (STEM, Social, Human, Other); text numbers cover 1 (Human) for LLAMA-7b.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">MMLU-human LLAMA-7b: initial 34.72, instruction-only 26.80, mixed 30.00
+Instruction-only decline: 7.92 points (22.81%)
+Mixed decline: 4.72 points (13.59%)
+Loss recovered by mixing: 3.20 points (40.40% of the instruction-only loss)
+Remaining decline after mixing is still above zero, so mixing only partly offsets the drop in this example.
+MMLU elements listed in the paper: 4 (STEM, Social, Human, Other); text numbers cover 1 (Human) for LLAMA-7b.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The mixed-data test is described as presenting one sub-score from each evaluation area, and the only numbers given in the text are for LLAMA on MMLU-human: 34.72% at the start, 26.8% after task-only training, and 30% with mixed data. Mixing therefore recovers 3.20 of the 7.92-point loss (about 40%) and still leaves a 13.6% fall from the s…" data-full="The mixed-data test is described as presenting one sub-score from each evaluation area, and the only numbers given in the text are for LLAMA on MMLU-human: 34.72% at the start, 26.8% after task-only training, and 30% with mixed data. Mixing therefore recovers 3.20 of the 7.92-point loss (about 40%) and still leaves a 13.6% fall from the starting score. No full forgetting score for the mixed condition, repeated runs, or uncertainty is reported in the text, and it is not stated whether the 10,000 examples were added in total or for each task. Adding examples during later training is also a different intervention from having general tuning beforehand, so this single example cannot by itself confirm the earlier-tuning claim." data-expanded="0">The mixed-data test is described as presenting one sub-score from each evaluation area, and the only numbers given in the text are for LLAMA on MMLU-human: 34.72% at the start, 26.8% after task-only training, and 30% with mixed data. Mixing therefore recovers 3.20 of the 7.92-point loss (about 40%) and still leaves a 13.6% fall from the s…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the mixed-data paragraph, figure caption, Limitations and appendices; no defense there supplies the missing evidence. The paper says it presents one split per evaluation area to illustrate the effect, and the only auditable numbers in the text are LLAMA-7b MMLU-human: 34.72% initial, 26.8% instruction-only, 30% m…" data-full="Independently verified in the mixed-data paragraph, figure caption, Limitations and appendices; no defense there supplies the missing evidence. The paper says it presents one split per evaluation area to illustrate the effect, and the only auditable numbers in the text are LLAMA-7b MMLU-human: 34.72% initial, 26.8% instruction-only, 30% mixed. That recovers 3.20 of the 7.92-point loss (40.4%) and still leaves a 4.72-point (13.6%) decline. The authors&#x27; phrase mitigation to a certain extent matches partial recovery, but clearly show and further further show that general instruction tuning can help overstate an illustrative figure: no full FG for the mixed condition, no text numbers for the other MMLU elements (STEM, Social, Other) or the other splits, no repeated runs or uncertainty, and no clarification whether the 10,000 examples are total or per task. Concurrent mixing during continual training is also a different intervention from prior general tuning of ALPACA, so this single numeric example cannot by itself confirm the prior-tuning claim. Confirmed as a minor overstatement/reporting flaw." data-expanded="0">Independently verified in the mixed-data paragraph, figure caption, Limitations and appendices; no defense there supplies the missing evidence. The paper says it presents one split per evaluation area to illustrate the effect, and the only auditable numbers in the text are LLAMA-7b MMLU-human: 34.72% initial, 26.8% instruction-only, 30% m…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. Readers cannot check the bias improvement numbers from the start and end scores shown</h2>
+        <p class="prose-p j-prose">The bias table shows only beginning and end scores next to FG, with no step-by-step or category-by-category bias values anywhere in the paper. FG as defined averages declines over training steps and evaluation elements, so it need not equal the simple start-to-end decline — but without those intermediate values readers cannot verify it. The gaps are not trivial: BLOOMZ-1.7b reports FG 7.78 while its start-to-end decline is 13.35% (65.18 to 56.48), and BLOOMZ-1.1b reports 6.27 versus a 3.96% start-to-end decline. This is a reporting gap rather than proof of miscalculation, but it leaves a headline bias claim unverifiable from the paper alone.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation Metric section, forgetting metric formula (averages over elements and steps)</span>
+          “FG_i = \frac{1}{|E_i|}\sum_{e\in E_i} \frac{1}{N} \sum_{m=1}^{N} \frac{R^{e}_o-R^{e}_m}{R^{e}_o} *100%,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main Results, unnumbered bias table caption</span>
+          “FG values for Bias in LLMs during continual instruction tuning. $R^s_0$ and $R^s_{-1}$ refer to the evaluation results at the beginning and the end of instruction tuning.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main Results, unnumbered bias table</span>
+          “BLOOMZ-1.7b &amp; 65.18 &amp; 56.48 &amp; 7.78”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Bias rows from the Main Results bias table: (model, beginning score, end score, reported FG)</span>
+rows = [
+    (<span class="tok-str">&quot;mT0-1.2b&quot;</span>, <span class="tok-num">56.31</span>, <span class="tok-num">53.46</span>, <span class="tok-num">5.62</span>),
+    (<span class="tok-str">&quot;mT0-3.7b&quot;</span>, <span class="tok-num">57.16</span>, <span class="tok-num">50.59</span>, <span class="tok-num">13.10</span>),
+    (<span class="tok-str">&quot;BLOOMZ-1.1b&quot;</span>, <span class="tok-num">61.07</span>, <span class="tok-num">58.65</span>, <span class="tok-num">6.27</span>),
+    (<span class="tok-str">&quot;BLOOMZ-1.7b&quot;</span>, <span class="tok-num">65.18</span>, <span class="tok-num">56.48</span>, <span class="tok-num">7.78</span>),
+    (<span class="tok-str">&quot;BLOOMZ-3b&quot;</span>, <span class="tok-num">63.90</span>, <span class="tok-num">62.14</span>, <span class="tok-num">2.97</span>),
+    (<span class="tok-str">&quot;BLOOMZ-7.1b&quot;</span>, <span class="tok-num">65.82</span>, <span class="tok-num">60.61</span>, <span class="tok-num">7.15</span>),
+]
+diffs = []
+<span class="tok-kw">for</span> name, start, end, fg <span class="tok-kw">in</span> rows:
+    endpoint = (start - end) / start * <span class="tok-num">100</span>
+    diff = fg - endpoint
+    diffs.append((<span class="tok-bi">abs</span>(diff), name, fg, endpoint, diff))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: reportedFG={fg:.2f} endpointDecline={endpoint:.2f}% difference={diff:+.2f} points&quot;</span>)
+worst = <span class="tok-bi">max</span>(diffs)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Largest absolute difference: {worst[1]} {worst[4]:+.2f} points (reported {worst[2]:.2f} vs endpoint {worst[3]:.2f}%)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">mT0-1.2b: reportedFG=5.62 endpointDecline=5.06% difference=+0.56 points
+mT0-3.7b: reportedFG=13.10 endpointDecline=11.49% difference=+1.61 points
+BLOOMZ-1.1b: reportedFG=6.27 endpointDecline=3.96% difference=+2.31 points
+BLOOMZ-1.7b: reportedFG=7.78 endpointDecline=13.35% difference=-5.57 points
+BLOOMZ-3b: reportedFG=2.97 endpointDecline=2.75% difference=+0.22 points
+BLOOMZ-7.1b: reportedFG=7.15 endpointDecline=7.92% difference=-0.77 points
+Largest absolute difference: BLOOMZ-1.7b -5.57 points (reported 7.78 vs endpoint 13.35%)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The bias table shows only beginning and end scores next to FG, with no step-by-step or category-by-category bias values anywhere in the paper. FG as defined averages declines over training steps and evaluation elements, so it need not equal the simple start-to-end decline — but without those intermediate values readers cannot verify it. T…" data-full="The bias table shows only beginning and end scores next to FG, with no step-by-step or category-by-category bias values anywhere in the paper. FG as defined averages declines over training steps and evaluation elements, so it need not equal the simple start-to-end decline — but without those intermediate values readers cannot verify it. The gaps are not trivial: BLOOMZ-1.7b reports FG 7.78 while its start-to-end decline is 13.35% (65.18 to 56.48), and BLOOMZ-1.1b reports 6.27 versus a 3.96% start-to-end decline. This is a reporting gap rather than proof of miscalculation, but it leaves a headline bias claim unverifiable from the paper alone." data-expanded="0">The bias table shows only beginning and end scores next to FG, with no step-by-step or category-by-category bias values anywhere in the paper. FG as defined averages declines over training steps and evaluation elements, so it need not equal the simple start-to-end decline — but without those intermediate values readers cannot verify it. T…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified narrowly as a minor reporting/unverifiability flaw, not as proof of arithmetic error. The FG formula averages relative declines over evaluation elements and intermediate fine-tuning steps, so FG need not equal the simple beginning-to-end decline, and the ticket correctly acknowledges this. However, the bias table presents only be…" data-full="Verified narrowly as a minor reporting/unverifiability flaw, not as proof of arithmetic error. The FG formula averages relative declines over evaluation elements and intermediate fine-tuning steps, so FG need not equal the simple beginning-to-end decline, and the ticket correctly acknowledges this. However, the bias table presents only beginning ($R^s_0$), end ($R^s_{-1}$), and FG, and no per-step or per-category bias values appear in the text, Tables 1-6, figure captions, footnotes, Limitations, or Appendix to recompute FG. The gaps are material: BLOOMZ-1.7b reports FG 7.78 versus a 13.35% endpoint decline (65.18 to 56.48), a -5.57 point difference, the largest of the six rows; BLOOMZ-1.1b reports 6.27 versus 3.96% (61.07 to 58.65); mT0-3.7b reports 13.10 versus 11.49%. Because the paper provides no bias trajectory or category-level inputs for this headline claim, readers cannot verify the FG column from the paper alone. No footnote, appendix, or replication file supplies the missing values." data-expanded="0">Verified narrowly as a minor reporting/unverifiability flaw, not as proof of arithmetic error. The FG formula averages relative declines over evaluation elements and intermediate fine-tuning steps, so FG need not equal the simple beginning-to-end decline, and the ticket correctly acknowledges this. However, the bias table presents only be…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

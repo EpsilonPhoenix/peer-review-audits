@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menentukan Populasi dan Sampel: Pendekatan Metodologi Penelitian Kuantitatif dan Kualitatif — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Menentukan Populasi dan Sampel: Pendekatan Metodologi Penelitian Kuantitatif dan Kualitatif</h1>
+      <p class="article-submeta">Putu Gede Subhaktiyasa · Jurnal Ilmiah Profesi Pendidikan (2024) · DOI: <a href="https://doi.org/10.29303/jipp.v9i4.2657" target="_blank" rel="noopener">10.29303/jipp.v9i4.2657</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">1,802 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2024_10_29303_jipp_v9i4_2657_43196261f6/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2024_10_29303_jipp_v9i4_2657_43196261f6/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2024_10_29303_jipp_v9i4_2657_43196261f6/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The 10 percent chi-square value used in both sample-size formulas is too low, so following it produces samples that are too small.</h2>
+        <p class="prose-p j-prose">Equations (1) Krejcie &amp; Morgan and (2) Isaac &amp; Michael list a chi-square value of 2.076 for a 10% error level. For one degree of freedom the correct 10% critical value is about 2.706, and 2.076 actually matches an error level near 15%. The 1% and 5% values printed nearby are correct, so the error is specific to the 10% option, but it is repeated under both formulas. A reader who chooses the 10% option will compute a materially smaller minimum sample than the formula intends (illustrated in the verification script: 204 rather than 264 people, rounded up, for a population of 10,000 with the paper&#x27;s P=0.5 and d=0.05). The constant should be corrected to 2.706.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · HASIL DAN PEMBAHASAN - Menentukan Ukuran Sampel, Equation (1) Krejcie &amp; Morgan, symbol list</span>
+          “6,634; 5% = 3,841; 10% = 2,076)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · HASIL DAN PEMBAHASAN - Menentukan Ukuran Sampel, Equation (2) Isaac dan Michael, symbol list</span>
+          “6,634; 5% = 3,841; 10% = 2,076)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+<span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> chi2
+
+<span class="tok-com"># Values printed in the paper for both Equation (1) Krejcie &amp; Morgan and</span>
+<span class="tok-com"># Equation (2) Isaac &amp; Michael: 1% = 6.634; 5% = 3.841; 10% = 2.076.</span>
+paper_values = {<span class="tok-num">0.01</span>: <span class="tok-num">6.634</span>, <span class="tok-num">0.05</span>: <span class="tok-num">3.841</span>, <span class="tok-num">0.10</span>: <span class="tok-num">2.076</span>}
+<span class="tok-kw">for</span> alpha, paper_value <span class="tok-kw">in</span> paper_values.items():
+    correct = chi2.ppf(<span class="tok-num">1</span> - alpha, <span class="tok-num">1</span>)
+    implied_alpha = chi2.sf(paper_value, <span class="tok-num">1</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;alpha={alpha:.2f} paper={paper_value:.3f} correct_df1={correct:.6f} implied_alpha={implied_alpha:.6f}&quot;</span>)
+
+
+<span class="tok-kw">def</span> krejcie_morgan(N, chi2_value, P=<span class="tok-num">0.5</span>, d=<span class="tok-num">0.05</span>):
+    <span class="tok-kw">return</span> chi2_value * N * P * (<span class="tok-num">1</span> - P) / ((N - <span class="tok-num">1</span>) * d * d + chi2_value * P * (<span class="tok-num">1</span> - P))
+
+
+<span class="tok-com"># Illustrative large population only, to quantify the effect of the wrong constant.</span>
+N, P, d = <span class="tok-num">10000</span>, <span class="tok-num">0.5</span>, <span class="tok-num">0.05</span>
+n_paper = krejcie_morgan(N, <span class="tok-num">2.076</span>, P, d)
+n_correct = krejcie_morgan(N, <span class="tok-num">2.705543454095404</span>, P, d)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;N={N} P={P} d={d}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;n_using_paper_2.076={n_paper:.4f} round_up={math.ceil(n_paper)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;n_using_correct_2.705543={n_correct:.4f} round_up={math.ceil(n_correct)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;shortfall_percent={(1 - n_paper / n_correct) * 100:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;large_N_ratio_paper_to_correct={2.076 / 2.705543454095404:.6f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">alpha=0.01 paper=6.634 correct_df1=6.634897 implied_alpha=0.010005
+alpha=0.05 paper=3.841 correct_df1=3.841459 implied_alpha=0.050014
+alpha=0.10 paper=2.076 correct_df1=2.705543 implied_alpha=0.149632
+N=10000 P=0.5 d=0.05
+n_using_paper_2.076=203.3978 round_up=204
+n_using_correct_2.705543=263.4529 round_up=264
+shortfall_percent=22.80
+large_N_ratio_paper_to_correct=0.767313</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Equations (1) Krejcie &amp; Morgan and (2) Isaac &amp; Michael list a chi-square value of 2.076 for a 10% error level. For one degree of freedom the correct 10% critical value is about 2.706, and 2.076 actually matches an error level near 15%. The 1% and 5% values printed nearby are correct, so the error is specific to the 10% option, but it is r…" data-full="Equations (1) Krejcie &amp; Morgan and (2) Isaac &amp; Michael list a chi-square value of 2.076 for a 10% error level. For one degree of freedom the correct 10% critical value is about 2.706, and 2.076 actually matches an error level near 15%. The 1% and 5% values printed nearby are correct, so the error is specific to the 10% option, but it is repeated under both formulas. A reader who chooses the 10% option will compute a materially smaller minimum sample than the formula intends (illustrated in the verification script: 204 rather than 264 people, rounded up, for a population of 10,000 with the paper&#x27;s P=0.5 and d=0.05). The constant should be corrected to 2.706." data-expanded="0">Equations (1) Krejcie &amp; Morgan and (2) Isaac &amp; Michael list a chi-square value of 2.076 for a 10% error level. For one degree of freedom the correct 10% critical value is about 2.706, and 2.076 actually matches an error level near 15%. The 1% and 5% values printed nearby are correct, so the error is specific to the 10% option, but it is r…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed: for one degree of freedom the correct chi-square critical values are 6.634897 at 1%, 3.841459 at 5%, and 2.705543 at 10%. The paper&#x27;s 6.634 and 3.841 match, confirming one degree of freedom is intended, but its 10% value of 2.076 does not; 2.076 implies an error level of about 0.1496 (roughly 15%), not 10%. With…" data-full="Independently recomputed: for one degree of freedom the correct chi-square critical values are 6.634897 at 1%, 3.841459 at 5%, and 2.705543 at 10%. The paper&#x27;s 6.634 and 3.841 match, confirming one degree of freedom is intended, but its 10% value of 2.076 does not; 2.076 implies an error level of about 0.1496 (roughly 15%), not 10%. With the paper&#x27;s own P=0.5 and d=0.05 and an illustrative population of 10,000, using 2.076 gives 203.3978 (204 rounded up) versus 263.4529 (264 rounded up) with the correct constant, a 22.80% shortfall. The wrong value is repeated under both Equation (1) and Equation (2), and no discussion text, footnote, appendix, table note, or replication file redefines the degrees of freedom or relabels the 10% level. The constant should be 2.706." data-expanded="0">Independently recomputed: for one degree of freedom the correct chi-square critical values are 6.634897 at 1%, 3.841459 at 5%, and 2.705543 at 10%. The paper&#x27;s 6.634 and 3.841 match, confirming one degree of freedom is intended, but its 10% value of 2.076 does not; 2.076 implies an error level of about 0.1496 (roughly 15%), not 10%. With…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The conclusion states the opposite of the paper&#x27;s own rule that qualitative sample size is set by data saturation.</h2>
+        <p class="prose-p j-prose">The abstract says qualitative research relies on the data-saturation principle, and the body repeats that qualitative sample size is not governed by a fixed mathematical formula but grows until no new information appears. The conclusion, however, reads (in translation) &#x27;whereas in qualitative research [sample size] is not determined based on the data saturation principle,&#x27; which negates the paper&#x27;s central contrast with quantitative research. As printed, a reader citing the conclusion would report the reverse of the guidance given everywhere else in the paper. The stray negation needs to be removed or the sentence rewritten so the conclusion matches the abstract and body.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “sementara penelitian kualitatif mengandalkan prinsip saturasi data. Temuan”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · KESIMPULAN</span>
+          “Sedangkan pada penelitian kualitatif tidak”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · KESIMPULAN</span>
+          “ditentukan berdasarkan prinsip saturasi data.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Sentences hardcoded from the paper (Abstract and KESIMPULAN/Conclusion).</span>
+abstract_sentence = <span class="tok-str">&quot;sementara penelitian kualitatif mengandalkan prinsip saturasi data&quot;</span>
+conclusion_sentence = <span class="tok-str">&quot;Sedangkan pada penelitian kualitatif tidak ditentukan berdasarkan prinsip saturasi data&quot;</span>
+
+abstract_relies_on_saturation = <span class="tok-str">&quot;mengandalkan prinsip saturasi&quot;</span> <span class="tok-kw">in</span> abstract_sentence
+conclusion_not_determined_by_saturation = <span class="tok-str">&quot;tidak ditentukan berdasarkan prinsip saturasi&quot;</span> <span class="tok-kw">in</span> conclusion_sentence
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;abstract_relies_on_saturation={abstract_relies_on_saturation}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;conclusion_not_determined_by_saturation={conclusion_not_determined_by_saturation}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;direct_contradiction={abstract_relies_on_saturation and conclusion_not_determined_by_saturation}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">abstract_relies_on_saturation=True
+conclusion_not_determined_by_saturation=True
+direct_contradiction=True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract says qualitative research relies on the data-saturation principle, and the body repeats that qualitative sample size is not governed by a fixed mathematical formula but grows until no new information appears. The conclusion, however, reads (in translation) &#x27;whereas in qualitative research [sample size] is not determined based…" data-full="The abstract says qualitative research relies on the data-saturation principle, and the body repeats that qualitative sample size is not governed by a fixed mathematical formula but grows until no new information appears. The conclusion, however, reads (in translation) &#x27;whereas in qualitative research [sample size] is not determined based on the data saturation principle,&#x27; which negates the paper&#x27;s central contrast with quantitative research. As printed, a reader citing the conclusion would report the reverse of the guidance given everywhere else in the paper. The stray negation needs to be removed or the sentence rewritten so the conclusion matches the abstract and body." data-expanded="0">The abstract says qualitative research relies on the data-saturation principle, and the body repeats that qualitative sample size is not governed by a fixed mathematical formula but grows until no new information appears. The conclusion, however, reads (in translation) &#x27;whereas in qualitative research [sample size] is not determined based…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract states that qualitative research relies on the data saturation principle, and the body repeats that qualitative sample size is not governed by a fixed mathematical formula but is based on the saturation principle, with data collection continuing until no new information emerges. The conclusion, however, reads &#x27;Sedangkan pada…" data-full="The abstract states that qualitative research relies on the data saturation principle, and the body repeats that qualitative sample size is not governed by a fixed mathematical formula but is based on the saturation principle, with data collection continuing until no new information emerges. The conclusion, however, reads &#x27;Sedangkan pada penelitian kualitatif tidak ditentukan berdasarkan prinsip saturasi data&#x27; (whereas in qualitative research it is not determined based on the data saturation principle). The word &#x27;tidak&#x27; (not) directly negates the abstract and body. The following conclusion sentences move on to formulas and contain no qualification that repairs this negation, and there is no footnote or appendix doing so either. As printed, the conclusion reverses the paper&#x27;s central quantitative-versus-qualitative contrast and must be corrected." data-expanded="0">The abstract states that qualitative research relies on the data saturation principle, and the body repeats that qualitative sample size is not governed by a fixed mathematical formula but is based on the saturation principle, with data collection continuing until no new information emerges. The conclusion, however, reads &#x27;Sedangkan pada…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. Probability sampling does not require equal chances for everyone, even though the paper defines it that way and then describes a design with unequal chances.</h2>
+        <p class="prose-p j-prose">The sampling section defines probability sampling as a method in which every population element has the same chance of being selected. Later, the paper correctly presents disproportionate stratified random sampling as a probability technique in which the researcher deliberately gives more emphasis to particular strata. When strata of different sizes are emphasised differently, members of different strata have different known selection probabilities, so equal chance is not a defining requirement of probability sampling; a known, non-zero chance is. The definition should be corrected so readers do not misclassify unequal-probability probability designs as non-probability sampling.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · HASIL DAN PEMBAHASAN - Teknik Penentuan Sampel</span>
+          “Teknik sampling probabilitas adalah metode di”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · HASIL DAN PEMBAHASAN - Teknik Penentuan Sampel</span>
+          “peluang yang sama untuk dipilih. Teknik ini”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · HASIL DAN PEMBAHASAN - Teknik Sampling Probabilitas, 3. Stratified Random Sampling</span>
+          “disproportionate stratified sampling, jumlah”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Minimal counterexample consistent with the paper&#x27;s own description of</span>
+<span class="tok-com"># disproportionate stratified random sampling: the researcher deliberately</span>
+<span class="tok-com"># gives more emphasis to a particular stratum, so stratum sample sizes need</span>
+<span class="tok-com"># not be proportional to stratum population sizes.</span>
+<span class="tok-com"># Inclusion probability within a stratum = sampled / stratum population.</span>
+strata = [(<span class="tok-str">&quot;A&quot;</span>, <span class="tok-num">900</span>, <span class="tok-num">90</span>), (<span class="tok-str">&quot;B&quot;</span>, <span class="tok-num">100</span>, <span class="tok-num">90</span>)]
+probs = []
+<span class="tok-kw">for</span> name, stratum_population, sampled <span class="tok-kw">in</span> strata:
+    p = sampled / stratum_population
+    probs.append(p)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;stratum_{name} N={stratum_population} n={sampled} inclusion_probability={p:.2f}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;all_probabilities_equal={len(set(probs)) == 1}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;A disproportionate design can therefore be probability sampling with unequal chances.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">stratum_A N=900 n=90 inclusion_probability=0.10
+stratum_B N=100 n=90 inclusion_probability=0.90
+all_probabilities_equal=False
+A disproportionate design can therefore be probability sampling with unequal chances.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The sampling section defines probability sampling as a method in which every population element has the same chance of being selected. Later, the paper correctly presents disproportionate stratified random sampling as a probability technique in which the researcher deliberately gives more emphasis to particular strata. When strata of diff…" data-full="The sampling section defines probability sampling as a method in which every population element has the same chance of being selected. Later, the paper correctly presents disproportionate stratified random sampling as a probability technique in which the researcher deliberately gives more emphasis to particular strata. When strata of different sizes are emphasised differently, members of different strata have different known selection probabilities, so equal chance is not a defining requirement of probability sampling; a known, non-zero chance is. The definition should be corrected so readers do not misclassify unequal-probability probability designs as non-probability sampling." data-expanded="0">The sampling section defines probability sampling as a method in which every population element has the same chance of being selected. Later, the paper correctly presents disproportionate stratified random sampling as a probability technique in which the researcher deliberately gives more emphasis to particular strata. When strata of diff…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper defines probability sampling in general as a method in which every population element has the same chance of being selected. Later, under probability techniques, it describes disproportionate stratified random sampling, in which the number sampled from each stratum is set by the researcher, usually to give more emphasis to parti…" data-full="The paper defines probability sampling in general as a method in which every population element has the same chance of being selected. Later, under probability techniques, it describes disproportionate stratified random sampling, in which the number sampled from each stratum is set by the researcher, usually to give more emphasis to particular strata. A non-proportional allocation necessarily gives members of differently emphasised strata different selection chances: for example, 90 sampled from a stratum of 900 gives a chance of 0.10, while 90 sampled from a stratum of 100 gives 0.90, even though selection within each stratum is random. Equal chance is therefore required for simple random sampling (correctly described separately in the paper) but is not required for probability sampling in general; a known, non-zero chance is. No passage qualifies the general definition or states the known-chance requirement, so the definition as printed is contradicted by the paper&#x27;s own disproportionate stratified sampling description." data-expanded="0">The paper defines probability sampling in general as a method in which every population element has the same chance of being selected. Later, under probability techniques, it describes disproportionate stratified random sampling, in which the number sampled from each stratum is set by the researcher, usually to give more emphasis to parti…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

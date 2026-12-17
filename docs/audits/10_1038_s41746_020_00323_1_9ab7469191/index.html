@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The future of digital health with federated learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>The future of digital health with federated learning</h1>
+      <p class="article-submeta">Nicola Rieke, Jonny Hancox, Wenqi Li, Fausto Milletarì, Holger R. Roth, Shadi Albarqouni, Spyridon Bakas, Mathieu N. Galtier et al. (17 authors) · npj Digital Medicine (2020) · DOI: <a href="https://doi.org/10.1038/s41746-020-00323-1" target="_blank" rel="noopener">10.1038/s41746-020-00323-1</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">5,440 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. citation misrepresentation</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1038_s41746_020_00323_1_9ab7469191/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1038_s41746_020_00323_1_9ab7469191/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_10_1038_s41746_020_00323_1_9ab7469191/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The example recipe weights each hospital by how many training steps it ran, not by how much patient data it holds, and never defines its update term.</h2>
+        <p class="prose-p j-prose">Algorithm 1, presented as federated averaging (FedAvg), tells the server to weight each client&#x27;s update by the number of local training iterations. Canonical FedAvg weights clients by their number of training examples. Weighting by iterations only matches weighting by examples when every site uses the same number of epochs and the same batch size, a condition the paper never states. The paper also never defines the update term it adds to the global model, so a reader cannot tell whether adding it is a descent step or, if read as a gradient, an ascent step. A site that simply repeats its small dataset for extra epochs would dominate the global model under the printed recipe.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Algorithm 1 caption</span>
+          “Algorithm 1 Example of a FL algorithm [12] in a clientserver architecture with aggregation via FedAvg [39].”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Algorithm 1, step 6</span>
+          “Receive model updates and number of local training iterations (∆W (t−1) k , Nk) from client’s local training with Lk(Xk; W (t−1))”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Algorithm 1, step 8</span>
+          “W (t) ←W (t−1) + 1 P k (Nk · ∆W (t−1) P k ) k Nk”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check for Algorithm 1 in Rieke et al., &quot;The future of digital health with federated learning&quot;.</span>
+<span class="tok-com"># Canonical FedAvg (McMahan et al. 2017, cited as reference [9] in the paper for FedAvg)</span>
+<span class="tok-com"># aggregates client models weighted by n_k, the number of local examples:</span>
+<span class="tok-com"># w_next = sum_k (n_k / sum_j n_j) * w_k.</span>
+<span class="tok-com"># Algorithm 1, steps 6-8, instead weights the update DeltaW_k by N_k, defined there as the</span>
+<span class="tok-com"># number of local training iterations. McMahan gives local updates per round as</span>
+<span class="tok-com"># u_k = E_k * n_k / B_k, where E_k is local epochs and B_k is local minibatch size.</span>
+<span class="tok-com"># Counterexample: quadratic local losses 0.5*(w-a_k)^2 with optima a_A=0 and a_B=10.</span>
+n = {<span class="tok-str">&quot;A&quot;</span>: <span class="tok-num">900</span>, <span class="tok-str">&quot;B&quot;</span>: <span class="tok-num">100</span>}
+E = {<span class="tok-str">&quot;A&quot;</span>: <span class="tok-num">1</span>, <span class="tok-str">&quot;B&quot;</span>: <span class="tok-num">10</span>}
+Bsz = {<span class="tok-str">&quot;A&quot;</span>: <span class="tok-num">1</span>, <span class="tok-str">&quot;B&quot;</span>: <span class="tok-num">1</span>}
+N_iter = {k: E[k] * n[k] // Bsz[k] <span class="tok-kw">for</span> k <span class="tok-kw">in</span> n}
+a = {<span class="tok-str">&quot;A&quot;</span>: <span class="tok-num">0.0</span>, <span class="tok-str">&quot;B&quot;</span>: <span class="tok-num">10.0</span>}
+total_n = <span class="tok-bi">sum</span>(n.values())
+total_N = <span class="tok-bi">sum</span>(N_iter.values())
+w_canonical = {k: n[k] / total_n <span class="tok-kw">for</span> k <span class="tok-kw">in</span> n}
+w_paper = {k: N_iter[k] / total_N <span class="tok-kw">for</span> k <span class="tok-kw">in</span> n}
+opt_canonical = <span class="tok-bi">sum</span>(w_canonical[k] * a[k] <span class="tok-kw">for</span> k <span class="tok-kw">in</span> n)
+opt_paper = <span class="tok-bi">sum</span>(w_paper[k] * a[k] <span class="tok-kw">for</span> k <span class="tok-kw">in</span> n)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;local examples n_k: A={n[&#x27;A&#x27;]}, B={n[&#x27;B&#x27;]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;epochs E_k: A={E[&#x27;A&#x27;]}, B={E[&#x27;B&#x27;]}; batch size B_k: A={Bsz[&#x27;A&#x27;]}, B={Bsz[&#x27;B&#x27;]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;local iterations N_k=E_k*n_k/B_k: A={N_iter[&#x27;A&#x27;]}, B={N_iter[&#x27;B&#x27;]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;canonical weights n_k/sum(n): A={w_canonical[&#x27;A&#x27;]:.4f}, B={w_canonical[&#x27;B&#x27;]:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Algorithm 1 weights N_k/sum(N): A={w_paper[&#x27;A&#x27;]:.4f}, B={w_paper[&#x27;B&#x27;]:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;weighted optimum with canonical weights: {opt_canonical:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;weighted optimum with Algorithm 1 weights: {opt_paper:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;absolute difference: {abs(opt_paper - opt_canonical):.4f}&quot;</span>)
+<span class="tok-com"># The paper never defines DeltaW_k. For loss 0.5*(w-10)^2 at w=0, gradient=-10,</span>
+<span class="tok-com"># while the parameter change to the local optimum is +10.</span>
+w0 = <span class="tok-num">0.0</span>
+target = <span class="tok-num">10.0</span>
+loss0 = <span class="tok-num">0.5</span> * (w0 - target) ** <span class="tok-num">2</span>
+grad = w0 - target
+loss_if_grad = <span class="tok-num">0.5</span> * ((w0 + grad) - target) ** <span class="tok-num">2</span>
+loss_if_diff = <span class="tok-num">0.5</span> * ((w0 + (target - w0)) - target) ** <span class="tok-num">2</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;DeltaW ambiguity at W=0, target=10: loss before={loss0:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;if DeltaW means gradient ({grad:.1f}): W_new={w0 + grad:.1f}, loss={loss_if_grad:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;if DeltaW means parameter change ({target - w0:.1f}): W_new={w0 + (target - w0):.1f}, loss={loss_if_diff:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: iteration weights equal example weights only if epochs/batch size are common to all sites, a condition Algorithm 1 does not state; and the sign of its update depends on an undefined DeltaW_k.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">local examples n_k: A=900, B=100
+epochs E_k: A=1, B=10; batch size B_k: A=1, B=1
+local iterations N_k=E_k*n_k/B_k: A=900, B=1000
+canonical weights n_k/sum(n): A=0.9000, B=0.1000
+Algorithm 1 weights N_k/sum(N): A=0.4737, B=0.5263
+weighted optimum with canonical weights: 1.0000
+weighted optimum with Algorithm 1 weights: 5.2632
+absolute difference: 4.2632
+DeltaW ambiguity at W=0, target=10: loss before=50.0
+if DeltaW means gradient (-10.0): W_new=-10.0, loss=200.0
+if DeltaW means parameter change (10.0): W_new=10.0, loss=0.0
+Conclusion: iteration weights equal example weights only if epochs/batch size are common to all sites, a condition Algorithm 1 does not state; and the sign of its update depends on an undefined DeltaW_k.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Algorithm 1, presented as federated averaging (FedAvg), tells the server to weight each client&#x27;s update by the number of local training iterations. Canonical FedAvg weights clients by their number of training examples. Weighting by iterations only matches weighting by examples when every site uses the same number of epochs and the same ba…" data-full="Algorithm 1, presented as federated averaging (FedAvg), tells the server to weight each client&#x27;s update by the number of local training iterations. Canonical FedAvg weights clients by their number of training examples. Weighting by iterations only matches weighting by examples when every site uses the same number of epochs and the same batch size, a condition the paper never states. The paper also never defines the update term it adds to the global model, so a reader cannot tell whether adding it is a descent step or, if read as a gradient, an ascent step. A site that simply repeats its small dataset for extra epochs would dominate the global model under the printed recipe." data-expanded="0">Algorithm 1, presented as federated averaging (FedAvg), tells the server to weight each client&#x27;s update by the number of local training iterations. Canonical FedAvg weights clients by their number of training examples. Weighting by iterations only matches weighting by examples when every site uses the same number of epochs and the same ba…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Core flaw verified in the paper as printed; no valid defence in the full text. Algorithm 1 is captioned as an FL algorithm [12] with aggregation via FedAvg [39], step 6 receives model updates and the number of local training iterations (DeltaW, Nk), and step 8 weights updates by Nk/sum(Nk). I checked all sections, the Conclusion, footnote…" data-full="Core flaw verified in the paper as printed; no valid defence in the full text. Algorithm 1 is captioned as an FL algorithm [12] with aggregation via FedAvg [39], step 6 receives model updates and the number of local training iterations (DeltaW, Nk), and step 8 weights updates by Nk/sum(Nk). I checked all sections, the Conclusion, footnotes (no Discussion/Limitations/appendix, no tables folder content, no replication files): DeltaW is never defined in this paper and no common epochs-per-round or common batch-size condition across sites is stated. Canonical FedAvg in the paper&#x27;s own citation [9] (used for FedAvg in section 3.3.2) weights clients by local example counts with a single global E and B. Reproduced the reviewer&#x27;s standalone counterexample: site A 900 examples/1 epoch, site B 100 examples/10 epochs, batch size 1 gives N_A=900, N_B=1000, Algorithm-1 weights 0.4737/0.5263 versus example weights 0.9000/0.1000; for quadratic local optima 0 and 10 the weighted optima are 5.2632 versus 1.0000, difference 4.2632. Nuance checked externally: the cited source [12] (Li et al.) does define DeltaW as a parameter difference and in its experiments fixes 2 local epochs and batch size 1, but Rieke et al. reproduce neither that definition nor that protocol constraint and label the aggregation FedAvg, citing [39] there while citing [9] for FedAvg elsewhere. As printed for a reader of this paper alone, the recipe is therefore underspecified, is not canonical FedAvg, and a site repeating a small dataset for extra epochs would be up-weighted. The gradient-ascent reading is secondary (in [12] DeltaW is a difference, so &#x27;+&#x27; fits that meaning); the weighting/underspecification flaw itself is real. No footnote, appendix, table or replication code in the workspace qualifies or fixes Algorithm 1." data-expanded="0">Core flaw verified in the paper as printed; no valid defence in the full text. Algorithm 1 is captioned as an FL algorithm [12] with aggregation via FedAvg [39], step 6 receives model updates and the number of local training iterations (DeltaW, Nk), and step 8 weights updates by Nk/sum(Nk). I checked all sections, the Conclusion, footnote…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>2. Neither study cited for the claim that federated models beat models trained at one isolated hospital actually ran that single-hospital comparison.</h2>
+        <p class="prose-p j-prose">The Introduction states that recent research shows federated learning matches training on co-located data and is superior to models that only see isolated single-institutional data, citing references [12] and [13]. Reference [12] compares federated variants only with data-centralised training, with no isolated single-hospital arm. Reference [13] compares federated learning with centralised data-sharing and with two sequential collaborative methods in which institutions train a shared model in turn, so those baselines ultimately use every institution&#x27;s data. Federated learning did beat those sequential baselines, but neither cited study demonstrates superiority over a model trained only on one hospital&#x27;s data, as the sentence claims.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction</span>
+          “Recent research has shown that this approach can achieve a performance that is comparable to a scenario where the data was co-located in a data lake and superior to the models that only see isolated singleinstitutional data [12, 13].”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Reference [12]</span>
+          “[12] W. Li, F. Milletar`ı, D. Xu, N. Rieke, J. Hancox, W. Zhu, M. Baust, Y. Cheng, S. Ourselin, M. J. Cardoso et al., “Privacy-preserving federated brain tumour segmentation,” in International Workshop on”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Reference [13]</span>
+          “[13] M. J. Sheller, G. A. Reina, B. Edwards, J. Martin, and S. Bakas, “Multi-institutional deep learning modeling without sharing patient data: A feasibility study on brain tumor segmentation,” in International MICCAI Brainlesion Workshop.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of the Introduction sentence citing references [12] and [13]:</span>
+<span class="tok-com"># federated learning is comparable to training on co-located data and superior to</span>
+<span class="tok-com"># models that only see isolated single-institutional data.</span>
+<span class="tok-com"># Dice values below are hard-coded from Sheller et al. 2018, reference [13], Table 2</span>
+<span class="tok-com"># (real BraTS distribution): data-sharing 0.862, federated learning 0.852,</span>
+<span class="tok-com"># cyclic institutional incremental learning (CIIL) 0.82, institutional incremental</span>
+<span class="tok-com"># learning (IIL) 0.803. In that study IIL trains a shared model in turn at each</span>
+<span class="tok-com"># institution in succession and CIIL repeats IIL in cycles, so both sequentially</span>
+<span class="tok-com"># use data from all institutions. Li et al. 2019, reference [12], Figure 2 and text</span>
+<span class="tok-com"># compare data-centralised training with federated variants only.</span>
+dice_federated = <span class="tok-num">0.852</span>
+dice_centralised = <span class="tok-num">0.862</span>
+dice_IIL = <span class="tok-num">0.803</span>
+dice_CIIL = <span class="tok-num">0.82</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Sheller et al. [13]: federated Dice={dice_federated:.3f}, centralised Dice={dice_centralised:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;centralised minus federated = {dice_centralised - dice_federated:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;federated minus IIL = {dice_federated - dice_IIL:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;federated minus CIIL = {dice_federated - dice_CIIL:.3f}&quot;</span>)
+arms_12 = [<span class="tok-str">&quot;data-centralised training&quot;</span>, <span class="tok-str">&quot;federated variants&quot;</span>]
+arms_13 = [<span class="tok-str">&quot;data-sharing (centralised)&quot;</span>, <span class="tok-str">&quot;federated learning&quot;</span>, <span class="tok-str">&quot;IIL (institutions in succession)&quot;</span>, <span class="tok-str">&quot;CIIL (repeated IIL cycles)&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Li et al. [12] experimental arms: {arms_12}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Sheller et al. [13] experimental arms: {arms_13}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;arms that train only on one isolated institution: [] in [12], [] in [13]&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: the cited studies compare federated with centralised and with sequential collaborative training; neither includes the isolated single-institution-only comparator named in the Introduction sentence.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Sheller et al. [13]: federated Dice=0.852, centralised Dice=0.862
+centralised minus federated = 0.010
+federated minus IIL = 0.049
+federated minus CIIL = 0.032
+Li et al. [12] experimental arms: [&#x27;data-centralised training&#x27;, &#x27;federated variants&#x27;]
+Sheller et al. [13] experimental arms: [&#x27;data-sharing (centralised)&#x27;, &#x27;federated learning&#x27;, &#x27;IIL (institutions in succession)&#x27;, &#x27;CIIL (repeated IIL cycles)&#x27;]
+arms that train only on one isolated institution: [] in [12], [] in [13]
+Conclusion: the cited studies compare federated with centralised and with sequential collaborative training; neither includes the isolated single-institution-only comparator named in the Introduction sentence.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Introduction states that recent research shows federated learning matches training on co-located data and is superior to models that only see isolated single-institutional data, citing references [12] and [13]. Reference [12] compares federated variants only with data-centralised training, with no isolated single-hospital arm. Referen…" data-full="The Introduction states that recent research shows federated learning matches training on co-located data and is superior to models that only see isolated single-institutional data, citing references [12] and [13]. Reference [12] compares federated variants only with data-centralised training, with no isolated single-hospital arm. Reference [13] compares federated learning with centralised data-sharing and with two sequential collaborative methods in which institutions train a shared model in turn, so those baselines ultimately use every institution&#x27;s data. Federated learning did beat those sequential baselines, but neither cited study demonstrates superiority over a model trained only on one hospital&#x27;s data, as the sentence claims." data-expanded="0">The Introduction states that recent research shows federated learning matches training on co-located data and is superior to models that only see isolated single-institutional data, citing references [12] and [13]. Reference [12] compares federated variants only with data-centralised training, with no isolated single-hospital arm. Referen…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified flaw; no defence in the full paper. The Introduction sentence claims federated learning is comparable to co-located data and &#x27;superior to the models that only see isolated singleinstitutional data [12, 13]&#x27;. I checked the whole text, Conclusion and footnotes (no Discussion/Limitations/appendix qualifying this sentence, no tables,…" data-full="Verified flaw; no defence in the full paper. The Introduction sentence claims federated learning is comparable to co-located data and &#x27;superior to the models that only see isolated singleinstitutional data [12, 13]&#x27;. I checked the whole text, Conclusion and footnotes (no Discussion/Limitations/appendix qualifying this sentence, no tables, no replication files) and independently checked both cited sources. Sheller et al. [13], Table 2 (real BraTS distribution): data-sharing Dice 0.862, federated 0.852 (difference 0.010, so the &#x27;comparable to co-located&#x27; clause is supported), CIIL 0.82 (federated minus CIIL 0.032) and IIL 0.803 (difference 0.049). In that study IIL trains a shared model in succession at each institution and CIIL repeats IIL in cycles, so both baselines sequentially use all institutions&#x27; data; they are not models that only see isolated single-institution data. Li et al. [12], Figure 2 and Results text, compare federated variants only with data-centralised training. Neither study includes a training arm that only sees one isolated institution&#x27;s data. Federated learning beating the sequential IIL/CIIL baselines is shown, but the isolated-single-institution comparator named in the Introduction is absent from both citations, so that clause overstates the cited evidence. Differences above were reproduced with the reviewer&#x27;s standalone script." data-expanded="0">Verified flaw; no defence in the full paper. The Introduction sentence claims federated learning is comparable to co-located data and &#x27;superior to the models that only see isolated singleinstitutional data [12, 13]&#x27;. I checked the whole text, Conclusion and footnotes (no Discussion/Limitations/appendix qualifying this sentence, no tables,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

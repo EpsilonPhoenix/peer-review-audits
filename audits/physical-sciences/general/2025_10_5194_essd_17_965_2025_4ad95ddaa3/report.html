@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Global Carbon Budget 2024</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Global Carbon Budget 2024</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_5194_essd_17_965_2025_4ad95ddaa3</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Pierre Friedlingstein, Michael O’Sullivan, Matthew W. Jones, Robbie M. Andrew, Judith Hauck, Peter Landschützer, Corinne Le Quéré, Hongmei Li, Ingrid T. Luijkx, Are Olsen, Glen P. Peters, Wouter Peters, Julia Pongratz, Clemens Schwingshackl, Stephen A. Sitch, Josep G. Canadell, Philippe Ciais, Robert B. Jackson, Simone R. Alin, Almut Arneth, Vivek K. Arora, Nicholas Robert Bates, Meike Becker, Nicolas Bellouin, Carla F. Berghoff, Henry C. Bittig, Laurent Bopp, Patricia Cadule, Katie Campbell, Matthew A. Chamberlain, Naveen Chandra, Frédéric Chevallier, Louise Parsons Chini, Thomas H. Colligan, Jeanne Decayeux, Laique Djeutchouang, Xinyu Dou, Maria Carolina Duran Rojas, Kazutaka Enyo, Wiley Evans, Amanda R. Fay, Richard A. Feely, Daniel J. Ford, Adrianna C. Foster, Thomas Gasser, Marion Gehlen, Thanos Gkritzalis, Giacomo Grassi, Luke Gregor, Nicolas Gruber, Özgür Gürses, Ian Andrew Harris, Matthew Hefner, Jens Heinke, George C. Hurtt, Yosuke Iida, Tatiana Ilyina, A. R. Jacobson, Atul Kumar Jain, Tereza Jarníková, Annika L. Jersild, Fei Jiang, Zhe Jin, Etsushi Kato, Ralph F. Keeling, Kees Klein Goldewijk, Jürgen Knauer, Jan Ivar Korsbakken, Xin Lan, Siv Kari Lauvset, Nathalie Lefèvre, Zhu Liu, Junjie Liu, Lei Ma, Shamil S. Maksyutov, Gregg H. Marland, Nicolas Mayot, Patrick Charles McGuire, Nicolas Metzl, Natalie Monacci, Eric J. Morgan, Shin‐Ichiro Nakaoka, Craig C. Neill, Yosuke Niwa, Tobias Nützel, Léa Olivier, Tsuneo Ono, Paul I. Palmer, Denis Pierrot, Zhangcai Qin, Laure Resplandy, Alizée Roobaert, Thais Michele Rosan, Christian Rödenbeck, Jörg Schwinger, T. Luke Smallman, Stephen M. Smith, Reinel Sospedra‐Alfonso, Tobias Steinhoff, Qing Sun, Adrienne J. Sutton, Roland Séférian, Shintaro Takao, Hiroaki Tatebe, Hanqin Tian, Bronte Tilbrook, Olivier Torres, Étienne Tourigny, Hiroyuki Tsujino, Francesco Nicola Tubiello, Guido R. van der Werf, Rik H. Wanninkhof, Xuhui Wang, Dongxu Yang, Xiaojuan Yang, Zhen Yu, Wenping Yuan, Xu Yue, Sönke Zaehle, Ning Zeng, Jiye Zeng</div><div class="meta-item"><span class="meta-label">Year</span>2025</div><div class="meta-item"><span class="meta-label">Venue</span>Earth system science data</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.5194/essd-17-965-2025</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>No causal identification strategy; descriptive observational and model-ensemble synthesis / carbon-budget accounting. Components are estimated independently (fossil emissions from energy/cement statistics, land-use emissions from bookkeeping models, atmospheric growth from direct concentration measurements, ocean sink from ocean models and fCO2 products, land sink from dynamic global vegetation models, with atmospheric inversions, atmospheric oxygen and Earth system models as additional lines of evidence) and combined as BIM = EFOS + ELUC - (GATM + SOCEAN + SLAND). 2024 values are projections from partial-year data and regression/seasonal methods cross-checked against Carbon Monitor.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-17 22:43:25 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">5</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Sect. 3.9.1; Table 7 (2023 column)]</span>: For 2023, fossil CO2 emissions (EFOS, including cement carbonation) were 10.1 ± 0.5 GtC yr−1 and land-use change emissions (ELUC) were 1.0 ± 0.7 GtC yr−1, for total anthropogenic emissions of 11.1 ± 0.9 GtC yr−1; atmospheric growth (GATM) was 5.9 ± 0.2 GtC yr−1, the ocean sink (SOCEAN) 2.9 ± 0.4 GtC yr−1 and the land sink (SLAND) 2.3 ± 1.0 GtC yr−1, giving a near-zero budget imbalance (BIM) of −0.02 GtC yr−1.<blockquote>(11.1 ± 0.9 GtC yr−1) leads to a BIM of −0.02 GtC, suggesting a near-perfect closure of the global carbon budget.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Sect. 3.9.1; Table 7 (2014-2023 column); Fig. 2]</span>: Averaged over 2014-2023, total anthropogenic emissions were 10.8 ± 0.9 GtC yr−1 (90% fossil, 10% land-use change), partitioned among atmospheric growth of 5.2 ± 0.02 GtC yr−1 (48%), ocean sink of 2.9 ± 0.4 GtC yr−1 (26%) and land sink of 3.2 ± 0.9 GtC yr−1 (30%), with a small negative budget imbalance of about −0.4 GtC yr−1 (~4%).<blockquote>partitioned among the atmosphere (48 %), ocean (26 %),</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Sect. 3.4; Sect. 3.1.1 and 3.2.1; Table 8]</span>: Cumulative anthropogenic CO2 emissions for 1850-2023 totalled 710 ± 70 GtC, comprising fossil CO2 emissions of 490 ± 25 GtC and land-use change emissions of 225 ± 65 GtC, with fossil sources contributing 69% and land-use change 31% of the historical total; 70% (500 GtC) occurred since 1960 and 34% (240 GtC) since 2000.<blockquote>1850–2023 were 225 ± 65 GtC (Table 8; Figs. 3, 16).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Sect. 3.1.4, 3.2.4, 3.4 and 3.5.4; Table 7 (2024 projection column); Executive summary]</span>: Preliminary projections for 2024 put fossil CO2 emissions (EFOS, including cement carbonation) at 10.2 GtC yr−1, up 0.8% (−0.2% to +1.7%) on 2023, land-use change emissions at about 1.2 ± 0.7 GtC yr−1, and total anthropogenic emissions at about 11.4 GtC yr−1 (41.6 GtCO2 yr−1), with atmospheric CO2 growth of about 6.1 GtC (2.87 ppm) taking mean concentration to 422.45 ppm.<blockquote>in 2024 (−0.2 % to +1.7 %) to 10.2 GtC (37.4 GtCO2), a historical record high.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Sect. 4 (Tracking progress towards mitigation targets); Executive summary]</span>: Averaging updated IPCC AR6 and Forster et al. (2024) estimates, the remaining carbon budget from January 2025 for a 50% likelihood of limiting warming to 1.5, 1.7 and 2 °C is 65 GtC (235 GtCO2), 160 GtC (585 GtCO2) and 305 GtC (1110 GtCO2), respectively, corresponding to about 6, 14 and 27 years at 2024 emission levels.<blockquote>305 GtC (1110 GtCO2), respectively, from the beginning of 2025,</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (5)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_4ca91bb86586</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_13</td><td>expected 100%</td><td>2.30%</td><td>Percentage column &#x27;Rest of the world&#x27; in table_13 sums to 2.30% instead of 100% (tolerance ±0.10%). (Column &#x27;Rest of the world&#x27; percentages (2 rows))</td></tr><tr><td><code>flg_5aed7ca3e1ba</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_13</td><td>expected 100%</td><td>9.40%</td><td>Percentage column &#x27;China&#x27; in table_13 sums to 9.40% instead of 100% (tolerance ±0.10%). (Column &#x27;China&#x27; percentages (2 rows))</td></tr><tr><td><code>flg_8fa38902fd87</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_13</td><td>expected 100%</td><td>3.00%</td><td>Percentage column &#x27;World&#x27; in table_13 sums to 3.00% instead of 100% (tolerance ±0.10%). (Column &#x27;World&#x27; percentages (2 rows))</td></tr><tr><td><code>flg_d3b5d9fe9a78</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_13</td><td>expected 100%</td><td>10.00%</td><td>Percentage column &#x27;India&#x27; in table_13 sums to 10.00% instead of 100% (tolerance ±0.10%). (Column &#x27;India&#x27; percentages (2 rows))</td></tr><tr><td><code>flg_dc66a85eccec</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_13</td><td>expected 100%</td><td>6.70%</td><td>Percentage column &#x27;Non-OECD&#x27; in table_13 sums to 6.70% instead of 100% (tolerance ±0.10%). (Column &#x27;Non-OECD&#x27; percentages (2 rows))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Carbon Monitor range for China in the 2024 projection is reversed and excludes its own estimate</h3></div><div class="ticket-meta">ID: <code>tkt_564ba1d5e173</code> &middot; Violation: <code>impossible_statistic</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In Section 3.1.4 the paper says Carbon Monitor projects a 0.8% decrease in China&#x27;s fossil CO2 emissions in 2024, but the range printed next to that estimate is -1.3% to -1.4%. That range is written backwards and, even if the two numbers were swapped, the interval from -1.4% to -1.3% would still not reach the -0.8% estimate. One of the printed bounds must be a typo, and the intended range cannot be worked out from the paper itself. This only affects a side comparison: the Global Carbon Budget&#x27;s own China projection (a 0.1% increase) and the global 2024 projection are not changed by it.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the Carbon Monitor estimate projects a 2024 decrease of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.8 % (range −1.3 % to −1.4 %)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>increase slightly by 0.1 % (range −1.7 % to 1.9 %)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>A decrease of 0.8% is an estimate of -0.8%. The stated lower bound is -1.3% and the stated upper bound is -1.4%, so the lower bound is greater than the upper bound (-1.3 &gt; -1.4) and the interval is reversed with width -0.1 percentage points. The estimate -0.8% is also outside the interval as written, and it would still be outside if the bounds were simply swapped to [-1.4%, -1.3%], because -0.8 &gt; -1.3. Therefore at least one printed bound is wrong, not just the order of the two bounds.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Section 3.1.4 the paper says Carbon Monitor projects a 0.8% decrease in China&#x27;s fossil CO2 emissions in 2024, but the range printed next to that estimate is -1.3% to -1.4%. That range is written backwards and, even if the two numbers were swapped, the interval from -1.4% to -1.3% would still not reach the -0.8% estimate. One of the printed bounds must be a typo, and the intended range cannot be worked out from the paper itself. This only affects a side comparison: the Global Carbon Budget&#x27;s own China projection (a 0.1% increase) and the global 2024 projection are not changed by it.</p><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the Carbon Monitor estimate projects a 2024 decrease of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.8 % (range −1.3 % to −1.4 %)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>increase slightly by 0.1 % (range −1.7 % to 1.9 %)</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>I confirmed this independently from the printed text. A decrease of 0.8% means an estimate of -0.8%, but the range printed next to it runs from -1.3% to -1.4%. The first number is larger than the second, so the range is written backwards, and -0.8% lies outside it. Simply swapping the two bounds to -1.4% to -1.3% does not help, because -0.8% is still above -1.3%. At least one printed bound must therefore be a typo, and the intended range cannot be recovered from the paper. I checked the nearby footnote about the leap-year adjustment, the methods sections, the discussion and the rest of Section 3.1.4: none of them explains or corrects this range, and a leap-year adjustment cannot reorder the bounds or move -0.8% into that interval. This affects only a side comparison with Carbon Monitor for China; the paper&#x27;s own China projection of a 0.1% increase with a range of -1.7% to 1.9% is correctly ordered and contains its estimate, and the global 2024 projection is unaffected.</p><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the Carbon Monitor estimate projects a 2024 decrease of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.8 % (range −1.3 % to −1.4 %)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1.4, Year 2024 projection, China paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>increase slightly by 0.1 % (range −1.7 % to 1.9 %)</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;est=-0.8; lo=-1.3; hi=-1.4; print(&#x27;estimate&#x27;,est); print(&#x27;stated range&#x27;,lo,&#x27;to&#x27;,hi); print(&#x27;lower&lt;=upper&#x27;,lo&lt;=hi); print(&#x27;estimate inside stated range&#x27;,lo&lt;=est&lt;=hi); print(&#x27;estimate inside swapped range&#x27;,min(lo,hi)&lt;=est&lt;=max(lo,hi)); print(&#x27;width&#x27;,hi-lo)&quot;</code></pre><p><strong>Observed summary:</strong> Standalone python with the hardcoded values -0.8, -1.3 and -1.4 prints lower&lt;=upper False, estimate inside stated range False, estimate inside swapped range False, and width -0.09999999999999987, confirming the range is reversed and excludes its own estimate even if swapped.</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Cumulative partitioning percentages in Section 3.9.1 do not match the printed cumulative amounts</h3></div><div class="ticket-meta">ID: <code>tkt_ef7fbf6a970c</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Section 3.9.1 states the percentage shares that go with its own cumulative amounts, but two of those shares are wrong. For 1850-2023 the amounts are atmosphere 285 GtC, ocean 185 GtC and land 220 GtC out of 710 GtC total emissions, i.e. 40%, 26% and 31%; the text nevertheless calls the land share 32%, while Section 3.7.1 correctly calls the same 220 GtC &#x27;31 % of total anthropogenic emissions&#x27;. Allowing for the stated rounding of Table 8 values to the nearest 5 GtC, the land share can be at most 31.45%, so it cannot round to 32%. For 1960-2023 the amounts 220, 130 and 150 GtC out of 500 GtC are 44%, 26% and 30%, but the text calls them 45%, 25% and 30%; the 45% and 25% pair is jointly impossible under nearest-5 rounding (see the trace). The underlying GtC amounts and budget imbalances are unaffected, so this is a localized reporting error in the descriptive percentages, not an error in the budget totals.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1850-2023 partitioning in the text; Table 8 gives the same 220 GtC land sink and 710 GtC total</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(220 ± 60 GtC; 32 %)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.7.1, cumulative land sink since 1850</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>220 ± 60 GtC, 31 % of total anthropogenic emissions</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1960-2023 total emissions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>amounted to 500 ± 50 GtC</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1960-2023 partitioning</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The total emissions were partitioned among the atmosphere (220 ± 5 GtC; 45 %), ocean (130 ± 26 GtC; 25 %),</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 8 caption, rounding statement</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the nearest 5 GtC, and therefore columns do not necessarily add to zero.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1850-2023: 285/710=40.14%, 185/710=26.06%, 220/710=30.99%. With Table 8 amounts rounded to the nearest 5 GtC, the land amount lies in [217.5,222.5) and the total in [707.5,712.5), so the land share is at most 100*222.5/707.5=31.45%, below the 31.5% threshold needed to round to 32%. Section 3.7.1&#x27;s 31% is the consistent value. 1960-2023: 220/500=44.0%, 130/500=26.0%, 150/500=30.0%. For the atmosphere share to round to 45% it must be &gt;=44.5%, so with the atmosphere amount at most 222.5 GtC the total must be &lt;=222.5/0.445=500.0 GtC. For the ocean share to round to 25% it must be &lt;25.5%, so with the ocean amount at least 127.5 GtC the total must be &gt;127.5/0.255=500.0 GtC. The two requirements contradict each other (at a 500 GtC total the shares are exactly 44.5% and 25.5%, rounding to 45% and 26%). A grid search over the nearest-5 ranges finds no combination giving both 45% and 25%.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 3.9.1 states the percentage shares that go with its own cumulative amounts, but two of those shares are wrong. For 1850-2023 the amounts are atmosphere 285 GtC, ocean 185 GtC and land 220 GtC out of 710 GtC total emissions, i.e. 40%, 26% and 31%; the text nevertheless calls the land share 32%, while Section 3.7.1 correctly calls the same 220 GtC &#x27;31 % of total anthropogenic emissions&#x27;. Allowing for the stated rounding of Table 8 values to the nearest 5 GtC, the land share can be at most 31.45%, so it cannot round to 32%. For 1960-2023 the amounts 220, 130 and 150 GtC out of 500 GtC are 44%, 26% and 30%, but the text calls them 45%, 25% and 30%; the 45% and 25% pair is jointly impossible under nearest-5 rounding (see the trace). The underlying GtC amounts and budget imbalances are unaffected, so this is a localized reporting error in the descriptive percentages, not an error in the budget totals.</p><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1850-2023 partitioning in the text; Table 8 gives the same 220 GtC land sink and 710 GtC total</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(220 ± 60 GtC; 32 %)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.7.1, cumulative land sink since 1850</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>220 ± 60 GtC, 31 % of total anthropogenic emissions</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1960-2023 total emissions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>amounted to 500 ± 50 GtC</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1960-2023 partitioning</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The total emissions were partitioned among the atmosphere (220 ± 5 GtC; 45 %), ocean (130 ± 26 GtC; 25 %),</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 8 caption, rounding statement</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the nearest 5 GtC, and therefore columns do not necessarily add to zero.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed independently against Section 3.9.1, Section 3.7.1 and Table 8, with no valid defence in the Table 8 caption, Discussion or footnotes. For 1850-2023, 220/710 = 30.99% (285/710 = 40.14% and 185/710 = 26.06%), so the land share is 31%, as Section 3.7.1 correctly states for the same amount; the printed 32% cannot result from nearest-5 rounding, because the land amount is at most 222.5 GtC and the total at least 707.5 GtC, giving a maximum share of 31.45%, below the 31.5% needed to round to 32%. For 1960-2023, 220/500 = 44.0%, 130/500 = 26.0% and 150/500 = 30.0%, not 45%, 25% and 30%; the 45%/25% pair is jointly impossible under nearest-5 rounding (atmosphere 45% requires total &lt;= 500.0 GtC while ocean 25% requires total &gt; 500.0 GtC, and a grid search/recomputation finds no combination). Recomputed with hardcoded printed amounts. This is a minor localized reporting error in descriptive percentages; the GtC amounts and budget imbalances are unaffected.</p><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1850-2023 partitioning in the text; Table 8 gives the same 220 GtC land sink and 710 GtC total</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(220 ± 60 GtC; 32 %)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.7.1, cumulative land sink since 1850</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>220 ± 60 GtC, 31 % of total anthropogenic emissions</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1960-2023 total emissions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>amounted to 500 ± 50 GtC</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1960-2023 partitioning</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The total emissions were partitioned among the atmosphere (220 ± 5 GtC; 45 %), ocean (130 ± 26 GtC; 25 %),</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 8 caption, rounding statement</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the nearest 5 GtC, and therefore columns do not necessarily add to zero.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, cumulative 1850-2023 total emissions and partitioning</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>710 ± 70 GtC and were partitioned among the atmosphere</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Combined 2023 sink uncertainty in Section 3.9.1 is understated</h3></div><div class="ticket-meta">ID: <code>tkt_614ae114ff9d</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Section 3.9.1 adds the 2023 sources and sinks as &#x27;11.1 ± 0.9 GtC yr-1&#x27; on both sides and calls the resulting budget imbalance of -0.02 GtC yr-1 a near-perfect closure. The sources side is correct: fossil emissions (10.1 ± 0.5) and land-use emissions (1.0 ± 0.7) combine in quadrature to sqrt(0.5^2+0.7^2)=0.86, i.e. ±0.9. The sinks side is not: atmospheric growth (±0.2), the ocean sink (±0.4) and the land sink (±1.0) combine to sqrt(0.2^2+0.4^2+1.0^2)=1.10, i.e. ±1.1, not ±0.9 - the ±0.9 appears to have been copied from the sources side. Even if every component uncertainty had been rounded down by 0.05, the combined uncertainty would still be 1.02, rounding to 1.0. The central budget imbalance (-0.02 GtC yr-1) is unchanged and remains near zero, so the closure conclusion survives; only the quoted precision of the combined sinks is overstated.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, 2023 budget closure statement</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(11.1 ± 0.9 GtC yr−1) leads to a BIM of −0.02 GtC, suggesting a near-perfect closure of the global carbon budget.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract, 2023 atmospheric growth and its uncertainty</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>GATM was 5.9 ± 0.2 GtC yr−1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract, 2023 ocean and land sinks and their uncertainties</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>SOCEAN was 2.9 ± 0.4 GtC yr−1, and SLAND was 2.3 ± 1.0 GtC yr−1, with a near-zero BIM</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 9 caption, uncertainty propagation method</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Uncertainties are similarly propagated in quadrature.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Sources: sqrt(0.5^2 + 0.7^2) = sqrt(0.74) = 0.8602 -&gt; 0.9 (matches the printed sources uncertainty). Sinks, from the paper&#x27;s own component uncertainties (GATM 0.2, SOCEAN 0.4, SLAND 1.0 GtC yr-1) combined in quadrature as the paper does elsewhere: sqrt(0.2^2 + 0.4^2 + 1.0^2) = sqrt(1.20) = 1.0954 -&gt; 1.1, not the printed 0.9. Lower bound allowing each component uncertainty to be rounded down by 0.05: sqrt(0.15^2+0.35^2+0.95^2)=1.0235 -&gt; 1.0, still not 0.9. Central values are unaffected: 5.9+2.9+2.3=11.1 GtC yr-1.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 3.9.1 adds the 2023 sources and sinks as &#x27;11.1 ± 0.9 GtC yr-1&#x27; on both sides and calls the resulting budget imbalance of -0.02 GtC yr-1 a near-perfect closure. The sources side is correct: fossil emissions (10.1 ± 0.5) and land-use emissions (1.0 ± 0.7) combine in quadrature to sqrt(0.5^2+0.7^2)=0.86, i.e. ±0.9. The sinks side is not: atmospheric growth (±0.2), the ocean sink (±0.4) and the land sink (±1.0) combine to sqrt(0.2^2+0.4^2+1.0^2)=1.10, i.e. ±1.1, not ±0.9 - the ±0.9 appears to have been copied from the sources side. Even if every component uncertainty had been rounded down by 0.05, the combined uncertainty would still be 1.02, rounding to 1.0. The central budget imbalance (-0.02 GtC yr-1) is unchanged and remains near zero, so the closure conclusion survives; only the quoted precision of the combined sinks is overstated.</p><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, 2023 budget closure statement</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(11.1 ± 0.9 GtC yr−1) leads to a BIM of −0.02 GtC, suggesting a near-perfect closure of the global carbon budget.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract, 2023 atmospheric growth and its uncertainty</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>GATM was 5.9 ± 0.2 GtC yr−1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract, 2023 ocean and land sinks and their uncertainties</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>SOCEAN was 2.9 ± 0.4 GtC yr−1, and SLAND was 2.3 ± 1.0 GtC yr−1, with a near-zero BIM</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 9 caption, uncertainty propagation method</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Uncertainties are similarly propagated in quadrature.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed independently from the Abstract/Table 7 component uncertainties and the paper&#x27;s own quadrature propagation. Sources: sqrt(0.5^2+0.7^2)=0.86, i.e. 0.9, matching the printed sources uncertainty. Sinks: sqrt(0.2^2+0.4^2+1.0^2)=1.095, i.e. 1.1, not the printed 0.9 in Section 3.9.1; even allowing each sink component uncertainty to be rounded down by 0.05 gives sqrt(0.15^2+0.35^2+0.95^2)=1.02, i.e. 1.0, still not 0.9. The Figure 14 caption states total-sink uncertainties are summed in quadrature, and the Figure 9 caption likewise propagates uncertainties in quadrature; no footnote, appendix, table note or Discussion passage defends a different combined sink uncertainty. Recomputed with hardcoded printed numbers. The central BIM of -0.02 GtC yr-1 and the near-closure conclusion are unchanged, so this is a minor overstatement of the quoted precision of the combined sinks only.</p><div class="anchor-block"><div class="muted"><strong>Section 3.9.1, 2023 budget closure statement</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(11.1 ± 0.9 GtC yr−1) leads to a BIM of −0.02 GtC, suggesting a near-perfect closure of the global carbon budget.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract, 2023 atmospheric growth and its uncertainty</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>GATM was 5.9 ± 0.2 GtC yr−1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract, 2023 ocean and land sinks and their uncertainties</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>SOCEAN was 2.9 ± 0.4 GtC yr−1, and SLAND was 2.3 ± 1.0 GtC yr−1, with a near-zero BIM</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 9 caption, uncertainty propagation method</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Uncertainties are similarly propagated in quadrature.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 14 caption, total sink uncertainty propagation</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>For the total uncertainty in the process-based estimate of the total sink, uncertainties are summed in quadrature.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

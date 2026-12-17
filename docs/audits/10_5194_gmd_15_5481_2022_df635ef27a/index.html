@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Root-mean-square error (RMSE) or mean absolute error (MAE): when to use them or not — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Root-mean-square error (RMSE) or mean absolute error (MAE): when to use them or not</h1>
+      <p class="article-submeta">Timothy Hodson · Geoscientific model development (2022) · DOI: <a href="https://doi.org/10.5194/gmd-15-5481-2022" target="_blank" rel="noopener">10.5194/gmd-15-5481-2022</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">3,602 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_10_5194_gmd_15_5481_2022_df635ef27a/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_10_5194_gmd_15_5481_2022_df635ef27a/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2022_10_5194_gmd_15_5481_2022_df635ef27a/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The proposed robust score, as printed, rewards always guessing the middle value over predicting perfectly.</h2>
+        <p class="prose-p j-prose">In Section 5.3, Equation (15) is printed as the median of the model predictions minus the median observed value, multiplied by 1.483. That is not a measure of prediction error: a perfect model would still score above zero whenever the observations vary, while a model that always predicts the median observation would score exactly zero and therefore look best. The correct median absolute deviation for model errors would centre each error on the median error (or, for the observations themselves, use the observed values, not the predictions). As printed, the formula reverses the ranking of a perfect and a useless constant model, so the paper&#x27;s presentation of MAD as a more robust error measure cannot be followed from Equation (15). This does not overturn the main normal-versus-Laplace argument for RMSE and MAE, but it undermines the specific robust alternative offered in Section 5.3.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.3 (Robust inference), paragraph introducing Equation (15)</span>
+          “emerged, including the median absolute deviation or MAD,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.3, Equation (15)</span>
+          “MAD = bmediann i=1| ˆyi −median(y)|,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.3, text following Equation (15) on MAD robustness</span>
+          “MADσ). Although MAD is less theoretically grounded, empirical evidence indicates it is more robust than MAE. MAD”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of Eq. (15) as printed in Section 5.3.</span>
+<span class="tok-com"># Hard-coded example: observations y, a perfect prediction, and a constant</span>
+<span class="tok-com"># prediction equal to the median observation. b = 1.483 is the factor in Eq. (15).</span>
+<span class="tok-kw">import</span> statistics
+
+y = [<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>, <span class="tok-num">3.0</span>, <span class="tok-num">4.0</span>, <span class="tok-num">10.0</span>]
+b = <span class="tok-num">1.483</span>
+perfect = y[:]
+constant = [statistics.median(y)] * <span class="tok-bi">len</span>(y)
+
+<span class="tok-kw">def</span> printed_mad(y, y_pred):
+    <span class="tok-com"># Eq. (15) as printed: b * median_i |yhat_i - median(y)|</span>
+    <span class="tok-kw">return</span> b * statistics.median([<span class="tok-bi">abs</span>(p - statistics.median(y)) <span class="tok-kw">for</span> p <span class="tok-kw">in</span> y_pred])
+
+<span class="tok-kw">def</span> mae(y, y_pred):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(a - p) <span class="tok-kw">for</span> a, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(y, y_pred)) / <span class="tok-bi">len</span>(y)
+
+<span class="tok-kw">def</span> mad_of_errors(y, y_pred):
+    errors = [a - p <span class="tok-kw">for</span> a, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(y, y_pred)]
+    med_e = statistics.median(errors)
+    <span class="tok-kw">return</span> b * statistics.median([<span class="tok-bi">abs</span>(e - med_e) <span class="tok-kw">for</span> e <span class="tok-kw">in</span> errors])
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;y =&quot;</span>, y)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;median(y) =&quot;</span>, statistics.median(y))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;printed MAD, perfect predictions =&quot;</span>, printed_mad(y, perfect))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;printed MAD, constant median predictions =&quot;</span>, printed_mad(y, constant))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;MAE, perfect predictions =&quot;</span>, mae(y, perfect))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;MAE, constant median predictions =&quot;</span>, mae(y, constant))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;MAD of errors, perfect predictions =&quot;</span>, mad_of_errors(y, perfect))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;MAD of errors, constant median predictions =&quot;</span>, mad_of_errors(y, constant))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Printed Eq. (15) ranks the constant prediction better than the perfect prediction:&quot;</span>, printed_mad(y, constant) &lt; printed_mad(y, perfect))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">y = [1.0, 2.0, 3.0, 4.0, 10.0]
+median(y) = 3.0
+printed MAD, perfect predictions = 1.483
+printed MAD, constant median predictions = 0.0
+MAE, perfect predictions = 0.0
+MAE, constant median predictions = 2.2
+MAD of errors, perfect predictions = 0.0
+MAD of errors, constant median predictions = 1.483
+Printed Eq. (15) ranks the constant prediction better than the perfect prediction: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Section 5.3, Equation (15) is printed as the median of the model predictions minus the median observed value, multiplied by 1.483. That is not a measure of prediction error: a perfect model would still score above zero whenever the observations vary, while a model that always predicts the median observation would score exactly zero and…" data-full="In Section 5.3, Equation (15) is printed as the median of the model predictions minus the median observed value, multiplied by 1.483. That is not a measure of prediction error: a perfect model would still score above zero whenever the observations vary, while a model that always predicts the median observation would score exactly zero and therefore look best. The correct median absolute deviation for model errors would centre each error on the median error (or, for the observations themselves, use the observed values, not the predictions). As printed, the formula reverses the ranking of a perfect and a useless constant model, so the paper&#x27;s presentation of MAD as a more robust error measure cannot be followed from Equation (15). This does not overturn the main normal-versus-Laplace argument for RMSE and MAE, but it undermines the specific robust alternative offered in Section 5.3." data-expanded="0">In Section 5.3, Equation (15) is printed as the median of the model predictions minus the median observed value, multiplied by 1.483. That is not a measure of prediction error: a perfect model would still score above zero whenever the observations vary, while a model that always predicts the median observation would score exactly zero and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against Section 5.3 as printed and re-ran the standalone check with hardcoded y = [1, 2, 3, 4, 10] and b = 1.483. Equation (15) is b times the median of |predicted value minus median(observed y)|, so it never compares a prediction with its own observation. The printed formula gives 1.483 for perfect predictions and…" data-full="Independently verified against Section 5.3 as printed and re-ran the standalone check with hardcoded y = [1, 2, 3, 4, 10] and b = 1.483. Equation (15) is b times the median of |predicted value minus median(observed y)|, so it never compares a prediction with its own observation. The printed formula gives 1.483 for perfect predictions and 0.0 for the constant median prediction, reversing the sensible MAE ordering of 0.0 versus 2.2. A median absolute deviation of the errors, centred on the median error, gives 0.0 for perfect predictions instead. I checked the following discussion, Section 6, the Conclusions, and the whole paper for a footnote, appendix, erratum, or alternative reading that redefines the symbols; none corrects Equation (15), and the text instead presents MAD as an error-scale measure whose magnitude corresponds to the typical error. The flaw is therefore real as printed, major for the specific robust alternative in Section 5.3, while not overturning the separate normal-versus-Laplace argument for RMSE and MAE." data-expanded="0">Independently verified against Section 5.3 as printed and re-ran the standalone check with hardcoded y = [1, 2, 3, 4, 10] and b = 1.483. Equation (15) is b times the median of |predicted value minus median(observed y)|, so it never compares a prediction with its own observation. The printed formula gives 1.483 for perfect predictions and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. A few early formulas omit a factor for each observation, but the later formulas the paper actually uses are correct.</h2>
+        <p class="prose-p j-prose">Several displayed formulas in Sections 3 and 4 are misstated as printed. In Equations (8) and (9) the Gaussian normalising constant 1/sqrt(2 pi sigma^2) is written once outside the product over observations instead of once per observation (equivalently, raised to the power n). Equation (12) gives a single Laplace term with no product over observations and writes y instead of y_i inside a sum indexed by i in the surrounding derivation. Equation (11) also calls the sum of squared errors itself the L2 norm. The later log-likelihoods in Equations (10) and (13) use the correct per-observation factors and sums, and dividing the sum of squares by n does give the mean squared error, so the model rankings and the main conclusions are unchanged when the scale parameter is held fixed; the errors are in the printed intermediate formulas, not in the final equivalence.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3, text after Equation (8) describing the product</span>
+          “where 5 is the product of the terms, μ is the population”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3, Equation (10)</span>
+          “logL = −nlogσ −n”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3, Equation (11)</span>
+          “(y −f (θ,xi))2,”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone checks of Eqs. (8)-(14) as printed, against Eqs. (10) and (13).</span>
+<span class="tok-kw">import</span> math
+
+<span class="tok-com"># --- Normal case: Eq. (8) as printed vs Eq. (10) ---</span>
+<span class="tok-com"># Eq. (8) printed: 1/sqrt(2*pi*sigma^2) * prod_i exp(-e_i^2/(2 sigma^2))</span>
+<span class="tok-com"># Eq. (10) printed: log L = -n log sigma - (n/2) log(2 pi) - sum e_i^2/(2 sigma^2)</span>
+e = [<span class="tok-num">1.0</span>, -<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>]
+n = <span class="tok-bi">len</span>(e)
+sigma = <span class="tok-num">2.0</span>
+sse = <span class="tok-bi">sum</span>(x * x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> e)
+log_eq8_literal = -<span class="tok-num">0.5</span> * math.log(<span class="tok-num">2</span> * math.pi * sigma**<span class="tok-num">2</span>) - sse / (<span class="tok-num">2</span> * sigma**<span class="tok-num">2</span>)
+log_eq10 = -n * math.log(sigma) - (n / <span class="tok-num">2</span>) * math.log(<span class="tok-num">2</span> * math.pi) - sse / (<span class="tok-num">2</span> * sigma**<span class="tok-num">2</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Normal: log L from Eq. (8) as printed =&quot;</span>, log_eq8_literal)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Normal: log L from Eq. (10) =&quot;</span>, log_eq10)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Normal: Eq. (10) minus Eq. (8) =&quot;</span>, log_eq10 - log_eq8_literal)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Normal: (n-1)/2 * log(2*pi*sigma^2) =&quot;</span>, ((n - <span class="tok-num">1</span>) / <span class="tok-num">2</span>) * math.log(<span class="tok-num">2</span> * math.pi * sigma**<span class="tok-num">2</span>))
+
+<span class="tok-com"># --- Laplace case: Eq. (12) as printed vs Eq. (13) ---</span>
+<span class="tok-com"># Eq. (12) printed: (1/(2b)) * exp(-|y - f(theta, x_i)|/b)  [single term, no product]</span>
+<span class="tok-com"># Eq. (13) printed: log L = -n log(2b) - (1/b) sum_i |y_i - f(theta, x_i)|</span>
+b = <span class="tok-num">1.5</span>
+log_eq12_literal = -math.log(<span class="tok-num">2</span> * b) - <span class="tok-bi">abs</span>(e[<span class="tok-num">0</span>]) / b
+log_eq13 = -n * math.log(<span class="tok-num">2</span> * b) - <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(x) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> e) / b
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Laplace: log L from Eq. (12) as printed (first term only) =&quot;</span>, log_eq12_literal)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Laplace: log L from Eq. (13) =&quot;</span>, log_eq13)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Laplace: Eq. (13) minus Eq. (12) literal =&quot;</span>, log_eq13 - log_eq12_literal)
+
+<span class="tok-com"># --- L2 norm naming in Eq. (11) ---</span>
+<span class="tok-com"># Eq. (11) is sum_i e_i^2. The L2 norm is sqrt(sum_i e_i^2).</span>
+e2 = [<span class="tok-num">3.0</span>, <span class="tok-num">4.0</span>]
+n2 = <span class="tok-bi">len</span>(e2)
+sum_sq = <span class="tok-bi">sum</span>(x * x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> e2)
+l2_norm = math.sqrt(sum_sq)
+mse = sum_sq / n2
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;L2 check: sum of squared errors =&quot;</span>, sum_sq)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;L2 check: L2 norm = sqrt(sum of squares) =&quot;</span>, l2_norm)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;L2 check: (L2 norm)/n =&quot;</span>, l2_norm / n2)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;L2 check: MSE = (sum of squares)/n =&quot;</span>, mse)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;L2 check: MSE equals (L2 norm)/n:&quot;</span>, mse == l2_norm / n2)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Normal: log L from Eq. (8) as printed = -2.362085713764618
+Normal: log L from Eq. (10) = -5.586257141293854
+Normal: Eq. (10) minus Eq. (8) = -3.2241714275292357
+Normal: (n-1)/2 * log(2*pi*sigma^2) = 3.224171427529236
+Laplace: log L from Eq. (12) as printed (first term only) = -1.7652789553347765
+Laplace: log L from Eq. (13) = -5.962503532670995
+Laplace: Eq. (13) minus Eq. (12) literal = -4.197224577336218
+L2 check: sum of squared errors = 25.0
+L2 check: L2 norm = sqrt(sum of squares) = 5.0
+L2 check: (L2 norm)/n = 2.5
+L2 check: MSE = (sum of squares)/n = 12.5
+L2 check: MSE equals (L2 norm)/n: False</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Several displayed formulas in Sections 3 and 4 are misstated as printed. In Equations (8) and (9) the Gaussian normalising constant 1/sqrt(2 pi sigma^2) is written once outside the product over observations instead of once per observation (equivalently, raised to the power n). Equation (12) gives a single Laplace term with no product over…" data-full="Several displayed formulas in Sections 3 and 4 are misstated as printed. In Equations (8) and (9) the Gaussian normalising constant 1/sqrt(2 pi sigma^2) is written once outside the product over observations instead of once per observation (equivalently, raised to the power n). Equation (12) gives a single Laplace term with no product over observations and writes y instead of y_i inside a sum indexed by i in the surrounding derivation. Equation (11) also calls the sum of squared errors itself the L2 norm. The later log-likelihoods in Equations (10) and (13) use the correct per-observation factors and sums, and dividing the sum of squares by n does give the mean squared error, so the model rankings and the main conclusions are unchanged when the scale parameter is held fixed; the errors are in the printed intermediate formulas, not in the final equivalence." data-expanded="0">Several displayed formulas in Sections 3 and 4 are misstated as printed. In Equations (8) and (9) the Gaussian normalising constant 1/sqrt(2 pi sigma^2) is written once outside the product over observations instead of once per observation (equivalently, raised to the power n). Equation (12) gives a single Laplace term with no product over…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the printed PDF and parsed text, and re-ran the standalone numerical check. Equations (8) and (9) place a single 1/sqrt(2 pi sigma squared) outside the product over observations instead of once per observation. With errors [1, -1, 2], n = 3 and sigma = 2, the literal Equation (8) log-likelihood is -2.362085713764…" data-full="Independently verified in the printed PDF and parsed text, and re-ran the standalone numerical check. Equations (8) and (9) place a single 1/sqrt(2 pi sigma squared) outside the product over observations instead of once per observation. With errors [1, -1, 2], n = 3 and sigma = 2, the literal Equation (8) log-likelihood is -2.362085713764618 whereas Equation (10) gives -5.586257141293854, a difference of -3.2241714275292357 matching (n-1)/2 times log(2 pi sigma squared). Equation (12) is a single Laplace term with y lacking the i subscript and no product over observations: for b = 1.5 its literal log value is -1.7652789553347765 versus -5.962503532670995 from Equation (13). Equation (11), the sum of squared errors, is also misnamed: for errors [3, 4] the sum of squares is 25.0, the L2 norm is 5.0 and that divided by n is 2.5, not the mean squared error 12.5. No footnote, appendix, discussion passage, or conclusion corrects these printed intermediate formulas. I agree the impact is minor rather than major because Equations (10) and (13) state the correct per-observation sums, and the discrepancies do not change the minimising/maximising ranking for the model parameters when the scale is held fixed or profiled in the usual monotonic way." data-expanded="0">Independently verified in the printed PDF and parsed text, and re-ran the standalone numerical check. Equations (8) and (9) place a single 1/sqrt(2 pi sigma squared) outside the product over observations instead of once per observation. With errors [1, -1, 2], n = 3 and sigma = 2, the literal Equation (8) log-likelihood is -2.362085713764…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What&#x27;s Trending in Difference-in-Differences? A Synthesis of the Recent Econometrics Literature — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>What&#x27;s Trending in Difference-in-Differences? A Synthesis of the Recent Econometrics Literature</h1>
+      <p class="article-submeta">Jonathan Roth, Pedro H. C. Sant&#x27;Anna, Alyssa Bilinski, John Poe · Journal of Econometrics (2022) · DOI: <a href="https://doi.org/10.1016/j.jeconom.2023.03.008" target="_blank" rel="noopener">10.1016/j.jeconom.2023.03.008</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">3,171 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2022_arxiv_2201_01194_ec2f132e20/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2022_arxiv_2201_01194_ec2f132e20/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/econometrics/2022_arxiv_2201_01194_ec2f132e20/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The randomization-test rule would miss effects in the opposite direction</h2>
+        <p class="prose-p j-prose">The paper describes a randomization test of the null hypothesis of no effect and gives the signed t-statistic as the example statistic, but then says to reject when the original statistic is larger than 95% of the permuted values. As written, that is a one-sided rule for positive effects: a very large negative t-statistic, which is strong evidence against no effect in a two-sided test, would have a very low percentile rank and would not be rejected. The test should instead be based on the absolute statistic (or an explicitly two-sided percentile rule) when the null is no effect in either direction.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Relaxing sampling assumptions - Inference procedures with few clusters, Fisher Randomization Tests paragraph</span>
+          “We then reject the null hypothesis of no effect if the test statistic using the original data is larger than 95% of the draws of the test statistics under the permuted treatment assignment.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Relaxing sampling assumptions - Inference procedures with few clusters, Fisher Randomization Tests paragraph</span>
+          “calculate some statistic of the data (e.g. the $t$-statistic of the DiD estimator)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">from</span> statistics <span class="tok-kw">import</span> NormalDist
+
+<span class="tok-com"># Paper&#x27;s Fisher Randomization Tests paragraph: reject the null of no effect</span>
+<span class="tok-com"># if the original test statistic is larger than 95% of permuted draws,</span>
+<span class="tok-com"># with the t-statistic of the DiD estimator given as the example statistic.</span>
+<span class="tok-com"># Illustrative symmetric (standard normal) permutation distribution for a signed t.</span>
+dist = NormalDist(<span class="tok-num">0.0</span>, <span class="tok-num">1.0</span>)
+signed_cutoff = dist.inv_cdf(<span class="tok-num">0.95</span>)  <span class="tok-com"># 95th percentile cited in the paper</span>
+abs_cutoff = dist.inv_cdf(<span class="tok-num">0.975</span>)    <span class="tok-com"># two-sided 5% cutoff for |t|</span>
+t_obs = -<span class="tok-num">5.0</span>  <span class="tok-com"># large negative signed t-statistic</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;signed 95th-percentile cutoff = {signed_cutoff:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;t_obs = {t_obs}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;signed rule rejects (t_obs &gt; cutoff): {t_obs &gt; signed_cutoff}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;percentile rank of t_obs = {100*dist.cdf(t_obs):.6f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;two-sided |t| cutoff = {abs_cutoff:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;two-sided rule rejects (|t_obs| &gt; cutoff): {abs(t_obs) &gt; abs_cutoff}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">signed 95th-percentile cutoff = 1.644854
+t_obs = -5.0
+signed rule rejects (t_obs &gt; cutoff): False
+percentile rank of t_obs = 0.000029%
+two-sided |t| cutoff = 1.959964
+two-sided rule rejects (|t_obs| &gt; cutoff): True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper describes a randomization test of the null hypothesis of no effect and gives the signed t-statistic as the example statistic, but then says to reject when the original statistic is larger than 95% of the permuted values. As written, that is a one-sided rule for positive effects: a very large negative t-statistic, which is strong…" data-full="The paper describes a randomization test of the null hypothesis of no effect and gives the signed t-statistic as the example statistic, but then says to reject when the original statistic is larger than 95% of the permuted values. As written, that is a one-sided rule for positive effects: a very large negative t-statistic, which is strong evidence against no effect in a two-sided test, would have a very low percentile rank and would not be rejected. The test should instead be based on the absolute statistic (or an explicitly two-sided percentile rule) when the null is no effect in either direction." data-expanded="0">The paper describes a randomization test of the null hypothesis of no effect and gives the signed t-statistic as the example statistic, but then says to reject when the original statistic is larger than 95% of the permuted values. As written, that is a one-sided rule for positive effects: a very large negative t-statistic, which is strong…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the full Fisher Randomization Tests paragraph: the stated null is no effect (the sharp null of no treatment effects for all units), the example statistic is the signed t-statistic of the DiD estimator, and the rejection rule is only that the original statistic be larger than 95% of permuted draws. As written this…" data-full="Independently verified in the full Fisher Randomization Tests paragraph: the stated null is no effect (the sharp null of no treatment effects for all units), the example statistic is the signed t-statistic of the DiD estimator, and the rejection rule is only that the original statistic be larger than 95% of permuted draws. As written this is an upper-tail rule for positive effects: a large negative signed t-statistic ranks in the lower tail and would not reject, even though it is strong evidence against no effect. No qualifying discussion of absolute values, a two-sided percentile rule, or a directional positive-only alternative appears in that paragraph, the surrounding recommendations, footnotes, appendix, or elsewhere in the paper. The illustration in the ticket is correct: with a symmetric standard-normal permutation distribution the 95th-percentile cutoff is 1.644854, so t_obs=-5.0 does not reject under the signed rule, whereas |t_obs|=5.0 exceeds the two-sided 1.959964 cutoff. The fix is to apply the percentile rule to the absolute statistic (or state an explicitly two-sided rule). This is a minor expositional error; it does not invalidate Fisher randomization tests in general properly implemented as two-sided tests." data-expanded="0">Independently verified in the full Fisher Randomization Tests paragraph: the stated null is no effect (the sharp null of no treatment effects for all units), the example statistic is the signed t-statistic of the DiD estimator, and the rejection rule is only that the original statistic be larger than 95% of permuted draws. As written this…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

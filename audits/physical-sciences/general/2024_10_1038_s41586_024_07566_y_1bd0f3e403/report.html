@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: AI models collapse when trained on recursively generated data</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: AI models collapse when trained on recursively generated data</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1038_s41586_024_07566_y_1bd0f3e403</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Ilia Shumailov, Zakhar Shumaylov, Yiren Zhao, Nicolas Papernot, Ross Anderson, Yarin Gal</div><div class="meta-item"><span class="meta-label">Year</span>2024</div><div class="meta-item"><span class="meta-label">Venue</span>Nature</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1038/s41586-024-07566-y</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC11269175</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2305.17493</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Controlled computational experiment: iterative fine-tuning chain of OPT-125m on wikitext2 and self-generated continuations (five-way beam search, five independent runs/seeds, two data-retention regimes), supported by theoretical analysis (Markov-chain absorption argument for discrete distributions and a Gaussian recursion theorem, Theorem 3.1).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>deepseek-v4.1-flash-max</code><br><code>reviewer</code>: <code>deepseek-v4.1-flash-max</code><br><code>meta_reviewer</code>: <code>deepseek-v4.1-flash-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (4 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-17 19:34:19 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section &#x27;Model collapse in language models&#x27; — &#x27;Five epochs, no original training data&#x27; experiment and Fig. 1b (parsed/paper.md line 213)]</span>: Sequentially fine-tuning OPT-125m on model-generated wikitext2 data with no original data retained (five epochs) still lets the model adapt to the task but degrades performance, with the paper reporting a loss of 20 to 28 perplexity points, whereas the model fine-tuned on real wikitext2 data obtains 34 mean perplexity versus a 115 zero-shot baseline (Fig. 1b).<blockquote>We find that training with generated data allows us to adapt to the underlying task, losing some performance, from 20 to 28 perplexity points.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section &#x27;Model collapse in language models&#x27; — &#x27;Ten epochs, 10% of original training data preserved&#x27; experiment and Fig. 1c (parsed/paper.md line 213)]</span>: Preserving a random 10% of the original training data at each generation (ten epochs) allows better fine-tuning and leads to only minor degradation of performance across generations (Fig. 1c).<blockquote>We find that preservation of the original data allows for better model fine-tuning and leads to only minor degradation of performance.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section &#x27;Theoretical intuition&#x27; — &#x27;Multidimensional Gaussian&#x27;, Theorem 3.1 (Gaussian model collapse) (parsed/paper.md lines 162-202)]</span>: Theorem 3.1 (Gaussian model collapse): when each generation is fit recursively using unbiased sample mean and variance estimators with fixed sample size, the expected squared Wasserstein-2 distance between the nth-generation Gaussian approximation and the original distribution D0 diverges to infinity while the covariance Sigma_n converges almost surely to 0 as n goes to infinity (late-stage collapse to zero variance).<blockquote>In words, this implies that not only does the nth generation approximation diverge arbitrarily far from the original one but it also collapses to be zero variance as the number of generations increases, with probability 1.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section &#x27;Theoretical intuition&#x27; — &#x27;Discrete distributions with exact approximation&#x27; (parsed/paper.md lines 96-154)]</span>: For discrete distributions with exact functional approximation (F(p)=p), sampling/statistical error alone causes low-probability tails to disappear and the support to shrink, and the Markov chain converges with probability 1 to an absorbing delta-function state; both early model collapse (tail loss) and late model collapse (single mode) must arise in this setting.<blockquote>On the basis of the discussion above, we see how both early model collapse, in which only the low-probability events get cut off, and late stage model collapse, in which the process begins to collapse into a single mode, must arise in the case of discrete distributions with perfect functional approximation.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section &#x27;Model collapse in language models&#x27; — &#x27;Ablation: Repetitions&#x27; (parsed/paper.md lines 226-231)]</span>: A repetition ablation that adds a repeating penalty of 2.0 to discourage repeated phrases does not prevent model collapse: the models produce lower-scoring continuations, consequent models perform even worse, and for the LLM experiments perplexity doubles compared with the original, leaving models as susceptible to collapse, if not more.<blockquote>In particular, enforcing this for the LLM experiments causes the perplexity to double compared with the original. Models remain as susceptible to model collapse, if not more.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 0)</h2>
+<p class="muted">No confirmed flaws (<code>CONSENSUS_FLAW</code>).</p>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">Discrete-distribution derivation states the probability of losing a state as 1 - q instead of (1 - q)^M</h3></div><div class="ticket-meta">ID: <code>tkt_16e7d3011d35</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>deepseek-v4.1-flash-max</code></div><p><strong>Summary:</strong> In the &#x27;Discrete distributions with exact approximation&#x27; subsection of &#x27;Theoretical intuition&#x27;, the paper considers a sample of size M from a discrete distribution and a state with probability q, and states that &#x27;the probability of losing information (that is, sampling no data at some generation) is equal to 1 - q&#x27;. When M independent samples are drawn, the probability that none of them equals the state is (1 - q)^M, not 1 - q. The two agree only when M = 1. For example, under the paper&#x27;s own condition q &lt;= 1/M, taking M = 100 and q = 0.01 gives a loss probability of 0.99^100 = 0.366, whereas the paper&#x27;s 1 - q = 0.99 overstates it by a factor of about 2.7; with M = 10 and q = 0.05 the exact value is 0.95^10 = 0.599 rather than 0.95. The qualitative conclusion that low-probability states can be lost and that the chain eventually absorbs at a delta function is unaffected, because (1 - q)^M remains strictly positive for 0 &lt; q &lt; 1 and finite M. This is a localized mathematical error in the theoretical exposition, not a flaw in the main empirical or qualitative claims.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section &#x27;Theoretical intuition&#x27;, subsection &#x27;Discrete distributions with exact approximation&#x27; (definition of the sample size M)</strong> (<code>text</code>)</div><blockquote>Denoting the sample size as M, if we consider state i with probability</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section &#x27;Theoretical intuition&#x27;, subsection &#x27;Discrete distributions with exact approximation&#x27; (claim that the information-loss probability equals 1 - q)</strong> (<code>text</code>)</div><blockquote>Considering more generally some state i with probability q, using standard conditional probability, we can show that the probability of losing information (that is, sampling no data at some generation) is equal to 1 − q</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Let M be the sample size defined in the same paragraph and let a discrete state i have probability q = p(i) in (0, 1). A generation&#x27;s dataset consists of M independent draws X_1, ..., X_M from p. The event described in the paper as &#x27;losing information ... sampling no data at some generation&#x27; is {X_1 != i, ..., X_M != i}, whose probability by independence is P = (1 - q)^M. The paper asserts P = 1 - q. The identity (1 - q)^M = 1 - q holds for 0 &lt; q &lt; 1 if and only if M = 1; for every M &gt;= 2, (1 - q)^M &lt; 1 - q strictly (e.g., M = 100, q = 0.01: 0.99^100 = 0.366032 vs 0.99; M = 10, q = 0.05: 0.95^10 = 0.598737 vs 0.95). Thus the paper overstates the single-generation probability of losing a state whenever M &gt;= 2, and the paper&#x27;s own regime q &lt;= 1/M implies M &gt;= 2 for non-trivial q. The qualitative absorption conclusion still follows: (1 - q)^M &gt; 0 for all 0 &lt; q &lt; 1 and finite M, and the empirical frequency p_n(i) is a bounded martingale, so the chain still reaches a delta function with probability 1; hence the impact is minor and localized to the stated formula.</code></pre><details><summary>Deliberation Transcript (3 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>deepseek-v4.1-flash-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the &#x27;Discrete distributions with exact approximation&#x27; subsection of &#x27;Theoretical intuition&#x27;, the paper considers a sample of size M from a discrete distribution and a state with probability q, and states that &#x27;the probability of losing information (that is, sampling no data at some generation) is equal to 1 - q&#x27;. When M independent samples are drawn, the probability that none of them equals the state is (1 - q)^M, not 1 - q. The two agree only when M = 1. For example, under the paper&#x27;s own condition q &lt;= 1/M, taking M = 100 and q = 0.01 gives a loss probability of 0.99^100 = 0.366, whereas the paper&#x27;s 1 - q = 0.99 overstates it by a factor of about 2.7; with M = 10 and q = 0.05 the exact value is 0.95^10 = 0.599 rather than 0.95. The qualitative conclusion that low-probability states can be lost and that the chain eventually absorbs at a delta function is unaffected, because (1 - q)^M remains strictly positive for 0 &lt; q &lt; 1 and finite M. This is a localized mathematical error in the theoretical exposition, not a flaw in the main empirical or qualitative claims.</p><div class="anchor-block"><div class="muted"><strong>Section &#x27;Theoretical intuition&#x27;, subsection &#x27;Discrete distributions with exact approximation&#x27; (definition of the sample size M)</strong> (<code>text</code>)</div><blockquote>Denoting the sample size as M, if we consider state i with probability</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section &#x27;Theoretical intuition&#x27;, subsection &#x27;Discrete distributions with exact approximation&#x27; (claim that the information-loss probability equals 1 - q)</strong> (<code>text</code>)</div><blockquote>Considering more generally some state i with probability q, using standard conditional probability, we can show that the probability of losing information (that is, sampling no data at some generation) is equal to 1 − q</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>deepseek-v4.1-flash-max</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>CHALLENGED — this ticket misreads a chain-level event as a single-generation event. The paper does not claim that one generation of M draws misses state i with probability 1 - q. It states that &#x27;the probability of losing information (that is, sampling no data at some generation) is equal to 1 − q, implying that the distribution must converge to a delta function positioned at some state, with the probability of ending up at a certain state equal to the probability of sampling said state from the original distribution.&#x27; Here &#x27;sampling no data at some generation&#x27; is the existential event that there exists a generation n at which none of the M draws equals i — exactly what is needed for the absorption-probability conclusion in the same sentence. In the paper&#x27;s discrete exact-approximation model (F(p) = p), each generation resamples M iid draws from the current empirical distribution, so the count K_n of state i follows a neutral finite-population resampling (Wright-Fisher) chain: conditionally on p_n(i), K_{n+1} ~ Binomial(M, p_n(i)), and p_n(i) = K_n/M is a bounded martingale. The frequency state space is finite and the chain is absorbed almost surely at a delta state (as the paper argues explicitly), so P(absorbed at state i) = E[lim p_n(i)] = p_0(i) = q by bounded convergence/optional stopping. Hence P(state i is lost at some generation) = 1 - P(absorbed at state i) = 1 - q, exactly as the paper states and independently of M. The ticket&#x27;s (1 - q)^M is only the probability that none of the M draws in the FIRST generation equals i (immediate loss at generation 1); for every M &gt;= 2 and 0 &lt; q &lt; 1 it is strictly smaller than 1 - q, and it is incompatible with the paper&#x27;s stated absorption distribution because it would imply P(absorbed at i) = 1 - (1 - q)^M rather than q. An exact rational solution of the absorption equations (verification command) confirms P(fixate at i) = q and P(loss at some generation) = 1 - q for (M, q) = (2, 1/2), (3, 2/5), (5, 1/5) and (10, 1/20): for M = 10, q = 0.05 the eventual loss probability is 0.950000 = 1 - q, whereas (1 - q)^M = 0.598737 is the first-generation miss probability. The ticket&#x27;s own math_or_logic_trace (bounded martingale, absorption at a delta function) entails 1 - q, so it contradicts the ticket&#x27;s conclusion. The paper&#x27;s formula is correct; the ticket is a false positive and no flaw (not even a minor one) exists here.</p><div class="anchor-block"><div class="muted"><strong>Section &#x27;Theoretical intuition&#x27;, subsection &#x27;Discrete distributions with exact approximation&#x27; (parsed/paper.md line 116)</strong> (<code>text</code>)</div><blockquote>Considering more generally some state i with probability q, using standard conditional probability, we can show that the probability of losing information (that is, sampling no data at some generation) is equal to 1 − q, implying that the distribution must converge to a delta function positioned at some state, with the probability of ending up at a certain state equal to the probability of sampling said state from the original distribution.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section &#x27;Theoretical intuition&#x27;, subsection &#x27;Discrete distributions with exact approximation&#x27; (parsed/paper.md line 154)</strong> (<code>text</code>)</div><blockquote>This implies that the Markov chain contains at least one absorbing state and therefore, with probability 1, it will converge to one of the absorbing states. This is a well-known fact, of which a proof is provided in the Supplementary Materials. For this chain, the only absorbing states are those corresponding to delta functions.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 - &lt;&lt;&#x27;PY&#x27;
+from fractions import Fraction
+from math import comb
+
+def fixation_prob_from_count(M, k_start):
+    n = M - 1
+    A = [[Fraction(0) for _ in range(n)] for _ in range(n)]
+    b = [Fraction(0) for _ in range(n)]
+    for k in range(1, M):
+        r = k - 1
+        A[r][r] = Fraction(1)
+        for j in range(M + 1):
+            p = Fraction(comb(M, j)) * Fraction(k, M) ** j * Fraction(M - k, M) ** (M - j)
+            if j == M:
+                b[r] += p
+            elif j &gt; 0:
+                A[r][j - 1] -= p
+    for col in range(n):
+        piv = next(r for r in range(col, n) if A[r][col] != 0)
+        A[col], A[piv] = A[piv], A[col]
+        b[col], b[piv] = b[piv], b[col]
+        pv = A[col][col]
+        A[col] = [v / pv for v in A[col]]
+        b[col] /= pv
+        for r in range(n):
+            if r != col and A[r][col] != 0:
+                f = A[r][col]
+                A[r] = [A[r][c] - f * A[col][c] for c in range(n)]
+                b[r] -= f * b[col]
+    return b[k_start - 1]
+
+def fixation_prob(M, q):
+    q = Fraction(q)
+    total = Fraction(0)
+    for k in range(1, M + 1):
+        pk = Fraction(comb(M, k)) * q ** k * (1 - q) ** (M - k)
+        total += pk * (Fraction(1) if k == M else fixation_prob_from_count(M, k))
+    return total
+
+print(&quot;Exact neutral resampling (Wright-Fisher) absorption probabilities:&quot;)
+for M, q in [(2, Fraction(1, 2)), (3, Fraction(2, 5)), (5, Fraction(1, 5)), (10, Fraction(1, 20))]:
+    pw = fixation_prob(M, q)
+    ploss = 1 - pw
+    first_gen = (1 - q) ** M
+    print(f&quot;  M={M:2d}, q={str(q):4s}: P(fixate at state i)={float(pw):.6f} (=q), &quot;
+          f&quot;P(loss at some generation)={float(ploss):.6f} (=1-q), &quot;
+          f&quot;P(no i in first generation)={float(first_gen):.6f} (=(1-q)^M)&quot;)
+    assert pw == q, &quot;fixation probability must equal q&quot;
+    assert ploss == 1 - q, &quot;eventual loss probability must equal 1-q&quot;
+    assert first_gen == (1 - q) ** M
+    if M &gt; 1:
+        assert first_gen &lt; 1 - q, &quot;first-generation loss is strictly smaller than 1-q&quot;
+
+print(&quot;Paper&#x27;s 1-q is the probability of losing state i at some generation;&quot;)
+print(&quot;(1-q)^M is only the first-generation loss probability and does not imply&quot;)
+print(&quot;the paper&#x27;s stated absorption probability q. Ticket claim refuted.&quot;)
+PY</code></pre><p><strong>Observed summary:</strong> Exact rational absorption computation for (M,q) = (2,1/2), (3,2/5), (5,1/5), (10,1/20): P(fixate at state i) = q and P(loss at some generation) = 1 - q in every case (e.g., 0.950000 = 1 - q vs first-generation (1-q)^M = 0.598737 for M=10, q=0.05); all assertions pass, exit code 0.</p></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>deepseek-v4.1-flash-max</code>): <code>CHALLENGED</code> &rarr; <code>WITHDRAWN</code></div><p>WITHDRAWN — the R1 ticket misread the paper&#x27;s chain-level statement as a single-generation event, and the Meta-Reviewer&#x27;s cited full sentence (anchor #1, parsed/paper.md line 116) and exact-rational VerificationCommand (re-run below) genuinely invalidate my R1 conclusion. The paper states that &#x27;the probability of losing information (that is, sampling no data at some generation) is equal to 1 − q, implying that the distribution must converge to a delta function positioned at some state, with the probability of ending up at a certain state equal to the probability of sampling said state from the original distribution.&#x27; My R1 anchor truncated this sentence after &#x27;1 − q&#x27; and omitted the clarifying clause, which ties the 1 − q loss probability to the chain-level absorption distribution: the probability of ending up at state i is q, the probability of sampling said state from the original distribution. In the paper&#x27;s exact-approximation model (F(p) = p), each generation resamples M iid draws from the current empirical distribution, so the count of state i follows a neutral finite-population resampling (Wright-Fisher) chain and the frequency p_n(i) is a bounded martingale on a finite state space; hence P(absorbed at state i) = E[lim p_n(i)] = p_0(i) = q, and P(state i is absent at some generation) = 1 − q, independently of M. The quantity (1 − q)^M I computed in R1 is only the probability that none of the M draws in the first generation equals i; it is not the probability of loss at some generation, and adopting it would imply P(absorbed at i) = 1 − (1 − q)^M rather than q, contradicting the paper&#x27;s stated absorption distribution. Re-running the Exact rational absorption calculation confirms P(fixate at state i) = q and P(loss at some generation) = 1 − q for (M, q) = (2, 1/2), (3, 2/5), (5, 1/5), and (10, 1/20): for M = 10, q = 1/20 the eventual loss probability is 0.950000 = 1 − q, whereas the first-generation miss probability is 0.598737 = (1 − q)^M. My own R1 checks_performed also recorded that the eventual absorption probability at a state equals its initial probability via the bounded martingale of empirical frequencies, which entails 1 − q and is incompatible with the ticket&#x27;s (1 − q)^M claim. The paper&#x27;s formula is correct; the R1 ticket was a false positive and is withdrawn.</p><div class="anchor-block"><div class="muted"><strong>Section &#x27;Theoretical intuition&#x27;, subsection &#x27;Discrete distributions with exact approximation&#x27; (parsed/paper.md line 116) — full sentence stating the 1 − q loss probability and the matching absorption distribution</strong> (<code>text</code>)</div><blockquote>Considering more generally some state i with probability q, using standard conditional probability, we can show that the probability of losing information (that is, sampling no data at some generation) is equal to 1 − q, implying that the distribution must converge to a delta function positioned at some state, with the probability of ending up at a certain state equal to the probability of sampling said state from the original distribution.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section &#x27;Theoretical intuition&#x27;, subsection &#x27;Discrete distributions with exact approximation&#x27; (parsed/paper.md line 154) — absorption at delta functions with probability 1</strong> (<code>text</code>)</div><blockquote>This implies that the Markov chain contains at least one absorbing state and therefore, with probability 1, it will converge to one of the absorbing states. This is a well-known fact, of which a proof is provided in the Supplementary Materials. For this chain, the only absorbing states are those corresponding to delta functions.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 - &lt;&lt;&#x27;PY&#x27;
+from fractions import Fraction
+from math import comb
+
+def fixation_prob_from_count(M, k_start):
+    n = M - 1
+    A = [[Fraction(0) for _ in range(n)] for _ in range(n)]
+    b = [Fraction(0) for _ in range(n)]
+    for k in range(1, M):
+        r = k - 1
+        A[r][r] = Fraction(1)
+        for j in range(M + 1):
+            p = Fraction(comb(M, j)) * Fraction(k, M) ** j * Fraction(M - k, M) ** (M - j)
+            if j == M:
+                b[r] += p
+            elif j &gt; 0:
+                A[r][j - 1] -= p
+    for col in range(n):
+        piv = next(r for r in range(col, n) if A[r][col] != 0)
+        A[col], A[piv] = A[piv], A[col]
+        b[col], b[piv] = b[piv], b[col]
+        pv = A[col][col]
+        A[col] = [v / pv for v in A[col]]
+        b[col] /= pv
+        for r in range(n):
+            if r != col and A[r][col] != 0:
+                f = A[r][col]
+                A[r] = [A[r][c] - f * A[col][c] for c in range(n)]
+                b[r] -= f * b[col]
+    return b[k_start - 1]
+
+def fixation_prob(M, q):
+    q = Fraction(q)
+    total = Fraction(0)
+    for k in range(1, M + 1):
+        pk = Fraction(comb(M, k)) * q ** k * (1 - q) ** (M - k)
+        total += pk * (Fraction(1) if k == M else fixation_prob_from_count(M, k))
+    return total
+
+print(&quot;Exact neutral resampling (Wright-Fisher) absorption probabilities:&quot;)
+for M, q in [(2, Fraction(1, 2)), (3, Fraction(2, 5)), (5, Fraction(1, 5)), (10, Fraction(1, 20))]:
+    pw = fixation_prob(M, q)
+    ploss = 1 - pw
+    first_gen = (1 - q) ** M
+    print(f&quot;  M={M:2d}, q={str(q):4s}: P(fixate at state i)={float(pw):.6f} (=q), &quot;
+          f&quot;P(loss at some generation)={float(ploss):.6f} (=1-q), &quot;
+          f&quot;P(no i in first generation)={float(first_gen):.6f} (=(1-q)^M)&quot;)
+    assert pw == q, &quot;fixation probability must equal q&quot;
+    assert ploss == 1 - q, &quot;eventual loss probability must equal 1-q&quot;
+    assert first_gen == (1 - q) ** M
+    if M &gt; 1:
+        assert first_gen &lt; 1 - q, &quot;first-generation loss is strictly smaller than 1-q&quot;
+
+print(&quot;Paper&#x27;s 1-q is the probability of losing state i at some generation;&quot;)
+print(&quot;(1-q)^M is only the first-generation loss probability and does not imply&quot;)
+print(&quot;the paper&#x27;s stated absorption probability q. Ticket claim refuted.&quot;)
+PY</code></pre><p><strong>Observed summary:</strong> Exact rational Wright-Fisher absorption calculation for (M,q) = (2,1/2), (3,2/5), (5,1/5), (10,1/20): P(fixate at state i) = q and P(loss at some generation) = 1 - q in every case (e.g., M=10, q=1/20: 0.950000 = 1-q vs first-generation miss probability 0.598737 = (1-q)^M); all assertions pass, exit code 0.</p></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

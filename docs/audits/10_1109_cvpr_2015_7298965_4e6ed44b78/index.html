@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fully convolutional networks for semantic segmentation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Fully convolutional networks for semantic segmentation</h1>
+      <p class="article-submeta">Jonathan Long, Evan Shelhamer, Trevor Darrell · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2015) · DOI: <a href="https://doi.org/10.1109/cvpr.2015.7298965" target="_blank" rel="noopener">10.1109/cvpr.2015.7298965</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">45,478 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_10_1109_cvpr_2015_7298965_4e6ed44b78/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_10_1109_cvpr_2015_7298965_4e6ed44b78/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. The masking table&#x27;s reference score is impossible under the paper&#x27;s own scoring definitions.</h2>
+        <p class="prose-p j-prose">Table 3 gives FCN-32s at 63.6 mean IU, where Section 4 says the mean is taken over all classes including background (21 classes, including the 21st output channel added for PASCAL). Table 8 says its scores exclude background (20 foreground classes) and describes its Reference row as FCN-32s with the same architecture and optimization, yet lists 84.8. Excluding one class cannot do that: a 20-class foreground average of 84.8 already totals 1696 points, more than the 1335.6 points implied by a 21-class average of 63.6, which would force the background class score to be negative. Table 8 must therefore rest on a different evaluation set or scoring rule that the caption and Section 6.1 text do not disclose, so its Reference row cannot be compared directly with Table 3.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4, metric definition</span>
+          “over all classes, including background.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1, adapted classifier output</span>
+          “We append a 1 × 1 convolution with channel dimension 21”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1, Table 8 caption</span>
+          “mean intersection over union metric excluding background. The”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from the paper:</span>
+<span class="tok-com"># Table 3 FCN-32s mean IU = 63.6 over all classes including background (Sections 4 and 4.3).</span>
+<span class="tok-com"># Table 8 Reference mean IU excluding background = 84.8 over 20 foreground classes (Section 6.1).</span>
+<span class="tok-com"># PASCAL output has 21 classes including background (Section 4.1).</span>
+n_including = <span class="tok-num">21</span>
+n_excluding = <span class="tok-num">20</span>
+mean_including = <span class="tok-num">63.6</span>
+mean_excluding = <span class="tok-num">84.8</span>
+sum_including = n_including * mean_including
+sum_excluding = n_excluding * mean_excluding
+implied_background = sum_including - sum_excluding
+minimum_including = sum_excluding / n_including
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;implied_background_IU={implied_background:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;minimum_mean_including_background={minimum_including:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported_mean_including_background={mean_including:.1f}&quot;</span>)
+<span class="tok-kw">assert</span> implied_background &lt; <span class="tok-num">0</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">implied_background_IU=-360.4
+minimum_mean_including_background=80.7619
+reported_mean_including_background=63.6</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 3 gives FCN-32s at 63.6 mean IU, where Section 4 says the mean is taken over all classes including background (21 classes, including the 21st output channel added for PASCAL). Table 8 says its scores exclude background (20 foreground classes) and describes its Reference row as FCN-32s with the same architecture and optimization, yet…" data-full="Table 3 gives FCN-32s at 63.6 mean IU, where Section 4 says the mean is taken over all classes including background (21 classes, including the 21st output channel added for PASCAL). Table 8 says its scores exclude background (20 foreground classes) and describes its Reference row as FCN-32s with the same architecture and optimization, yet lists 84.8. Excluding one class cannot do that: a 20-class foreground average of 84.8 already totals 1696 points, more than the 1335.6 points implied by a 21-class average of 63.6, which would force the background class score to be negative. Table 8 must therefore rest on a different evaluation set or scoring rule that the caption and Section 6.1 text do not disclose, so its Reference row cannot be compared directly with Table 3." data-expanded="0">Table 3 gives FCN-32s at 63.6 mean IU, where Section 4 says the mean is taken over all classes including background (21 classes, including the 21st output channel added for PASCAL). Table 8 says its scores exclude background (20 foreground classes) and describes its Reference row as FCN-32s with the same architecture and optimization, yet…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified and no defense found in Section 6.1, the Table 8 caption, footnotes, or tables. Table 3 FCN-32s is 63.6 mean IU over all 21 classes including background, while Table 8 Reference is described as FCN-32s architecture/optimization fixed but scored excluding background at 84.8 over 20 foreground classes. That implies 21…" data-full="Independently verified and no defense found in Section 6.1, the Table 8 caption, footnotes, or tables. Table 3 FCN-32s is 63.6 mean IU over all 21 classes including background, while Table 8 Reference is described as FCN-32s architecture/optimization fixed but scored excluding background at 84.8 over 20 foreground classes. That implies 21*63.6=1335.6 total points versus 20*84.8=1696.0 foreground points and an implied background IU of -360.4, impossible for IU in [0,100]; equivalently the including-background mean would have to be at least 80.76 even if background IU were 0. The paper nowhere discloses a different evaluation set or scoring rule for Table 8, so the Reference row cannot be reconciled with, or directly compared to, Table 3 as presented." data-expanded="0">Independently verified and no defense found in Section 6.1, the Table 8 caption, footnotes, or tables. Table 3 FCN-32s is 63.6 mean IU over all 21 classes including background, while Table 8 Reference is described as FCN-32s architecture/optimization fixed but scored excluding background at 84.8 over 20 foreground classes. That implies 21…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The indoor-scene test uses only the basic coarse version, not the finer combined version described at the start of the results.</h2>
+        <p class="prose-p j-prose">The opening of Section 5 says the FCN skip architecture is evaluated on each dataset and that all experiments follow the same network architecture. For NYUDv2, however, the paragraph and Table 5 report only FCN-32s variants (RGB, RGB-D, HHA and late-fusion RGB-HHA); there is no FCN-16s or FCN-8s row. The NYUDv2 numbers themselves (RGB-HHA 33.3 mean IU versus Gupta et al. 28.6) are transparently labelled, so the flaw is not arithmetic: it is that the cross-dataset generalisation framing attributes the NYUDv2 result to the skip architecture and to a common architecture, when that dataset only tests the coarse single-stream model with late fusion.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 RESULTS, opening paragraph</span>
+          “architecture on each of these datasets, and then extend it”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 RESULTS, opening paragraph</span>
+          “All experiments follow the same network architecture and”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 RESULTS, NYUDv2 paragraph</span>
+          “we train our unmodified coarse model (FCN-32s) on RGB”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2">models_nyud = [<span class="tok-str">&#x27;FCN-32s RGB&#x27;</span>, <span class="tok-str">&#x27;FCN-32s RGB-D&#x27;</span>, <span class="tok-str">&#x27;FCN-32s HHA&#x27;</span>, <span class="tok-str">&#x27;FCN-32s RGB-HHA&#x27;</span>]
+skip_models = [m <span class="tok-kw">for</span> m <span class="tok-kw">in</span> models_nyud <span class="tok-kw">if</span> (<span class="tok-str">&#x27;16s&#x27;</span> <span class="tok-kw">in</span> m <span class="tok-kw">or</span> <span class="tok-str">&#x27;8s&#x27;</span> <span class="tok-kw">in</span> m)]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;NYUDv2 models in Table 5: {models_nyud}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;NYUDv2 skip-architecture (16s/8s) rows: {len(skip_models)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;All NYUDv2 rows are FCN-32s: {all(m.startswith(&#x27;FCN-32s&#x27;) for m in models_nyud)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">NYUDv2 models in Table 5: [&#x27;FCN-32s RGB&#x27;, &#x27;FCN-32s RGB-D&#x27;, &#x27;FCN-32s HHA&#x27;, &#x27;FCN-32s RGB-HHA&#x27;]
+NYUDv2 skip-architecture (16s/8s) rows: 0
+All NYUDv2 rows are FCN-32s: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The opening of Section 5 says the FCN skip architecture is evaluated on each dataset and that all experiments follow the same network architecture. For NYUDv2, however, the paragraph and Table 5 report only FCN-32s variants (RGB, RGB-D, HHA and late-fusion RGB-HHA); there is no FCN-16s or FCN-8s row. The NYUDv2 numbers themselves (RGB-HHA…" data-full="The opening of Section 5 says the FCN skip architecture is evaluated on each dataset and that all experiments follow the same network architecture. For NYUDv2, however, the paragraph and Table 5 report only FCN-32s variants (RGB, RGB-D, HHA and late-fusion RGB-HHA); there is no FCN-16s or FCN-8s row. The NYUDv2 numbers themselves (RGB-HHA 33.3 mean IU versus Gupta et al. 28.6) are transparently labelled, so the flaw is not arithmetic: it is that the cross-dataset generalisation framing attributes the NYUDv2 result to the skip architecture and to a common architecture, when that dataset only tests the coarse single-stream model with late fusion." data-expanded="0">The opening of Section 5 says the FCN skip architecture is evaluated on each dataset and that all experiments follow the same network architecture. For NYUDv2, however, the paragraph and Table 5 report only FCN-32s variants (RGB, RGB-D, HHA and late-fusion RGB-HHA); there is no FCN-16s or FCN-8s row. The NYUDv2 numbers themselves (RGB-HHA…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Section 5 and Table 5. The opening paragraph says the FCN skip architecture is evaluated on each dataset and that all experiments follow the same network architecture, but the NYUDv2 paragraph says the authors train their unmodified coarse model (FCN-32s) and Table 5 lists only FCN-32s RGB, FCN-32s RGB-D, FCN-32s…" data-full="Independently verified in Section 5 and Table 5. The opening paragraph says the FCN skip architecture is evaluated on each dataset and that all experiments follow the same network architecture, but the NYUDv2 paragraph says the authors train their unmodified coarse model (FCN-32s) and Table 5 lists only FCN-32s RGB, FCN-32s RGB-D, FCN-32s HHA and FCN-32s RGB-HHA, with no FCN-16s or FCN-8s row. The recomputation in the verification command confirms 0 skip-architecture rows and that all NYUDv2 rows are FCN-32s; the late-fusion 33.3 versus Gupta et al. 28.6 mean IU (16.4% relative) remains a coarse-model late-fusion result, not evidence that the skip architecture generalises to NYUDv2. I searched for a defense in the NYUDv2 text/Table 5 and found none; Table 7&#x27;s FCN-16s/FCN-8s rows on PASCAL-Context only underscore that NYUDv2 omits them. Agree CONSENSUS_FLAW." data-expanded="0">Independently verified in Section 5 and Table 5. The opening paragraph says the FCN skip architecture is evaluated on each dataset and that all experiments follow the same network architecture, but the NYUDv2 paragraph says the authors train their unmodified coarse model (FCN-32s) and Table 5 lists only FCN-32s RGB, FCN-32s RGB-D, FCN-32s…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. The claim that one combined model matches two separate models is given without any comparison numbers.</h2>
+        <p class="prose-p j-prose">The SIFT Flow paragraph states that the joint two-headed net performs as well on both semantic and geometric tasks as two independently trained nets and is essentially as fast as each independent net, then says Table 6 shows better performance on both tasks. The paper displays no independent-net scores or timings for SIFT Flow: the only FCN row in Table 6 is the joint FCN-8s. Comparator coverage is also sparse, with no prior mean IU rows and only one prior geometric-accuracy row (90.8 versus FCN-8s 94.6). The pixel-accuracy advantage over the best prior reported row (85.9 versus 78.6) is supported, but the equivalence/speed claim and the broad both-tasks superiority framing are not demonstrated by the evidence shown.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 RESULTS, SIFT Flow paragraph</span>
+          “well on both tasks as two independently trained nets, while”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 RESULTS, SIFT Flow paragraph</span>
+          “learning and inference are essentially as fast as each independent net by itself. The results in Table 6, computed on”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 RESULTS, final sentence of SIFT Flow paragraph</span>
+          “show better performance on both tasks.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3">prior_pixel = [<span class="tok-num">76.7</span>, <span class="tok-num">75.6</span>, <span class="tok-num">78.6</span>, <span class="tok-num">72.3</span>, <span class="tok-num">78.5</span>, <span class="tok-num">77.7</span>]
+prior_mean_iu = []
+prior_geom = [<span class="tok-num">90.8</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;prior pixel-accuracy rows reported: {len(prior_pixel)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;prior mean-IU rows reported: {len(prior_mean_iu)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;prior geometric-accuracy rows reported: {len(prior_geom)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FCN-8s pixel advantage over best prior pixel row (78.6): {85.9-max(prior_pixel):.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FCN-8s geometric advantage over sole prior geometric row (90.8): {94.6-prior_geom[0]:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;independent-net semantic/geometric scores reported for SIFT Flow equivalence claim: 0&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">prior pixel-accuracy rows reported: 6
+prior mean-IU rows reported: 0
+prior geometric-accuracy rows reported: 1
+FCN-8s pixel advantage over best prior pixel row (78.6): 7.3 points
+FCN-8s geometric advantage over sole prior geometric row (90.8): 3.8 points
+independent-net semantic/geometric scores reported for SIFT Flow equivalence claim: 0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The SIFT Flow paragraph states that the joint two-headed net performs as well on both semantic and geometric tasks as two independently trained nets and is essentially as fast as each independent net, then says Table 6 shows better performance on both tasks. The paper displays no independent-net scores or timings for SIFT Flow: the only F…" data-full="The SIFT Flow paragraph states that the joint two-headed net performs as well on both semantic and geometric tasks as two independently trained nets and is essentially as fast as each independent net, then says Table 6 shows better performance on both tasks. The paper displays no independent-net scores or timings for SIFT Flow: the only FCN row in Table 6 is the joint FCN-8s. Comparator coverage is also sparse, with no prior mean IU rows and only one prior geometric-accuracy row (90.8 versus FCN-8s 94.6). The pixel-accuracy advantage over the best prior reported row (85.9 versus 78.6) is supported, but the equivalence/speed claim and the broad both-tasks superiority framing are not demonstrated by the evidence shown." data-expanded="0">The SIFT Flow paragraph states that the joint two-headed net performs as well on both semantic and geometric tasks as two independently trained nets and is essentially as fast as each independent net, then says Table 6 shows better performance on both tasks. The paper displays no independent-net scores or timings for SIFT Flow: the only F…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the SIFT Flow paragraph and Table 6. The text claims the two-headed joint net performs as well on both tasks as two independently trained nets while learning and inference are essentially as fast as each independent net by itself, and that Table 6 shows better performance on both tasks. Table 6 contains only one…" data-full="Independently verified in the SIFT Flow paragraph and Table 6. The text claims the two-headed joint net performs as well on both tasks as two independently trained nets while learning and inference are essentially as fast as each independent net by itself, and that Table 6 shows better performance on both tasks. Table 6 contains only one FCN row, the joint FCN-8s, and displays no independent-net scores or timings, so equivalence and speed cannot be checked from the evidence shown. Comparator coverage is also sparse: the verification command hardcodes Table 6&#x27;s reported prior values (pixel accuracy [76.7, 75.6, 78.6, 72.3, 78.5, 77.7], mean IU [], geometric [90.8]) and prints 6 prior pixel rows, 0 prior mean-IU rows and 1 prior geometric row, with supported advantages of only 85.9-78.6=7.3 pixel points and 94.6-90.8=3.8 geometric points versus the sole prior geometric row. The pixel-accuracy advantage is supported, but the joint-vs-independent equivalence/speed claim and broad both-tasks superiority framing are not demonstrated. Agree CONSENSUS_FLAW." data-expanded="0">Independently verified in the SIFT Flow paragraph and Table 6. The text claims the two-headed joint net performs as well on both tasks as two independently trained nets while learning and inference are essentially as fast as each independent net by itself, and that Table 6 shows better performance on both tasks. Table 6 contains only one…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>4. The suggested momentum value covers only about half the intended training history.</h2>
+        <p class="prose-p j-prose">Section 6.2 derives that momentum and batch size match when p^(1/k) = p&#x27;^(1/k&#x27;), then says momentum 0.9 with batch size 20 is approximately equivalent to momentum 0.9^(1/20) (about 0.99) with batch size one, the heavy setting used in Table 2. The exact value is 0.994746, and at momentum values this close to 1, rounding to 0.99 is not harmless: the effective averaging history 1/(1-p) images is 200 images for batch size 20 at momentum 0.9 and 190.3 images for the exact batch-size-one equivalent, but only 100 images at momentum 0.99. At a lag of 200 examples the intended weight is 0.3487, whereas 0.99 gives 0.1340. The empirical heavy-learning result still stands as a comparison of that specific setting, but the stated theoretical equivalence does not hold for the value actually used.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.2, momentum and batch size equivalence</span>
+          “size k′ if p(1/k) = p′(1/k′). Note that this is not an exact”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.2, worked momentum example</span>
+          “approximately equivalent training regime uses momentum”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.2, worked momentum example</span>
+          “0.9(1/20) ≈0.99 and a batch size of one, resulting in online”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Numbers hardcoded from the paper:</span>
+<span class="tok-com"># Section 6.2 worked example: momentum 0.9, batch size 20, equivalent stated as 0.9^(1/20) about 0.99 at batch size one.</span>
+<span class="tok-com"># Table 2 heavy setting: batch size 1, momentum 0.99.</span>
+p = <span class="tok-num">0.9</span>
+k = <span class="tok-num">20</span>
+p_equivalent = p ** (<span class="tok-num">1.0</span> / k)
+horizon_batch20 = k / (<span class="tok-num">1.0</span> - p)
+horizon_equivalent = <span class="tok-num">1.0</span> / (<span class="tok-num">1.0</span> - p_equivalent)
+horizon_used = <span class="tok-num">1.0</span> / (<span class="tok-num">1.0</span> - <span class="tok-num">0.99</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;p_equivalent={p_equivalent:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;horizon_batch_size20={horizon_batch20:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;horizon_equivalent_batch_size1={horizon_equivalent:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;horizon_at_0.99_batch_size1={horizon_used:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;coefficient_at_200_examples_batch20={0.9 ** 10:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;coefficient_at_200_examples_equivalent={p_equivalent ** 200:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;coefficient_at_200_examples_0.99={0.99 ** 200:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">p_equivalent=0.994746
+horizon_batch_size20=200.0
+horizon_equivalent_batch_size1=190.3
+horizon_at_0.99_batch_size1=100.0
+coefficient_at_200_examples_batch20=0.3487
+coefficient_at_200_examples_equivalent=0.3487
+coefficient_at_200_examples_0.99=0.1340</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 6.2 derives that momentum and batch size match when p^(1/k) = p&#x27;^(1/k&#x27;), then says momentum 0.9 with batch size 20 is approximately equivalent to momentum 0.9^(1/20) (about 0.99) with batch size one, the heavy setting used in Table 2. The exact value is 0.994746, and at momentum values this close to 1, rounding to 0.99 is not harm…" data-full="Section 6.2 derives that momentum and batch size match when p^(1/k) = p&#x27;^(1/k&#x27;), then says momentum 0.9 with batch size 20 is approximately equivalent to momentum 0.9^(1/20) (about 0.99) with batch size one, the heavy setting used in Table 2. The exact value is 0.994746, and at momentum values this close to 1, rounding to 0.99 is not harmless: the effective averaging history 1/(1-p) images is 200 images for batch size 20 at momentum 0.9 and 190.3 images for the exact batch-size-one equivalent, but only 100 images at momentum 0.99. At a lag of 200 examples the intended weight is 0.3487, whereas 0.99 gives 0.1340. The empirical heavy-learning result still stands as a comparison of that specific setting, but the stated theoretical equivalence does not hold for the value actually used." data-expanded="0">Section 6.2 derives that momentum and batch size match when p^(1/k) = p&#x27;^(1/k&#x27;), then says momentum 0.9 with batch size 20 is approximately equivalent to momentum 0.9^(1/20) (about 0.99) with batch size one, the heavy setting used in Table 2. The exact value is 0.994746, and at momentum values this close to 1, rounding to 0.99 is not harm…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed: 0.9^(1/20)=0.994746, not functionally 0.99. The 1/(1-p) effective history is 200.0 images for batch 20 at momentum 0.9 and 190.3 images for the exact batch-size-one equivalent, but only 100.0 images at the used 0.99; the weight at a 200-example lag is 0.3487 for the intended/exact regimes versus 0.1340 at 0.99. T…" data-full="Independently recomputed: 0.9^(1/20)=0.994746, not functionally 0.99. The 1/(1-p) effective history is 200.0 images for batch 20 at momentum 0.9 and 190.3 images for the exact batch-size-one equivalent, but only 100.0 images at the used 0.99; the weight at a 200-example lag is 0.3487 for the intended/exact regimes versus 0.1340 at 0.99. The authors&#x27; generic &#x27;not an exact equivalence&#x27; caveat addresses update frequency, but does not cure this specific rounding: near momentum 1, rounding 0.994746 to 0.99 roughly halves the averaging horizon, so the stated equivalence to the Table 2 heavy setting (batch 1, momentum 0.99) does not hold quantitatively. This is a minor flaw only; the empirical heavy-learning comparison for its actual setting is unaffected." data-expanded="0">Independently recomputed: 0.9^(1/20)=0.994746, not functionally 0.99. The 1/(1-p) effective history is 200.0 images for batch 20 at momentum 0.9 and 190.3 images for the exact batch-size-one equivalent, but only 100.0 images at the used 0.99; the weight at a 200-example lag is 0.3487 for the intended/exact regimes versus 0.1340 at 0.99. T…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

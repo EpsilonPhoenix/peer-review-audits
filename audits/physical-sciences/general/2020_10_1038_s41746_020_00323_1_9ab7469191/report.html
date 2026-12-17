@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: The future of digital health with federated learning</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: The future of digital health with federated learning</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1038_s41746_020_00323_1_9ab7469191</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Nicola Rieke, Jonny Hancox, Wenqi Li, Fausto Milletarì, Holger R. Roth, Shadi Albarqouni, Spyridon Bakas, Mathieu N. Galtier, Bennett A. Landman, Klaus Maier-Hein, Sébastien Ourselin, Micah Sheller, Ronald M. Summers, Andrew Trask, Daguang Xu, Maximilian Baust, M. Jorge Cardoso</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>npj Digital Medicine</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1038/s41746-020-00323-1</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC7490367</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2003.08119</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>None - narrative review/perspective with no new empirical causal identification strategy; synthesis of prior federated learning literature and cited feasibility studies</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-17 23:00:32 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Introduction]</span>: Recent research shows federated learning can achieve performance comparable to training on co-located centralised data and superior to models trained only on isolated single-institution data.<blockquote>Recent research has shown that this approach can achieve a performance that is comparable to
+a scenario where the data was co-located in a data lake
+and superior to the models that only see isolated singleinstitutional data [12, 13].</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Introduction]</span>: Federated Learning addresses data governance and privacy by training algorithms collaboratively across institutions without exchanging the underlying patient datasets.<blockquote>Federated Learning (FL) [9, 10, 11] is a learning
+paradigm that seeks to address the problem of data governance and privacy by training algorithms collaboratively
+without exchanging the underlying datasets.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract]</span>: Existing medical data is not fully exploited by ML primarily because it sits in data silos and privacy concerns restrict access to it, and without sufficient data ML cannot reach its full potential or transition to clinical practice.<blockquote>Existing medical data is not fully exploited by ML primarily because it
+sits in data silos and privacy concerns restrict access to
+this data.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[The Promise of Federated Efforts]</span>: Federated learning does not eliminate privacy risk: models themselves can memorise information under certain conditions, so setups may need further protections such as differential privacy or learning from encrypted data.<blockquote>However, it has been shown that the models themselves can, under certain conditions, memorise information [30, 31, 32, 33]. Therefore the FL setup can be further enhanced by privacy protections using mechanisms
+such as differential privacy [34, 35] or learning from encrypted data (c.f. Sec. 3).</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Challenges and Considerations - Data heterogeneity (3.3.2)]</span>: Medical data heterogeneity and non-IID distribution across institutions are a core challenge: strategies such as FedAvg are prone to fail under these conditions, in part defeating collaborative learning.<blockquote>In general however, strategies such as FedAvg [9] are prone to fail under
+these conditions [58, 59, 60], in part defeating the very
+purpose of collaborative learning strategies.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Algorithm 1 weights sites by training steps instead of data size and leaves its update undefined</h3></div><div class="ticket-meta">ID: <code>tkt_12dec70d5ccb</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Algorithm 1, presented as federated averaging (FedAvg), tells the server to weight each client&#x27;s update by the number of local training iterations. Canonical FedAvg weights clients by their number of training examples. Weighting by iterations only matches weighting by examples when every site uses the same number of epochs and the same batch size, a condition the paper never states. The paper also never defines the update term it adds to the global model, so a reader cannot tell whether adding it is a descent step or, if read as a gradient, an ascent step. A site that simply repeats its small dataset for extra epochs would dominate the global model under the printed recipe.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Algorithm 1 caption</strong> (<code>text</code>)</div><blockquote>Algorithm 1 Example of a FL algorithm [12] in a clientserver architecture with aggregation via FedAvg [39].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Algorithm 1, step 6</strong> (<code>text</code>)</div><blockquote>Receive model updates and number of local
+training iterations (∆W (t−1)
+k
+, Nk) from client’s local training with Lk(Xk; W (t−1))</blockquote></div><div class="anchor-block"><div class="muted"><strong>Algorithm 1, step 8</strong> (<code>text</code>)</div><blockquote>W (t) ←W (t−1) +
+1
+P
+k (Nk · ∆W (t−1)
+P
+k
+)
+k Nk</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenges and Considerations, Data heterogeneity (3.3.2)</strong> (<code>text</code>)</div><blockquote>strategies such as FedAvg [9] are prone to fail under</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [39]</strong> (<code>text</code>)</div><blockquote>[39] H. B. McMahan, D. Ramage, K. Talwar, and
+L. Zhang, “Learning differentially private recurrent language models,” International Conference on
+Learning Representations (ICLR), 2018.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Canonical FedAvg in McMahan et al. 2017 (reference [9], the paper&#x27;s own FedAvg citation in section 3.3.2) sets the new global model to sum_k (n_k / sum_j n_j) * w_k, with n_k the local example count; its local update count is u_k = E_k*n_k/B_k (epochs E, batch size B). Algorithm 1 step 6 receives (DeltaW_k, N_k) with N_k described as the number of local training iterations and step 8 applies W(t) = W(t-1) + (1/sum_k N_k) * sum_k (N_k * DeltaW_k). Iteration weighting therefore equals example weighting only under a common E/B ratio across sites, which is nowhere imposed. Counterexample hard-coded in the verification script: site A has 900 examples, 1 epoch; site B has 100 examples, 10 epochs; batch size 1 for both. Then N_A=900 and N_B=1000, so Algorithm 1 weights B at 1000/1900=0.5263 although B holds 100/1000=0.10 of the examples. For quadratic local losses with optima 0 (A) and 10 (B), the example-weighted optimum is 1.0000 while the Algorithm-1-weighted optimum is 5.2632, a difference of 4.2632. Separately, DeltaW_k is never defined in the paper: with loss 0.5*(w-10)^2 at w=0 the gradient is -10 (adding it gives loss 200.0, ascent) whereas the parameter change to the local optimum is +10 (adding it gives loss 0.0); the printed &#x27;+&#x27; is only correct for the second meaning. The caption also attributes FedAvg to reference [39], &#x27;Learning differentially private recurrent language models&#x27; (2018), instead of reference [9], the 2017 FedAvg paper the paper itself cites for FedAvg in section 3.3.2.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Algorithm 1, presented as federated averaging (FedAvg), tells the server to weight each client&#x27;s update by the number of local training iterations. Canonical FedAvg weights clients by their number of training examples. Weighting by iterations only matches weighting by examples when every site uses the same number of epochs and the same batch size, a condition the paper never states. The paper also never defines the update term it adds to the global model, so a reader cannot tell whether adding it is a descent step or, if read as a gradient, an ascent step. A site that simply repeats its small dataset for extra epochs would dominate the global model under the printed recipe.</p><div class="anchor-block"><div class="muted"><strong>Algorithm 1 caption</strong> (<code>text</code>)</div><blockquote>Algorithm 1 Example of a FL algorithm [12] in a clientserver architecture with aggregation via FedAvg [39].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Algorithm 1, step 6</strong> (<code>text</code>)</div><blockquote>Receive model updates and number of local
+training iterations (∆W (t−1)
+k
+, Nk) from client’s local training with Lk(Xk; W (t−1))</blockquote></div><div class="anchor-block"><div class="muted"><strong>Algorithm 1, step 8</strong> (<code>text</code>)</div><blockquote>W (t) ←W (t−1) +
+1
+P
+k (Nk · ∆W (t−1)
+P
+k
+)
+k Nk</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenges and Considerations, Data heterogeneity (3.3.2)</strong> (<code>text</code>)</div><blockquote>strategies such as FedAvg [9] are prone to fail under</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [39]</strong> (<code>text</code>)</div><blockquote>[39] H. B. McMahan, D. Ramage, K. Talwar, and
+L. Zhang, “Learning differentially private recurrent language models,” International Conference on
+Learning Representations (ICLR), 2018.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Core flaw verified in the paper as printed; no valid defence in the full text. Algorithm 1 is captioned as an FL algorithm [12] with aggregation via FedAvg [39], step 6 receives model updates and the number of local training iterations (DeltaW, Nk), and step 8 weights updates by Nk/sum(Nk). I checked all sections, the Conclusion, footnotes (no Discussion/Limitations/appendix, no tables folder content, no replication files): DeltaW is never defined in this paper and no common epochs-per-round or common batch-size condition across sites is stated. Canonical FedAvg in the paper&#x27;s own citation [9] (used for FedAvg in section 3.3.2) weights clients by local example counts with a single global E and B. Reproduced the reviewer&#x27;s standalone counterexample: site A 900 examples/1 epoch, site B 100 examples/10 epochs, batch size 1 gives N_A=900, N_B=1000, Algorithm-1 weights 0.4737/0.5263 versus example weights 0.9000/0.1000; for quadratic local optima 0 and 10 the weighted optima are 5.2632 versus 1.0000, difference 4.2632. Nuance checked externally: the cited source [12] (Li et al.) does define DeltaW as a parameter difference and in its experiments fixes 2 local epochs and batch size 1, but Rieke et al. reproduce neither that definition nor that protocol constraint and label the aggregation FedAvg, citing [39] there while citing [9] for FedAvg elsewhere. As printed for a reader of this paper alone, the recipe is therefore underspecified, is not canonical FedAvg, and a site repeating a small dataset for extra epochs would be up-weighted. The gradient-ascent reading is secondary (in [12] DeltaW is a difference, so &#x27;+&#x27; fits that meaning); the weighting/underspecification flaw itself is real. No footnote, appendix, table or replication code in the workspace qualifies or fixes Algorithm 1.</p><div class="anchor-block"><div class="muted"><strong>Algorithm 1 caption</strong> (<code>text</code>)</div><blockquote>Algorithm 1 Example of a FL algorithm [12] in a clientserver architecture with aggregation via FedAvg [39].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Algorithm 1, step 6</strong> (<code>text</code>)</div><blockquote>Receive model updates and number of local
+training iterations (∆W (t−1)
+k
+, Nk) from client’s local training with Lk(Xk; W (t−1))</blockquote></div><div class="anchor-block"><div class="muted"><strong>Algorithm 1, step 8</strong> (<code>text</code>)</div><blockquote>W (t) ←W (t−1) +
+1
+P
+k (Nk · ∆W (t−1)
+P
+k
+)
+k Nk</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenges and Considerations, Data heterogeneity (3.3.2)</strong> (<code>text</code>)</div><blockquote>strategies such as FedAvg [9] are prone to fail under</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [39]</strong> (<code>text</code>)</div><blockquote>[39] H. B. McMahan, D. Ramage, K. Talwar, and
+L. Zhang, “Learning differentially private recurrent language models,” International Conference on
+Learning Representations (ICLR), 2018.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">The two studies cited for beating single-hospital models never trained a single-hospital-only model</h3></div><div class="ticket-meta">ID: <code>tkt_0dcc8c053d8c</code> &middot; Violation: <code>citation_misrepresentation</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The Introduction states that recent research shows federated learning matches training on co-located data and is superior to models that only see isolated single-institutional data, citing references [12] and [13]. Reference [12] compares federated variants only with data-centralised training, with no isolated single-hospital arm. Reference [13] compares federated learning with centralised data-sharing and with two sequential collaborative methods in which institutions train a shared model in turn, so those baselines ultimately use every institution&#x27;s data. Federated learning did beat those sequential baselines, but neither cited study demonstrates superiority over a model trained only on one hospital&#x27;s data, as the sentence claims.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Introduction</strong> (<code>text</code>)</div><blockquote>Recent research has shown that this approach can achieve a performance that is comparable to
+a scenario where the data was co-located in a data lake
+and superior to the models that only see isolated singleinstitutional data [12, 13].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [12]</strong> (<code>text</code>)</div><blockquote>[12] W. Li, F. Milletar`ı, D. Xu, N. Rieke, J. Hancox,
+W. Zhu, M. Baust, Y. Cheng, S. Ourselin, M. J. Cardoso et al., “Privacy-preserving federated brain tumour segmentation,” in International Workshop on</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [13]</strong> (<code>text</code>)</div><blockquote>[13] M. J. Sheller, G. A. Reina, B. Edwards, J. Martin, and S. Bakas, “Multi-institutional deep learning
+modeling without sharing patient data: A feasibility study on brain tumor segmentation,” in International MICCAI Brainlesion Workshop.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>The sentence has two clauses: (i) comparable to co-located/centralised training and (ii) superior to models that only see isolated single-institutional data. Clause (i) is consistent with reference [13]: federated Dice 0.852 versus data-sharing Dice 0.862, difference 0.010, and with reference [12]&#x27;s federated-versus-centralised comparison. Clause (ii) is not tested in either source. Reference [12] (Li et al. 2019) reports arms of data-centralised training and federated variants only (its Figure 2 and Results text state the federated systems are compared with data-centralised training); there is no arm trained on a single client&#x27;s data alone. Reference [13] (Sheller et al. 2018) defines its non-federated collaborative baselines as institutional incremental learning, where each institution trains the shared model in turn/in succession, and cyclic IIL, which repeats that process: federated Dice 0.852 versus IIL 0.803 (difference 0.049) and CIIL 0.82 (difference 0.032) in its Table 2. A model passed institution to institution, or cycled repeatedly, does not &#x27;only see isolated single-institutional data&#x27;; it sequentially sees all institutions, with forgetting as the failure mode. Hence superiority over sequential training is shown, but the isolated-single-institution comparator named in the Introduction is absent from both cited studies, so clause (ii) overstates the cited evidence.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Introduction states that recent research shows federated learning matches training on co-located data and is superior to models that only see isolated single-institutional data, citing references [12] and [13]. Reference [12] compares federated variants only with data-centralised training, with no isolated single-hospital arm. Reference [13] compares federated learning with centralised data-sharing and with two sequential collaborative methods in which institutions train a shared model in turn, so those baselines ultimately use every institution&#x27;s data. Federated learning did beat those sequential baselines, but neither cited study demonstrates superiority over a model trained only on one hospital&#x27;s data, as the sentence claims.</p><div class="anchor-block"><div class="muted"><strong>Introduction</strong> (<code>text</code>)</div><blockquote>Recent research has shown that this approach can achieve a performance that is comparable to
+a scenario where the data was co-located in a data lake
+and superior to the models that only see isolated singleinstitutional data [12, 13].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [12]</strong> (<code>text</code>)</div><blockquote>[12] W. Li, F. Milletar`ı, D. Xu, N. Rieke, J. Hancox,
+W. Zhu, M. Baust, Y. Cheng, S. Ourselin, M. J. Cardoso et al., “Privacy-preserving federated brain tumour segmentation,” in International Workshop on</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [13]</strong> (<code>text</code>)</div><blockquote>[13] M. J. Sheller, G. A. Reina, B. Edwards, J. Martin, and S. Bakas, “Multi-institutional deep learning
+modeling without sharing patient data: A feasibility study on brain tumor segmentation,” in International MICCAI Brainlesion Workshop.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Verified flaw; no defence in the full paper. The Introduction sentence claims federated learning is comparable to co-located data and &#x27;superior to the models that only see isolated singleinstitutional data [12, 13]&#x27;. I checked the whole text, Conclusion and footnotes (no Discussion/Limitations/appendix qualifying this sentence, no tables, no replication files) and independently checked both cited sources. Sheller et al. [13], Table 2 (real BraTS distribution): data-sharing Dice 0.862, federated 0.852 (difference 0.010, so the &#x27;comparable to co-located&#x27; clause is supported), CIIL 0.82 (federated minus CIIL 0.032) and IIL 0.803 (difference 0.049). In that study IIL trains a shared model in succession at each institution and CIIL repeats IIL in cycles, so both baselines sequentially use all institutions&#x27; data; they are not models that only see isolated single-institution data. Li et al. [12], Figure 2 and Results text, compare federated variants only with data-centralised training. Neither study includes a training arm that only sees one isolated institution&#x27;s data. Federated learning beating the sequential IIL/CIIL baselines is shown, but the isolated-single-institution comparator named in the Introduction is absent from both citations, so that clause overstates the cited evidence. Differences above were reproduced with the reviewer&#x27;s standalone script.</p><div class="anchor-block"><div class="muted"><strong>Introduction</strong> (<code>text</code>)</div><blockquote>Recent research has shown that this approach can achieve a performance that is comparable to
+a scenario where the data was co-located in a data lake
+and superior to the models that only see isolated singleinstitutional data [12, 13].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [12]</strong> (<code>text</code>)</div><blockquote>[12] W. Li, F. Milletar`ı, D. Xu, N. Rieke, J. Hancox,
+W. Zhu, M. Baust, Y. Cheng, S. Ourselin, M. J. Cardoso et al., “Privacy-preserving federated brain tumour segmentation,” in International Workshop on</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference [13]</strong> (<code>text</code>)</div><blockquote>[13] M. J. Sheller, G. A. Reina, B. Edwards, J. Martin, and S. Bakas, “Multi-institutional deep learning
+modeling without sharing patient data: A feasibility study on brain tumor segmentation,” in International MICCAI Brainlesion Workshop.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

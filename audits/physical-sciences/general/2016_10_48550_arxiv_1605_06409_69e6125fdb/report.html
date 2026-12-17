@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: R-FCN: Object Detection via Region-based Fully Convolutional Networks</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: R-FCN: Object Detection via Region-based Fully Convolutional Networks</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_48550_arxiv_1605_06409_69e6125fdb</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Jifeng Dai, Yi Li, Kaiming He, Jian Zhong Sun</div><div class="meta-item"><span class="meta-label">Year</span>2016</div><div class="meta-item"><span class="meta-label">Venue</span>neural information processing systems</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.48550/arxiv.1605.06409</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1605.06409</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Controlled benchmark experiments and ablations comparing detector architectures on PASCAL VOC and MS COCO (no observational causal identification strategy)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-17 22:56:22 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">In Progress</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies, paper Table 2 (parsed table_3) and Table 3 (parsed table_4)]</span>: Position-sensitive score maps are necessary for a fully convolutional detector to match Faster R-CNN: R-FCN (7x7) reaches 76.6% mAP on VOC 2007 test, on par with standard Faster R-CNN ResNet-101 at 76.4%, whereas naive Faster R-CNN after conv5 reaches only 68.9% (61.7% at 1x1), class-specific RPN 67.6%, and R-FCN without position-sensitivity (k=1) fails to converge.<blockquote>Its mAP (76.6%) is
+on par with the standard Faster R-CNN’s (76.4%, Table 3).</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Comparisons with Faster R-CNN Using ResNet-101, paper Table 3 (parsed table_4) and Table 4 (parsed table_5)]</span>: R-FCN is faster in training and testing and OHEM is essentially cost-free for it: test time 0.17 vs 0.42 sec/img for Faster R-CNN (about 2.5x) and vs 3.36 sec/img for Faster R-CNN +++ (about 20x) on a K40 GPU; train time 0.45 vs 1.2 sec/img without OHEM, 0.45 sec/img with OHEM on 300 RoIs (79.5% VOC07 mAP) and 0.46 sec/img with 2000 RoIs (79.3%), versus Faster R-CNN OHEM 1.5 sec/img at 300 RoIs.<blockquote>300 RoIs at test time, Faster R-CNN takes 0.42s per image, 2.5× slower than our R-FCN that takes
+0.17s per image (on a K40 GPU; this number is 0.11s on a Titan X GPU).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Our approach / A trous and stride ablation table (parsed table_2, unnumbered table in text)]</span>: Reducing ResNet-101 effective stride from 32 to 16 with the a trous trick on conv5 improves R-FCN (7x7, no OHEM) VOC 2007 mAP to 76.6%, 2.6 points above conv5 stride=32 at 74.0% and above conv4 stride=16 at 72.5%.<blockquote>à trous trick improves mAP by 2.6 points.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Introduction and Comparisons with Faster R-CNN Using ResNet-101, paper Tables 4-5 (parsed table_5, table_6) and detailed per-class Table 7 (parsed table_10)]</span>: With multi-scale training and COCO training, R-FCN reaches 83.6% mAP on PASCAL VOC 2007 test and 82.0% on VOC 2012 test at 0.17 sec/img, close to Faster R-CNN +++ (85.6% VOC07 and 83.8% VOC12 at 3.36 sec/img, which also uses COCO plus iterative box regression, context and multi-scale testing) and above the Faster R-CNN baselines without those additions (76.4% VOC07, 73.8% VOC12).<blockquote>results of 83.6% mAP on the PASCAL VOC 2007 set and 82.0% the 2012 set. Meanwhile, our results
+are achieved at a test-time speed of 170ms per image using ResNet-101, which is 2.5× to 20× faster
+than the Faster R-CNN + ResNet-101 counterpart in [9].</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Experiments on MS COCO, paper Table 6 (parsed table_9)]</span>: On MS COCO, single-scale R-FCN is comparable to Faster R-CNN on val (AP@0.5 48.9 / AP 27.6 vs 48.4 / 27.2) at 0.17 vs 0.42 sec/img and is better on small objects (APsmall 8.9 vs 6.6); multi-scale train/test R-FCN reaches AP@0.5 53.2 / AP 31.5 on test-dev at 1.00 sec/img versus Faster R-CNN +++ at 55.7 / 34.9 and 3.36 sec/img.<blockquote>This is comparable to the Faster R-CNN baseline (48.4%/27.2%), but ours is 2.5× faster testing.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 2 comparisons do not isolate position-sensitive score maps from head, pooling and capacity changes</h3></div><div class="ticket-meta">ID: <code>tkt_0c5b72f3d8f2</code> &middot; Violation: <code>identification_flaw</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In Table 2 of the paper, R-FCN with 7 by 7 bins scores 76.6% on VOC 2007, compared with 68.9% for the naive Faster R-CNN, 67.6% for the class-specific RPN and 76.4% for standard Faster R-CNN, and the text says the failure of the single-bin R-FCN further demonstrates the importance of position-sensitivity. Those rivals are not single-change versions of R-FCN: the naive model pools features after conv5 and then applies a learned 21-class layer to each region, whereas R-FCN has no learned layer after its pooling and pools score maps by averaging; the class-specific RPN is a differently trained dense detector whose classifier is replaced and which is placed on conv5. The single-bin R-FCN also shrinks the final scoring layer from 1,029 channels (49 bins times 21 classes) to 21 channels, and the paper itself reports that the similarly single-bin naive model does converge, reaching 61.7%, because it pools rich features into a learned layer. The reported scores can stand, but Table 2 does not isolate position-sensitive score maps as the cause of the gain.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>maps for each category, and thus has a k2(C + 1)-channel output layer with C object categories (+1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure 1, where a color represents a pair of (i, j). Eqn.(1) performs average pooling (as we use</blockquote></div><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>that shepherds learning of the score maps for object detection. There is no learnable layer after</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>layer (after conv5). An inexpensive 21-class fc layer is evaluated on each RoI (so this variant is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Class-specific RPN. This RPN is trained following [18], except that the 2-class (object or not)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>comparisons, for this class-specific RPN we use ResNet-101’s conv5 layers with the à trous trick.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>R-FCN. This is equivalent to global pooling within each RoI.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The importance of position-sensitivity is further demonstrated by setting k = 1, for which R-FCN is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>unable to converge. In this degraded case, no spatial information can be explicitly captured within</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>an RoI. Moreover, we report that naïve Faster R-CNN is able to converge if its RoI pooling output</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>resolution is 1 × 1, but the mAP further drops by a large margin to 61.7% (Table 2).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1) Channel count: VOC has C=20 classes plus background (21). The paper&#x27;s formula k^2(C+1) gives 21 scoring channels at k=1 and 49*21=1029 at k=7 (49 times as many); the sibling box head 4k^2 gives 4 vs 196 channels. So the k=1 test changes head size/capacity together with the number of spatial bins. 2) Internal contrast: both R-FCN at k=1 and naive Faster R-CNN at 1x1 have a single bin and no explicit within-region spatial bins, yet the reported outcomes differ (fail vs a converged 61.7%), and they differ in documented architecture: the naive model applies a learned 21-class layer per region after pooling conv5 features, while R-FCN has no learnable layer after pooling and uses average pooling of per-class score maps (global pooling within the region at k=1). Bin count alone therefore cannot explain both outcomes; the head/pooling differences co-vary with the result. 3) Other Table 2 rivals likewise differ in more than position-sensitive maps: the naive model has a post-pooling learned layer, and the class-specific RPN is a dense detector trained with its classifier replaced and placed on conv5 with the a trous trick. Hence the gaps 76.6-68.9=7.7 points and 76.6-67.6=9.0 points establish that the whole R-FCN design performs well, not that position-sensitive score maps alone explain the gain. No arithmetic error in the reported mAP values is alleged.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 2 of the paper, R-FCN with 7 by 7 bins scores 76.6% on VOC 2007, compared with 68.9% for the naive Faster R-CNN, 67.6% for the class-specific RPN and 76.4% for standard Faster R-CNN, and the text says the failure of the single-bin R-FCN further demonstrates the importance of position-sensitivity. Those rivals are not single-change versions of R-FCN: the naive model pools features after conv5 and then applies a learned 21-class layer to each region, whereas R-FCN has no learned layer after its pooling and pools score maps by averaging; the class-specific RPN is a differently trained dense detector whose classifier is replaced and which is placed on conv5. The single-bin R-FCN also shrinks the final scoring layer from 1,029 channels (49 bins times 21 classes) to 21 channels, and the paper itself reports that the similarly single-bin naive model does converge, reaching 61.7%, because it pools rich features into a learned layer. The reported scores can stand, but Table 2 does not isolate position-sensitive score maps as the cause of the gain.</p><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>maps for each category, and thus has a k2(C + 1)-channel output layer with C object categories (+1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure 1, where a color represents a pair of (i, j). Eqn.(1) performs average pooling (as we use</blockquote></div><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>that shepherds learning of the score maps for object detection. There is no learnable layer after</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>layer (after conv5). An inexpensive 21-class fc layer is evaluated on each RoI (so this variant is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Class-specific RPN. This RPN is trained following [18], except that the 2-class (object or not)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>comparisons, for this class-specific RPN we use ResNet-101’s conv5 layers with the à trous trick.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>R-FCN. This is equivalent to global pooling within each RoI.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The importance of position-sensitivity is further demonstrated by setting k = 1, for which R-FCN is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>unable to converge. In this degraded case, no spatial information can be explicitly captured within</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>an RoI. Moreover, we report that naïve Faster R-CNN is able to converge if its RoI pooling output</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>resolution is 1 × 1, but the mAP further drops by a large margin to 61.7% (Table 2).</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed after checking the full text, tables, and conclusion (no appendix, footnote, or limitation provides a capacity-matched control). The paper does use Table 2 as evidence for the mechanism, stating that the importance of position-sensitivity is &#x27;further demonstrated&#x27; by k=1 and that the results indicate the position-sensitive strategy encodes useful spatial information. That attribution is not isolated: (1) changing k from 1 to 7 necessarily changes the final scoring layer from 1*21=21 to 49*21=1029 channels (and the sibling box layer from 4 to 196), so head capacity/optimisation co-varies with bin count and no control holds the 49-map bank fixed while removing the bin-to-map assignment; (2) the naive rival pools conv5 features and then applies a learned 21-class layer per region, whereas R-FCN has no learnable layer after pooling and averages score maps, so head placement and pooling co-vary with the 76.6 vs 68.9 gap; (3) most tellingly, both single-bin variants lack within-region spatial bins yet naive 1x1 converges at 61.7% while R-FCN k=1 reportedly fails, which bin count alone cannot explain and which points to the documented head/pooling difference; (4) the class-specific RPN is a differently trained dense detector with its classifier replaced, placed on conv5 with the a trous trick, and the paper itself likens it to dense sliding-window Fast R-CNN. The reported system scores can stand, but Table 2 establishes that the whole R-FCN design works well, not that position-sensitive score maps alone cause the gain. No valid defence in the text cures this identification gap.</p><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>maps for each category, and thus has a k2(C + 1)-channel output layer with C object categories (+1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure 1, where a color represents a pair of (i, j). Eqn.(1) performs average pooling (as we use</blockquote></div><div class="anchor-block"><div class="muted"><strong>Our approach</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>that shepherds learning of the score maps for object detection. There is no learnable layer after</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>layer (after conv5). An inexpensive 21-class fc layer is evaluated on each RoI (so this variant is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Class-specific RPN. This RPN is trained following [18], except that the 2-class (object or not)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>comparisons, for this class-specific RPN we use ResNet-101’s conv5 layers with the à trous trick.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>class-specific RPN is similar to a special form of Fast R-CNN [6] that uses dense sliding windows as</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>These results indicate that our positionsensitive strategy manages to encode useful spatial information for locating objects, without using</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>R-FCN without position-sensitivity. By setting k = 1 we remove the position-sensitivity of the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>R-FCN. This is equivalent to global pooling within each RoI.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The importance of position-sensitivity is further demonstrated by setting k = 1, for which R-FCN is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>unable to converge. In this degraded case, no spatial information can be explicitly captured within</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>an RoI. Moreover, we report that naïve Faster R-CNN is able to converge if its RoI pooling output</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on PASCAL VOC / Comparisons with Other Fully Convolutional Strategies</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>resolution is 1 × 1, but the mAP further drops by a large margin to 61.7% (Table 2).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(&#x27;k=1 scoring channels&#x27;, 1*21); print(&#x27;k=7 scoring channels&#x27;, 49*21); print(&#x27;k=7 minus naive 7x7&#x27;, round(76.6-68.9,1)); print(&#x27;k=7 minus class-specific RPN&#x27;, round(76.6-67.6,1))&quot;</code></pre><p><strong>Observed summary:</strong> Prints k=1 scoring channels 21, k=7 scoring channels 1029, R-FCN 7x7 minus naive 7x7 = 7.7 points, and R-FCN 7x7 minus class-specific RPN = 9.0 points, confirming the capacity co-variation and reported gaps hardcoded from the paper.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+<section><h2>In-Progress Tickets (1)</h2><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">COCO prose misattributes plain R-FCN test-dev scores to multi-scale training</h3></div><div class="ticket-meta">ID: <code>tkt_ac64c7adc19a</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In the MS COCO section, the text says the multi-scale-trained (yet single-scale-tested) model scored 51.5 AP@0.5 / 29.2 AP on test-dev. In Table 6, those values belong to plain R-FCN trained on trainval, while the multi-scale-train row is 51.9 / 29.9. The error is 0.4 and 0.7 points, and it makes the later multi-scale-testing gain (up to 53.2 / 31.5) look like 1.7 / 2.3 points instead of the table&#x27;s 1.3 / 1.6. The headline multi-scale result itself is unchanged, so this is a localized reporting error.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Experiments on MS COCO</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>multi-scale trained (yet single-scale tested) R-FCN has a result of 49.1%/27.8% on the val set and</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on MS COCO</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>51.5%/29.2% on the test-dev set.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 6: Comparisons on MS COCO dataset using ResNet-101</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| R-FCN | trainval | test-dev | 51.5 | 29.2 | 10.3 | 32.4 | 43.3 | 0.17 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 6: Comparisons on MS COCO dataset using ResNet-101</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| R-FCN multi-sc train | trainval | test-dev | 51.9 | 29.9 | 10.8 | 32.8 | 45.0 | 0.17 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Prose claim for multi-scale-trained test-dev is (51.5, 29.2). Table 6 multi-scale-train row is (51.9, 29.9), a difference of 0.4 AP@0.5 and 0.7 AP. The prose values instead exactly equal the plain R-FCN trainval/test-dev row (51.5, 29.2). Implied multi-scale-test gain from the prose value: 53.2-51.5=1.7 and 31.5-29.2=2.3. Correct gain from the table multi-scale-train row: 53.2-51.9=1.3 and 31.5-29.9=1.6.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the MS COCO section, the text says the multi-scale-trained (yet single-scale-tested) model scored 51.5 AP@0.5 / 29.2 AP on test-dev. In Table 6, those values belong to plain R-FCN trained on trainval, while the multi-scale-train row is 51.9 / 29.9. The error is 0.4 and 0.7 points, and it makes the later multi-scale-testing gain (up to 53.2 / 31.5) look like 1.7 / 2.3 points instead of the table&#x27;s 1.3 / 1.6. The headline multi-scale result itself is unchanged, so this is a localized reporting error.</p><div class="anchor-block"><div class="muted"><strong>Experiments on MS COCO</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>multi-scale trained (yet single-scale tested) R-FCN has a result of 49.1%/27.8% on the val set and</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experiments on MS COCO</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>51.5%/29.2% on the test-dev set.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 6: Comparisons on MS COCO dataset using ResNet-101</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| R-FCN | trainval | test-dev | 51.5 | 29.2 | 10.3 | 32.4 | 43.3 | 0.17 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 6: Comparisons on MS COCO dataset using ResNet-101</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| R-FCN multi-sc train | trainval | test-dev | 51.9 | 29.9 | 10.8 | 32.8 | 45.0 | 0.17 |</blockquote></div></div></details></article></section>
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

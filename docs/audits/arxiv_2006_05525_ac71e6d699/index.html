@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Distillation: A Survey — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Knowledge Distillation: A Survey</h1>
+      <p class="article-submeta">Jianping Gou, Baosheng Yu, Stephen John Maybank, Dacheng Tao · International Journal of Computer Vision (2020) · DOI: <a href="https://doi.org/10.1007/s11263-021-01453-z" target="_blank" rel="noopener">10.1007/s11263-021-01453-z</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">6 flaws</span><span class="meta-chip">5,932 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li><li><a href="#flaw-6">6. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2006_05525_ac71e6d699/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2006_05525_ac71e6d699/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_arxiv_2006_05525_ac71e6d699/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The comparison tables never measure how much smaller, cheaper, or faster the distilled models are.</h2>
+        <p class="prose-p j-prose">The survey concludes that knowledge distillation is an effective and efficient technique for compressing deep models, based on its CIFAR10 and CIFAR100 comparison tables. Those tables report only accuracy: the columns are method, knowledge type, teacher baseline accuracy, student baseline accuracy, and distilled accuracy. No column gives model size, parameter count, amount of computation, memory use, running time, or energy use, so how efficient or how compressed the student models are is never quantified. Some rows also pair identical teacher and student architectures, for example ResNet14 at 66.88% for both teacher and student in CIFAR100 rising to 68.40% after distillation, which shows an accuracy gain with no reduction in model architecture in that row. The accuracy-improvement part of the conclusion is visible in the tables, but the efficiency and compression part is not measured there.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Performance Comparison section, concluding paragraph after the CIFAR10 and CIFAR100 tables</span>
+          “Through the performance comparison of different knowledge distillation methods, it can be easily concluded that knowledge distillation is an effective and efficient technique of compressing deep models.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Performance Comparison section, description of the CIFAR10 and CIFAR100 tables</span>
+          “the experimental classification accuracy results (%) of the KD methods are directly derived from the corresponding original papers”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · CIFAR10 performance table (Table 5), header row; the CIFAR100 table (Table 6) uses the same header row</span>
+          “| Methods | Knowledge | Teacher (baseline) | Student (baseline) | Accuracies |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check for Ticket 1. Numbers/headers are transcribed from the</span>
+<span class="tok-com"># CIFAR10 table (Table 5) and CIFAR100 table (Table 6) in the survey.</span>
+headers = [<span class="tok-str">&quot;Methods&quot;</span>, <span class="tok-str">&quot;Knowledge&quot;</span>, <span class="tok-str">&quot;Teacher (baseline)&quot;</span>, <span class="tok-str">&quot;Student (baseline)&quot;</span>, <span class="tok-str">&quot;Accuracies&quot;</span>]
+efficiency_terms = [<span class="tok-str">&quot;parameter&quot;</span>, <span class="tok-str">&quot;flop&quot;</span>, <span class="tok-str">&quot;latency&quot;</span>, <span class="tok-str">&quot;memory&quot;</span>, <span class="tok-str">&quot;energy&quot;</span>, <span class="tok-str">&quot;throughput&quot;</span>, <span class="tok-str">&quot;model size&quot;</span>, <span class="tok-str">&quot;inference time&quot;</span>, <span class="tok-str">&quot;training time&quot;</span>]
+efficiency_columns = [h <span class="tok-kw">for</span> h <span class="tok-kw">in</span> headers <span class="tok-kw">if</span> <span class="tok-bi">any</span>(t <span class="tok-kw">in</span> h.lower() <span class="tok-kw">for</span> t <span class="tok-kw">in</span> efficiency_terms)]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;efficiency_columns={len(efficiency_columns)}/{len(headers)} headers={headers}&quot;</span>)
+
+<span class="tok-com"># Rows where teacher and student have the identical architecture name.</span>
+<span class="tok-com"># Format: (dataset, method, teacher_arch, teacher_baseline_pct, student_arch, student_baseline_pct, distilled_pct)</span>
+same_architecture_rows = [
+    (<span class="tok-str">&quot;CIFAR10&quot;</span>, <span class="tok-str">&quot;DML&quot;</span>, <span class="tok-str">&quot;ResNet32&quot;</span>, <span class="tok-num">92.47</span>, <span class="tok-str">&quot;ResNet32&quot;</span>, <span class="tok-num">92.47</span>, <span class="tok-num">92.68</span>),
+    (<span class="tok-str">&quot;CIFAR10&quot;</span>, <span class="tok-str">&quot;ACNs&quot;</span>, <span class="tok-str">&quot;ResNet14&quot;</span>, <span class="tok-num">90.66</span>, <span class="tok-str">&quot;ResNet14&quot;</span>, <span class="tok-num">90.66</span>, <span class="tok-num">92.09</span>),
+    (<span class="tok-str">&quot;CIFAR10&quot;</span>, <span class="tok-str">&quot;ACNs&quot;</span>, <span class="tok-str">&quot;VGG11&quot;</span>, <span class="tok-num">91.25</span>, <span class="tok-str">&quot;VGG11&quot;</span>, <span class="tok-num">91.25</span>, <span class="tok-num">92.65</span>),
+    (<span class="tok-str">&quot;CIFAR10&quot;</span>, <span class="tok-str">&quot;ACNs&quot;</span>, <span class="tok-str">&quot;AlexNet&quot;</span>, <span class="tok-num">73.24</span>, <span class="tok-str">&quot;AlexNet&quot;</span>, <span class="tok-num">73.24</span>, <span class="tok-num">78.57</span>),
+    (<span class="tok-str">&quot;CIFAR100&quot;</span>, <span class="tok-str">&quot;ACNs&quot;</span>, <span class="tok-str">&quot;ResNet14&quot;</span>, <span class="tok-num">66.88</span>, <span class="tok-str">&quot;ResNet14&quot;</span>, <span class="tok-num">66.88</span>, <span class="tok-num">68.40</span>),
+    (<span class="tok-str">&quot;CIFAR100&quot;</span>, <span class="tok-str">&quot;ACNs&quot;</span>, <span class="tok-str">&quot;VGG11&quot;</span>, <span class="tok-num">67.38</span>, <span class="tok-str">&quot;VGG11&quot;</span>, <span class="tok-num">67.38</span>, <span class="tok-num">70.11</span>),
+    (<span class="tok-str">&quot;CIFAR100&quot;</span>, <span class="tok-str">&quot;ACNs&quot;</span>, <span class="tok-str">&quot;AlexNet&quot;</span>, <span class="tok-num">39.45</span>, <span class="tok-str">&quot;AlexNet&quot;</span>, <span class="tok-num">39.45</span>, <span class="tok-num">46.27</span>),
+]
+<span class="tok-kw">for</span> dataset, method, tarch, tbase, sarch, sbase, distilled <span class="tok-kw">in</span> same_architecture_rows:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{dataset} {method}: teacher={tarch} ({tbase:.2f}%) student={sarch} ({sbase:.2f}%) baseline_difference={sbase-tbase:.2f} distilled={distilled:.2f}% same_architecture={tarch == sarch}&quot;</span>)
+
+total_data_rows = <span class="tok-num">29</span> + <span class="tok-num">44</span>  <span class="tok-com"># 29 method rows in CIFAR10 table + 44 in CIFAR100 table, excluding section/header rows</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;same_architecture_rows_counted={len(same_architecture_rows)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;total_data_rows_cifar10_plus_cifar100={total_data_rows}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;same_architecture_share={len(same_architecture_rows)}/{total_data_rows}={len(same_architecture_rows)/total_data_rows:.3f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">efficiency_columns=0/5 headers=[&#x27;Methods&#x27;, &#x27;Knowledge&#x27;, &#x27;Teacher (baseline)&#x27;, &#x27;Student (baseline)&#x27;, &#x27;Accuracies&#x27;]
+CIFAR10 DML: teacher=ResNet32 (92.47%) student=ResNet32 (92.47%) baseline_difference=0.00 distilled=92.68% same_architecture=True
+CIFAR10 ACNs: teacher=ResNet14 (90.66%) student=ResNet14 (90.66%) baseline_difference=0.00 distilled=92.09% same_architecture=True
+CIFAR10 ACNs: teacher=VGG11 (91.25%) student=VGG11 (91.25%) baseline_difference=0.00 distilled=92.65% same_architecture=True
+CIFAR10 ACNs: teacher=AlexNet (73.24%) student=AlexNet (73.24%) baseline_difference=0.00 distilled=78.57% same_architecture=True
+CIFAR100 ACNs: teacher=ResNet14 (66.88%) student=ResNet14 (66.88%) baseline_difference=0.00 distilled=68.40% same_architecture=True
+CIFAR100 ACNs: teacher=VGG11 (67.38%) student=VGG11 (67.38%) baseline_difference=0.00 distilled=70.11% same_architecture=True
+CIFAR100 ACNs: teacher=AlexNet (39.45%) student=AlexNet (39.45%) baseline_difference=0.00 distilled=46.27% same_architecture=True
+same_architecture_rows_counted=7
+total_data_rows_cifar10_plus_cifar100=73
+same_architecture_share=7/73=0.096</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The survey concludes that knowledge distillation is an effective and efficient technique for compressing deep models, based on its CIFAR10 and CIFAR100 comparison tables. Those tables report only accuracy: the columns are method, knowledge type, teacher baseline accuracy, student baseline accuracy, and distilled accuracy. No column gives…" data-full="The survey concludes that knowledge distillation is an effective and efficient technique for compressing deep models, based on its CIFAR10 and CIFAR100 comparison tables. Those tables report only accuracy: the columns are method, knowledge type, teacher baseline accuracy, student baseline accuracy, and distilled accuracy. No column gives model size, parameter count, amount of computation, memory use, running time, or energy use, so how efficient or how compressed the student models are is never quantified. Some rows also pair identical teacher and student architectures, for example ResNet14 at 66.88% for both teacher and student in CIFAR100 rising to 68.40% after distillation, which shows an accuracy gain with no reduction in model architecture in that row. The accuracy-improvement part of the conclusion is visible in the tables, but the efficiency and compression part is not measured there." data-expanded="0">The survey concludes that knowledge distillation is an effective and efficient technique for compressing deep models, based on its CIFAR10 and CIFAR100 comparison tables. Those tables report only accuracy: the columns are method, knowledge type, teacher baseline accuracy, student baseline accuracy, and distilled accuracy. No column gives…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified and found no valid defense in the Performance Comparison section, Tables 5 and 6, the Discussion/Challenges, the paper&#x27;s sole footnote (a definition of &#x27;hint&#x27;), or any appendix/replication material (none are present). The paper itself describes the tabulated evidence as classification accuracy results only, and the…" data-full="Independently verified and found no valid defense in the Performance Comparison section, Tables 5 and 6, the Discussion/Challenges, the paper&#x27;s sole footnote (a definition of &#x27;hint&#x27;), or any appendix/replication material (none are present). The paper itself describes the tabulated evidence as classification accuracy results only, and the table headers [Methods, Knowledge, Teacher (baseline), Student (baseline), Accuracies] contain 0 of 5 columns measuring parameter count, computation, memory, latency/time, energy, or model size. I recounted the parsed tables: 29 CIFAR10 rows + 44 CIFAR100 rows = 73 rows, of which 7 have identical teacher and student architecture names (4 on CIFAR10, 3 on CIFAR100, e.g. ACNs ResNet14 at 66.88% for both on CIFAR100 rising to 68.40%), so those rows show an accuracy gain with no architecture reduction. Architecture names elsewhere give at most a qualitative smaller/larger ordering, with no quantified compression ratio or cost saving, and the text elsewhere acknowledges that the complex teacher&#x27;s huge training time cannot be avoided, which the conclusion does not account for. The accuracy (&#x27;effective&#x27;) half of the conclusion is visible in the tables, but the &#x27;efficient technique of compressing&#x27; half is not measured by the comparison invoked for it. This weakens rather than wholly overturns the claim, consistent with major impact." data-expanded="0">Independently verified and found no valid defense in the Performance Comparison section, Tables 5 and 6, the Discussion/Challenges, the paper&#x27;s sole footnote (a definition of &#x27;hint&#x27;), or any appendix/replication material (none are present). The paper itself describes the tabulated evidence as classification accuracy results only, and the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Claims of easy success across vision, language, speech, and other uses are stated without any supporting numbers in those sections.</h2>
+        <p class="prose-p j-prose">The Applications sections extend strong conclusions far beyond the CIFAR10 and CIFAR100 image-classification accuracy tables: efficient and effective learning for many visual recognition tasks, easily and effectively solving many multilingual language tasks, satisfying real-time, limited-resource and high-accuracy needs in speech recognition, easily solving cross-domain speech problems, and successful use in recommender systems and against adversarial attacks. Those sections describe many cited methods but report no accuracy, error-rate, model-size, speed, or other numerical results for visual, language, speech, recommendation, privacy, or adversarial applications. The paper&#x27;s own challenges discussion also says a student can learn little from some teachers because of the capacity gap and that understanding of the empirical evaluations remains insufficient, which sits uneasily with unqualified words such as easily and successfully. Citations show that methods were tried in these areas, but the strength of the summarised claims is not substantiated by any numbers presented in the survey itself.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Applications section, opening paragraph</span>
+          “As an effective technique for the compression and acceleration of deep neural networks, knowledge distillation has been widely used in different fields of artificial intelligence, including visual recognition, speech recognition, natural language processing (NLP), and recommendation systems.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · KD in Visual Recognition section, summarised observations</span>
+          “\item Knowledge distillation provides efficient and effective teacher-student learning for a variety of different visual recognition tasks, because a lightweight student network can be easily trained under the guidance of the high-capacity teacher networks.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · KD in NLP section, summarised observations</span>
+          “\item The teacher-student knowledge transfer can easily and effectively solve many multilingual tasks, considering that knowledge from multilingual models can be transferred and shared by each other.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check for Ticket 2. The sentences below are transcribed from the</span>
+<span class="tok-com"># summarised observations/conclusions in the Applications sections</span>
+<span class="tok-com"># (visual recognition, NLP, speech recognition, other applications).</span>
+<span class="tok-com"># The only tabulated performance datasets described in the Performance</span>
+<span class="tok-com"># Comparison section are CIFAR10 and CIFAR100, with accuracy results (%).</span>
+<span class="tok-kw">import</span> re
+
+summary_claims = [
+    (<span class="tok-str">&quot;visual recognition&quot;</span>, <span class="tok-str">&quot;Knowledge distillation provides efficient and effective teacher-student learning for a variety of different visual recognition tasks, because a lightweight student network can be easily trained under the guidance of the high-capacity teacher networks.&quot;</span>),
+    (<span class="tok-str">&quot;visual recognition&quot;</span>, <span class="tok-str">&quot;Knowledge distillation can make full use of the different types of knowledge in complex data sources, such as cross-modality data, multi-domain data and multi-task data and low-resolution data, because of flexible teacher-student architectures and knowledge transfer.&quot;</span>),
+    (<span class="tok-str">&quot;NLP&quot;</span>, <span class="tok-str">&quot;Knowledge distillation provides efficient and effective lightweight language deep models.&quot;</span>),
+    (<span class="tok-str">&quot;NLP&quot;</span>, <span class="tok-str">&quot;The teacher-student knowledge transfer can easily and effectively solve many multilingual tasks, considering that knowledge from multilingual models can be transferred and shared by each other.&quot;</span>),
+    (<span class="tok-str">&quot;NLP&quot;</span>, <span class="tok-str">&quot;In deep language models, the sequence knowledge can be effectively transferred from large networks into small networks.&quot;</span>),
+    (<span class="tok-str">&quot;speech recognition&quot;</span>, <span class="tok-str">&quot;The lightweight student model can satisfy the practical requirements of speech recognition, such as real-time responses, use of limited resources and high recognition accuracy.&quot;</span>),
+    (<span class="tok-str">&quot;speech recognition&quot;</span>, <span class="tok-str">&quot;Knowledge distillation using teacher-student knowledge transfer can easily solve the cross-domain or cross-modal speech recognition in applications such as multi-accent and multilingual speech recognition.&quot;</span>),
+    (<span class="tok-str">&quot;other applications&quot;</span>, <span class="tok-str">&quot;Recently, knowledge distillation has been successfully applied in recommender systems for deep model compression and acceleration&quot;</span>),
+    (<span class="tok-str">&quot;other applications&quot;</span>, <span class="tok-str">&quot;knowledge distillation is used as an effective strategy to solve adversarial attacks or perturbations of deep models&quot;</span>),
+]
+
+strong_terms = [<span class="tok-str">&quot;efficient&quot;</span>, <span class="tok-str">&quot;effective&quot;</span>, <span class="tok-str">&quot;easily&quot;</span>, <span class="tok-str">&quot;successfully&quot;</span>, <span class="tok-str">&quot;real-time&quot;</span>, <span class="tok-str">&quot;high recognition accuracy&quot;</span>]
+numeric_results = []
+<span class="tok-kw">for</span> domain, sentence <span class="tok-kw">in</span> summary_claims:
+    numeric_results.extend(re.findall(<span class="tok-str">r&quot;\d+(?:\.\d+)?\s*%&quot;</span>, sentence))
+
+strong_claims = [(domain, term) <span class="tok-kw">for</span> domain, sentence <span class="tok-kw">in</span> summary_claims <span class="tok-kw">for</span> term <span class="tok-kw">in</span> strong_terms <span class="tok-kw">if</span> term <span class="tok-kw">in</span> sentence.lower()]
+domains = <span class="tok-bi">sorted</span>(<span class="tok-bi">set</span>(domain <span class="tok-kw">for</span> domain, _ <span class="tok-kw">in</span> summary_claims))
+tabulated_datasets = [<span class="tok-str">&quot;CIFAR10&quot;</span>, <span class="tok-str">&quot;CIFAR100&quot;</span>]
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;application_areas_with_summary_claims={len(domains)} domains={domains}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;summary_claims_checked={len(summary_claims)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;strong_wording_hits={len(strong_claims)} hits={strong_claims}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;numeric_percentage_results_in_these_claims={len(numeric_results)} results={numeric_results}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;tabulated_performance_datasets={tabulated_datasets} count={len(tabulated_datasets)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">application_areas_with_summary_claims=4 domains=[&#x27;NLP&#x27;, &#x27;other applications&#x27;, &#x27;speech recognition&#x27;, &#x27;visual recognition&#x27;]
+summary_claims_checked=9
+strong_wording_hits=13 hits=[(&#x27;visual recognition&#x27;, &#x27;efficient&#x27;), (&#x27;visual recognition&#x27;, &#x27;effective&#x27;), (&#x27;visual recognition&#x27;, &#x27;easily&#x27;), (&#x27;NLP&#x27;, &#x27;efficient&#x27;), (&#x27;NLP&#x27;, &#x27;effective&#x27;), (&#x27;NLP&#x27;, &#x27;effective&#x27;), (&#x27;NLP&#x27;, &#x27;easily&#x27;), (&#x27;NLP&#x27;, &#x27;effective&#x27;), (&#x27;speech recognition&#x27;, &#x27;real-time&#x27;), (&#x27;speech recognition&#x27;, &#x27;high recognition accuracy&#x27;), (&#x27;speech recognition&#x27;, &#x27;easily&#x27;), (&#x27;other applications&#x27;, &#x27;successfully&#x27;), (&#x27;other applications&#x27;, &#x27;effective&#x27;)]
+numeric_percentage_results_in_these_claims=0 results=[]
+tabulated_performance_datasets=[&#x27;CIFAR10&#x27;, &#x27;CIFAR100&#x27;] count=2</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Applications sections extend strong conclusions far beyond the CIFAR10 and CIFAR100 image-classification accuracy tables: efficient and effective learning for many visual recognition tasks, easily and effectively solving many multilingual language tasks, satisfying real-time, limited-resource and high-accuracy needs in speech recognit…" data-full="The Applications sections extend strong conclusions far beyond the CIFAR10 and CIFAR100 image-classification accuracy tables: efficient and effective learning for many visual recognition tasks, easily and effectively solving many multilingual language tasks, satisfying real-time, limited-resource and high-accuracy needs in speech recognition, easily solving cross-domain speech problems, and successful use in recommender systems and against adversarial attacks. Those sections describe many cited methods but report no accuracy, error-rate, model-size, speed, or other numerical results for visual, language, speech, recommendation, privacy, or adversarial applications. The paper&#x27;s own challenges discussion also says a student can learn little from some teachers because of the capacity gap and that understanding of the empirical evaluations remains insufficient, which sits uneasily with unqualified words such as easily and successfully. Citations show that methods were tried in these areas, but the strength of the summarised claims is not substantiated by any numbers presented in the survey itself." data-expanded="0">The Applications sections extend strong conclusions far beyond the CIFAR10 and CIFAR100 image-classification accuracy tables: efficient and effective learning for many visual recognition tasks, easily and effectively solving many multilingual language tasks, satisfying real-time, limited-resource and high-accuracy needs in speech recognit…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified across the full Applications sections (visual recognition, NLP, speech recognition, other applications), the Challenges/Discussion, and the sole footnote; there is no appendix or replication material supplying the missing numbers. The only tabulated performance evidence in the survey is CIFAR10/CIFAR100 image-classi…" data-full="Independently verified across the full Applications sections (visual recognition, NLP, speech recognition, other applications), the Challenges/Discussion, and the sole footnote; there is no appendix or replication material supplying the missing numbers. The only tabulated performance evidence in the survey is CIFAR10/CIFAR100 image-classification accuracy. A full-text scan of the Applications sections found zero percentage performance results and no error-rate, model-size, parameter, FLOP, or latency measures for those domains (mentions such as a 2,000-hour, 5-language speech task describe dataset scale, not outcomes); support there is lists of cited methods and qualitative descriptions. Against that, the summary bullets assert efficient/effective/easy success across four areas, including solving many multilingual tasks easily and satisfying real-time, limited-resource and high-accuracy speech requirements, without comparative numbers in the survey itself. The Challenges section, far from defending this wording, states that students can learn little from some teachers because of the capacity gap and that theoretical and empirical understanding remains insufficient, which sits uneasily with unqualified &#x27;easily&#x27;/&#x27;successfully&#x27; language. Citations document that methods were tried in these areas, but the strength, ease, efficiency and real-time/high-accuracy claims are generalised beyond the evidence presented in this survey, consistent with major impact." data-expanded="0">Independently verified across the full Applications sections (visual recognition, NLP, speech recognition, other applications), the Challenges/Discussion, and the sole footnote; there is no appendix or replication material supplying the missing numbers. The only tabulated performance evidence in the survey is CIFAR10/CIFAR100 image-classi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. One method is shown using response-based knowledge in the multi-teacher table but relation-based knowledge in the CIFAR tables, while its feature-based part stays the same.</h2>
+        <p class="prose-p j-prose">One cited method (Zhao et al. 2020, labelled CTKD in the CIFAR tables) is given two different knowledge listings: Table 3 ticks response-based and feature-based knowledge and marks relation-based knowledge absent, while both CIFAR tables list relation-based and feature-based knowledge with no response-based knowledge. The response-based and relation-based entries are exactly swapped between tables while the feature-based entry agrees, so at least one table misclassifies the method and any count of offline knowledge types depends on which table a reader trusts.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3 caption (knowledge-type abbreviations)</span>
+          “The response-based knowledge, feature-based knowledge and relation-based knowledge are abbreviated as `ResK&#x27;, `FeaK&#x27; and `RelK&#x27;, respectively.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Offline Distillation rows (Zhao et al. 2020)</span>
+          “| \cite{ZhaoH2020} | \CheckmarkBold | \CheckmarkBold | \XSolidBold |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, Offline Distillation rows (CTKD)</span>
+          “| CTKD \citep{ZhaoH2020} | RelK, FeaK | WRN-40-1 (93.43) | WRN-16-1 (91.28) | 92.50 (1.22 $\uparrow$) |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># CTKD (Zhao et al. 2020) knowledge listings hardcoded from the survey tables.</span>
+table3 = {<span class="tok-str">&quot;response-based&quot;</span>, <span class="tok-str">&quot;feature-based&quot;</span>}
+table5 = {<span class="tok-str">&quot;relation-based&quot;</span>, <span class="tok-str">&quot;feature-based&quot;</span>}
+table6 = {<span class="tok-str">&quot;relation-based&quot;</span>, <span class="tok-str">&quot;feature-based&quot;</span>}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table 3 (multi-teacher):&quot;</span>, <span class="tok-bi">sorted</span>(table3))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table 5 (CIFAR-10):&quot;</span>, <span class="tok-bi">sorted</span>(table5))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table 6 (CIFAR-100):&quot;</span>, <span class="tok-bi">sorted</span>(table6))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Tables 5 and 6 agree:&quot;</span>, table5 == table6)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;In Table 3 but not in Tables 5/6:&quot;</span>, <span class="tok-bi">sorted</span>(table3 - table5))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;In Tables 5/6 but not in Table 3:&quot;</span>, <span class="tok-bi">sorted</span>(table5 - table3))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 3 (multi-teacher): [&#x27;feature-based&#x27;, &#x27;response-based&#x27;]
+Table 5 (CIFAR-10): [&#x27;feature-based&#x27;, &#x27;relation-based&#x27;]
+Table 6 (CIFAR-100): [&#x27;feature-based&#x27;, &#x27;relation-based&#x27;]
+Tables 5 and 6 agree: True
+In Table 3 but not in Tables 5/6: [&#x27;response-based&#x27;]
+In Tables 5/6 but not in Table 3: [&#x27;relation-based&#x27;]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="One cited method (Zhao et al. 2020, labelled CTKD in the CIFAR tables) is given two different knowledge listings: Table 3 ticks response-based and feature-based knowledge and marks relation-based knowledge absent, while both CIFAR tables list relation-based and feature-based knowledge with no response-based knowledge. The response-based a…" data-full="One cited method (Zhao et al. 2020, labelled CTKD in the CIFAR tables) is given two different knowledge listings: Table 3 ticks response-based and feature-based knowledge and marks relation-based knowledge absent, while both CIFAR tables list relation-based and feature-based knowledge with no response-based knowledge. The response-based and relation-based entries are exactly swapped between tables while the feature-based entry agrees, so at least one table misclassifies the method and any count of offline knowledge types depends on which table a reader trusts." data-expanded="0">One cited method (Zhao et al. 2020, labelled CTKD in the CIFAR tables) is given two different knowledge listings: Table 3 ticks response-based and feature-based knowledge and marks relation-based knowledge absent, while both CIFAR tables list relation-based and feature-based knowledge with no response-based knowledge. The response-based a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the paper text and tables. Table 3&#x27;s columns are ResK, FeaK, RelK (per its caption abbreviations), and the ZhaoH2020 row ticks ResK and FeaK and crosses RelK. Both CIFAR tables list the same citation, labelled CTKD, as RelK, FeaK with no ResK. The feature-based entry agrees, but response-based and relation-based…" data-full="Independently verified in the paper text and tables. Table 3&#x27;s columns are ResK, FeaK, RelK (per its caption abbreviations), and the ZhaoH2020 row ticks ResK and FeaK and crosses RelK. Both CIFAR tables list the same citation, labelled CTKD, as RelK, FeaK with no ResK. The feature-based entry agrees, but response-based and relation-based are exactly swapped, and Tables 5 and 6 agree with each other against Table 3. I found no footnote, appendix, discussion passage, or variant note in the survey explaining that the multi-teacher entry and the CIFAR entries describe different knowledge variants of the same cited method, so at least one taxonomy listing misclassifies CTKD." data-expanded="0">Independently verified in the paper text and tables. Table 3&#x27;s columns are ResK, FeaK, RelK (per its caption abbreviations), and the ZhaoH2020 row ticks ResK and FeaK and crosses RelK. Both CIFAR tables list the same citation, labelled CTKD, as RelK, FeaK with no ResK. The feature-based entry agrees, but response-based and relation-based…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. A method described in words as matching response, feature and graph knowledge is listed in the CIFAR-100 table without the feature part.</h2>
+        <p class="prose-p j-prose">In the graph-based distillation discussion the survey says this method (Peng et al. 2019, labelled CCKD) matched response-based and feature-based knowledge and also used graph-based knowledge, and it explains that graph-based knowledge falls in line with relation-based knowledge. The CIFAR-100 table, however, lists the method with relation-based and response-based knowledge only, omitting the feature-based component described in the text. Text and table therefore disagree on a core taxonomy label for the same method.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Graph-Based Distillation section, opening paragraph</span>
+          “As described in Section \ref{3.3}, the graph-based knowledge falls in line of relation-based knowledge.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Graph-Based Distillation section</span>
+          “\cite{Peng2019} not only matched the response-based and feature-based knowledge, but also used the graph-based knowledge.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6, Offline Distillation rows (CCKD)</span>
+          “| CCKD \citep{Peng2019} | RelK, ResK | ResNet110 (---) | ResNet20 (68.40) | 72.40 (4.00 $\uparrow$) |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># CCKD (Peng 2019): knowledge described in the survey text vs listed in the CIFAR-100 table.</span>
+<span class="tok-com"># The survey text says graph-based knowledge falls in line with relation-based knowledge,</span>
+<span class="tok-com"># so the text description is coded as response-based + feature-based + relation-based.</span>
+text_description = {<span class="tok-str">&quot;response-based&quot;</span>, <span class="tok-str">&quot;feature-based&quot;</span>, <span class="tok-str">&quot;relation-based&quot;</span>}
+cifar100_table = {<span class="tok-str">&quot;relation-based&quot;</span>, <span class="tok-str">&quot;response-based&quot;</span>}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Text description:&quot;</span>, <span class="tok-bi">sorted</span>(text_description))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CIFAR-100 table listing:&quot;</span>, <span class="tok-bi">sorted</span>(cifar100_table))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Described in text but missing from table:&quot;</span>, <span class="tok-bi">sorted</span>(text_description - cifar100_table))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;In table but not in text description:&quot;</span>, <span class="tok-bi">sorted</span>(cifar100_table - text_description))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Text description: [&#x27;feature-based&#x27;, &#x27;relation-based&#x27;, &#x27;response-based&#x27;]
+CIFAR-100 table listing: [&#x27;relation-based&#x27;, &#x27;response-based&#x27;]
+Described in text but missing from table: [&#x27;feature-based&#x27;]
+In table but not in text description: []</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the graph-based distillation discussion the survey says this method (Peng et al. 2019, labelled CCKD) matched response-based and feature-based knowledge and also used graph-based knowledge, and it explains that graph-based knowledge falls in line with relation-based knowledge. The CIFAR-100 table, however, lists the method with relatio…" data-full="In the graph-based distillation discussion the survey says this method (Peng et al. 2019, labelled CCKD) matched response-based and feature-based knowledge and also used graph-based knowledge, and it explains that graph-based knowledge falls in line with relation-based knowledge. The CIFAR-100 table, however, lists the method with relation-based and response-based knowledge only, omitting the feature-based component described in the text. Text and table therefore disagree on a core taxonomy label for the same method." data-expanded="0">In the graph-based distillation discussion the survey says this method (Peng et al. 2019, labelled CCKD) matched response-based and feature-based knowledge and also used graph-based knowledge, and it explains that graph-based knowledge falls in line with relation-based knowledge. The CIFAR-100 table, however, lists the method with relatio…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The graph-based section states explicitly that Peng2019 matched response-based and feature-based knowledge and also used graph-based knowledge, and states that graph-based knowledge falls in line with relation-based knowledge, giving a text set of response-based, feature-based and relation-based knowledge. Table 6…" data-full="Independently verified. The graph-based section states explicitly that Peng2019 matched response-based and feature-based knowledge and also used graph-based knowledge, and states that graph-based knowledge falls in line with relation-based knowledge, giving a text set of response-based, feature-based and relation-based knowledge. Table 6 lists CCKD (Peng2019) as RelK, ResK only, omitting the feature-based component. I checked the relation-based discussion and Table 2 (CCKD listed by instance relation) and found no note stating that the CIFAR-100 table lists only a subset of knowledge types for this method, so the text and table remain internally inconsistent on a core taxonomy label." data-expanded="0">Independently verified. The graph-based section states explicitly that Peng2019 matched response-based and feature-based knowledge and also used graph-based knowledge, and states that graph-based knowledge falls in line with relation-based knowledge, giving a text set of response-based, feature-based and relation-based knowledge. Table 6…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. A cross-modal method described as transferring relationships between paired items is listed only as transferring final-output knowledge.</h2>
+        <p class="prose-p j-prose">The cross-modal section describes this method (Tian et al. 2020) as introducing a contrastive loss to transfer a pair-wise relationship across modalities, and the relation-based section both defines relation-based knowledge in terms of relationships between layers or samples and cites this work for structured knowledge. Table 4 nevertheless lists the method with response-based knowledge only and no relation-based knowledge. By the survey&#x27;s own definitions the described transfer is relationship-based, so the table entry contradicts the text and inflates the count of offline response-based-only cross-modal rows.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Cross-Modal Distillation section</span>
+          “\cite{Tian2020} introduced a contrastive loss to transfer pair-wise relationship across different modalities.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Relation-Based Knowledge section, opening</span>
+          “Relation-based knowledge further explores the relationships between different layers or data samples.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Relation-Based Knowledge section, paragraph on structured knowledge</span>
+          “such as structured knowledge of the data \citep{LiuC2019,ChenH2018,Peng2019,Tung2019,Tian2020}”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Tian 2020 cross-modal method: survey text vs Table 4 listing.</span>
+<span class="tok-com"># Text: a contrastive loss transfers a pair-wise relationship across modalities.</span>
+<span class="tok-com"># The survey defines relation-based knowledge as exploring relationships between</span>
+<span class="tok-com"># different layers or data samples, i.e. pairwise relationships.</span>
+text_description = {<span class="tok-str">&quot;relation-based&quot;</span>}
+table4_listing = {<span class="tok-str">&quot;response-based&quot;</span>}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Text description (pair-wise relationship):&quot;</span>, <span class="tok-bi">sorted</span>(text_description))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table 4 listing:&quot;</span>, <span class="tok-bi">sorted</span>(table4_listing))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Described in text but missing from table:&quot;</span>, <span class="tok-bi">sorted</span>(text_description - table4_listing))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;In table but not matching text description:&quot;</span>, <span class="tok-bi">sorted</span>(table4_listing - text_description))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Text description (pair-wise relationship): [&#x27;relation-based&#x27;]
+Table 4 listing: [&#x27;response-based&#x27;]
+Described in text but missing from table: [&#x27;relation-based&#x27;]
+In table but not matching text description: [&#x27;response-based&#x27;]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The cross-modal section describes this method (Tian et al. 2020) as introducing a contrastive loss to transfer a pair-wise relationship across modalities, and the relation-based section both defines relation-based knowledge in terms of relationships between layers or samples and cites this work for structured knowledge. Table 4 neverthele…" data-full="The cross-modal section describes this method (Tian et al. 2020) as introducing a contrastive loss to transfer a pair-wise relationship across modalities, and the relation-based section both defines relation-based knowledge in terms of relationships between layers or samples and cites this work for structured knowledge. Table 4 nevertheless lists the method with response-based knowledge only and no relation-based knowledge. By the survey&#x27;s own definitions the described transfer is relationship-based, so the table entry contradicts the text and inflates the count of offline response-based-only cross-modal rows." data-expanded="0">The cross-modal section describes this method (Tian et al. 2020) as introducing a contrastive loss to transfer a pair-wise relationship across modalities, and the relation-based section both defines relation-based knowledge in terms of relationships between layers or samples and cites this work for structured knowledge. Table 4 neverthele…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the survey&#x27;s own definitions. The cross-modal section describes Tian2020 as transferring a pair-wise relationship across modalities with a contrastive loss, the relation-based section defines relation-based knowledge as exploring relationships between layers or data samples and cites Tian2020 for structured…" data-full="Independently verified against the survey&#x27;s own definitions. The cross-modal section describes Tian2020 as transferring a pair-wise relationship across modalities with a contrastive loss, the relation-based section defines relation-based knowledge as exploring relationships between layers or data samples and cites Tian2020 for structured knowledge, yet Table 4 lists Tian2020 with ResK only and no RelK. I found no footnote or other passage stating that Table 4 records only a primary knowledge type or that this contrastive pair-wise transfer should be coded as response-based, so the described relationship-based component is missing from the table taxonomy. Even if the original method also involves a response component, the omission of the relationship component described in the text is a genuine internal inconsistency." data-expanded="0">Independently verified against the survey&#x27;s own definitions. The cross-modal section describes Tian2020 as transferring a pair-wise relationship across modalities with a contrastive loss, the relation-based section defines relation-based knowledge as exploring relationships between layers or data samples and cites Tian2020 for structured…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>6. Two methods that the text describes as training successive generations one after another are grouped as if teacher and student train together at the same time.</h2>
+        <p class="prose-p j-prose">The survey defines online distillation as teacher and student being updated simultaneously, but describes born-again networks as training generation by generation in a step-by-step manner (each student becomes the next teacher), and elsewhere discusses the born-again reference under self-distillation as optimising same-architecture models one by one. Table 3 nevertheless places both born-again references under its Online Distillation heading, where the teacher of each generation is in fact fixed while the next student trains. The scheme labels therefore contradict the survey&#x27;s own definition and descriptions, which also affects any offline-versus-online counts built from Table 3.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Online Distillation section, opening paragraph</span>
+          “In online distillation, both the teacher model and the student model are updated simultaneously, and the whole knowledge distillation framework is end-to-end trainable.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Multi-Teacher Distillation section</span>
+          “Born again networks address multiple teachers in a step-by-step manner, {\it i.e.}, the student at the $t$ step is used as the teacher of the student at the ${t+1}$ step \citep{Furlanello2018}, and similar ideas can be found in \citep{YangC2019}.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Self-Distillation section</span>
+          “Self distillation is also adopted to optimize deep models (the teacher or student networks) with the same architecture one by one \citep{Furlanello2018,Bagherinezhad2018}. Each network distills the knowledge of the previous network using a teacher-student optimization.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Scheme check: the survey defines online distillation as teacher and student</span>
+<span class="tok-com"># being updated simultaneously. Born-again training is described in the survey</span>
+<span class="tok-com"># as sequential: generation t is trained, then used as the teacher of generation t+1.</span>
+online_requires_simultaneous_update = <span class="tok-kw">True</span>
+born_again_is_sequential = <span class="tok-kw">True</span>
+<span class="tok-com"># Placement in Table 3 (multi-teacher summary), Online Distillation section:</span>
+table3_placement = {
+    <span class="tok-str">&quot;Furlanello et al. 2018 (born-again)&quot;</span>: <span class="tok-str">&quot;online&quot;</span>,
+    <span class="tok-str">&quot;Yang et al. 2019 (similar born-again idea)&quot;</span>: <span class="tok-str">&quot;online&quot;</span>,
+}
+inconsistent = [
+    name <span class="tok-kw">for</span> name, scheme <span class="tok-kw">in</span> table3_placement.items()
+    <span class="tok-kw">if</span> scheme == <span class="tok-str">&quot;online&quot;</span> <span class="tok-kw">and</span> born_again_is_sequential <span class="tok-kw">and</span> online_requires_simultaneous_update
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Online definition requires simultaneous teacher/student updates:&quot;</span>, online_requires_simultaneous_update)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Born-again training described as step-by-step sequential:&quot;</span>, born_again_is_sequential)
+<span class="tok-kw">for</span> name <span class="tok-kw">in</span> inconsistent:
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;Placed under Online heading despite sequential description:&quot;</span>, name)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Inconsistent placements:&quot;</span>, <span class="tok-bi">len</span>(inconsistent))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Online definition requires simultaneous teacher/student updates: True
+Born-again training described as step-by-step sequential: True
+Placed under Online heading despite sequential description: Furlanello et al. 2018 (born-again)
+Placed under Online heading despite sequential description: Yang et al. 2019 (similar born-again idea)
+Inconsistent placements: 2</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The survey defines online distillation as teacher and student being updated simultaneously, but describes born-again networks as training generation by generation in a step-by-step manner (each student becomes the next teacher), and elsewhere discusses the born-again reference under self-distillation as optimising same-architecture models…" data-full="The survey defines online distillation as teacher and student being updated simultaneously, but describes born-again networks as training generation by generation in a step-by-step manner (each student becomes the next teacher), and elsewhere discusses the born-again reference under self-distillation as optimising same-architecture models one by one. Table 3 nevertheless places both born-again references under its Online Distillation heading, where the teacher of each generation is in fact fixed while the next student trains. The scheme labels therefore contradict the survey&#x27;s own definition and descriptions, which also affects any offline-versus-online counts built from Table 3." data-expanded="0">The survey defines online distillation as teacher and student being updated simultaneously, but describes born-again networks as training generation by generation in a step-by-step manner (each student becomes the next teacher), and elsewhere discusses the born-again reference under self-distillation as optimising same-architecture models…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified, including checking the possible defense that self-distillation is called a special case of online distillation. That sentence concerns the same network used as teacher and student within self-distillation, whereas the survey describes born-again training as step-by-step sequential generations (student at step t bec…" data-full="Independently verified, including checking the possible defense that self-distillation is called a special case of online distillation. That sentence concerns the same network used as teacher and student within self-distillation, whereas the survey describes born-again training as step-by-step sequential generations (student at step t becomes teacher at step t+1) and elsewhere as optimising same-architecture models one by one, each distilling the previous network. Sequential fixed-teacher generations do not meet the survey&#x27;s online definition that teacher and student are updated simultaneously in an end-to-end trainable framework, yet Table 3 places both Furlanello2018 and YangC2019 under its Online Distillation heading. No footnote or discussion passage reconciles this placement with the simultaneous-update definition, so the scheme labels contradict the survey&#x27;s own definitions and descriptions." data-expanded="0">Independently verified, including checking the possible defense that self-distillation is called a special case of online distillation. That sentence concerns the same network used as teacher and student within self-distillation, whereas the survey describes born-again training as step-by-step sequential generations (student at step t bec…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

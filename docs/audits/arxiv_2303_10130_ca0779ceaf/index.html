@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPTs are GPTs: An Early Look at the Labor Market Impact Potential of Large Language Models — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>GPTs are GPTs: An Early Look at the Labor Market Impact Potential of Large Language Models</h1>
+      <p class="article-submeta">Tyna Eloundou, Sam Manning, Pamela Mishkin, Daniel Rock · Science (2023) · DOI: <a href="https://doi.org/10.1126/science.adj0998" target="_blank" rel="noopener">10.1126/science.adj0998</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">5 flaws</span><span class="meta-chip">2,813 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 5</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. statcheck decision error</a></li><li><a href="#flaw-4">4. table arithmetic error</a></li><li><a href="#flaw-5">5. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/labor-economics/2023_arxiv_2303_10130_ca0779ceaf/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/labor-economics/2023_arxiv_2303_10130_ca0779ceaf/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/labor-economics/2023_arxiv_2303_10130_ca0779ceaf/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Part of the skills table cannot be correct because its three exposure scores do not add up</h2>
+        <p class="prose-p j-prose">The paper defines the middle exposure score as the average of the lower-bound and upper-bound scores, so in a regression on the same skills and occupations the middle column must equal the average of the other two columns. Eight rows satisfy this to rounding, but the constant and the next three skills are off by 0.07 to 0.57, and reading comprehension changes sign. The printed upper-bound values for those rows match, in order, the values implied for the following rows, which points to a one-row shift in that column rather than to a different model. The skills named in the headline claim (programming, writing, science and critical thinking) do satisfy the link, so that directional claim survives, but the upper-bound column for the affected rows cannot be trusted as printed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods and Data Collection - Exposure, definitions of the three exposure measures</span>
+          “$\beta$, which is the sum of E1 and 0.5*E2”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods and Data Collection - Exposure, definitions of the three exposure measures</span>
+          “and (iii) $\zeta$, the sum of E1 and E2”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Skills regression table caption</span>
+          “Task ratings within each occupation for exposure have equal weight.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Skills regression table (alpha, beta, zeta columns), coefficients as printed.</span>
+<span class="tok-com"># Paper definitions: alpha = E1, beta = E1 + 0.5*E2, zeta = E1 + E2.</span>
+<span class="tok-com"># Hence beta = (alpha + zeta) / 2 for every occupation, and OLS coefficients</span>
+<span class="tok-com"># on the same regressors must satisfy the same identity.</span>
+rows = [
+    (<span class="tok-str">&quot;Constant&quot;</span>, <span class="tok-num">0.082</span>, -<span class="tok-num">0.112</span>, <span class="tok-num">0.300</span>),
+    (<span class="tok-str">&quot;Active Listening&quot;</span>, <span class="tok-num">0.128</span>, <span class="tok-num">0.214</span>, <span class="tok-num">0.449</span>),
+    (<span class="tok-str">&quot;Mathematics&quot;</span>, -<span class="tok-num">0.127</span>, <span class="tok-num">0.161</span>, <span class="tok-num">0.787</span>),
+    (<span class="tok-str">&quot;Reading Comprehension&quot;</span>, <span class="tok-num">0.153</span>, <span class="tok-num">0.470</span>, -<span class="tok-num">0.346</span>),
+    (<span class="tok-str">&quot;Science&quot;</span>, -<span class="tok-num">0.114</span>, -<span class="tok-num">0.230</span>, -<span class="tok-num">0.346</span>),
+    (<span class="tok-str">&quot;Speaking&quot;</span>, -<span class="tok-num">0.028</span>, <span class="tok-num">0.133</span>, <span class="tok-num">0.294</span>),
+    (<span class="tok-str">&quot;Writing&quot;</span>, <span class="tok-num">0.368</span>, <span class="tok-num">0.467</span>, <span class="tok-num">0.566</span>),
+    (<span class="tok-str">&quot;Active Learning&quot;</span>, -<span class="tok-num">0.157</span>, -<span class="tok-num">0.065</span>, <span class="tok-num">0.028</span>),
+    (<span class="tok-str">&quot;Critical Thinking&quot;</span>, -<span class="tok-num">0.264</span>, -<span class="tok-num">0.196</span>, -<span class="tok-num">0.129</span>),
+    (<span class="tok-str">&quot;Learning Strategies&quot;</span>, -<span class="tok-num">0.072</span>, -<span class="tok-num">0.209</span>, -<span class="tok-num">0.346</span>),
+    (<span class="tok-str">&quot;Monitoring&quot;</span>, -<span class="tok-num">0.067</span>, -<span class="tok-num">0.149</span>, -<span class="tok-num">0.232</span>),
+    (<span class="tok-str">&quot;Programming&quot;</span>, <span class="tok-num">0.637</span>, <span class="tok-num">0.623</span>, <span class="tok-num">0.609</span>),
+]
+matching = <span class="tok-num">0</span>
+<span class="tok-kw">for</span> name, alpha, beta, zeta <span class="tok-kw">in</span> rows:
+    predicted_beta = (alpha + zeta) / <span class="tok-num">2</span>
+    implied_zeta = <span class="tok-num">2</span> * beta - alpha
+    diff = beta - predicted_beta
+    <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(diff) &lt;= <span class="tok-num">0.0015</span>:
+        matching += <span class="tok-num">1</span>
+    <span class="tok-bi">print</span>(
+        <span class="tok-str">f&quot;{name}: predicted_beta={predicted_beta:.3f} printed_beta={beta:.3f} &quot;</span>
+        <span class="tok-str">f&quot;diff={diff:+.3f} implied_zeta={implied_zeta:.3f} printed_zeta={zeta:.3f}&quot;</span>
+    )
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Rows matching within rounding (|diff|&lt;=0.0015): {matching} of {len(rows)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Constant: predicted_beta=0.191 printed_beta=-0.112 diff=-0.303 implied_zeta=-0.306 printed_zeta=0.300
+Active Listening: predicted_beta=0.288 printed_beta=0.214 diff=-0.074 implied_zeta=0.300 printed_zeta=0.449
+Mathematics: predicted_beta=0.330 printed_beta=0.161 diff=-0.169 implied_zeta=0.449 printed_zeta=0.787
+Reading Comprehension: predicted_beta=-0.096 printed_beta=0.470 diff=+0.567 implied_zeta=0.787 printed_zeta=-0.346
+Science: predicted_beta=-0.230 printed_beta=-0.230 diff=-0.000 implied_zeta=-0.346 printed_zeta=-0.346
+Speaking: predicted_beta=0.133 printed_beta=0.133 diff=+0.000 implied_zeta=0.294 printed_zeta=0.294
+Writing: predicted_beta=0.467 printed_beta=0.467 diff=+0.000 implied_zeta=0.566 printed_zeta=0.566
+Active Learning: predicted_beta=-0.065 printed_beta=-0.065 diff=-0.001 implied_zeta=0.027 printed_zeta=0.028
+Critical Thinking: predicted_beta=-0.197 printed_beta=-0.196 diff=+0.001 implied_zeta=-0.128 printed_zeta=-0.129
+Learning Strategies: predicted_beta=-0.209 printed_beta=-0.209 diff=+0.000 implied_zeta=-0.346 printed_zeta=-0.346
+Monitoring: predicted_beta=-0.150 printed_beta=-0.149 diff=+0.001 implied_zeta=-0.231 printed_zeta=-0.232
+Programming: predicted_beta=0.623 printed_beta=0.623 diff=+0.000 implied_zeta=0.609 printed_zeta=0.609
+Rows matching within rounding (|diff|&lt;=0.0015): 8 of 12</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper defines the middle exposure score as the average of the lower-bound and upper-bound scores, so in a regression on the same skills and occupations the middle column must equal the average of the other two columns. Eight rows satisfy this to rounding, but the constant and the next three skills are off by 0.07 to 0.57, and reading…" data-full="The paper defines the middle exposure score as the average of the lower-bound and upper-bound scores, so in a regression on the same skills and occupations the middle column must equal the average of the other two columns. Eight rows satisfy this to rounding, but the constant and the next three skills are off by 0.07 to 0.57, and reading comprehension changes sign. The printed upper-bound values for those rows match, in order, the values implied for the following rows, which points to a one-row shift in that column rather than to a different model. The skills named in the headline claim (programming, writing, science and critical thinking) do satisfy the link, so that directional claim survives, but the upper-bound column for the affected rows cannot be trusted as printed." data-expanded="0">The paper defines the middle exposure score as the average of the lower-bound and upper-bound scores, so in a regression on the same skills and occupations the middle column must equal the average of the other two columns. Eight rows satisfy this to rounding, but the constant and the next three skills are off by 0.07 to 0.57, and reading…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Upheld after independent recomputation and a full-text check for a defence. The definitions alpha=E1, beta=E1+0.5*E2 and zeta=E1+E2 imply beta=(alpha+zeta)/2 for every occupation, and Table 6 states equal task weights for the same skill regressors in all three columns. No footnote, appendix text, Discussion or Limitations passage states a…" data-full="Upheld after independent recomputation and a full-text check for a defence. The definitions alpha=E1, beta=E1+0.5*E2 and zeta=E1+E2 imply beta=(alpha+zeta)/2 for every occupation, and Table 6 states equal task weights for the same skill regressors in all three columns. No footnote, appendix text, Discussion or Limitations passage states a different sample or different weighting for zeta. Recomputed predicted beta is 0.191 vs printed -0.112 for the Constant, 0.288 vs 0.214 for Active Listening, 0.330 vs 0.161 for Mathematics and -0.096 vs 0.470 for Reading Comprehension, while Science through Programming match within 0.001. Implied zeta (=2*beta-alpha) for the first five rows is -0.306, 0.300, 0.449, 0.787, -0.346, whereas the printed zeta column reads 0.300, 0.449, 0.787, -0.346, -0.346: a one-row shift with Science duplicated. The commented-out duplicate Table 9 repeats the identical numbers and is not a correction. The beta coefficients behind the headline C4 skills (programming, writing, science, critical thinking) survive, but the printed zeta values for the Constant, Active Listening, Mathematics and Reading Comprehension cannot be correct as printed." data-expanded="0">Upheld after independent recomputation and a full-text check for a defence. The definitions alpha=E1, beta=E1+0.5*E2 and zeta=E1+E2 imply beta=(alpha+zeta)/2 for every occupation, and Table 6 states equal task weights for the same skill regressors in all three columns. No footnote, appendix text, Discussion or Limitations passage states a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. It&#x27;s not clear whether a small job counts the same as a job with millions of workers</h2>
+        <p class="prose-p j-prose">The Job Zone, on-the-job training, and typical-education tables put total worker counts next to average exposure for each group, but they never say how jobs in a group are averaged together: counting each job once, or counting each worker once. The training table caption only says how tasks are weighted inside a single job, and the education table caption does not say even that. The text meanwhile talks about workers and individuals (for example, people with a degree being more exposed, and a median worker&#x27;s pay), which sounds like counting each worker once. That cannot be what all the tables do: the training and education tables cover the same 199.5 million workers, yet counting each worker once gives different overall averages from the two tables, by more than rounding can explain. So a reader cannot tell whether a tiny occupation counts the same as one with millions of workers, and the tables as written support a claim about jobs in general, not the worker-level wording in the text. The rise from the lowest-education group to degree groups is still large in the published job-level figures, so this does not by itself overturn the direction of the pattern.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · On-the-job training table caption</span>
+          “Task weights are equal within an occupation and sum to one.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Typical-education table caption</span>
+          “Mean exposure scores for occupations, grouped by typical education needed for entry into the occupation.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Typical Education Needed for Entry</span>
+          “individuals holding Bachelor&#x27;s, Master&#x27;s, and professional degrees are more exposed to LLMs and LLM-powered software than those without formal educational credentials”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Hardcoded numbers from the paper&#x27;s own tables.</span>
+<span class="tok-com"># Training table: worker totals (000s) and human scores by group.</span>
+<span class="tok-com"># Education table: worker totals (000s) and human scores by group.</span>
+<span class="tok-com"># If group scores counted each worker equally, both tables cover the</span>
+<span class="tok-com"># same workers, so each overall average must match within rounding.</span>
+training_workers = [<span class="tok-num">90776</span>, <span class="tok-num">3066</span>, <span class="tok-num">3063</span>, <span class="tok-num">66234</span>, <span class="tok-num">31285</span>, <span class="tok-num">5070</span>]
+training_human_middle = [<span class="tok-num">0.42</span>, <span class="tok-num">0.04</span>, <span class="tok-num">0.36</span>, <span class="tok-num">0.21</span>, <span class="tok-num">0.21</span>, <span class="tok-num">0.18</span>]
+training_human_high = [<span class="tok-num">0.63</span>, <span class="tok-num">0.07</span>, <span class="tok-num">0.55</span>, <span class="tok-num">0.32</span>, <span class="tok-num">0.32</span>, <span class="tok-num">0.28</span>]
+education_workers = [<span class="tok-num">36187</span>, <span class="tok-num">67033</span>, <span class="tok-num">9636</span>, <span class="tok-num">2898</span>, <span class="tok-num">3537</span>, <span class="tok-num">71698</span>, <span class="tok-num">3216</span>, <span class="tok-num">5290</span>]
+education_human_middle = [<span class="tok-num">0.10</span>, <span class="tok-num">0.20</span>, <span class="tok-num">0.19</span>, <span class="tok-num">0.39</span>, <span class="tok-num">0.31</span>, <span class="tok-num">0.47</span>, <span class="tok-num">0.46</span>, <span class="tok-num">0.41</span>]
+education_human_high = [<span class="tok-num">0.15</span>, <span class="tok-num">0.31</span>, <span class="tok-num">0.31</span>, <span class="tok-num">0.55</span>, <span class="tok-num">0.49</span>, <span class="tok-num">0.70</span>, <span class="tok-num">0.66</span>, <span class="tok-num">0.60</span>]
+
+<span class="tok-kw">def</span> worker_average(workers, scores):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(w * s <span class="tok-kw">for</span> w, s <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(workers, scores)) / <span class="tok-bi">sum</span>(workers)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;training_total_workers_000s={sum(training_workers)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;education_total_workers_000s={sum(education_workers)}&quot;</span>)
+tm = worker_average(training_workers, training_human_middle)
+em = worker_average(education_workers, education_human_middle)
+th = worker_average(training_workers, training_human_high)
+eh = worker_average(education_workers, education_human_high)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;training_human_middle_worker_average={tm:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;education_human_middle_worker_average={em:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference_middle={abs(tm - em):.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;training_human_high_worker_average={th:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;education_human_high_worker_average={eh:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference_high={abs(th - eh):.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;max_difference_from_two_decimal_rounding=0.0100&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">training_total_workers_000s=199494
+education_total_workers_000s=199495
+training_human_middle_worker_average=0.3045
+education_human_middle_worker_average=0.2929
+difference_middle=0.0116
+training_human_high_worker_average=0.4597
+education_human_high_worker_average=0.4412
+difference_high=0.0186
+max_difference_from_two_decimal_rounding=0.0100</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Job Zone, on-the-job training, and typical-education tables put total worker counts next to average exposure for each group, but they never say how jobs in a group are averaged together: counting each job once, or counting each worker once. The training table caption only says how tasks are weighted inside a single job, and the educat…" data-full="The Job Zone, on-the-job training, and typical-education tables put total worker counts next to average exposure for each group, but they never say how jobs in a group are averaged together: counting each job once, or counting each worker once. The training table caption only says how tasks are weighted inside a single job, and the education table caption does not say even that. The text meanwhile talks about workers and individuals (for example, people with a degree being more exposed, and a median worker&#x27;s pay), which sounds like counting each worker once. That cannot be what all the tables do: the training and education tables cover the same 199.5 million workers, yet counting each worker once gives different overall averages from the two tables, by more than rounding can explain. So a reader cannot tell whether a tiny occupation counts the same as one with millions of workers, and the tables as written support a claim about jobs in general, not the worker-level wording in the text. The rise from the lowest-education group to degree groups is still large in the published job-level figures, so this does not by itself overturn the direction of the pattern." data-expanded="0">The Job Zone, on-the-job training, and typical-education tables put total worker counts next to average exposure for each group, but they never say how jobs in a group are averaged together: counting each job once, or counting each worker once. The training table caption only says how tasks are weighted inside a single job, and the educat…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed and searched the full text, captions, footnotes, Discussion, Limitations and appendix; no valid defense found. Same workers: training-table totals sum to 199494 (000s) and education-table totals to 199495 (000s), the text says the same 3,504,000 workers lacking education/training data are excluded from the summary…" data-full="Independently recomputed and searched the full text, captions, footnotes, Discussion, Limitations and appendix; no valid defense found. Same workers: training-table totals sum to 199494 (000s) and education-table totals to 199495 (000s), the text says the same 3,504,000 workers lacking education/training data are excluded from the summary tables, and the Job Zone total is 202997 (000s), about 3502 (000s) more, matching that exclusion up to rounding to the nearest thousand. If both tables&#x27; group scores counted each worker once using the same occupation scores, both reconstructions of the overall average would agree within two-decimal rounding: each reconstruction is off by at most 0.005, so the two can differ by at most 0.010 (worker-total rounding and the 1000-worker total gap are negligible for scores in [0,1]). They do not agree for the preferred beta measure or the zeta upper bound: human beta reconstructs as 0.3045 from training vs 0.2929 from education (difference 0.0116) and human zeta as 0.4597 vs 0.4412 (difference 0.0186); model beta and zeta differences (0.0123 and 0.0134) also exceed 0.010. So the tables cannot all be worker-counted averages of the same scores: at least one uses a different across-occupation rule (e.g. each occupation once) or a different within-occupation task weighting. No caption states that rule: the Job Zone and training captions state only within-occupation task weights, the education caption states neither, and a full-text search found an explicit across-occupation weighting statement only for the industry figures, not for these tables. Meanwhile the text uses worker/individual wording (median worker; individuals holding degrees are more exposed). The published occupation-level contrasts are large (human beta 0.10 for no formal credential vs 0.47 for a bachelor&#x27;s degree), so the direction across occupations is not overturned, but the worker-level claim is not established by the tables as captioned: major, as the Reviewer stated." data-expanded="0">Independently recomputed and searched the full text, captions, footnotes, Discussion, Limitations and appendix; no valid defense found. Same workers: training-table totals sum to 199494 (000s) and education-table totals to 199495 (000s), the text says the same 3,504,000 workers lacking education/training data are excluded from the summary…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">statcheck decision error</span>
+        </div>
+        <h2>3. Five significance stars in the skills table are one level too low</h2>
+        <p class="prose-p j-prose">Using the conventional star thresholds that reproduce every star in the comparison-to-earlier-measures regression table (three stars for a two-sided p-value below 0.01, two below 0.05, one below 0.10), five coefficients in the skills table carry fewer stars than their own printed estimate and standard error imply. All five remain statistically significant at at least the 5 percent level, so this understates rather than creates evidence and does not change the direction of the headline skills claim; it is a localized reporting error in the same table as the larger upper-bound-column problem.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Skills regression table, Active Listening row</span>
+          “| Active Listening | 0.128** | 0.214*** | 0.449*** |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Skills regression table, Active Learning row</span>
+          “| Active Learning | -0.157*** | -0.065** | 0.028 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Skills regression table, Critical Thinking row</span>
+          “| Critical Thinking | -0.264*** | -0.196*** | -0.129** |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Skills regression table: coefficient, standard error, printed stars.</span>
+<span class="tok-com"># Conventional thresholds: *** p&lt;0.01, ** p&lt;0.05, * p&lt;0.10 (two-sided).</span>
+<span class="tok-com"># These thresholds reproduce every star in the comparison-to-earlier-measures</span>
+<span class="tok-com"># regression table. Normal approximation is used: p = erfc(|t| / sqrt(2)).</span>
+<span class="tok-kw">import</span> math
+
+<span class="tok-com"># (row, column, coef, se, printed_stars)</span>
+entries = [
+    (<span class="tok-str">&quot;Constant&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, <span class="tok-num">0.082</span>, <span class="tok-num">0.011</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Constant&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, -<span class="tok-num">0.112</span>, <span class="tok-num">0.011</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Constant&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, <span class="tok-num">0.300</span>, <span class="tok-num">0.057</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Active Listening&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, <span class="tok-num">0.128</span>, <span class="tok-num">0.047</span>, <span class="tok-str">&quot;**&quot;</span>),
+    (<span class="tok-str">&quot;Active Listening&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, <span class="tok-num">0.214</span>, <span class="tok-num">0.043</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Active Listening&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, <span class="tok-num">0.449</span>, <span class="tok-num">0.027</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Mathematics&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, -<span class="tok-num">0.127</span>, <span class="tok-num">0.026</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Mathematics&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, <span class="tok-num">0.161</span>, <span class="tok-num">0.021</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Mathematics&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, <span class="tok-num">0.787</span>, <span class="tok-num">0.049</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Reading Comprehension&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, <span class="tok-num">0.153</span>, <span class="tok-num">0.041</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Reading Comprehension&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, <span class="tok-num">0.470</span>, <span class="tok-num">0.037</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Reading Comprehension&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, -<span class="tok-num">0.346</span>, <span class="tok-num">0.017</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Science&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, -<span class="tok-num">0.114</span>, <span class="tok-num">0.014</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Science&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, -<span class="tok-num">0.230</span>, <span class="tok-num">0.012</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Science&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, -<span class="tok-num">0.346</span>, <span class="tok-num">0.017</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Speaking&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, -<span class="tok-num">0.028</span>, <span class="tok-num">0.039</span>, <span class="tok-str">&quot;&quot;</span>),
+    (<span class="tok-str">&quot;Speaking&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, <span class="tok-num">0.133</span>, <span class="tok-num">0.033</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Speaking&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, <span class="tok-num">0.294</span>, <span class="tok-num">0.042</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Writing&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, <span class="tok-num">0.368</span>, <span class="tok-num">0.042</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Writing&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, <span class="tok-num">0.467</span>, <span class="tok-num">0.037</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Writing&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, <span class="tok-num">0.566</span>, <span class="tok-num">0.047</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Active Learning&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, -<span class="tok-num">0.157</span>, <span class="tok-num">0.027</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Active Learning&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, -<span class="tok-num">0.065</span>, <span class="tok-num">0.024</span>, <span class="tok-str">&quot;**&quot;</span>),
+    (<span class="tok-str">&quot;Active Learning&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, <span class="tok-num">0.028</span>, <span class="tok-num">0.032</span>, <span class="tok-str">&quot;&quot;</span>),
+    (<span class="tok-str">&quot;Critical Thinking&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, -<span class="tok-num">0.264</span>, <span class="tok-num">0.036</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Critical Thinking&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, -<span class="tok-num">0.196</span>, <span class="tok-num">0.033</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Critical Thinking&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, -<span class="tok-num">0.129</span>, <span class="tok-num">0.042</span>, <span class="tok-str">&quot;**&quot;</span>),
+    (<span class="tok-str">&quot;Learning Strategies&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, -<span class="tok-num">0.072</span>, <span class="tok-num">0.028</span>, <span class="tok-str">&quot;*&quot;</span>),
+    (<span class="tok-str">&quot;Learning Strategies&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, -<span class="tok-num">0.209</span>, <span class="tok-num">0.025</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Learning Strategies&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, -<span class="tok-num">0.346</span>, <span class="tok-num">0.034</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Monitoring&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, -<span class="tok-num">0.067</span>, <span class="tok-num">0.023</span>, <span class="tok-str">&quot;**&quot;</span>),
+    (<span class="tok-str">&quot;Monitoring&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, -<span class="tok-num">0.149</span>, <span class="tok-num">0.020</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Monitoring&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, -<span class="tok-num">0.232</span>, <span class="tok-num">0.026</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Programming&quot;</span>, <span class="tok-str">&quot;alpha&quot;</span>, <span class="tok-num">0.637</span>, <span class="tok-num">0.030</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Programming&quot;</span>, <span class="tok-str">&quot;beta&quot;</span>, <span class="tok-num">0.623</span>, <span class="tok-num">0.022</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Programming&quot;</span>, <span class="tok-str">&quot;zeta&quot;</span>, <span class="tok-num">0.609</span>, <span class="tok-num">0.024</span>, <span class="tok-str">&quot;***&quot;</span>),
+]
+
+
+<span class="tok-kw">def</span> expected_stars(p):
+    <span class="tok-kw">if</span> p &lt; <span class="tok-num">0.01</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;***&quot;</span>
+    <span class="tok-kw">if</span> p &lt; <span class="tok-num">0.05</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;**&quot;</span>
+    <span class="tok-kw">if</span> p &lt; <span class="tok-num">0.10</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&quot;*&quot;</span>
+    <span class="tok-kw">return</span> <span class="tok-str">&quot;&quot;</span>
+
+
+mismatches = <span class="tok-num">0</span>
+<span class="tok-kw">for</span> row, col, coef, se, printed <span class="tok-kw">in</span> entries:
+    t = coef / se
+    p = math.erfc(<span class="tok-bi">abs</span>(t) / math.sqrt(<span class="tok-num">2</span>))
+    expected = expected_stars(p)
+    <span class="tok-kw">if</span> expected != printed:
+        mismatches += <span class="tok-num">1</span>
+        <span class="tok-bi">print</span>(
+            <span class="tok-str">f&quot;{row} {col}: coef={coef} se={se} t={t:.2f} p={p:.4f} &quot;</span>
+            <span class="tok-str">f&quot;expected=&#x27;{expected}&#x27; printed=&#x27;{printed}&#x27;&quot;</span>
+        )
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Mismatches: {mismatches} of {len(entries)} coefficients&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Active Listening alpha: coef=0.128 se=0.047 t=2.72 p=0.0065 expected=&#x27;***&#x27; printed=&#x27;**&#x27;
+Active Learning beta: coef=-0.065 se=0.024 t=-2.71 p=0.0068 expected=&#x27;***&#x27; printed=&#x27;**&#x27;
+Critical Thinking zeta: coef=-0.129 se=0.042 t=-3.07 p=0.0021 expected=&#x27;***&#x27; printed=&#x27;**&#x27;
+Learning Strategies alpha: coef=-0.072 se=0.028 t=-2.57 p=0.0101 expected=&#x27;**&#x27; printed=&#x27;*&#x27;
+Monitoring alpha: coef=-0.067 se=0.023 t=-2.91 p=0.0036 expected=&#x27;***&#x27; printed=&#x27;**&#x27;
+Mismatches: 5 of 36 coefficients</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Using the conventional star thresholds that reproduce every star in the comparison-to-earlier-measures regression table (three stars for a two-sided p-value below 0.01, two below 0.05, one below 0.10), five coefficients in the skills table carry fewer stars than their own printed estimate and standard error imply. All five remain statisti…" data-full="Using the conventional star thresholds that reproduce every star in the comparison-to-earlier-measures regression table (three stars for a two-sided p-value below 0.01, two below 0.05, one below 0.10), five coefficients in the skills table carry fewer stars than their own printed estimate and standard error imply. All five remain statistically significant at at least the 5 percent level, so this understates rather than creates evidence and does not change the direction of the headline skills claim; it is a localized reporting error in the same table as the larger upper-bound-column problem." data-expanded="0">Using the conventional star thresholds that reproduce every star in the comparison-to-earlier-measures regression table (three stars for a two-sided p-value below 0.01, two below 0.05, one below 0.10), five coefficients in the skills table carry fewer stars than their own printed estimate and standard error imply. All five remain statisti…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Upheld after independent recomputation. With t=coefficient/standard error, the five flagged entries imply Active Listening alpha t=2.72, p=0.0065 (normal; 0.0066 on t with 738 df), Active Learning beta t=-2.71, p=0.0068, Critical Thinking zeta t=-3.07, p=0.0021, Learning Strategies alpha t=-2.57, p=0.0101, and Monitoring alpha t=-2.91, p=…" data-full="Upheld after independent recomputation. With t=coefficient/standard error, the five flagged entries imply Active Listening alpha t=2.72, p=0.0065 (normal; 0.0066 on t with 738 df), Active Learning beta t=-2.71, p=0.0068, Critical Thinking zeta t=-3.07, p=0.0021, Learning Strategies alpha t=-2.57, p=0.0101, and Monitoring alpha t=-2.91, p=0.0036, so each should carry one more star under the conventional *** p&lt;0.01, ** p&lt;0.05, * p&lt;0.10 thresholds. Those thresholds reproduce all 57 star assignments in the comparison-to-earlier-measures table (Table 12) under both the normal approximation and a t distribution with about 669 df, confirming the paper&#x27;s convention. Worst-case rounding of the 3-decimal printed coefficients and standard errors still leaves the first, second, third and fifth below 0.01 and Learning Strategies below 0.05, so all five are at least one star too low; Table 6 gives no footnote defining different thresholds. This understates significance only and does not change any sign or the C4 headline direction, consistent with minor impact." data-expanded="0">Upheld after independent recomputation. With t=coefficient/standard error, the five flagged entries imply Active Listening alpha t=2.72, p=0.0065 (normal; 0.0066 on t with 738 df), Active Learning beta t=-2.71, p=0.0068, Critical Thinking zeta t=-3.07, p=0.0021, Learning Strategies alpha t=-2.57, p=0.0101, and Monitoring alpha t=-2.91, p=…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>4. The text gives the wrong best and worst fit values for the comparison regressions</h2>
+        <p class="prose-p j-prose">The validation text says the fit ranges from 60.7 percent in column 3 to 72.8 percent in column 5. The printed table values are 60.737 percent in column 3, a lower 60.198 percent in column 4, and a maximum of 71.213 percent in column 5. The correct range is therefore 60.2 to 71.2 percent, leaving 28.8 to 39.8 percent unexplained. The rounded conclusion that roughly 28 to 40 percent of variance is unexplained is broadly unchanged, but both stated endpoints and the identity of the lowest-fitting column are wrong.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Validation of Measures - Comparison to Earlier Efforts, paragraph reporting fit</span>
+          “In all regressions, the $R^2$ ranges between 60.7% (column 3) and 72.8% (column 5).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Validation of Measures - Comparison to Earlier Efforts, paragraph reporting fit</span>
+          “This suggests that our measure, which explicitly focuses on LLM capabilities, has between 28 and 40% unexplained variance compared to other measurements.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Comparison-to-earlier-measures regression table, R-squared row, columns 1 to 6</span>
+          “| $R^2$ | 0.68741 | 0.68212 | 0.60737 | 0.60198 | 0.71213 | 0.71126 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># R-squared values printed in the comparison-to-earlier-measures table,</span>
+<span class="tok-com"># columns 1 to 6.</span>
+r2 = [<span class="tok-num">0.68741</span>, <span class="tok-num">0.68212</span>, <span class="tok-num">0.60737</span>, <span class="tok-num">0.60198</span>, <span class="tok-num">0.71213</span>, <span class="tok-num">0.71126</span>]
+<span class="tok-kw">for</span> i, v <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(r2, start=<span class="tok-num">1</span>):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;Column {i}: R2={v:.5f} = {100*v:.3f}%&quot;</span>)
+lo = <span class="tok-bi">min</span>(r2)
+hi = <span class="tok-bi">max</span>(r2)
+lo_col = r2.index(lo) + <span class="tok-num">1</span>
+hi_col = r2.index(hi) + <span class="tok-num">1</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Minimum R2 = {100*lo:.3f}% in column {lo_col}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Maximum R2 = {100*hi:.3f}% in column {hi_col}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Unexplained range = {100-100*hi:.2f}% to {100-100*lo:.2f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Text claims: 60.7% (column 3) to 72.8% (column 5)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Column 3 table value = {100*r2[2]:.3f}%; column 5 table value = {100*r2[4]:.3f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Column 1: R2=0.68741 = 68.741%
+Column 2: R2=0.68212 = 68.212%
+Column 3: R2=0.60737 = 60.737%
+Column 4: R2=0.60198 = 60.198%
+Column 5: R2=0.71213 = 71.213%
+Column 6: R2=0.71126 = 71.126%
+Minimum R2 = 60.198% in column 4
+Maximum R2 = 71.213% in column 5
+Unexplained range = 28.79% to 39.80%
+Text claims: 60.7% (column 3) to 72.8% (column 5)
+Column 3 table value = 60.737%; column 5 table value = 71.213%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The validation text says the fit ranges from 60.7 percent in column 3 to 72.8 percent in column 5. The printed table values are 60.737 percent in column 3, a lower 60.198 percent in column 4, and a maximum of 71.213 percent in column 5. The correct range is therefore 60.2 to 71.2 percent, leaving 28.8 to 39.8 percent unexplained. The roun…" data-full="The validation text says the fit ranges from 60.7 percent in column 3 to 72.8 percent in column 5. The printed table values are 60.737 percent in column 3, a lower 60.198 percent in column 4, and a maximum of 71.213 percent in column 5. The correct range is therefore 60.2 to 71.2 percent, leaving 28.8 to 39.8 percent unexplained. The rounded conclusion that roughly 28 to 40 percent of variance is unexplained is broadly unchanged, but both stated endpoints and the identity of the lowest-fitting column are wrong." data-expanded="0">The validation text says the fit ranges from 60.7 percent in column 3 to 72.8 percent in column 5. The printed table values are 60.737 percent in column 3, a lower 60.198 percent in column 4, and a maximum of 71.213 percent in column 5. The correct range is therefore 60.2 to 71.2 percent, leaving 28.8 to 39.8 percent unexplained. The roun…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Upheld after direct recomputation from the printed Table 12 R-squared row (columns 1-6: 0.68741, 0.68212, 0.60737, 0.60198, 0.71213, 0.71126). The minimum is 0.60198 (60.198%) in column 4, not 60.7% in column 3, and the maximum is 0.71213 (71.213%) in column 5, not 72.8%. The correct range is therefore 60.2% to 71.2%, leaving 28.79% to 39…" data-full="Upheld after direct recomputation from the printed Table 12 R-squared row (columns 1-6: 0.68741, 0.68212, 0.60737, 0.60198, 0.71213, 0.71126). The minimum is 0.60198 (60.198%) in column 4, not 60.7% in column 3, and the maximum is 0.71213 (71.213%) in column 5, not 72.8%. The correct range is therefore 60.2% to 71.2%, leaving 28.79% to 39.80% unexplained, so the rounded 28-40% conclusion is broadly unchanged but both stated endpoints and the identity of the lowest-fitting column in the validation text are wrong. No footnote or appendix supplies an alternative R-squared series, and the Table 12 caption defines columns 1-6 exactly as the text references them." data-expanded="0">Upheld after direct recomputation from the printed Table 12 R-squared row (columns 1-6: 0.68741, 0.68212, 0.60737, 0.60198, 0.71213, 0.71126). The minimum is 0.60198 (60.198%) in column 4, not 60.7% in column 3, and the maximum is 0.71213 (71.213%) in column 5, not 72.8%. The correct range is therefore 60.2% to 71.2%, leaving 28.79% to 39…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>5. The top Job Zone pay figure differs by $1,000 between the text and its table</h2>
+        <p class="prose-p j-prose">In the Barriers to Entry text, the paper says the median worker in Job Zone 5 earns $80,980. In the Job Zone table on the same pages, Job Zone 5 is listed at $81,980. One of the two figures is wrong by $1,000 (about 1.2%). Either figure is still the highest of the five Job Zones, so the claim that pay rises across Job Zones is unchanged; the error is the wrong number itself.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Barriers to Entry</span>
+          “the median worker in Job Zone 5 earning $\$80,980$”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Job Zone table, Job Zone 5 row</span>
+          “\$81,980 | 21,221 | 0.23 | 0.13 | 0.43 | 0.45 | 0.63 | 0.76”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Hardcoded numbers from the paper itself.</span>
+<span class="tok-com"># Barriers to Entry text: Job Zone 5 median worker earning $80,980.</span>
+<span class="tok-com"># Job Zone table, Job Zone 5 row: $81,980.</span>
+text_zone5 = <span class="tok-num">80980</span>
+table_zone5 = <span class="tok-num">81980</span>
+incomes_in_job_zone_table = [<span class="tok-num">30230</span>, <span class="tok-num">38215</span>, <span class="tok-num">54815</span>, <span class="tok-num">77345</span>, <span class="tok-num">81980</span>]
+difference = table_zone5 - text_zone5
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;text_zone5={text_zone5}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;table_zone5={table_zone5}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference={difference}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference_percent_of_text={difference / text_zone5 * 100:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;table_incomes_increasing={all(a &lt; b for a, b in zip(incomes_in_job_zone_table, incomes_in_job_zone_table[1:]))}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;text_zone5_still_above_zone4={text_zone5 &gt; incomes_in_job_zone_table[3]}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">text_zone5=80980
+table_zone5=81980
+difference=1000
+difference_percent_of_text=1.2349
+table_incomes_increasing=True
+text_zone5_still_above_zone4=True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the Barriers to Entry text, the paper says the median worker in Job Zone 5 earns $80,980. In the Job Zone table on the same pages, Job Zone 5 is listed at $81,980. One of the two figures is wrong by $1,000 (about 1.2%). Either figure is still the highest of the five Job Zones, so the claim that pay rises across Job Zones is unchanged;…" data-full="In the Barriers to Entry text, the paper says the median worker in Job Zone 5 earns $80,980. In the Job Zone table on the same pages, Job Zone 5 is listed at $81,980. One of the two figures is wrong by $1,000 (about 1.2%). Either figure is still the highest of the five Job Zones, so the claim that pay rises across Job Zones is unchanged; the error is the wrong number itself." data-expanded="0">In the Barriers to Entry text, the paper says the median worker in Job Zone 5 earns $80,980. In the Job Zone table on the same pages, Job Zone 5 is listed at $81,980. One of the two figures is wrong by $1,000 (about 1.2%). Either figure is still the highest of the five Job Zones, so the claim that pay rises across Job Zones is unchanged;…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the full text and tables. The Barriers to Entry text gives Job Zone 5 median pay as $80,980, while the Job Zone table (Table 7, and the commented duplicate Table 8) lists $81,980 for the same row. A full-text search found no footnote, appendix, Discussion or Limitations passage explaining a different year, sample…" data-full="Independently verified in the full text and tables. The Barriers to Entry text gives Job Zone 5 median pay as $80,980, while the Job Zone table (Table 7, and the commented duplicate Table 8) lists $81,980 for the same row. A full-text search found no footnote, appendix, Discussion or Limitations passage explaining a different year, sample or definition for the two figures; $80,980 occurs only in that text sentence and $81,980 only in the tables. The difference is 81980-80980=1000, i.e. 1.2349% of the text figure. Both figures remain above the Job Zone 4 figure of $77,345 and the five table incomes (30230, 38215, 54815, 77345, 81980) are strictly increasing, so the monotonic-pay claim is unchanged. This is a genuine but localized wrong number: minor impact, as the Reviewer stated." data-expanded="0">Independently verified in the full text and tables. The Barriers to Entry text gives Job Zone 5 median pay as $80,980, while the Job Zone table (Table 7, and the commented duplicate Table 8) lists $81,980 for the same row. A full-text search found no footnote, appendix, Discussion or Limitations passage explaining a different year, sample…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

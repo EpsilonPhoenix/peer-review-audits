@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Models are Wrong, but Many are Useful: Learning a Variable&#x27;s Importance by Studying an Entire Class of Prediction Models Simultaneously — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>All Models are Wrong, but Many are Useful: Learning a Variable&#x27;s Importance by Studying an Entire Class of Prediction Models Simultaneously</h1>
+      <p class="article-submeta">Aaron Fisher, Cynthia D Rudin, Francesca Dominici · PubMed (2018) · DOI: <a href="https://doi.org/10.48550/arxiv.1801.01489" target="_blank" rel="noopener">10.48550/arxiv.1801.01489</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">2,234 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. impossible statistic</a></li><li><a href="#flaw-3">3. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_48550_arxiv_1801_01489_2ac30e0201/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_48550_arxiv_1801_01489_2ac30e0201/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2018_10_48550_arxiv_1801_01489_2ac30e0201/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The stated 5% lower bound for admissible variables is too high</h2>
+        <p class="prose-p j-prose">Section 10.1 reports the admissible-variables range as [1.77, 3.61] with a 95% bootstrap interval of [1.62, 3.96], but then claims that reliance below 1.77 would produce intervals as high as observed with probability below 0.05. That threshold is the empirical lower bound, not the lower bound of the reported 95% interval. Values between 1.62 and 1.77 lie inside the reported interval, so they are not excluded at the 5% level by the paper&#x27;s own interval. The analogous inadmissible claim correctly uses the interval endpoint (1.73, not the empirical upper bound 1.56). The correct admissible threshold from the reported interval is 1.62, so the stated threshold overstates the proven lower bound by 0.15 (about 9.3%). The qualitative conclusion that admissible variables matter more than no reliance survives, but the specific 5% exclusion claim for all values below 1.77 does not.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 10.1 Results, Figure 8 discussion</span>
+          “For “admissible variables” the MCR range is equal to [1.77,3.61], with a 95% bootstrap CI of [1.62, 3.96]. Under our assumptions, this implies if COMPAS relied on age, number of priors, felony indication, or their unmeasured proxies by a factor lower than 1.77, then intervals as high as what we observe would occur with probability &lt; 0.05.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 10.1 Results, Figure 8 discussion</span>
+          “The bootstrap 95% CI for MCR on “inadmissible variables” is [1.00, 1.73]. Thus, under our assumptions, if COMPAS relied on sex, race, or their unmeasured proxies by a factor greater than 1.73, then intervals as low as what we observe would occur with probability &lt; 0.05.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone verification for Section 10.1 admissible-variables threshold.</span>
+<span class="tok-com"># Numbers hardcoded from Section 10.1 / Figure 8 text:</span>
+<span class="tok-com"># admissible empirical MCR = [1.77, 3.61]; 95% bootstrap CI = [1.62, 3.96]</span>
+<span class="tok-com"># inadmissible empirical MCR = [1.00, 1.56]; 95% bootstrap CI = [1.00, 1.73]</span>
+adm_emp_low = <span class="tok-num">1.77</span>
+adm_emp_high = <span class="tok-num">3.61</span>
+adm_ci_low = <span class="tok-num">1.62</span>
+adm_ci_high = <span class="tok-num">3.96</span>
+inad_emp_high = <span class="tok-num">1.56</span>
+inad_ci_high = <span class="tok-num">1.73</span>
+claimed_adm_threshold = <span class="tok-num">1.77</span>
+
+correct_adm_threshold = adm_ci_low
+gap = claimed_adm_threshold - correct_adm_threshold
+rel_overstatement_pct = <span class="tok-num">100.0</span> * gap / correct_adm_threshold
+counterexample = <span class="tok-num">1.70</span>
+counterexample_below_claimed = counterexample &lt; claimed_adm_threshold
+counterexample_inside_ci = adm_ci_low &lt;= counterexample &lt;= adm_ci_high
+inad_correct_uses_ci = inad_ci_high != inad_emp_high
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;admissible empirical MCR = [{adm_emp_low}, {adm_emp_high}]&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;admissible 95% bootstrap CI = [{adm_ci_low}, {adm_ci_high}]&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;claimed 5% lower threshold = {claimed_adm_threshold}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;CI-based lower threshold = {correct_adm_threshold}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;gap = {claimed_adm_threshold} - {correct_adm_threshold} = {gap:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;relative overstatement = {rel_overstatement_pct:.2f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;counterexample value = {counterexample}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;counterexample below claimed threshold: {counterexample_below_claimed}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;counterexample inside reported 95% CI: {counterexample_inside_ci}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;inadmissible parallel claim uses CI upper {inad_ci_high}, not empirical upper {inad_emp_high}: {inad_correct_uses_ci}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;conclusion: values in [{adm_ci_low}, {claimed_adm_threshold}) are below the claimed threshold but inside the 95% CI, so the &lt;0.05 claim for all values below {claimed_adm_threshold} is not supported&quot;</span>)
+<span class="tok-kw">assert</span> gap &gt; <span class="tok-num">0</span>
+<span class="tok-kw">assert</span> counterexample_below_claimed <span class="tok-kw">and</span> counterexample_inside_ci</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">admissible empirical MCR = [1.77, 3.61]
+admissible 95% bootstrap CI = [1.62, 3.96]
+claimed 5% lower threshold = 1.77
+CI-based lower threshold = 1.62
+gap = 1.77 - 1.62 = 0.15
+relative overstatement = 9.26%
+counterexample value = 1.7
+counterexample below claimed threshold: True
+counterexample inside reported 95% CI: True
+inadmissible parallel claim uses CI upper 1.73, not empirical upper 1.56: True
+conclusion: values in [1.62, 1.77) are below the claimed threshold but inside the 95% CI, so the &lt;0.05 claim for all values below 1.77 is not supported</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 10.1 reports the admissible-variables range as [1.77, 3.61] with a 95% bootstrap interval of [1.62, 3.96], but then claims that reliance below 1.77 would produce intervals as high as observed with probability below 0.05. That threshold is the empirical lower bound, not the lower bound of the reported 95% interval. Values between 1…" data-full="Section 10.1 reports the admissible-variables range as [1.77, 3.61] with a 95% bootstrap interval of [1.62, 3.96], but then claims that reliance below 1.77 would produce intervals as high as observed with probability below 0.05. That threshold is the empirical lower bound, not the lower bound of the reported 95% interval. Values between 1.62 and 1.77 lie inside the reported interval, so they are not excluded at the 5% level by the paper&#x27;s own interval. The analogous inadmissible claim correctly uses the interval endpoint (1.73, not the empirical upper bound 1.56). The correct admissible threshold from the reported interval is 1.62, so the stated threshold overstates the proven lower bound by 0.15 (about 9.3%). The qualitative conclusion that admissible variables matter more than no reliance survives, but the specific 5% exclusion claim for all values below 1.77 does not." data-expanded="0">Section 10.1 reports the admissible-variables range as [1.77, 3.61] with a 95% bootstrap interval of [1.62, 3.96], but then claims that reliance below 1.77 would produce intervals as high as observed with probability below 0.05. That threshold is the empirical lower bound, not the lower bound of the reported 95% interval. Values between 1…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed independently in Section 10.1. The admissible empirical MCR range is [1.77, 3.61] and its reported 95% bootstrap CI is [1.62, 3.96], yet the 5% exclusion sentence uses 1.77, the empirical lower bound, instead of the CI lower endpoint 1.62. The parallel inadmissible sentence correctly uses its CI endpoint 1.73 rather than the emp…" data-full="Confirmed independently in Section 10.1. The admissible empirical MCR range is [1.77, 3.61] and its reported 95% bootstrap CI is [1.62, 3.96], yet the 5% exclusion sentence uses 1.77, the empirical lower bound, instead of the CI lower endpoint 1.62. The parallel inadmissible sentence correctly uses its CI endpoint 1.73 rather than the empirical upper bound 1.56, establishing the paper&#x27;s own inversion convention; Section 9.2 likewise defines the CI lower endpoint from the bootstrap distribution of MCR- values. A value such as 1.70 is below the claimed 1.77 threshold but lies inside [1.62, 3.96], so it is not excluded at the 5% level by the reported interval. The gap is 1.77 - 1.62 = 0.15 (0.15/1.62 = 9.26% relative to the correct threshold). I checked Section 10.2 (Discussion &amp; Limitations), the Section 11 conclusion, the left-truncation note/Appendix A.2, and all occurrences of 1.77/1.62 in the paper: no footnote or appendix supplies an alternative 5th-percentile/bootstrap distribution that would justify 1.77 as the 5% threshold; 1.77 appears only as the empirical MCR- lower bound. The qualitative point that admissible reliance exceeds 1 survives (1.62 &gt; 1), but the specific claim for every factor below 1.77 is unsupported; the CI-based threshold is 1.62." data-expanded="0">Confirmed independently in Section 10.1. The admissible empirical MCR range is [1.77, 3.61] and its reported 95% bootstrap CI is [1.62, 3.96], yet the 5% exclusion sentence uses 1.77, the empirical lower bound, instead of the CI lower endpoint 1.62. The parallel inadmissible sentence correctly uses its CI endpoint 1.73 rather than the emp…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>2. Zero spread cannot go with a non-zero link: the Section 9.2 simulation inputs are impossible as printed</h2>
+        <p class="prose-p j-prose">The Section 9.2 simulation says each of the two inputs has variance 0 but covariance 1/4 with the other. No pair of random variables can have those values: zero variance means each input is always 0, so the two inputs cannot move together at all. Taken literally, the true regression function is always 0, the noise variance and the threshold epsilon are both 0, and the outcome is always 0, so the reliance measure plotted in Figure 7 is undefined (it divides by a zero loss). The simulation behind Figure 7 therefore cannot be reproduced from the paper as written. Variance 1 for each input would be a valid, plausible intended specification, but the paper does not state that, and its code statement covers Sections 9.1 and 10 rather than this simulation, so a correction naming the values actually used is needed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 9.2, page 37</span>
+          “multivariate normal distribution with E(X1) = E(X2) = 0, Var(X1) = Var(X2) = 0, and”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 9.2, page 37</span>
+          “Cov(X1, X2) = 1/4; and E is a normally distributed noise variable with mean zero and”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 9.2, page 37</span>
+          “E := Var(f0(X)). We consider sample sizes of n = 400 and 800, of which”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+var1 = <span class="tok-num">0.0</span>
+var2 = <span class="tok-num">0.0</span>
+cov = <span class="tok-num">0.25</span>
+Sigma = np.array([[var1, cov], [cov, var2]])
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Cauchy-Schwarz bound on |Cov(X1,X2)|: {np.sqrt(var1*var2):.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Printed Cov(X1,X2): {cov:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Determinant of printed covariance matrix: {np.linalg.det(Sigma):.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Eigenvalues of printed covariance matrix: {np.linalg.eigvalsh(Sigma)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;A covariance matrix must be positive semidefinite; determinant &lt; 0 is impossible.&quot;</span>)
+sigmaE2 = <span class="tok-num">0.0</span>
+epsilon = <span class="tok-num">0.1</span> * sigmaE2
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Var(Xj)=0 with mean 0 implies Xj=0 almost surely, so f0(X)=0.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;sigma_E^2 = Var(f0(X)) = {sigmaE2:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;epsilon = 0.1 * sigma_E^2 = {epsilon:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;RESULT: the printed simulation covariate distribution is mathematically impossible and degenerate.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Cauchy-Schwarz bound on |Cov(X1,X2)|: 0.0000
+Printed Cov(X1,X2): 0.2500
+Determinant of printed covariance matrix: -0.0625
+Eigenvalues of printed covariance matrix: [-0.25  0.25]
+A covariance matrix must be positive semidefinite; determinant &lt; 0 is impossible.
+Var(Xj)=0 with mean 0 implies Xj=0 almost surely, so f0(X)=0.
+sigma_E^2 = Var(f0(X)) = 0.0
+epsilon = 0.1 * sigma_E^2 = 0.0
+RESULT: the printed simulation covariate distribution is mathematically impossible and degenerate.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Section 9.2 simulation says each of the two inputs has variance 0 but covariance 1/4 with the other. No pair of random variables can have those values: zero variance means each input is always 0, so the two inputs cannot move together at all. Taken literally, the true regression function is always 0, the noise variance and the thresho…" data-full="The Section 9.2 simulation says each of the two inputs has variance 0 but covariance 1/4 with the other. No pair of random variables can have those values: zero variance means each input is always 0, so the two inputs cannot move together at all. Taken literally, the true regression function is always 0, the noise variance and the threshold epsilon are both 0, and the outcome is always 0, so the reliance measure plotted in Figure 7 is undefined (it divides by a zero loss). The simulation behind Figure 7 therefore cannot be reproduced from the paper as written. Variance 1 for each input would be a valid, plausible intended specification, but the paper does not state that, and its code statement covers Sections 9.1 and 10 rather than this simulation, so a correction naming the values actually used is needed." data-expanded="0">The Section 9.2 simulation says each of the two inputs has variance 0 but covariance 1/4 with the other. No pair of random variables can have those values: zero variance means each input is always 0, so the two inputs cannot move together at all. Taken literally, the true regression function is always 0, the noise variance and the thresho…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Section 9.2: the printed specification Var(X1)=Var(X2)=0 together with Cov(X1,X2)=1/4 is mathematically impossible. Cauchy-Schwarz gives |Cov| &lt;= sqrt(0*0)=0, contradicting 0.25, and the printed matrix [[0,1/4],[1/4,0]] has determinant -0.0625 (eigenvalues -0.25 and +0.25), so it is not positive semidefinite and…" data-full="Independently verified in Section 9.2: the printed specification Var(X1)=Var(X2)=0 together with Cov(X1,X2)=1/4 is mathematically impossible. Cauchy-Schwarz gives |Cov| &lt;= sqrt(0*0)=0, contradicting 0.25, and the printed matrix [[0,1/4],[1/4,0]] has determinant -0.0625 (eigenvalues -0.25 and +0.25), so it is not positive semidefinite and no random vector has these moments. I searched the Discussion/Limitations (Sections 10.2 and 11), footnotes, Appendix A.1, and the full text for a correction: the only Var(X1)=Var(X2)=0 statement is this Section 9.2 line, no Var=1 value is stated for Section 9.2 (the Var=1 values in Section 9.1 are for the different conditional distribution X|Y=-1 in the toy example and do not correct Section 9.2), and the Appendix A.1 code statement covers Sections 9.1 and 10 only, not this simulation. Taken literally, mean 0 with variance 0 forces X1=X2=0 almost surely, f0(X)=0, sigma_E^2=Var(f0(X))=0 and epsilon=0.1*sigma_E^2=0, so reliance (a ratio with expected loss in the denominator) is undefined and Figure 7 cannot be reproduced from the paper as written. Var=1 each (correlation 0.25) would be a valid plausible intended value, but the paper does not state it, so a correction naming the values actually used is required. Major, not critical: the flaw destroys reproducibility of the printed simulation, but does not by itself prove the plotted results (presumably generated under some valid specification) are wrong." data-expanded="0">Independently verified in Section 9.2: the printed specification Var(X1)=Var(X2)=0 together with Cov(X1,X2)=1/4 is mathematically impossible. Cauchy-Schwarz gives |Cov| &lt;= sqrt(0*0)=0, contradicting 0.25, and the printed matrix [[0,1/4],[1/4,0]] has determinant -0.0625 (eigenvalues -0.25 and +0.25), so it is not positive semidefinite and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. Figure 7&#x27;s success rates are given without the number of simulation runs behind them</h2>
+        <p class="prose-p j-prose">Section 9.2.1 reports coverage rates in Figure 7 and says Condition 21 held &#x27;conservatively&#x27; because at least 95.9% of intervals contained the population-level interval. But the paper never reports how many simulation repetitions were run in each scenario (the 500 it mentions is the number of bootstrap resamples used to build each single interval, not the number of repetitions of the whole experiment), and it provides no table of the coverage rates or interval widths behind Figure 7; the statement that MCR intervals were typically 2-4 times larger is likewise given without any widths. The gap between the reported 95.9% and the nominal 95% level is only 0.9 percentage points, which is smaller than ordinary simulation noise unless roughly 1,865 or more repetitions per scenario were used. Readers therefore cannot tell whether the &#x27;proper coverage&#x27; and &#x27;holds conservatively&#x27; claims are statistically supported or just simulation noise.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 9.2.1, page 37</span>
+          “MCR-Linear gave proper coverage for up to moderate levels of misspecification (γ = 0.3),”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 9.2, page 37</span>
+          “across b = 1, . . . , 500.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 7 caption, page 38</span>
+          “aim to have at least 95% coverage for each scenario (dashed horizontal line).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+p = <span class="tok-num">0.959</span>
+nominal = <span class="tok-num">0.95</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Reported minimum Condition 21 coverage: {p*100:.1f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Nominal level: {nominal*100:.1f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Excess over nominal: {(p-nominal)*100:.1f} percentage points&quot;</span>)
+<span class="tok-kw">for</span> R <span class="tok-kw">in</span> [<span class="tok-num">100</span>, <span class="tok-num">200</span>, <span class="tok-num">500</span>, <span class="tok-num">1000</span>, <span class="tok-num">2000</span>, <span class="tok-num">5000</span>, <span class="tok-num">10000</span>]:
+    se = math.sqrt(p*(<span class="tok-num">1</span>-p)/R)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;R={R}: Monte Carlo SE = {se*100:.2f} percentage points; z = {(p-nominal)/se:.2f}&quot;</span>)
+R_needed = math.ceil(p*(<span class="tok-num">1</span>-p)*(<span class="tok-num">1.96</span>/(p-nominal))**<span class="tok-num">2</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Repetitions needed for the 0.9-point excess to reach z=1.96 (single scenario): {R_needed}&quot;</span>)
+smallest = <span class="tok-kw">None</span>
+<span class="tok-kw">for</span> R <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">5001</span>):
+    <span class="tok-kw">if</span> <span class="tok-bi">any</span>(<span class="tok-num">95.85</span> &lt;= <span class="tok-num">100</span>*k/R &lt; <span class="tok-num">95.95</span> <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-bi">int</span>(<span class="tok-num">0.95</span>*R), <span class="tok-bi">int</span>(<span class="tok-num">0.97</span>*R)+<span class="tok-num">2</span>)):
+        smallest = R
+        <span class="tok-kw">break</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Smallest repetition count that can round to 95.9%: {smallest}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;RESULT: without the undisclosed repetition count, the 95.9% claim cannot be judged against the 95% nominal level.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Reported minimum Condition 21 coverage: 95.9%
+Nominal level: 95.0%
+Excess over nominal: 0.9 percentage points
+R=100: Monte Carlo SE = 1.98 percentage points; z = 0.45
+R=200: Monte Carlo SE = 1.40 percentage points; z = 0.64
+R=500: Monte Carlo SE = 0.89 percentage points; z = 1.01
+R=1000: Monte Carlo SE = 0.63 percentage points; z = 1.44
+R=2000: Monte Carlo SE = 0.44 percentage points; z = 2.03
+R=5000: Monte Carlo SE = 0.28 percentage points; z = 3.21
+R=10000: Monte Carlo SE = 0.20 percentage points; z = 4.54
+Repetitions needed for the 0.9-point excess to reach z=1.96 (single scenario): 1865
+Smallest repetition count that can round to 95.9%: 49
+RESULT: without the undisclosed repetition count, the 95.9% claim cannot be judged against the 95% nominal level.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 9.2.1 reports coverage rates in Figure 7 and says Condition 21 held &#x27;conservatively&#x27; because at least 95.9% of intervals contained the population-level interval. But the paper never reports how many simulation repetitions were run in each scenario (the 500 it mentions is the number of bootstrap resamples used to build each single…" data-full="Section 9.2.1 reports coverage rates in Figure 7 and says Condition 21 held &#x27;conservatively&#x27; because at least 95.9% of intervals contained the population-level interval. But the paper never reports how many simulation repetitions were run in each scenario (the 500 it mentions is the number of bootstrap resamples used to build each single interval, not the number of repetitions of the whole experiment), and it provides no table of the coverage rates or interval widths behind Figure 7; the statement that MCR intervals were typically 2-4 times larger is likewise given without any widths. The gap between the reported 95.9% and the nominal 95% level is only 0.9 percentage points, which is smaller than ordinary simulation noise unless roughly 1,865 or more repetitions per scenario were used. Readers therefore cannot tell whether the &#x27;proper coverage&#x27; and &#x27;holds conservatively&#x27; claims are statistically supported or just simulation noise." data-expanded="0">Section 9.2.1 reports coverage rates in Figure 7 and says Condition 21 held &#x27;conservatively&#x27; because at least 95.9% of intervals contained the population-level interval. But the paper never reports how many simulation repetitions were run in each scenario (the 500 it mentions is the number of bootstrap resamples used to build each single…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified as a reporting flaw. Section 9.2.1 and Figure 7 report coverage rates, describe MCR-Linear as giving proper coverage up to gamma=0.3 and both methods failing at gamma&gt;=0.4, state MCR intervals were typically 2-4 times larger, and state Condition 21 held conservatively because within each scenario at least 95.9% of b…" data-full="Independently verified as a reporting flaw. Section 9.2.1 and Figure 7 report coverage rates, describe MCR-Linear as giving proper coverage up to gamma=0.3 and both methods failing at gamma&gt;=0.4, state MCR intervals were typically 2-4 times larger, and state Condition 21 held conservatively because within each scenario at least 95.9% of bootstrap CIs contained population-level MCR. I searched Sections 9.2-9.2.1, the Figure 7 caption, the Discussion/Limitations, Appendix A.1, footnotes, and the full text (repetitions/repeated/runs/Monte Carlo/simulation count): no number of Monte Carlo repetitions of the whole experiment per scenario is ever reported, and no table of coverage rates or interval widths behind Figure 7 is provided. The only 500s in Section 9.2 are inner bootstrap resamples used to build each single interval (across b=1,...,500), not repetitions of the experiment. Recomputing the Monte Carlo error myself: for p=0.959 versus the nominal 0.95, excess 0.9 points, SE=sqrt(p(1-p)/R) is 1.98 points at R=100 (z=0.45), 0.89 at R=500 (z=1.01), 0.63 at R=1000 (z=1.44), reaching z=1.96 only at R=1865 repetitions in a single scenario, and the smallest R that can round to 95.9% is 49 (47/49). Without R, readers cannot judge whether proper coverage / holds conservatively are supported or simulation noise. The R1 ticket&#x27;s minor tier is correctly calibrated: this weakens confidence in the precise coverage claims but does not by itself overturn the qualitative Figure 7 pattern, and no text in the paper addresses the omission." data-expanded="0">Independently verified as a reporting flaw. Section 9.2.1 and Figure 7 report coverage rates, describe MCR-Linear as giving proper coverage up to gamma=0.3 and both methods failing at gamma&gt;=0.4, state MCR intervals were typically 2-4 times larger, and state Condition 21 held conservatively because within each scenario at least 95.9% of b…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

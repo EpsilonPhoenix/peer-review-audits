@@ -1,0 +1,88 @@
+{
+  "paper_type": "empirical_experimental",
+  "discipline": "Computer Science - Natural Language Processing / Machine Learning",
+  "identification_strategy": "Controlled model experiments and ablations, not causal identification (no DiD/IV/RCT/RDD): frozen uniform-attention baseline, multi-seed variance calibration (8 seeds), frozen-weight MLP diagnostic, and end-to-end model-consistent adversarial attention training with a TVD/JSD loss tradeoff varying lambda.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "A frozen uniform attention distribution matches learned attention on several datasets (AgNews, 20News, and SST), so those tasks cannot usefully test whether attention is explanation because attention is not needed for good performance there.",
+      "location": "Section 3.2, Table 2 (p. 3-4)",
+      "supporting_tables": [
+        "Table 2"
+      ],
+      "supporting_stats": [
+        "AgNews reproduced base F1 0.964 vs uniform F1 0.960",
+        "20News reproduced base F1 0.942 vs uniform F1 0.934",
+        "SST reproduced base F1 0.831 vs uniform F1 0.822",
+        "IMDb reproduced base F1 0.902 vs uniform F1 0.879",
+        "Diabetes reproduced base F1 0.775 vs uniform F1 0.706",
+        "Anemia reproduced base F1 0.938 vs uniform F1 0.899"
+      ],
+      "exact_quote": "Somewhat surprisingly, for\nthree of the classification tasks the attention layer\nappears to offer little to no improvement whatsoever. We conclude that these datasets, notably AG\nNEWS and 20 NEWSGROUPS, are not useful test\ncases for the debated question: attention is not explanation if you don’t need it."
+    },
+    {
+      "claim_id": "C2",
+      "text": "Variance across 8 random-seed retrainings provides a normal background level of attention variation: SST attention is robust to seed change, whereas Diabetes negative-class attention is already relatively arbitrary across seeds, making per-instance adversarial divergences less impressive without that baseline.",
+      "location": "Section 3.3, Figure 3 (p. 4)",
+      "supporting_tables": [
+        "Figure 3"
+      ],
+      "supporting_stats": [
+        "8 models trained from the main setup using different initialization random seeds",
+        "Figure 3 (a-d): seed-vs-base maximum JS divergence densities; (e-f): per-instance adversary replication"
+      ],
+      "exact_quote": "see that SST distributions (c, e) are surprisingly robust to random seed change, validating our choice\nto continue examining this dataset despite its borderline F1 score. On the Diabetes dataset, the negative class is already subject to relatively arbitrary\ndistributions from the different random seed settings (d), making the highly divergent results from"
+    },
+    {
+      "claim_id": "C3",
+      "text": "In a non-contextual MLP diagnostic, frozen base-LSTM attention weights outperform MLP-learned weights, which outperform uniform weights, indicating trained attention encodes token importance not dependent on LSTM context.",
+      "location": "Section 3.4, Table 3 (p. 4-5)",
+      "supporting_tables": [
+        "Table 3"
+      ],
+      "supporting_stats": [
+        "Diabetes F1: BASE LSTM 0.753 vs TRAINED MLP 0.699 vs UNIFORM 0.404",
+        "Anemia F1: BASE LSTM 0.931 vs TRAINED MLP 0.920 vs UNIFORM 0.873",
+        "SST F1: BASE LSTM 0.824 vs TRAINED MLP 0.817 vs UNIFORM 0.812",
+        "IMDb F1: BASE LSTM 0.905 vs TRAINED MLP 0.888 vs UNIFORM 0.863"
+      ],
+      "exact_quote": "The results are presented in Table 3. The first\nimportant result, consistent across datasets, is that\nusing pre-trained LSTM attention weights is better than letting the MLP learn them on its own,\nwhich is in turn better than the unweighted baseline. Comparing with results from §3.2, we see"
+    },
+    {
+      "claim_id": "C4",
+      "text": "Model-consistent adversarial training can find attention distributions at average JSD above 0.4 from the base model while keeping test F1 close to the base model and TVD small, but with far less freedom than Jain and Wallace's per-instance adversary.",
+      "location": "Section 4, Table 4 and Appendix Table 5 (p. 5-7)",
+      "supporting_tables": [
+        "Table 4",
+        "Table 5"
+      ],
+      "supporting_stats": [
+        "Diabetes lambda=2e-4: F1 0.775, TVD 0.015, JSD 0.409",
+        "Anemia lambda=5e-4: F1 0.942, TVD 0.017, JSD 0.481",
+        "SST lambda=5.25e-4: F1 0.823, TVD 0.036, JSD 0.514",
+        "IMDb lambda=8e-4: F1 0.906, TVD 0.014, JSD 0.405",
+        "Selection rule: highest F1 among models with instance-average JSD at least 0.4"
+      ],
+      "exact_quote": "original model results reported in Table 2, indicating the effectiveness of our adversarial models at\nimitating base model scores on the test sets."
+    },
+    {
+      "claim_id": "C5",
+      "text": "Consistent adversarial attention distributions perform poorly as guides in the diagnostic MLP (except on Anemia), so they are not equally useful explanations; whether attention counts as explanation also depends on defining explanation as plausible versus faithful.",
+      "location": "Section 4 (Table 3 adversary row) and Sections 5-6 Conclusion (p. 6-8)",
+      "supporting_tables": [
+        "Table 3",
+        "Table 4"
+      ],
+      "supporting_stats": [
+        "MLP diagnostic adversary F1 Diabetes 0.503 vs base-LSTM guide 0.753",
+        "MLP diagnostic adversary F1 SST 0.592 vs base-LSTM guide 0.824",
+        "MLP diagnostic adversary F1 IMDb 0.700 vs base-LSTM guide 0.905",
+        "MLP diagnostic adversary F1 Anemia 0.932 vs base-LSTM guide 0.931 (outlier explained by skewed positives and lambda=0.001 adversary)"
+      ],
+      "exact_quote": "We’ve shown that alternative attention distributions found via adversarial training methods perform poorly relative to traditional attention mechanisms when used in our diagnostic MLP model."
+    }
+  ],
+  "tables_summary": "6 parsed tables. parsed/tables/table_1.json is a misparsed Figure 2 attention heatmap (IMDb example tokens), not a data table. table_2.json = paper Table 1: dataset statistics (avg length, train/test neg-pos sizes) for Diabetes, Anemia, IMDb, SST, AgNews, 20News. table_3.json = paper Table 2: positive-class F1 for reported and reproduced base LSTM-attention models vs frozen uniform attention. table_4.json = paper Table 3: MLP diagnostic F1 (Diabetes, Anemia, SST, IMDb) under UNIFORM, TRAINED MLP, BASE LSTM, and ADVERSARY(4) guide weights (adversary lambda=0.001). table_5.json = paper Table 4: best adversarial models per dataset with average JSD>0.4 (lambda, F1, TVD, JSD). table_6.json = paper Table 5 (Appendix): full lambda sweep for the adversarial setup giving F1, TVD, JSD per dataset. Key figures: Figure 3 seed-variance violins (Sec 3.3), Figure 5 TVD/JSD tradeoff curves (Sec 4).",
+  "replication_notes": "No replication files are present in the workspace (replication_files: [], forensics.json total_flags 0). The paper states code is offered at https://github.com/sarahwie/attention (Introduction, p.2) and uses Jain and Wallace dataset versions/train-test splits via https://github.com/successar/AttentionExplanation, but neither code nor data are included locally, so numerical reproduction from the workspace alone is not possible. Deterministic forensics (statcheck, grim, table_math, sample_drift, p_density, retractions, prompt_injection, seeded_rng, matrix_sem) found 0 flags.",
+  "recommended_subpackets": []
+}

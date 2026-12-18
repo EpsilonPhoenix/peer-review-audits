@@ -1,0 +1,150 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer Science - Machine Learning / Computer Vision",
+  "identification_strategy": "No causal identification strategy; controlled computational benchmark experiments comparing GradNorm (varying asymmetry alpha) against equal-weight, uncertainty-weighting (Kendall et al. 2017), GradNorm-static, single-task, and random-weight grid-search baselines, generally under shared architectures, datasets, and reported training protocols, plus a synthetic toy experiment with matched initialization and seed.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "On NYUv2+seg (VGG SegNet), GradNorm with alpha=1.5 improves all three test tasks over the equal-weights baseline and matches or surpasses the best single-task network per task within statistical noise, as claimed by the authors.",
+      "location": "Section 5.2, Table 1",
+      "supporting_tables": [
+        "Table 1",
+        "table_2"
+      ],
+      "supporting_stats": [
+        "GradNorm alpha=1.5: Depth RMS Err. 0.925 m vs Equal Weights 0.944 m vs Depth Only 1.038 m",
+        "GradNorm alpha=1.5: Seg. Err. (100-IoU) 67.8 vs Equal Weights 70.1 vs Seg. Only 70.0; GradNorm Static 67.5",
+        "GradNorm alpha=1.5: Normals Err. (1-|cos|) 0.174 vs Equal Weights 0.192 vs Normals Only 0.169; GradNorm Static 0.171"
+      ],
+      "exact_quote": "improves the performance of all three tasks with respect"
+    },
+    {
+      "claim_id": "C2",
+      "text": "On the larger augmented NYUv2+kpts dataset (depth, keypoints, normals; alpha=1.5), GradNorm outperforms other multitask methods on both VGG and ResNet backbones and matches or surpasses single-task networks, with improved test depth error despite higher training loss interpreted as reduced overfitting.",
+      "location": "Section 5.2, Table 2 and Figure 3",
+      "supporting_tables": [
+        "Table 2",
+        "table_3"
+      ],
+      "supporting_stats": [
+        "ResNet GradNorm alpha=1.5: Depth 0.663 m, Kpt. Err. 7.32%, Normals 0.155 vs Equal Weights 0.697, 7.80%, 0.172 and vs single-task 0.725, 7.90%, 0.155",
+        "VGG GradNorm alpha=1.5: Depth 0.629 m, Kpt. Err. 7.73%, Normals 0.139 vs Equal Weights 0.658, 8.39%, 0.155 and vs single-task 0.689, 8.39%, 0.142; GradNorm Static VGG normals 0.137",
+        "Figure 3 / Section 5.2: GradNorm improves test-time depth error by ~5% despite converging to a much higher training loss and suppresses w_depth(t) to lower than 0.10 at alpha=1.5; NYUv2+kpts runs last 80000 steps"
+      ],
+      "exact_quote": "with the NYUv2+seg runs, GradNorm networks outperform"
+    },
+    {
+      "claim_id": "C3",
+      "text": "On NYUv2+kpts (VGG SegNet, 15000-step truncated training), GradNorm at alpha=1.5 outperforms 100 randomly weighted static networks searched by grid/random search, and its time-averaged weights Et[wi(t)] are claimed to be essentially the optimal grid-search weights found in one training run.",
+      "location": "Section 5.3, Figure 4",
+      "supporting_tables": [
+        "Figure 4"
+      ],
+      "supporting_stats": [
+        "100 networks trained from scratch with random task weights sampled uniform and renormalized to sum to T=3; only 15000 of the normal 80000 iterations; comparison at 15000 steps versus GradNorm alpha=1.5 VGG SegNet",
+        "Strong negative correlation between performance and L2 distance of static weights to time-averaged GradNorm weights Et[wi(t)]",
+        "At an L2 distance of ~3, grid-search networks on average have almost double the errors per task compared to the GradNorm network"
+      ],
+      "exact_quote": "Even after 100 networks trained, grid search still falls short"
+    },
+    {
+      "claim_id": "C4",
+      "text": "On synthetic toy multitask regression problems with tasks differing only in loss/output scale, GradNorm (alpha=0.12) improves task-normalized test-time performance over naive equal weighting and is more stable and outperforms uncertainty weighting for both T=2 and T=10 tasks.",
+      "location": "Section 4, Figure 2",
+      "supporting_tables": [
+        "Figure 2"
+      ],
+      "supporting_stats": [
+        "T=2 case: (sigma0, sigma1) = (1.0, 100.0); T=10 case: sigma_i sampled from a wide normal distribution; alpha=0.12 for all runs",
+        "Toy setup: 4-layer fully-connected ReLU network, 100 neurons per layer, inputs dimension 250, outputs dimension 100; models compared only when initialized to same random values and fed data from same fixed random seed",
+        "Performance metric is task-normalized test loss, sum of Li(t)/Li(0); GradNorm increases w0(t) for the small-scale task to counteract larger gradients from the large-scale task"
+      ],
+      "exact_quote": "For both T = 2 and T = 10, GradNorm is more stable"
+    },
+    {
+      "claim_id": "C5",
+      "text": "On the supplementary MTFL facial-landmark dataset at 40x40 and 160x160 resolutions, GradNorm outperforms equal-weight and uncertainty-weighting baselines mainly on gender and smiles classification while at least matching other methods on other tasks, with the authors noting keypoint/failure-rate gains are likely within error bars and glasses/pose collapse to the majority classifier for all methods.",
+      "location": "Section 7.2, Table 3",
+      "supporting_tables": [
+        "Table 3",
+        "table_4"
+      ],
+      "supporting_stats": [
+        "40x40 GradNorm alpha=0.3: Keypoint Err. 8.0%, Failure Rate 25.0%, Gender 17.3%, Smiles 16.9%, Glasses 8.1%, Pose 38.9% vs Equal Weights 8.3%, 27.4%, 20.3%, 19.2%, 8.1%, 38.9%; Zhang et al. keypoint 8.2%, failure 25.0%",
+        "160x160 GradNorm alpha=0.2: Keypoint 6.5%, Failure 14.3%, Gender 14.4%, Smiles 15.4%, Glasses 8.1%, Pose 38.9% vs Equal Weights 6.8%, 15.2%, 18.6%, 17.4%, 8.1%, 38.9%; Kendall et al. Gender 38.1%",
+        "MTFL dataset: approximately 13k images, split 10k training / 3k test, five landmarks plus gender, smiling, glasses, and pose labels"
+      ],
+      "exact_quote": "classification accuracy on gender and smiles, while at least"
+    }
+  ],
+  "tables_summary": "Parsed files contain 4 items with a naming offset: table_1.json is Algorithm 1 (GradNorm training pseudocode, not an empirical table); table_2.json is paper Table 1 (NYUv2+seg, VGG only: single-task Depth Only 1.038 m, Seg. Only 70.0, Normals Only 0.169 vs Equal Weights, GradNorm Static, and GradNorm alpha=1.5 across depth RMS, segmentation 100-IoU, and normals 1-|cos| errors, lower better); table_3.json is paper Table 2 (NYUv2+kpts: ResNet and VGG backbones, single-task, Equal Weights, Kendall et al. uncertainty weighting, GradNorm Static, and GradNorm alpha=1.5 across depth, keypoint %, and normals errors); table_4.json is paper Table 3 (MTFL at 40x40 alpha=0.3 and 160x160 alpha=0.2: Equal Weights, Zhang et al. 2014, Kendall et al., and GradNorm across keypoint error, failure rate, gender, smiles, glasses, and pose errors). No uncertainty intervals, replicate counts, or significance markers are shown in the extracted tables; bold/underlined best/second-best formatting in captions is not preserved in the parsed rows.",
+  "replication_notes": "No replication code, data package, or manifest is present in replication/ (0 files listed in packet), and forensics.json reports 0 flags across statcheck, grim, table_math, sample_drift, p_density, retractions, prompt_injection, seeded_rng, and matrix_sem. The paper text reports enough protocol detail for partial re-implementation but not the code/data itself: TensorFlow v1.2.1, Adam optimizer, batch size 24 on 4 Titan X 12GB GPUs, task-weight learning rate 0.025, NYUv2+kpts 80000 steps with lr decay 0.2 every 25000 steps, NYUv2+seg 20000 steps with decay 0.2 every 6000 steps, inputs downsampled to 320x320 and outputs to 80x80, VGG SegNet 29M vs thin ResNet 15M parameters, toy alpha=0.12, NYUv2 alpha=1.5, MTFL alpha=0.3 (40x40) and 0.2 (160x160), and, for the toy experiment only, matched initialization and fixed seed across compared models. Random seeds, run-to-run variability, and code are not provided in the workspace.",
+  "recommended_subpackets": [
+    {
+      "scope_label": "nyuv2_main_results",
+      "description": "Audit main NYUv2+seg and NYUv2+kpts benchmark tables, both backbones, single-task and multitask baselines, Figure 3 overfitting/training-loss claim, and alpha sensitivity in Sections 5.1-5.4 and 7.1.",
+      "target_sections": [
+        "Section 5",
+        "Section 5.1",
+        "Section 5.2",
+        "Section 5.4",
+        "Section 5.5",
+        "Section 7.1"
+      ],
+      "target_tables": [
+        "Table 1",
+        "table_2",
+        "Table 2",
+        "table_3"
+      ],
+      "target_claims": [
+        "C1",
+        "C2"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "grid_search_weights",
+      "description": "Audit the distinct 100-random-network, 15000-step grid/random-search experiment in Section 5.3 and Figure 4, including the L2-distance/double-error claim and equivalence of time-averaged GradNorm weights to optimal static weights.",
+      "target_sections": [
+        "Section 5.3"
+      ],
+      "target_tables": [
+        "Figure 4"
+      ],
+      "target_claims": [
+        "C3"
+      ],
+      "priority": 2
+    },
+    {
+      "scope_label": "toy_synthetic_example",
+      "description": "Audit the synthetic T=2 and T=10 scale-imbalance toy experiment in Section 4 and Figure 2, including matched-seed setup, task-normalized loss metric, alpha=0.12, and comparison to uncertainty weighting.",
+      "target_sections": [
+        "Section 4"
+      ],
+      "target_tables": [
+        "Figure 2"
+      ],
+      "target_claims": [
+        "C4"
+      ],
+      "priority": 3
+    },
+    {
+      "scope_label": "mtfl_supplementary",
+      "description": "Audit supplementary MTFL facial-landmark experiments at 40x40 and 160x160 in Section 7.2 and Table 3, including majority-classifier collapse on glasses/pose and the authors' within-error-bars caveat for keypoint gains.",
+      "target_sections": [
+        "Section 7.2"
+      ],
+      "target_tables": [
+        "Table 3",
+        "table_4"
+      ],
+      "target_claims": [
+        "C5"
+      ],
+      "priority": 4
+    }
+  ]
+}

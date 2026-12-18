@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: download</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: download</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>download_b173f5559f</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Fu‐Sheng Guo, Benjamin M. Day, Yan‐Cong Chen, Ming‐Liang Tong, Akseli Mansikkamäki, Richard A. Layfield</div><div class="meta-item"><span class="meta-label">Year</span>2018</div><div class="meta-item"><span class="meta-label">Venue</span>Science</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1126/science.aav0652</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>No econometric causal identification strategy; laboratory experimental comparison - synthesis of compounds 1-3, X-ray crystallography, DC/AC SQUID magnetometry with relaxation-time fitting (Orbach + Raman + quantum tunnelling model), temperature- and sweep-rate-dependent hysteresis measurements, comparison with precursor compounds 1-2 and prior [(Cpttt)2Dy]+, plus ab initio XMS-CASPT2//SA-CASSCF/RASSI calculations</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 02:50:48 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">In Progress</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Main Text hysteresis discussion and Fig. 3D]</span>: The dysprosium metallocene cation in compound 3, [(CpiPr5)Dy(Cp*)]+, shows magnetic hysteresis above liquid-nitrogen temperature, with a magnetic blocking temperature TB = 80 K.<blockquote>magnetic hysteresis above liquid-nitrogen temperatures. An effective energy barrier to reversal of</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Main Text, dynamic magnetic properties discussion (Fig. 2B)]</span>: Compound 3 has an effective energy barrier to magnetization reversal Ueff = 1,541(11) cm-1 from Orbach+Raman+quantum-tunnelling fitting (R2 = 0.99958), approximately 20% above the 1,277 cm-1 value for [(Cpttt)2Dy][B(C6F5)4].<blockquote>for 3 exceeds the value of 1,277 cm–1 determined for [(Cpttt)2Dy][B(C6F5)4] by approximately 20%</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Main Text, synthesis and crystallography discussion (Fig. 1)]</span>: Compound 3 was designed with shorter Dy-Cp centroid distances and a wider Cp-Dy-Cp angle than [(Cpttt)2Dy]+, giving a stronger, more axial crystal field as the proposed structural basis for improved SMM performance.<blockquote>is 162.507(1)°, and hence almost 9.7° wider than the angle of 152.845(2)° found in [(Cpttt)2Dy]+.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Main Text, comparison of compound 3 with precursors 1 and 2]</span>: Precursor compounds 1 and 2, which introduce equatorial crystal fields absent in 3, have much smaller barriers (241(7) cm-1 for 1 and negligible 7(1) cm-1 for 2) and no coercivity in 2 K hysteresis loops, supporting the axial-field mechanism.<blockquote>barrier a negligible 7(1) cm–1 (figs S19-S22). In both 1 and 2, the M(H) hysteresis loops collected</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Main Text, ab initio calculations discussion (Fig. 4, tables S11-S14)]</span>: Ab initio calculations predict relaxation crossing at the fourth excited Kramers doublet with Ueff = 1,524 cm-1, in excellent agreement with the experimental 1,541(11) cm-1, and a perfectly axial ground-doublet g-tensor (gx = gy = 0.000, gz = 20.000).<blockquote>at the fourth excited doublet, corresponding to a Ueff value of 1,524 cm–1 for the Orbach process,</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 0)</h2>
+<p class="muted">No confirmed flaws (<code>CONSENSUS_FLAW</code>).</p>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+<section><h2>In-Progress Tickets (2)</h2><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">Blocking temperature depends on sweep rate and criterion, but is quoted as a single 80 K value</h3></div><div class="ticket-meta">ID: <code>tkt_3cfebf0306ba</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The paper defines the blocking temperature as the highest temperature at which magnetic hysteresis (the lag between increasing and decreasing field) can still be seen, and explicitly says this depends on how fast the field is swept. It then reports hysteresis still open at 85 K when the field is swept at the faster rate, yet designates 80 K as the blocking temperature based on the slower sweep, and quotes that single 80 K value in the title and abstract without the sweep rate. Two other yardsticks in the same text give different temperatures again: the field-cooled and zero-field-cooled signals diverge at 78 K, and the temperature at which the magnetization takes 100 seconds to relax is 66 K. The compound does show hysteresis above 77 K under the stated fast-sweep conditions, so the qualitative result stands, but the precise headline number 80 K is a property of the chosen measurement speed and criterion, not of the material alone, and it is not directly comparable with other materials&#x27; values unless the same protocol is used.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Main Text, introduction (definition of TB)</strong> (<code>text</code>)</div><blockquote>magnetic blocking temperature, TB, one description of which refers the maximum temperature at</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, introduction (definition of TB)</strong> (<code>text</code>)</div><blockquote>which it is possible to observe hysteresis in the field-dependence of the magnetization, subject to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, introduction (definition of TB)</strong> (<code>text</code>)</div><blockquote>the field sweep rate. The blocking temperature provides a means of comparing different SMMs</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code>)</div><blockquote>= 80 K for this cation overcomes an essential barrier towards the development of nanomagnet</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, hysteresis discussion (Fig. 3)</strong> (<code>text</code>)</div><blockquote>using a relatively fast field sweep rate of 200 Oe s–1 revealed M(H) hysteresis from 2 K up to 85</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, hysteresis discussion (Fig. 3D)</strong> (<code>text</code>)</div><blockquote>At 80 K and 25 Oe s–1, a coercive field of 63</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, hysteresis discussion (Fig. 3D)</strong> (<code>text</code>)</div><blockquote>Oe was measured (Fig. 3D), and the loops were completely closed at higher temperatures.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, hysteresis discussion</strong> (<code>text</code>)</div><blockquote>diverged at 78 K (fig. S51). By analogy with the development of high-TC superconductors, we</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2)</strong> (<code>text</code>)</div><blockquote>50-second time period at 77 K, increasing to approximately 500 minutes at 15 K. The temperature</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2)</strong> (<code>text</code>)</div><blockquote>= 100 s is 66 K.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Paper&#x27;s own definition: TB = maximum temperature at which hysteresis is observable, subject to sweep rate. Under that definition the reported open loop at 85 K (200 Oe/s, Fig. 3B, coercive field 210 Oe) implies TB(200 Oe/s) &gt;= 85 K, whereas the designated TB = 80 K comes from the slower 25 Oe/s protocol (63 Oe coercive field at 80 K, closed above). Difference = 85 - 80 = 5 K from sweep rate alone. Same text, different operational criteria: FC/ZFC divergence at 78 K (80 - 78 = 2 K below headline) and tau = 100 s at 66 K (80 - 66 = 14 K below headline); overall spread across criteria = 85 - 66 = 19 K. The verification script recomputes these differences and shows from the paper&#x27;s own relaxation fit that tau is finite and falls steeply across 66-85 K (about 104 s at 66 K to about 0.88 s at 85 K), so a hysteresis-closure temperature must move with sweep rate/timescale. The title/abstract value of 80 K omits the 25 Oe/s condition that defines it in the text.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper defines the blocking temperature as the highest temperature at which magnetic hysteresis (the lag between increasing and decreasing field) can still be seen, and explicitly says this depends on how fast the field is swept. It then reports hysteresis still open at 85 K when the field is swept at the faster rate, yet designates 80 K as the blocking temperature based on the slower sweep, and quotes that single 80 K value in the title and abstract without the sweep rate. Two other yardsticks in the same text give different temperatures again: the field-cooled and zero-field-cooled signals diverge at 78 K, and the temperature at which the magnetization takes 100 seconds to relax is 66 K. The compound does show hysteresis above 77 K under the stated fast-sweep conditions, so the qualitative result stands, but the precise headline number 80 K is a property of the chosen measurement speed and criterion, not of the material alone, and it is not directly comparable with other materials&#x27; values unless the same protocol is used.</p><div class="anchor-block"><div class="muted"><strong>Main Text, introduction (definition of TB)</strong> (<code>text</code>)</div><blockquote>magnetic blocking temperature, TB, one description of which refers the maximum temperature at</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, introduction (definition of TB)</strong> (<code>text</code>)</div><blockquote>which it is possible to observe hysteresis in the field-dependence of the magnetization, subject to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, introduction (definition of TB)</strong> (<code>text</code>)</div><blockquote>the field sweep rate. The blocking temperature provides a means of comparing different SMMs</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code>)</div><blockquote>= 80 K for this cation overcomes an essential barrier towards the development of nanomagnet</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, hysteresis discussion (Fig. 3)</strong> (<code>text</code>)</div><blockquote>using a relatively fast field sweep rate of 200 Oe s–1 revealed M(H) hysteresis from 2 K up to 85</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, hysteresis discussion (Fig. 3D)</strong> (<code>text</code>)</div><blockquote>At 80 K and 25 Oe s–1, a coercive field of 63</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, hysteresis discussion (Fig. 3D)</strong> (<code>text</code>)</div><blockquote>Oe was measured (Fig. 3D), and the loops were completely closed at higher temperatures.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, hysteresis discussion</strong> (<code>text</code>)</div><blockquote>diverged at 78 K (fig. S51). By analogy with the development of high-TC superconductors, we</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2)</strong> (<code>text</code>)</div><blockquote>50-second time period at 77 K, increasing to approximately 500 minutes at 15 K. The temperature</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2)</strong> (<code>text</code>)</div><blockquote>= 100 s is 66 K.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">Hottest-temperature relaxation times are extracted where the response peak lies outside the measured frequency window</h3></div><div class="ticket-meta">ID: <code>tkt_e1e7a7e8dc9a</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> For compound 3 the alternating-current magnetic response was measured between 0.1 and 1488 Hz from 82 K to 138 K, and the paper itself says clear response peaks are only seen up to 130 K. Nevertheless, Cole-Cole plots (a standard way of extracting the magnetic relaxation time at each temperature) are reported all the way to 138 K, and those extracted times feed into the combined fit that gives the energy barrier. Using the paper&#x27;s own fitted relaxation equation, the peak of the response at 132-138 K is predicted at roughly 1900-4000 Hz, above the highest measured frequency of 1488 Hz (at 130 K it sits essentially at the edge of the window, and at 82 K just below the lowest measured frequency). The relaxation times at those extreme temperatures therefore come from fitting only one side of a peak that was not actually observed, which makes them much less secure than the mid-range values. This does not overturn the barrier value, because the temperatures where peaks are genuinely observed (roughly 85-130 K) already follow the same trend, but the extreme points should not be presented on the same footing as directly observed peaks.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2)</strong> (<code>text</code>)</div><blockquote>isotherms show well-defined maxima up to 130 K (Fig. 2). The</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2)</strong> (<code>text</code>)</div><blockquote>range 82 to 138 K in intervals of 2 K, with each plot adopting a parabolic shape (figs S26-S28,).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Fig. 2 caption, panel A</strong> (<code>text</code>)</div><blockquote>= 0.1 to 1488</blockquote></div><div class="anchor-block"><div class="muted"><strong>Fig. 2 caption, panel A</strong> (<code>text</code>)</div><blockquote>Hz from 82 K (green trace) to 138 K (purple trace) in 2 K intervals. Solid lines represent fits to the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2B)</strong> (<code>text</code>)</div><blockquote>excellent fit (R2 = 0.99958) of the data was obtained with</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2B)</strong> (<code>text</code>)</div><blockquote>Ueff = 1,541(11)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Measured window (Fig. 2 caption): 0.1-1488 Hz at 82-138 K in 2 K steps (29 isotherms). For a single relaxation time tau the out-of-phase response peaks at nu_peak = 1/(2*pi*tau). Inserting the paper&#x27;s combined-fit parameters (tau0 = 4.2e-12 s, Ueff = 1541 cm-1 = 2217 K, C = 3.1e-8, n = 3.0, tauQTM = 2.5e4 s) into tau(T)^-1 = tau0^-1 exp(-Ueff/kBT) + C T^n + tauQTM^-1 gives nu_peak = 0.0713 Hz at 82 K (below 0.1 Hz), 1485 Hz at 130 K (at the edge), and 1923, 2470, 3151 and 3991 Hz at 132, 134, 136 and 138 K (all above 1488 Hz). The script lists 5 of 29 isotherms outside the window. This matches the text&#x27;s own statement that well-defined maxima are only seen up to 130 K and the visible Figure 2A traces at the highest temperatures still rising at 1488 Hz, yet Cole-Cole extraction is reported to 138 K. Impact is minor rather than major because the Arrhenius slope over the genuinely interior range (about 85-130 K) already corresponds to the stated 1541 cm-1 barrier.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>For compound 3 the alternating-current magnetic response was measured between 0.1 and 1488 Hz from 82 K to 138 K, and the paper itself says clear response peaks are only seen up to 130 K. Nevertheless, Cole-Cole plots (a standard way of extracting the magnetic relaxation time at each temperature) are reported all the way to 138 K, and those extracted times feed into the combined fit that gives the energy barrier. Using the paper&#x27;s own fitted relaxation equation, the peak of the response at 132-138 K is predicted at roughly 1900-4000 Hz, above the highest measured frequency of 1488 Hz (at 130 K it sits essentially at the edge of the window, and at 82 K just below the lowest measured frequency). The relaxation times at those extreme temperatures therefore come from fitting only one side of a peak that was not actually observed, which makes them much less secure than the mid-range values. This does not overturn the barrier value, because the temperatures where peaks are genuinely observed (roughly 85-130 K) already follow the same trend, but the extreme points should not be presented on the same footing as directly observed peaks.</p><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2)</strong> (<code>text</code>)</div><blockquote>isotherms show well-defined maxima up to 130 K (Fig. 2). The</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2)</strong> (<code>text</code>)</div><blockquote>range 82 to 138 K in intervals of 2 K, with each plot adopting a parabolic shape (figs S26-S28,).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Fig. 2 caption, panel A</strong> (<code>text</code>)</div><blockquote>= 0.1 to 1488</blockquote></div><div class="anchor-block"><div class="muted"><strong>Fig. 2 caption, panel A</strong> (<code>text</code>)</div><blockquote>Hz from 82 K (green trace) to 138 K (purple trace) in 2 K intervals. Solid lines represent fits to the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2B)</strong> (<code>text</code>)</div><blockquote>excellent fit (R2 = 0.99958) of the data was obtained with</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, dynamic magnetic properties (Fig. 2B)</strong> (<code>text</code>)</div><blockquote>Ueff = 1,541(11)</blockquote></div></div></details></article></section>
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascaded Pyramid Network for Multi-Person Pose Estimation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Cascaded Pyramid Network for Multi-Person Pose Estimation</h1>
+      <p class="article-submeta">Yilun Chen, Zhicheng Wang, Yuxiang Peng, Zhiqiang Zhang, Gang Yu, Jian Sun · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2017) · DOI: <a href="https://doi.org/10.1109/cvpr.2018.00742" target="_blank" rel="noopener">10.1109/cvpr.2018.00742</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">2,217 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. multiple comparisons</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1711_07319_5dcb7e3344/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1711_07319_5dcb7e3344/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2017_arxiv_1711_07319_5dcb7e3344/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">multiple comparisons</span>
+        </div>
+        <h2>1. Top settings were chosen by gaps as small as 0.1 points, with no sign of how much scores vary between retrainings</h2>
+        <p class="prose-p j-prose">The ablation choices rest on single reported scores with no repeat runs or spread measure. The mined count M=8 is called best although it leads the next choices by only 0.4 points (69.4 versus 69.0 in Table 6); the chosen RefineNet design leads the one-bottleneck design by only 0.2 points (69.4 versus 69.2 in Table 4); and adding the second feature level improves the score by only 0.1 points (68.4 versus 68.3 in Table 5). All of these choices were compared on the same COCO minival set, so picking the largest of several single scores can reward run-to-run noise. This does not overturn the larger arithmetic gains (2.0 points for RefineNet without mining and 0.8 points for mining), but the ranking of the winning settings is not established.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Online Hard Keypoints Mining section</span>
+          “For $M = 8$, the performance of second stage achieves the best result for the balanced training between hard keypoints and simple keypoints.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6, mined-count sweep row (M = 6, 8, 10, 12, 14, 17)</span>
+          “| AP (OKS) | 68.8 | 69.4 | 69.0 | 69.0 | 69.0 | 68.6 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, one-bottleneck RefineNet design row</span>
+          “| GlobalNet + 1 bottleneck +Concat | 69.2 | 6.92G |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from the paper&#x27;s COCO minival ablation tables.</span>
+<span class="tok-com"># Table 4 RefineNet designs, Table 5 connection choices, Table 6 mined-count sweep.</span>
+refinenet_designs = {
+    <span class="tok-str">&quot;GlobalNet + Concat&quot;</span>: <span class="tok-num">68.5</span>,
+    <span class="tok-str">&quot;GlobalNet + 1 bottleneck +Concat&quot;</span>: <span class="tok-num">69.2</span>,
+    <span class="tok-str">&quot;ours (CPN)&quot;</span>: <span class="tok-num">69.4</span>,
+}
+connections = {<span class="tok-str">&quot;C2&quot;</span>: <span class="tok-num">68.3</span>, <span class="tok-str">&quot;C2~C3&quot;</span>: <span class="tok-num">68.4</span>, <span class="tok-str">&quot;C2~C4&quot;</span>: <span class="tok-num">69.1</span>, <span class="tok-str">&quot;C2~C5&quot;</span>: <span class="tok-num">69.4</span>}
+table6_ap = {<span class="tok-num">6</span>: <span class="tok-num">68.8</span>, <span class="tok-num">8</span>: <span class="tok-num">69.4</span>, <span class="tok-num">10</span>: <span class="tok-num">69.0</span>, <span class="tok-num">12</span>: <span class="tok-num">69.0</span>, <span class="tok-num">14</span>: <span class="tok-num">69.0</span>, <span class="tok-num">17</span>: <span class="tok-num">68.6</span>}
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;M=8 margin over next-best mined counts (69.4 - 69.0): {69.4 - 69.0:.1f} AP&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Chosen design margin over 1-bottleneck design (69.4 - 69.2): {69.4 - 69.2:.1f} AP&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;First added-level margin, C2~C3 minus C2 (68.4 - 68.3): {68.4 - 68.3:.1f} AP&quot;</span>)
+<span class="tok-bi">print</span>(
+    <span class="tok-str">&quot;Options compared on the same minival set: &quot;</span>
+    <span class="tok-str">f&quot;{len(table6_ap)} mined counts, {len(connections)} connection choices, &quot;</span>
+    <span class="tok-str">f&quot;{len(refinenet_designs)} RefineNet designs&quot;</span>
+)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Larger checked gains: RefineNet without mining (68.6 - 66.6): {68.6 - 66.6:.1f} AP&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Larger checked gains: mining vs ordinary L2 loss (69.4 - 68.6): {69.4 - 68.6:.1f} AP&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">M=8 margin over next-best mined counts (69.4 - 69.0): 0.4 AP
+Chosen design margin over 1-bottleneck design (69.4 - 69.2): 0.2 AP
+First added-level margin, C2~C3 minus C2 (68.4 - 68.3): 0.1 AP
+Options compared on the same minival set: 6 mined counts, 4 connection choices, 3 RefineNet designs
+Larger checked gains: RefineNet without mining (68.6 - 66.6): 2.0 AP
+Larger checked gains: mining vs ordinary L2 loss (69.4 - 68.6): 0.8 AP</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The ablation choices rest on single reported scores with no repeat runs or spread measure. The mined count M=8 is called best although it leads the next choices by only 0.4 points (69.4 versus 69.0 in Table 6); the chosen RefineNet design leads the one-bottleneck design by only 0.2 points (69.4 versus 69.2 in Table 4); and adding the seco…" data-full="The ablation choices rest on single reported scores with no repeat runs or spread measure. The mined count M=8 is called best although it leads the next choices by only 0.4 points (69.4 versus 69.0 in Table 6); the chosen RefineNet design leads the one-bottleneck design by only 0.2 points (69.4 versus 69.2 in Table 4); and adding the second feature level improves the score by only 0.1 points (68.4 versus 68.3 in Table 5). All of these choices were compared on the same COCO minival set, so picking the largest of several single scores can reward run-to-run noise. This does not overturn the larger arithmetic gains (2.0 points for RefineNet without mining and 0.8 points for mining), but the ranking of the winning settings is not established." data-expanded="0">The ablation choices rest on single reported scores with no repeat runs or spread measure. The mined count M=8 is called best although it leads the next choices by only 0.4 points (69.4 versus 69.0 in Table 6); the chosen RefineNet design leads the one-bottleneck design by only 0.2 points (69.4 versus 69.2 in Table 4); and adding the seco…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Arithmetic and the absence claim both verify. The winning margins are 69.4 - 69.0 = 0.4 AP for M=8 over the next mined counts, 69.4 - 69.2 = 0.2 AP for the chosen RefineNet design over the one-bottleneck design, and 68.4 - 68.3 = 0.1 AP for the first added feature level, all selected on the same COCO minival set with one reported score pe…" data-full="Arithmetic and the absence claim both verify. The winning margins are 69.4 - 69.0 = 0.4 AP for M=8 over the next mined counts, 69.4 - 69.2 = 0.2 AP for the chosen RefineNet design over the one-bottleneck design, and 68.4 - 68.3 = 0.1 AP for the first added feature level, all selected on the same COCO minival set with one reported score per setting and no repeated runs, seeds, spread or error bars anywhere in the text, tables or footnotes. Partial defenses do not rescue the accuracy rankings: the chosen Table 4 design is cheaper (6.20G versus 6.92G FLOPs), which supports choosing it on efficiency grounds, and Table 5&#x27;s cumulative C2-to-C2~C5 gain is 1.1 AP, yet the authors still claim accuracy outperformance and monotonic improvement, and M=8 has no cost advantage. The larger gains (68.6 - 66.6 = 2.0 AP and 69.4 - 68.6 = 0.8 AP) check out arithmetically, so the ticket is correctly scoped to the unestablished ranking of winning settings." data-expanded="0">Arithmetic and the absence claim both verify. The winning margins are 69.4 - 69.0 = 0.4 AP for M=8 over the next mined counts, 69.4 - 69.2 = 0.2 AP for the chosen RefineNet design over the one-bottleneck design, and 68.4 - 68.3 = 0.1 AP for the first added feature level, all selected on the same COCO minival set with one reported score pe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. A square input is said to cost almost 2G extra operations, but Table 8 shows 6.4G extra for its only square comparison.</h2>
+        <p class="prose-p j-prose">In the Data Pre-processing discussion, the paper says the square input size works as well as the default rectangular size but costs almost 2G more FLOPs. Table 8 shows only one model at both sizes, the 8-stage Hourglass: 19.5G FLOPs at 256x192 and 25.9G FLOPs at 256x256, a difference of 6.4G, not almost 2G. The CPN rows in Table 8 are at 256x192 and 384x288, with no 256x256 row, so if the sentence was meant to describe CPN, the cited table does not provide that comparison. The direction of the point is unchanged (the square input is more expensive and its AP, 67.1 versus 66.9, is similar), but the stated extra cost is wrong by 4.4G for the tabled comparison.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Data Pre-processing section</span>
+          “it&#x27;s worth noting that the input size $256\times 192$ actually works as well as $256\times 256$ which costs more computations of almost 2G FLOPs using the same cropping strategy.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 8</span>
+          “| 8-stage Hourglass | $256\times 192$ | 19.5G | 66.9 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 8</span>
+          “| 8-stage Hourglass | $256\times 256$ | 25.9G | 67.1 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of Table 8 input-size rows (hardcoded from the paper).</span>
+<span class="tok-com"># Table 8 rows: (model, height x width, FLOPs in G, AP(OKS))</span>
+rows = [
+    (<span class="tok-str">&quot;8-stage Hourglass&quot;</span>, (<span class="tok-num">256</span>, <span class="tok-num">192</span>), <span class="tok-num">19.5</span>, <span class="tok-num">66.9</span>),
+    (<span class="tok-str">&quot;8-stage Hourglass&quot;</span>, (<span class="tok-num">256</span>, <span class="tok-num">256</span>), <span class="tok-num">25.9</span>, <span class="tok-num">67.1</span>),
+    (<span class="tok-str">&quot;CPN* (ResNet-50)&quot;</span>, (<span class="tok-num">256</span>, <span class="tok-num">192</span>), <span class="tok-num">6.2</span>, <span class="tok-num">68.6</span>),
+    (<span class="tok-str">&quot;CPN (ResNet-50)&quot;</span>, (<span class="tok-num">256</span>, <span class="tok-num">192</span>), <span class="tok-num">6.2</span>, <span class="tok-num">69.4</span>),
+    (<span class="tok-str">&quot;CPN* (ResNet-50)&quot;</span>, (<span class="tok-num">384</span>, <span class="tok-num">288</span>), <span class="tok-num">13.9</span>, <span class="tok-num">70.6</span>),
+    (<span class="tok-str">&quot;CPN (ResNet-50)&quot;</span>, (<span class="tok-num">384</span>, <span class="tok-num">288</span>), <span class="tok-num">13.9</span>, <span class="tok-num">71.6</span>),
+]
+
+hourglass_256x192 = [r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> rows <span class="tok-kw">if</span> r[<span class="tok-num">0</span>] == <span class="tok-str">&quot;8-stage Hourglass&quot;</span> <span class="tok-kw">and</span> r[<span class="tok-num">1</span>] == (<span class="tok-num">256</span>, <span class="tok-num">192</span>)][<span class="tok-num">0</span>]
+hourglass_256x256 = [r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> rows <span class="tok-kw">if</span> r[<span class="tok-num">0</span>] == <span class="tok-str">&quot;8-stage Hourglass&quot;</span> <span class="tok-kw">and</span> r[<span class="tok-num">1</span>] == (<span class="tok-num">256</span>, <span class="tok-num">256</span>)][<span class="tok-num">0</span>]
+diff = hourglass_256x256[<span class="tok-num">2</span>] - hourglass_256x192[<span class="tok-num">2</span>]
+cpn_sizes = <span class="tok-bi">sorted</span>({r[<span class="tok-num">1</span>] <span class="tok-kw">for</span> r <span class="tok-kw">in</span> rows <span class="tok-kw">if</span> r[<span class="tok-num">0</span>] == <span class="tok-str">&quot;CPN (ResNet-50)&quot;</span>})
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Hourglass 256x192 FLOPs: {hourglass_256x192[2]:.1f}G, AP(OKS) {hourglass_256x192[3]:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Hourglass 256x256 FLOPs: {hourglass_256x256[2]:.1f}G, AP(OKS) {hourglass_256x256[3]:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Square-input FLOPs difference: {diff:.1f}G&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Text states: almost 2G FLOPs&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Difference minus 2.0G: {diff - 2.0:.1f}G&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table difference divided by 2.0G: {diff / 2.0:.2f}x&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;CPN (ResNet-50) input sizes in Table 8: {cpn_sizes}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;AP(OKS) square minus rectangle: {hourglass_256x256[3] - hourglass_256x192[3]:.1f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Hourglass 256x192 FLOPs: 19.5G, AP(OKS) 66.9
+Hourglass 256x256 FLOPs: 25.9G, AP(OKS) 67.1
+Square-input FLOPs difference: 6.4G
+Text states: almost 2G FLOPs
+Difference minus 2.0G: 4.4G
+Table difference divided by 2.0G: 3.20x
+CPN (ResNet-50) input sizes in Table 8: [(256, 192), (384, 288)]
+AP(OKS) square minus rectangle: 0.2</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the Data Pre-processing discussion, the paper says the square input size works as well as the default rectangular size but costs almost 2G more FLOPs. Table 8 shows only one model at both sizes, the 8-stage Hourglass: 19.5G FLOPs at 256x192 and 25.9G FLOPs at 256x256, a difference of 6.4G, not almost 2G. The CPN rows in Table 8 are at…" data-full="In the Data Pre-processing discussion, the paper says the square input size works as well as the default rectangular size but costs almost 2G more FLOPs. Table 8 shows only one model at both sizes, the 8-stage Hourglass: 19.5G FLOPs at 256x192 and 25.9G FLOPs at 256x256, a difference of 6.4G, not almost 2G. The CPN rows in Table 8 are at 256x192 and 384x288, with no 256x256 row, so if the sentence was meant to describe CPN, the cited table does not provide that comparison. The direction of the point is unchanged (the square input is more expensive and its AP, 67.1 versus 66.9, is similar), but the stated extra cost is wrong by 4.4G for the tabled comparison." data-expanded="0">In the Data Pre-processing discussion, the paper says the square input size works as well as the default rectangular size but costs almost 2G more FLOPs. Table 8 shows only one model at both sizes, the 8-stage Hourglass: 19.5G FLOPs at 256x192 and 25.9G FLOPs at 256x256, a difference of 6.4G, not almost 2G. The CPN rows in Table 8 are at…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I independently verified the mismatch in the full text, tables, and table footnotes, and found no appendix, footnote, or other passage explaining a different referent or cost basis. The Data Pre-processing sentence cites Table 8 and states that the square $256\times 256$ input costs almost 2G more FLOPs than $256\times 192$. The only mode…" data-full="I independently verified the mismatch in the full text, tables, and table footnotes, and found no appendix, footnote, or other passage explaining a different referent or cost basis. The Data Pre-processing sentence cites Table 8 and states that the square $256\times 256$ input costs almost 2G more FLOPs than $256\times 192$. The only model tabled at both sizes is the 8-stage Hourglass, at 19.5G and 25.9G FLOPs, so the tabled difference is 25.9 - 19.5 = 6.4G, which is 4.4G above 2.0G and 3.20 times as large. The CPN rows in Table 8 are tabled at $256\times 192$ and $384\times 288$, with no $256\times 256$ row, so a CPN reading would also be unsupported by the cited table. The qualitative point is unchanged because the Hourglass AP values are similar (67.1 vs 66.9) and the square input is more expensive under either reading, which supports the ticket&#x27;s minor/minor-impact framing rather than a larger flaw." data-expanded="0">I independently verified the mismatch in the full text, tables, and table footnotes, and found no appendix, footnote, or other passage explaining a different referent or cost basis. The Data Pre-processing sentence cites Table 8 and states that the square $256\times 256$ input costs almost 2G more FLOPs than $256\times 192$. The only mode…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. A rival method is declared beaten even though no result for it appears in the comparison tables</h2>
+        <p class="prose-p j-prose">In the Online Hard Keypoints Mining section, the authors write that their method is more stable than OHEM (online hard example mining) and outperforms the OHEM strategy in accuracy. Tables 6 and 7, however, only compare their own keypoint-level mining (called L2 loss* in Table 7) against ordinary L2 loss and against different choices of the mined count M; no row reports a pose model trained with OHEM, and no stability measure is given. The supported comparison is the 0.8-point gain over ordinary L2 loss (69.4 versus 68.6), so this unsupported superiority claim is a localized problem rather than a refutation of the mining gain itself.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Online Hard Keypoints Mining section</span>
+          “As a result, our method is more stable, and outperforms OHEM strategy in accuracy.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 7 caption (loss-function comparison)</span>
+          “``L2 loss*&#x27;&#x27; means L2 loss with online hard keypoints mining.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 7, row pairing L2 loss in GlobalNet with L2 loss* in RefineNet</span>
+          “| L2 loss | L2 loss* | 69.4 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Numbers hardcoded from the paper&#x27;s COCO minival ablation tables.</span>
+<span class="tok-com"># Table 3 model names, Table 4 RefineNet designs, Table 5 connection choices,</span>
+<span class="tok-com"># Table 6 mined-count sweep, and Table 7 loss combinations.</span>
+table3_models = [
+    <span class="tok-str">&quot;1-stage hourglass&quot;</span>, <span class="tok-str">&quot;2-stage hourglass&quot;</span>, <span class="tok-str">&quot;8-stage hourglass&quot;</span>,
+    <span class="tok-str">&quot;ResNet-50&quot;</span>, <span class="tok-str">&quot;ResNet-50 + dilation(res5)&quot;</span>, <span class="tok-str">&quot;ResNet-50 + dilation(res4-5)&quot;</span>,
+    <span class="tok-str">&quot;ResNet-50 + dilation(res3-5)&quot;</span>, <span class="tok-str">&quot;GlobalNet only&quot;</span>, <span class="tok-str">&quot;CPN*&quot;</span>, <span class="tok-str">&quot;CPN&quot;</span>,
+]
+table4_models = [
+    <span class="tok-str">&quot;GlobalNet only&quot;</span>, <span class="tok-str">&quot;GlobalNet + Concat&quot;</span>,
+    <span class="tok-str">&quot;GlobalNet + 1 bottleneck +Concat&quot;</span>, <span class="tok-str">&quot;ours (CPN)&quot;</span>,
+]
+table5_labels = [<span class="tok-str">&quot;C2&quot;</span>, <span class="tok-str">&quot;C2~C3&quot;</span>, <span class="tok-str">&quot;C2~C4&quot;</span>, <span class="tok-str">&quot;C2~C5&quot;</span>]
+table6_ap = {<span class="tok-num">6</span>: <span class="tok-num">68.8</span>, <span class="tok-num">8</span>: <span class="tok-num">69.4</span>, <span class="tok-num">10</span>: <span class="tok-num">69.0</span>, <span class="tok-num">12</span>: <span class="tok-num">69.0</span>, <span class="tok-num">14</span>: <span class="tok-num">69.0</span>, <span class="tok-num">17</span>: <span class="tok-num">68.6</span>}
+table7_rows = [
+    (<span class="tok-str">&quot;no GlobalNet loss&quot;</span>, <span class="tok-str">&quot;L2 loss&quot;</span>, <span class="tok-num">68.2</span>),
+    (<span class="tok-str">&quot;L2 loss&quot;</span>, <span class="tok-str">&quot;L2 loss&quot;</span>, <span class="tok-num">68.6</span>),
+    (<span class="tok-str">&quot;no GlobalNet loss&quot;</span>, <span class="tok-str">&quot;L2 loss*&quot;</span>, <span class="tok-num">68.5</span>),
+    (<span class="tok-str">&quot;L2 loss&quot;</span>, <span class="tok-str">&quot;L2 loss*&quot;</span>, <span class="tok-num">69.4</span>),
+    (<span class="tok-str">&quot;L2 loss*&quot;</span>, <span class="tok-str">&quot;L2 loss*&quot;</span>, <span class="tok-num">69.1</span>),
+]
+all_labels = (
+    table3_models + table4_models + table5_labels
+    + [<span class="tok-str">f&quot;{g} + {r}&quot;</span> <span class="tok-kw">for</span> g, r, _ <span class="tok-kw">in</span> table7_rows]
+)
+ohem_rows = [x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> all_labels <span class="tok-kw">if</span> <span class="tok-str">&quot;OHEM&quot;</span> <span class="tok-kw">in</span> x]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Scope table rows/labels checked (Tables 3-7): {len(all_labels)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Rows naming an OHEM pose-loss comparator: {len(ohem_rows)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 6 mined counts checked: {sorted(table6_ap)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Supported mining gain vs ordinary L2 loss (69.4 - 68.6): {69.4 - 68.6:.1f} AP&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;OHEM accuracy difference computable from Tables 3-7: undefined (no OHEM AP reported)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Scope table rows/labels checked (Tables 3-7): 23
+Rows naming an OHEM pose-loss comparator: 0
+Table 6 mined counts checked: [6, 8, 10, 12, 14, 17]
+Supported mining gain vs ordinary L2 loss (69.4 - 68.6): 0.8 AP
+OHEM accuracy difference computable from Tables 3-7: undefined (no OHEM AP reported)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the Online Hard Keypoints Mining section, the authors write that their method is more stable than OHEM (online hard example mining) and outperforms the OHEM strategy in accuracy. Tables 6 and 7, however, only compare their own keypoint-level mining (called L2 loss* in Table 7) against ordinary L2 loss and against different choices of t…" data-full="In the Online Hard Keypoints Mining section, the authors write that their method is more stable than OHEM (online hard example mining) and outperforms the OHEM strategy in accuracy. Tables 6 and 7, however, only compare their own keypoint-level mining (called L2 loss* in Table 7) against ordinary L2 loss and against different choices of the mined count M; no row reports a pose model trained with OHEM, and no stability measure is given. The supported comparison is the 0.8-point gain over ordinary L2 loss (69.4 versus 68.6), so this unsupported superiority claim is a localized problem rather than a refutation of the mining gain itself." data-expanded="0">In the Online Hard Keypoints Mining section, the authors write that their method is more stable than OHEM (online hard example mining) and outperforms the OHEM strategy in accuracy. Tables 6 and 7, however, only compare their own keypoint-level mining (called L2 loss* in Table 7) against ordinary L2 loss and against different choices of t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independent full-text, table, footnote and conclusion check confirms the flaw and finds no valid defense. The text asserts both greater stability and higher accuracy than OHEM, but Tables 6 and 7 compare only the authors&#x27; own keypoint-level mining (defined as L2 loss*) against ordinary L2 loss and against different mined counts M; no pose…" data-full="Independent full-text, table, footnote and conclusion check confirms the flaw and finds no valid defense. The text asserts both greater stability and higher accuracy than OHEM, but Tables 6 and 7 compare only the authors&#x27; own keypoint-level mining (defined as L2 loss*) against ordinary L2 loss and against different mined counts M; no pose model trained with an OHEM strategy and no stability measure are reported. The only other OHEM mention in the paper is a detector configuration in Table 2, confounded with backbone, NMS and multiscale changes, not an isolated pose-loss comparator. The separately supported comparison, 69.4 - 68.6 = 0.8 AP versus ordinary L2 loss, checks out, so the ticket is correctly scoped as a real but localized minor flaw." data-expanded="0">Independent full-text, table, footnote and conclusion check confirms the flaw and finds no valid defense. The text asserts both greater stability and higher accuracy than OHEM, but Tables 6 and 7 compare only the authors&#x27; own keypoint-level mining (defined as L2 loss*) against ordinary L2 loss and against different mined counts M; no pose…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

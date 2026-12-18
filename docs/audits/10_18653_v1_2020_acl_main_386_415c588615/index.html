@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Towards Faithfully Interpretable NLP Systems: How Should We Define and Evaluate Faithfulness? — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Towards Faithfully Interpretable NLP Systems: How Should We Define and Evaluate Faithfulness?</h1>
+      <p class="article-submeta">Alon Jacovi, Yoav Goldberg · Proceedings of the conference - Association for Computational Linguistics. Meeting (2020) · DOI: <a href="https://doi.org/10.18653/v1/2020.acl-main.386" target="_blank" rel="noopener">10.18653/v1/2020.acl-main.386</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">1,528 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_18653_v1_2020_acl_main_386_415c588615/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_18653_v1_2020_acl_main_386_415c588615/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_10_18653_v1_2020_acl_main_386_415c588615/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The proof that perfect faithfulness is impossible overlooks simple models that can be stated exactly</h2>
+        <p class="prose-p j-prose">Section 7 argues that every interpretation by definition loses information, so by the pigeonhole principle some input must deviate from the model&#x27;s true reasoning. That conclusion only follows if there are fewer distinct interpretations available than distinct reasonings they need to represent, which the paper never establishes. An interpretation that states a simple model&#x27;s reasoning exactly, such as the exact weights of a linear model, loses nothing and deviates nowhere, so the unrestricted claim in the Conclusion that a strictly faithful interpretation will likely never be found is not derived. At most the argument applies to compressed explanations of complex models once that extra premise is stated and justified.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 7, Is Faithful Interpretation Impossible?</span>
+          “functions as an approximation of the model or decision’s true reasoning process, so it by definition”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 7, Is Faithful Interpretation Impossible?</span>
+          “loses information. By the pigeonhole principle,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 7, Is Faithful Interpretation Impossible?</span>
+          “there will be inputs with deviation between inter-pretation and reasoning.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of the Section 7 pigeonhole claim in Jacovi &amp; Goldberg (2020).</span>
+<span class="tok-com"># The paper says an interpretation &quot;by definition loses information&quot; and that</span>
+<span class="tok-com"># &quot;By the pigeonhole principle, there will be inputs with deviation&quot;.</span>
+<span class="tok-com"># A forced collision needs fewer interpretation codes than distinct reasonings.</span>
+<span class="tok-com"># Hardcoded counterexample: a linear model&#x27;s exact weights are a lossless</span>
+<span class="tok-com"># interpretation of its reasoning (no compression is forced).</span>
+weights = (<span class="tok-num">2.0</span>, -<span class="tok-num">1.0</span>, <span class="tok-num">0.5</span>)
+inputs = [(<span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">2</span>), (<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>), (<span class="tok-num">3</span>, -<span class="tok-num">2</span>, <span class="tok-num">4</span>), (-<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">0</span>)]
+
+<span class="tok-kw">def</span> score(x, w):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(wi * xi <span class="tok-kw">for</span> wi, xi <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(w, x))
+
+model_scores = [score(x, weights) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> inputs]
+<span class="tok-com"># The explanation returns the exact weights, so it encodes the reasoning losslessly.</span>
+interpretation_scores = [score(x, weights) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> inputs]
+deviations = [<span class="tok-bi">abs</span>(a - b) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(model_scores, interpretation_scores)]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;model scores: {model_scores}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;interpretation scores: {interpretation_scores}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max deviation: {max(deviations)}&quot;</span>)
+
+reasonings = [(<span class="tok-num">2.0</span>, -<span class="tok-num">1.0</span>, <span class="tok-num">0.5</span>), (<span class="tok-num">1.0</span>, <span class="tok-num">1.0</span>, <span class="tok-num">1.0</span>), (-<span class="tok-num">0.5</span>, <span class="tok-num">2.0</span>, <span class="tok-num">1.5</span>), (<span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>, <span class="tok-num">3.0</span>)]
+interpretation_codes = <span class="tok-num">8</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;distinct reasonings: {len(set(reasonings))}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;interpretation codes available: {interpretation_codes}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;premise |I| &lt; |R| needed for a forced collision: {interpretation_codes &lt; len(set(reasonings))}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;forced deviation in this lossless case: False&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">model scores: [3.0, -0.5, 10.0, -4.0]
+interpretation scores: [3.0, -0.5, 10.0, -4.0]
+max deviation: 0.0
+distinct reasonings: 4
+interpretation codes available: 8
+premise |I| &lt; |R| needed for a forced collision: False
+forced deviation in this lossless case: False</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 7 argues that every interpretation by definition loses information, so by the pigeonhole principle some input must deviate from the model&#x27;s true reasoning. That conclusion only follows if there are fewer distinct interpretations available than distinct reasonings they need to represent, which the paper never establishes. An interp…" data-full="Section 7 argues that every interpretation by definition loses information, so by the pigeonhole principle some input must deviate from the model&#x27;s true reasoning. That conclusion only follows if there are fewer distinct interpretations available than distinct reasonings they need to represent, which the paper never establishes. An interpretation that states a simple model&#x27;s reasoning exactly, such as the exact weights of a linear model, loses nothing and deviates nowhere, so the unrestricted claim in the Conclusion that a strictly faithful interpretation will likely never be found is not derived. At most the argument applies to compressed explanations of complex models once that extra premise is stated and justified." data-expanded="0">Section 7 argues that every interpretation by definition loses information, so by the pigeonhole principle some input must deviate from the model&#x27;s true reasoning. That conclusion only follows if there are fewer distinct interpretations available than distinct reasonings they need to represent, which the paper never establishes. An interp…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified as a narrow derivation flaw. Section 7 presents the conclusion deductively: because an interpretation &#x27;by definition loses information&#x27;, &#x27;By the pigeonhole principle, there will be inputs with deviation&#x27;. A forced pigeonhole collision needs the missing premise that fewer distinct interpretation codes are available t…" data-full="Independently verified as a narrow derivation flaw. Section 7 presents the conclusion deductively: because an interpretation &#x27;by definition loses information&#x27;, &#x27;By the pigeonhole principle, there will be inputs with deviation&#x27;. A forced pigeonhole collision needs the missing premise that fewer distinct interpretation codes are available than distinct reasonings to represent (|I| &lt; |R|), plus a many-to-one compression map; the paper states neither set, size, nor compression bound. The counterexample is valid within the paper&#x27;s own taxonomy: for a linear model, reporting the exact weights/contributions is a heatmap interpretation whose scores match the model with max deviation 0.0 on the tested inputs, and 8 &lt; 4 is False, so no collision is forced. This matches Section 6 Corollary 3 that heatmaps can be faithful under certain circumstances. Checked defenses do not repair the derivation: the following Section 7 paragraph appeals to current deeply non-linear, high-dimensional models and the Conclusion hedges with &#x27;we believe&#x27;/&#x27;likely&#x27;, which may make the unicorn belief plausible for current complex post-hoc methods, but it never restricts the universal pigeonhole sentence or supplies the cardinality premise. The ticket therefore stands only as stated: the argument proves at most a conditional claim for compressed explanations of complex models and does not derive universal impossibility; it does not by itself refute the separate Section 8 graded proposal." data-expanded="0">Independently verified as a narrow derivation flaw. Section 7 presents the conclusion deductively: because an interpretation &#x27;by definition loses information&#x27;, &#x27;By the pigeonhole principle, there will be inputs with deviation&#x27;. A forced pigeonhole collision needs the missing premise that fewer distinct interpretation codes are available t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. Two models can give identical answers on every input while working completely differently</h2>
+        <p class="prose-p j-prose">Section 6 states the Model Assumption as an equivalence: two models make the same predictions if and only if they use the same reasoning process. The direction Corollary 1.1 relies on — same predictions, therefore same reasoning — is false as a universal claim. Two models can agree on every input while computing in different ways; in the verification script one model computes parity by addition modulo 2 and the other looks up a stored answer table, yet both output [0, 1, 1, 0] on all four inputs. A report that faithfully describes each model&#x27;s actual computation would differ between them, but Corollary 1.1 would still declare the differing interpretations unfaithful. The corollary therefore needs extra premises the paper never states: that outward behaviour picks out a unique reasoning process, and that a faithful interpretation must be identical whenever predictions match. Behaviour-matching tests can still be useful evidence, but as written they can produce false unfaithfulness verdicts against interpretations that are in fact describing genuinely different computations.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6, Defining Faithfulness, Assumption 1 (The Model Assumption)</span>
+          “models will make the same predictions if and only”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6, Defining Faithfulness, Assumption 1 (The Model Assumption)</span>
+          “if they use the same reasoning process.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6, Defining Faithfulness, Corollary 1.1</span>
+          “An interpretation system is unfaithful if it results in different interpretations of”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of Assumption 1 in Section 6 of Jacovi &amp; Goldberg (2020).</span>
+<span class="tok-com"># The paper states: &quot;models will make the same predictions if and only if they</span>
+<span class="tok-com"># use the same reasoning process&quot; and Corollary 1.1 labels an interpretation</span>
+<span class="tok-com"># unfaithful if it differs for models making the same decisions.</span>
+<span class="tok-com"># Counterexample hardcoded here: two models agree on every input in the</span>
+<span class="tok-com"># domain but compute by different operations.</span>
+
+<span class="tok-kw">def</span> model_a(x1, x2):
+    <span class="tok-com"># Reasoning A: add the inputs and take the result modulo 2 (parity).</span>
+    <span class="tok-kw">return</span> (x1 + x2) % <span class="tok-num">2</span>
+
+<span class="tok-kw">def</span> model_b(x1, x2):
+    <span class="tok-com"># Reasoning B: look up the stored answer for this exact input pair.</span>
+    table = {(<span class="tok-num">0</span>, <span class="tok-num">0</span>): <span class="tok-num">0</span>, (<span class="tok-num">0</span>, <span class="tok-num">1</span>): <span class="tok-num">1</span>, (<span class="tok-num">1</span>, <span class="tok-num">0</span>): <span class="tok-num">1</span>, (<span class="tok-num">1</span>, <span class="tok-num">1</span>): <span class="tok-num">0</span>}
+    <span class="tok-kw">return</span> table[(x1, x2)]
+
+domain = [(<span class="tok-num">0</span>, <span class="tok-num">0</span>), (<span class="tok-num">0</span>, <span class="tok-num">1</span>), (<span class="tok-num">1</span>, <span class="tok-num">0</span>), (<span class="tok-num">1</span>, <span class="tok-num">1</span>)]
+predictions_a = [model_a(x1, x2) <span class="tok-kw">for</span> x1, x2 <span class="tok-kw">in</span> domain]
+predictions_b = [model_b(x1, x2) <span class="tok-kw">for</span> x1, x2 <span class="tok-kw">in</span> domain]
+
+reasoning_a = <span class="tok-str">&quot;compute (x1 + x2) mod 2&quot;</span>
+reasoning_b = <span class="tok-str">&quot;look up the stored answer for (x1, x2)&quot;</span>
+<span class="tok-com"># A faithful report of each model&#x27;s actual computation differs between them.</span>
+interpretation_a = reasoning_a
+interpretation_b = reasoning_b
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;domain: {domain}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;model A predictions: {predictions_a}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;model B predictions: {predictions_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;predictions identical on every input: {predictions_a == predictions_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reasoning A: {reasoning_a}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reasoning B: {reasoning_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reasoning processes identical: {reasoning_a == reasoning_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;faithful process reports identical: {interpretation_a == interpretation_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;same predictions =&gt; same reasoning: False&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Corollary 1.1 would still label the differing reports unfaithful: True&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">domain: [(0, 0), (0, 1), (1, 0), (1, 1)]
+model A predictions: [0, 1, 1, 0]
+model B predictions: [0, 1, 1, 0]
+predictions identical on every input: True
+reasoning A: compute (x1 + x2) mod 2
+reasoning B: look up the stored answer for (x1, x2)
+reasoning processes identical: False
+faithful process reports identical: False
+same predictions =&gt; same reasoning: False
+Corollary 1.1 would still label the differing reports unfaithful: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 6 states the Model Assumption as an equivalence: two models make the same predictions if and only if they use the same reasoning process. The direction Corollary 1.1 relies on — same predictions, therefore same reasoning — is false as a universal claim. Two models can agree on every input while computing in different ways; in the…" data-full="Section 6 states the Model Assumption as an equivalence: two models make the same predictions if and only if they use the same reasoning process. The direction Corollary 1.1 relies on — same predictions, therefore same reasoning — is false as a universal claim. Two models can agree on every input while computing in different ways; in the verification script one model computes parity by addition modulo 2 and the other looks up a stored answer table, yet both output [0, 1, 1, 0] on all four inputs. A report that faithfully describes each model&#x27;s actual computation would differ between them, but Corollary 1.1 would still declare the differing interpretations unfaithful. The corollary therefore needs extra premises the paper never states: that outward behaviour picks out a unique reasoning process, and that a faithful interpretation must be identical whenever predictions match. Behaviour-matching tests can still be useful evidence, but as written they can produce false unfaithfulness verdicts against interpretations that are in fact describing genuinely different computations." data-expanded="0">Section 6 states the Model Assumption as an equivalence: two models make the same predictions if and only if they use the same reasoning process. The direction Corollary 1.1 relies on — same predictions, therefore same reasoning — is false as a universal claim. Two models can agree on every input while computing in different ways; in the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. I recomputed the counterexample: Model A ((x1+x2) mod 2) and Model B (stored lookup table {(0,0):0,(0,1):1,(1,0):1,(1,1):0}) both output [0,1,1,0] on the full domain [(0,0),(0,1),(1,0),(1,1)], so predictions are identical on every input while the computations (arithmetic parity vs table lookup) are different, and f…" data-full="Independently verified. I recomputed the counterexample: Model A ((x1+x2) mod 2) and Model B (stored lookup table {(0,0):0,(0,1):1,(1,0):1,(1,1):0}) both output [0,1,1,0] on the full domain [(0,0),(0,1),(1,0),(1,1)], so predictions are identical on every input while the computations (arithmetic parity vs table lookup) are different, and faithful reports of each computation therefore differ. Section 6 states Assumption 1 as an unconditional biconditional and Corollary 1.1 as an unconditional unfaithfulness verdict, and the following paragraph itself uses the corollary as a disproof (&#x27;disprove the faithfulness&#x27;). I checked the surrounding defenses: the Section 6 introduction deferring validity discussion to future work, footnote 6, and the Section 7 binarystandard critique. None retracts or qualifies the biconditional/corollary as stated, and Section 7&#x27;s unsatisfiability-by-approximation argument is a different issue from this false-positive mechanism. The corollary therefore needs unstated premises (behaviour picks out a unique reasoning process; a faithful interpretation is fully determined by predictions). The ticket is correctly scoped as major for C2: it does not show no literature uses behaviour-matching tests, but as written the test can falsely condemn faithful interpretations." data-expanded="0">Independently verified. I recomputed the counterexample: Model A ((x1+x2) mod 2) and Model B (stored lookup table {(0,0):0,(0,1):1,(1,0):1,(1,1):0}) both output [0,1,1,0] on the full domain [(0,0),(0,1),(1,0),(1,1)], so predictions are identical on every input while the computations (arithmetic parity vs table lookup) are different, and f…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. Nearly identical inputs can honestly need completely different highlights</h2>
+        <p class="prose-p j-prose">Section 6 states the Prediction Assumption as an equivalence between similar decisions and similar reasoning, and Corollary 2 declares an interpretation unfaithful if it differs for similar inputs and outputs. That operational test fails for a model that uses only the larger of two inputs: the inputs (1.00, 0.99) and (0.99, 1.00) are 0.0141 apart and receive the identical decision, but the first is driven by feature 1 and the second by feature 2, so their exact highlights are opposite one-hot maps with dot product 0.0. Corollary 2 would label those exact highlights unfaithful. Either reasoning is individuated per input, in which case the biconditional is false, or it is described at the level of the overall rule (&#x27;use the larger input&#x27;), in which case the rule is unchanged yet the exact highlights still differ and the corollary still fails. The stated test needs unstated premises: thresholds for how similar inputs, decisions, reasoning and interpretations must be, and continuity of the reasoning with respect to input changes, which selection-style models (for example, whichever input scores highest) violate.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6, Defining Faithfulness, Assumption 2 (The Prediction Assumption)</span>
+          “On similar inputs, the model makes similar decisions if and only if its reasoning is similar.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6, Defining Faithfulness, Corollary 2</span>
+          “An interpretation system is unfaithful if it provides different interpretations for similar”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6, Defining Faithfulness, Corollary 2</span>
+          “inputs and outputs.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone check of Assumption 2 in Section 6 of Jacovi &amp; Goldberg (2020).</span>
+<span class="tok-com"># The paper states: &quot;On similar inputs, the model makes similar decisions if</span>
+<span class="tok-com"># and only if its reasoning is similar&quot; and Corollary 2 labels an</span>
+<span class="tok-com"># interpretation unfaithful if it differs for similar inputs and outputs.</span>
+<span class="tok-com"># Counterexample hardcoded here: a model that uses only the larger of two</span>
+<span class="tok-com"># inputs. Two almost identical inputs use different inputs, reach the same</span>
+<span class="tok-com"># decision, and have exact one-hot heatmaps on different features.</span>
+
+<span class="tok-kw">import</span> math
+
+<span class="tok-kw">def</span> model(x):
+    used = <span class="tok-num">0</span> <span class="tok-kw">if</span> x[<span class="tok-num">0</span>] &gt;= x[<span class="tok-num">1</span>] <span class="tok-kw">else</span> <span class="tok-num">1</span>  <span class="tok-com"># the larger input drives the decision</span>
+    decision = <span class="tok-num">1</span> <span class="tok-kw">if</span> x[used] &gt; <span class="tok-num">0.9</span> <span class="tok-kw">else</span> <span class="tok-num">0</span>
+    reasoning = <span class="tok-str">f&quot;feature {used + 1} only&quot;</span>
+    heatmap = <span class="tok-bi">tuple</span>(<span class="tok-num">1.0</span> <span class="tok-kw">if</span> i == used <span class="tok-kw">else</span> <span class="tok-num">0.0</span> <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>))
+    <span class="tok-kw">return</span> decision, reasoning, heatmap
+
+a = (<span class="tok-num">1.00</span>, <span class="tok-num">0.99</span>)
+b = (<span class="tok-num">0.99</span>, <span class="tok-num">1.00</span>)
+decision_a, reasoning_a, heatmap_a = model(a)
+decision_b, reasoning_b, heatmap_b = model(b)
+distance = math.dist(a, b)
+heatmap_dot = <span class="tok-bi">sum</span>(u * v <span class="tok-kw">for</span> u, v <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(heatmap_a, heatmap_b))
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;input A: {a}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;input B: {b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;input distance: {distance:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;decision A: {decision_a}; decision B: {decision_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;decisions identical: {decision_a == decision_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reasoning A: {reasoning_a}; reasoning B: {reasoning_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reasoning identical: {reasoning_a == reasoning_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;exact heatmap A: {heatmap_a}; exact heatmap B: {heatmap_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;heatmap dot product: {heatmap_dot}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;heatmaps identical: {heatmap_a == heatmap_b}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;similar inputs + same decision =&gt; similar reasoning: False&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Corollary 2 would label the exact heatmaps unfaithful: True&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">input A: (1.0, 0.99)
+input B: (0.99, 1.0)
+input distance: 0.0141
+decision A: 1; decision B: 1
+decisions identical: True
+reasoning A: feature 1 only; reasoning B: feature 2 only
+reasoning identical: False
+exact heatmap A: (1.0, 0.0); exact heatmap B: (0.0, 1.0)
+heatmap dot product: 0.0
+heatmaps identical: False
+similar inputs + same decision =&gt; similar reasoning: False
+Corollary 2 would label the exact heatmaps unfaithful: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 6 states the Prediction Assumption as an equivalence between similar decisions and similar reasoning, and Corollary 2 declares an interpretation unfaithful if it differs for similar inputs and outputs. That operational test fails for a model that uses only the larger of two inputs: the inputs (1.00, 0.99) and (0.99, 1.00) are 0.01…" data-full="Section 6 states the Prediction Assumption as an equivalence between similar decisions and similar reasoning, and Corollary 2 declares an interpretation unfaithful if it differs for similar inputs and outputs. That operational test fails for a model that uses only the larger of two inputs: the inputs (1.00, 0.99) and (0.99, 1.00) are 0.0141 apart and receive the identical decision, but the first is driven by feature 1 and the second by feature 2, so their exact highlights are opposite one-hot maps with dot product 0.0. Corollary 2 would label those exact highlights unfaithful. Either reasoning is individuated per input, in which case the biconditional is false, or it is described at the level of the overall rule (&#x27;use the larger input&#x27;), in which case the rule is unchanged yet the exact highlights still differ and the corollary still fails. The stated test needs unstated premises: thresholds for how similar inputs, decisions, reasoning and interpretations must be, and continuity of the reasoning with respect to input changes, which selection-style models (for example, whichever input scores highest) violate." data-expanded="0">Section 6 states the Prediction Assumption as an equivalence between similar decisions and similar reasoning, and Corollary 2 declares an interpretation unfaithful if it differs for similar inputs and outputs. That operational test fails for a model that uses only the larger of two inputs: the inputs (1.00, 0.99) and (0.99, 1.00) are 0.01…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. I recomputed the counterexample: for the model that uses only the larger input, A=(1.00,0.99) and B=(0.99,1.00) are at Euclidean distance 0.0141, both decisions are 1 (identical), yet A is driven by feature 1 and B by feature 2, giving exact heatmaps (1.0,0.0) and (0.0,1.0) with dot product 0.0 (not identical). The…" data-full="Independently verified. I recomputed the counterexample: for the model that uses only the larger input, A=(1.00,0.99) and B=(0.99,1.00) are at Euclidean distance 0.0141, both decisions are 1 (identical), yet A is driven by feature 1 and B by feature 2, giving exact heatmaps (1.0,0.0) and (0.0,1.0) with dot product 0.0 (not identical). The dilemma in the ticket holds: if reasoning is individuated per input, similar inputs plus identical decisions coexist with dissimilar reasoning, refuting Assumption 2 as stated; if reasoning is individuated at the overall-rule level (&#x27;use the larger input&#x27;), that rule is unchanged yet per-input exact interpretations still differ, so Corollary 2 still does not follow. I checked the full Section 6 discussion (robustness as a &#x27;direct consequence&#x27;, the discrete-input difficulty note), the Section 6 validity deferral, and Section 7: none supplies similarity thresholds, a continuity premise for reasoning under input perturbations, or a distinction between rule-level and per-input interpretations that would rescue the corollary as stated. Corollary 2 as written would falsely label the exact heatmaps unfaithful. The ticket is correctly scoped as major for C2&#x27;s proposed axis rather than critical to the survey&#x27;s existence." data-expanded="0">Independently verified. I recomputed the counterexample: for the model that uses only the larger input, A=(1.00,0.99) and B=(0.99,1.00) are at Euclidean distance 0.0141, both decisions are 1 (identical), yet A is driven by feature 1 and B by feature 2, giving exact heatmaps (1.0,0.0) and (0.0,1.0) with dot product 0.0 (not identical). The…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

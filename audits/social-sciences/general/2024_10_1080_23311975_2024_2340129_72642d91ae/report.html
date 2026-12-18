@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Organizational culture: a systematic review</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Organizational culture: a systematic review</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1080_23311975_2024_2340129_72642d91ae</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Addisalem Tadesse Bogale, Kenenisa Lemi Debela</div><div class="meta-item"><span class="meta-label">Year</span>2024</div><div class="meta-item"><span class="meta-label">Venue</span>Cogent Business &amp; Management</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1080/23311975.2024.2340129</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Systematic literature review (PRISMA-guided structured review) using descriptive and thematic content analysis; no causal identification strategy</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 02:40:53 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">4</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section 3.2 Data collection]</span>: The review screened peer-reviewed English-language articles from January 2014 to December 2022 across nine listed databases and included 52 articles meeting its selection criteria.<blockquote>A total of 52 articles, meeting the defined selection criteria, underwent thorough review and analysis</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 4.1 Types of research; Section 5 Discussions]</span>: Among the included studies, 37% were quantitative empirical, 33% qualitative empirical, 17% mixed empirical, and 13% theoretical, so 87% were empirical investigations.<blockquote>studies were divided into four categories: quantitative empirical research (37%), qualitative empirical research (33%), mixed empirical research (17%), and theoretical research (13%). We verified that 87% of the studies were empirical investigations.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4.5.1 Organizational culture dimensions; Abstract]</span>: By the authors&#x27; count, the most frequently used organizational culture dimensions were innovation culture (11 times), teamwork culture (9 times), result-oriented culture (9 times), masculinity (7 times), and involvement, power distance, collectivism, and individualism (6 times each), with no consensus on which dimensions belong in the construct.<blockquote>Based on our count result, the most frequently used OC dimensions are innovation culture (used 11 times), teamwork culture (9 times), result-oriented culture (9 times), masculinity (7 times), involvement, power distance, collectivism, and individualism (each used 6 times).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract; Section 4.5.2 Perspectives of OC (4.5.2.1-4.5.2.3)]</span>: The creation and change of organizational culture are organized into three perspectives: functional (environmental factors subdivided into ecological/man-made threats, market changes, rules and regulations, industry characteristics, and technology), leader-trait (leader personality, values, and demographic attributes), and cultural transfer (leaders carrying culture from prior positions).<blockquote>This review delves into the existing literature on the creation and modification of OCs, utilizing three distinct perspectives: functional, leader-trait, and culture transfer.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract; Section 4.5.3 Organizational culture orientations]</span>: Cultural orientations in the reviewed literature fall into four categories: workplace orientation, business orientation, system orientation, and group orientation.<blockquote>Based on the review result, cultural orientations are mainly investigated under four categories, such as workplace orientation, business orientation, system orientation, and group orientation.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 4)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Included studies fall outside the stated January 2014 to December 2022 window</h3></div><div class="ticket-meta">ID: <code>tkt_782695cf3699</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The review says it only included peer-reviewed articles from January 2014 to December 2022, but its own list of 52 studies includes Belay et al. (2023) as entry 15 and Carvalho et al. (2023) as entry 52. The conclusion also describes the coverage as 2014 to 2023, contradicting the stated limits. Removing the ineligible studies would change the review sample and every percentage based on 52 studies.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 3.2 Data collection</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the past 9 years (from January 2014–December 2022)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 15</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 15. Belay et al.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 15</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2023) | quantitative | SEM |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.5.1 Organizational culture dimensions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>et al. (2023) examined cultural dimensions, such as innovation, adaptability, collaboration, and ethical</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 3, entry 52</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 52. | Carvalho et al.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 3, entry 52</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2023) | Qualitative | Case study |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7 Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>2014 to 2023, our review draws from a diverse array of databases and journals</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Stated window (Section 3.2): January 2014 to December 2022. Publication years for all 52 Appendix A entries in Tables 1-3, taken in entry order, contain exactly two years after 2022: entry 15 = 2023 (Belay et al.) and entry 52 = 2023 (Carvalho et al.). Outside-window count = 2/52 = 3.8%. The conclusion separately describes the span as 2014 to 2023, which contradicts the Section 3.2 inclusion limit instead of resolving it.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The review says it only included peer-reviewed articles from January 2014 to December 2022, but its own list of 52 studies includes Belay et al. (2023) as entry 15 and Carvalho et al. (2023) as entry 52. The conclusion also describes the coverage as 2014 to 2023, contradicting the stated limits. Removing the ineligible studies would change the review sample and every percentage based on 52 studies.</p><div class="anchor-block"><div class="muted"><strong>Section 3.2 Data collection</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the past 9 years (from January 2014–December 2022)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 15</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 15. Belay et al.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 15</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2023) | quantitative | SEM |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.5.1 Organizational culture dimensions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>et al. (2023) examined cultural dimensions, such as innovation, adaptability, collaboration, and ethical</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 3, entry 52</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 52. | Carvalho et al.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 3, entry 52</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2023) | Qualitative | Case study |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7 Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>2014 to 2023, our review draws from a diverse array of databases and journals</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified. Section 3.2 limits the search to peer-reviewed English articles from January 2014 to December 2022, but Appendix A entry 15 is Belay et al. (2023) and entry 52 is Carvalho et al. (2023); both 2023 dates are also used in the body text. My recount of the 52 entry years finds exactly those two years after 2022 (2/52 = 3.8%). I checked the Discussion, Limitations (Section 9) and appendices: the Limitations section only mentions exclusion of pre-2014 work and gives no online-first or other exception for 2023 papers, and the Conclusion&#x27;s &#x27;2014 to 2023&#x27; wording contradicts rather than resolves the stated inclusion limit. Major because removing ineligible entries would change the 52-study denominator behind the review&#x27;s percentages.</p><div class="anchor-block"><div class="muted"><strong>Section 3.2 Data collection</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the past 9 years (from January 2014–December 2022)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 15</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 15. Belay et al.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 15</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2023) | quantitative | SEM |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.5.1 Organizational culture dimensions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>et al. (2023) examined cultural dimensions, such as innovation, adaptability, collaboration, and ethical</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 3, entry 52</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 52. | Carvalho et al.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 3, entry 52</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2023) | Qualitative | Case study |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7 Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>2014 to 2023, our review draws from a diverse array of databases and journals</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Reported research-type percentages do not match the Appendix A research-approach labels</h3></div><div class="ticket-meta">ID: <code>tkt_6a5efc2fbadf</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Section 4.1 reports 37% quantitative, 33% qualitative, 17% mixed and 13% theoretical studies, and repeats that 87% were empirical. Counting the research approach shown for all 52 entries in Appendix A Tables 1 to 3 gives 25 quantitative, 10 qualitative, 1 mixed-methods, 6 conceptual and 10 review papers. On those labels, empirical work is 36 of 52 studies (69.2%), not 87%, and mixed-methods work is a single study, not about 9 of 52.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>studies were divided into four categories: quantitative empirical research (37%), qualitative empirical</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>research (33%), mixed empirical research (17%), and theoretical research (13%). We verified that 87% of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the studies were empirical investigations.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5 Discussions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>culture. Notably, the majority of the studies (87%) employed empirical methods, with quantitative (37%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.3 Literature reviews and conceptual papers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Conceptual papers like Binder (2016) and Yip et al. (2020) contribute theoretical discussions, emphasizing</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.3 Literature reviews and conceptual papers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>landscape. However, these reviews may not contribute direct empirical evidence.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 1</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>1. Yip et al. (2020) Conceptual |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 2</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 2. Ouellette et al. | Review paper | Systematic review |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 2, entry 24</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2014) | Mixed-methods</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Claimed (Section 4.1): 37+33+17+13 = 100, empirical = 37+33+17 = 87. Those percentages in isolation could correspond to rounded counts 19/17/9/7 of 52, so the arithmetic alone is not the flaw. The flaw is against the paper&#x27;s own Appendix A: counting the Research approach column for entries 1-52 in Tables 1-3 gives Quantitative 25, Qualitative 10, Mixed-methods 1, Conceptual 6, Review paper 10 (25+10+1+6+10 = 52). Section 4.3 itself treats conceptual papers as theoretical and review papers as not contributing direct empirical evidence, so empirical = 25+10+1 = 36/52 = 69.2%, and conceptual+review = 16/52 = 30.8%. Claimed versus appendix-label shares differ by about 11 points for quantitative (37 vs 48.1), 14 points for qualitative (33 vs 19.2), 15 points for mixed (17 vs 1.9) and 18 points for empirical (87 vs 69.2).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 4.1 reports 37% quantitative, 33% qualitative, 17% mixed and 13% theoretical studies, and repeats that 87% were empirical. Counting the research approach shown for all 52 entries in Appendix A Tables 1 to 3 gives 25 quantitative, 10 qualitative, 1 mixed-methods, 6 conceptual and 10 review papers. On those labels, empirical work is 36 of 52 studies (69.2%), not 87%, and mixed-methods work is a single study, not about 9 of 52.</p><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>studies were divided into four categories: quantitative empirical research (37%), qualitative empirical</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>research (33%), mixed empirical research (17%), and theoretical research (13%). We verified that 87% of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the studies were empirical investigations.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5 Discussions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>culture. Notably, the majority of the studies (87%) employed empirical methods, with quantitative (37%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.3 Literature reviews and conceptual papers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Conceptual papers like Binder (2016) and Yip et al. (2020) contribute theoretical discussions, emphasizing</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.3 Literature reviews and conceptual papers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>landscape. However, these reviews may not contribute direct empirical evidence.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 1</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>1. Yip et al. (2020) Conceptual |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 2</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 2. Ouellette et al. | Review paper | Systematic review |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 2, entry 24</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2014) | Mixed-methods</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified by recounting the Research approach column for all 52 Appendix A entries in Tables 1-3: Quantitative 25, Qualitative 10, Mixed-methods 1, Conceptual 6, Review paper 10 (total 52). That gives empirical work (quantitative + qualitative + mixed) of 36/52 = 69.2%, not the 87% claimed in Sections 4.1 and 5, and mixed-methods of 1/52 = 1.9%, not 17%. The paper itself supports this grouping: Section 4.3 says conceptual papers lack empirical evidence and review papers may not contribute direct empirical evidence, and the text after Figure 2 acknowledges conceptual and review papers among the selected approaches. No footnote, Discussion passage or Limitations note (which only acknowledges possible subjectivity in content analysis) reconciles Figure 2&#x27;s 37/33/17/13 split with the appendix labels; subjectivity does not explain, for example, claiming about 9 mixed studies when only one entry is labelled mixed-methods.</p><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>studies were divided into four categories: quantitative empirical research (37%), qualitative empirical</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>research (33%), mixed empirical research (17%), and theoretical research (13%). We verified that 87% of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 Types of research</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the studies were empirical investigations.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5 Discussions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>culture. Notably, the majority of the studies (87%) employed empirical methods, with quantitative (37%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.3 Literature reviews and conceptual papers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Conceptual papers like Binder (2016) and Yip et al. (2020) contribute theoretical discussions, emphasizing</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.3 Literature reviews and conceptual papers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>landscape. However, these reviews may not contribute direct empirical evidence.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 1</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>1. Yip et al. (2020) Conceptual |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 1, entry 2</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 2. Ouellette et al. | Review paper | Systematic review |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A, Table 2, entry 24</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(2014) | Mixed-methods</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Peak publication year claims contradict the years of the 52 listed studies</h3></div><div class="ticket-meta">ID: <code>tkt_ba9c4358aeef</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Section 4.4 says the largest number of publications occurred in 2021 and 2023, while Section 5 says publications peaked in 2021 and 2022. Counting the years of the 52 listed studies gives 8 studies in 2020, 7 in 2021, 8 in 2022 and only 2 in 2023, so 2023 is the smallest year, not a peak, and the counts do not rise steadily since 2018.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.4 Publications per year</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the number of publications has been increasing since 2018, and the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.4 Publications per year</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>largest number of publications occurred in the years 2021 and 2023.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5 Discussions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>peaking in 2021 and 2022</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Counting publication years for the 52 Appendix A entries in Tables 1-3 gives: 2014:5, 2015:6, 2016:3, 2017:5, 2018:5, 2019:3, 2020:8, 2021:7, 2022:8, 2023:2 (total 52). The maximum is 8, in 2020 and 2022. Section 4.4 calls 2023 (2 studies, the minimum year) one of the two largest years, and Section 5 omits 2020 which ties 2022 at the maximum. Counts since 2018 are [5, 3, 8, 7, 8, 2], so they do not increase steadily.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 4.4 says the largest number of publications occurred in 2021 and 2023, while Section 5 says publications peaked in 2021 and 2022. Counting the years of the 52 listed studies gives 8 studies in 2020, 7 in 2021, 8 in 2022 and only 2 in 2023, so 2023 is the smallest year, not a peak, and the counts do not rise steadily since 2018.</p><div class="anchor-block"><div class="muted"><strong>Section 4.4 Publications per year</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the number of publications has been increasing since 2018, and the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.4 Publications per year</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>largest number of publications occurred in the years 2021 and 2023.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5 Discussions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>peaking in 2021 and 2022</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified. Counting the publication years of the 52 Appendix A entries gives 2014:5, 2015:6, 2016:3, 2017:5, 2018:5, 2019:3, 2020:8, 2021:7, 2022:8, 2023:2. The maximum is therefore 8 in 2020 and 2022; 2023 has the fewest studies (2), so Section 4.4&#x27;s claim that the largest number occurred in 2021 and 2023 is wrong, and Section 5&#x27;s &#x27;peaking in 2021 and 2022&#x27; omits 2020 which ties 2022 at the maximum and also contradicts Section 4.4. Counts since 2018 are [5, 3, 8, 7, 8, 2], so they do not steadily increase. I found no footnote, appendix note or Discussion/Limitations passage explaining a different counting basis for Figure 3. Minor impact because this is a descriptive trend claim, but it is a genuine internal contradiction.</p><div class="anchor-block"><div class="muted"><strong>Section 4.4 Publications per year</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the number of publications has been increasing since 2018, and the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.4 Publications per year</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>largest number of publications occurred in the years 2021 and 2023.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5 Discussions</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>peaking in 2021 and 2022</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Conclusion labels the work a meta-analysis although the methods describe a structured descriptive review</h3></div><div class="ticket-meta">ID: <code>tkt_289815574260</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The conclusion describes the work as a systematic review and meta-analysis. The methods instead say the authors preferred a structured review and used descriptive and thematic content analysis, with no combining of effect sizes across studies. Readers are therefore given a stronger-sounding method label than the analysis actually performed.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 7 Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In undertaking this comprehensive systematic review and meta-analysis of OC, we have endeavored to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Study design</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>framework-based reviews, bibliometric reviews, and meta-analysis reviews. Among these review methods,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Study design</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>we preferred the structured review method to properly understand OC, identify trends, and draw any</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3 Data analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>descriptive and thematic content analysis was used</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Section 3.1 lists meta-analysis reviews as one possible review type and states the authors preferred the structured review method. Section 3.3 states the analysis was descriptive and thematic content analysis (tabulation/charts and manual coding plus interpretation). No pooled effect sizes, meta-analytic weights, heterogeneity statistics or combined estimate are described anywhere in the methods or results. The Section 7 label &#x27;systematic review and meta-analysis&#x27; therefore does not match the analysis actually described.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The conclusion describes the work as a systematic review and meta-analysis. The methods instead say the authors preferred a structured review and used descriptive and thematic content analysis, with no combining of effect sizes across studies. Readers are therefore given a stronger-sounding method label than the analysis actually performed.</p><div class="anchor-block"><div class="muted"><strong>Section 7 Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In undertaking this comprehensive systematic review and meta-analysis of OC, we have endeavored to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Study design</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>framework-based reviews, bibliometric reviews, and meta-analysis reviews. Among these review methods,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Study design</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>we preferred the structured review method to properly understand OC, identify trends, and draw any</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3 Data analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>descriptive and thematic content analysis was used</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified. Section 3.1 lists meta-analysis reviews as one possible review type and states the authors preferred the structured review method; Section 3.3 states the analysis was descriptive and thematic content analysis (tabulation/charts, manual coding, interpretation). No pooled effect sizes, meta-analytic weights, heterogeneity statistics or combined estimate are described anywhere in the Methods, Results, Discussion or appendices, and the Limitations section itself calls the work &#x27;this systematic review&#x27;. The Conclusion&#x27;s label &#x27;systematic review and meta-analysis&#x27; therefore overstates the method actually performed. Minor impact because the underlying descriptive synthesis is still visible, but readers are given a stronger method label than the analysis supports.</p><div class="anchor-block"><div class="muted"><strong>Section 7 Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In undertaking this comprehensive systematic review and meta-analysis of OC, we have endeavored to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Study design</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>framework-based reviews, bibliometric reviews, and meta-analysis reviews. Among these review methods,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1 Study design</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>we preferred the structured review method to properly understand OC, identify trends, and draw any</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3 Data analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>descriptive and thematic content analysis was used</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

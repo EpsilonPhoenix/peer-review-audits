@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HoVer-Net: Simultaneous Segmentation and Classification of Nuclei in Multi-Tissue Histology Images — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>HoVer-Net: Simultaneous Segmentation and Classification of Nuclei in Multi-Tissue Histology Images</h1>
+      <p class="article-submeta">Simon Graham, Quoc Dang Vu, Shan E Ahmed Raza, Ayesha Azam, Yee Wah Tsang, Jin Tae Kwak, Nasir Rajpoot · Medical Image Analysis (2018) · DOI: <a href="https://doi.org/10.1016/j.media.2019.101563" target="_blank" rel="noopener">10.1016/j.media.2019.101563</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">6 flaws</span><span class="meta-chip">1,883 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. sample size drift</a></li><li><a href="#flaw-6">6. sample size drift</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_arxiv_1812_06499_e4dc785bec/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_arxiv_1812_06499_e4dc785bec/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2018_arxiv_1812_06499_e4dc785bec/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Loss-ablation table puts four scores in the wrong columns</h2>
+        <p class="prose-p j-prose">In Table 6 (Appendix A loss ablation), the printed PQ score is 0.145 to 0.160 higher than the detection score multiplied by the segmentation score for every row, even though the paper defines PQ as that product. The five numbers in each Proposed Loss row are exactly the same five numbers as the correctly labelled HoVer-Net row in Table 3 and the Sobel/Sobel row in Table 7, but rotated among the AJI, DQ, SQ and PQ columns. Rotating them back makes PQ match DQ times SQ within 0.003, as in the other tables. As printed, the SQ gain looks like +0.016 on Kumar and +0.015 on CoNSeP and is called a significant boost; after correction the SQ gains are only +0.002 and +0.004, while the +0.016/+0.015 gains belong to PQ. The direction of the loss comparison (all scores rise) survives relabelling, so this distorts rather than wholly reverses the loss claim.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A, Table 6 (loss ablation), Proposed Loss row</span>
+          “| Proposed Loss | 0.826 | 0.770 | 0.773 | 0.597 | 0.618 | 0.853 | 0.702 | 0.778 | 0.547 | 0.571 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A, Table 6 (loss ablation), Standard Loss row</span>
+          “| Standard Loss | 0.823 | 0.750 | 0.771 | 0.581 | 0.608 | 0.846 | 0.685 | 0.774 | 0.532 | 0.557 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 7 (post-processing ablation), Sobel/Sobel row</span>
+          “| Sobel | Sobel | 0.826 | 0.618 | 0.770 | 0.773 | 0.597 | 0.853 | 0.571 | 0.702 | 0.778 | 0.547 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table 6 in Appendix A (values below are AJI, DQ, SQ, PQ as printed in Table 6)</span>
+<span class="tok-com"># Paper defines PQ = DQ x SQ. Table 7 Sobel/Sobel and Table 3 HoVer-Net give the same model with correct labels.</span>
+rows = [
+    (<span class="tok-str">&quot;Kumar Standard&quot;</span>, <span class="tok-num">0.750</span>, <span class="tok-num">0.771</span>, <span class="tok-num">0.581</span>, <span class="tok-num">0.608</span>),
+    (<span class="tok-str">&quot;Kumar Proposed&quot;</span>, <span class="tok-num">0.770</span>, <span class="tok-num">0.773</span>, <span class="tok-num">0.597</span>, <span class="tok-num">0.618</span>),
+    (<span class="tok-str">&quot;CoNSeP Standard&quot;</span>, <span class="tok-num">0.685</span>, <span class="tok-num">0.774</span>, <span class="tok-num">0.532</span>, <span class="tok-num">0.557</span>),
+    (<span class="tok-str">&quot;CoNSeP Proposed&quot;</span>, <span class="tok-num">0.702</span>, <span class="tok-num">0.778</span>, <span class="tok-num">0.547</span>, <span class="tok-num">0.571</span>),
+]
+<span class="tok-kw">for</span> name, aji, dq, sq, pq <span class="tok-kw">in</span> rows:
+    <span class="tok-bi">print</span>(name, <span class="tok-str">f&quot;DQ*SQ={dq*sq:.6f}&quot;</span>, <span class="tok-str">f&quot;printed PQ={pq:.3f}&quot;</span>, <span class="tok-str">f&quot;gap={pq-dq*sq:.6f}&quot;</span>)
+table6_proposed_kumar = [<span class="tok-num">0.826</span>, <span class="tok-num">0.770</span>, <span class="tok-num">0.773</span>, <span class="tok-num">0.597</span>, <span class="tok-num">0.618</span>]
+table7_sobelsobel_kumar = [<span class="tok-num">0.826</span>, <span class="tok-num">0.618</span>, <span class="tok-num">0.770</span>, <span class="tok-num">0.773</span>, <span class="tok-num">0.597</span>]
+table6_proposed_consep = [<span class="tok-num">0.853</span>, <span class="tok-num">0.702</span>, <span class="tok-num">0.778</span>, <span class="tok-num">0.547</span>, <span class="tok-num">0.571</span>]
+table7_sobelsobel_consep = [<span class="tok-num">0.853</span>, <span class="tok-num">0.571</span>, <span class="tok-num">0.702</span>, <span class="tok-num">0.778</span>, <span class="tok-num">0.547</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Kumar Table6 proposed:&quot;</span>, table6_proposed_kumar)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Kumar Table7 Sobel/Sobel:&quot;</span>, table7_sobelsobel_kumar)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Kumar same five numbers, rotated:&quot;</span>, <span class="tok-bi">sorted</span>(table6_proposed_kumar) == <span class="tok-bi">sorted</span>(table7_sobelsobel_kumar))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CoNSeP Table6 proposed:&quot;</span>, table6_proposed_consep)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CoNSeP Table7 Sobel/Sobel:&quot;</span>, table7_sobelsobel_consep)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CoNSeP same five numbers, rotated:&quot;</span>, <span class="tok-bi">sorted</span>(table6_proposed_consep) == <span class="tok-bi">sorted</span>(table7_sobelsobel_consep))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Printed SQ gain Kumar={0.597-0.581:.3f} CoNSeP={0.547-0.532:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Corrected SQ gain Kumar={0.773-0.771:.3f} CoNSeP={0.778-0.774:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Corrected PQ gain Kumar={0.597-0.581:.3f} CoNSeP={0.547-0.532:.3f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Kumar Standard DQ*SQ=0.447951 printed PQ=0.608 gap=0.160049
+Kumar Proposed DQ*SQ=0.461481 printed PQ=0.618 gap=0.156519
+CoNSeP Standard DQ*SQ=0.411768 printed PQ=0.557 gap=0.145232
+CoNSeP Proposed DQ*SQ=0.425566 printed PQ=0.571 gap=0.145434
+Kumar Table6 proposed: [0.826, 0.77, 0.773, 0.597, 0.618]
+Kumar Table7 Sobel/Sobel: [0.826, 0.618, 0.77, 0.773, 0.597]
+Kumar same five numbers, rotated: True
+CoNSeP Table6 proposed: [0.853, 0.702, 0.778, 0.547, 0.571]
+CoNSeP Table7 Sobel/Sobel: [0.853, 0.571, 0.702, 0.778, 0.547]
+CoNSeP same five numbers, rotated: True
+Printed SQ gain Kumar=0.016 CoNSeP=0.015
+Corrected SQ gain Kumar=0.002 CoNSeP=0.004
+Corrected PQ gain Kumar=0.016 CoNSeP=0.015</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 6 (Appendix A loss ablation), the printed PQ score is 0.145 to 0.160 higher than the detection score multiplied by the segmentation score for every row, even though the paper defines PQ as that product. The five numbers in each Proposed Loss row are exactly the same five numbers as the correctly labelled HoVer-Net row in Table 3…" data-full="In Table 6 (Appendix A loss ablation), the printed PQ score is 0.145 to 0.160 higher than the detection score multiplied by the segmentation score for every row, even though the paper defines PQ as that product. The five numbers in each Proposed Loss row are exactly the same five numbers as the correctly labelled HoVer-Net row in Table 3 and the Sobel/Sobel row in Table 7, but rotated among the AJI, DQ, SQ and PQ columns. Rotating them back makes PQ match DQ times SQ within 0.003, as in the other tables. As printed, the SQ gain looks like +0.016 on Kumar and +0.015 on CoNSeP and is called a significant boost; after correction the SQ gains are only +0.002 and +0.004, while the +0.016/+0.015 gains belong to PQ. The direction of the loss comparison (all scores rise) survives relabelling, so this distorts rather than wholly reverses the loss claim." data-expanded="0">In Table 6 (Appendix A loss ablation), the printed PQ score is 0.145 to 0.160 higher than the detection score multiplied by the segmentation score for every row, even though the paper defines PQ as that product. The five numbers in each Proposed Loss row are exactly the same five numbers as the correctly labelled HoVer-Net row in Table 3…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. As printed in Table 6, PQ exceeds DQ*SQ by 0.145-0.160 in all four rows, and printed PQ even exceeds printed SQ itself. The paper&#x27;s per-image averaging cannot explain this: for each image PQ = DQ*SQ &lt;= SQ because DQ &lt;= 1, so mean PQ cannot exceed mean SQ. Rotating AJI/DQ/SQ/PQ back makes the Proposed rows numerical…" data-full="Independently verified. As printed in Table 6, PQ exceeds DQ*SQ by 0.145-0.160 in all four rows, and printed PQ even exceeds printed SQ itself. The paper&#x27;s per-image averaging cannot explain this: for each image PQ = DQ*SQ &lt;= SQ because DQ &lt;= 1, so mean PQ cannot exceed mean SQ. Rotating AJI/DQ/SQ/PQ back makes the Proposed rows numerically identical to the HoVer-Net row in Table 3 and the Sobel/Sobel row in Table 7 for both Kumar and CoNSeP, and restores PQ=DQ*SQ to within 0.003, the same gap seen in Table 7. The corrected SQ gains are only +0.002 (Kumar) and +0.004 (CoNSeP), not the printed +0.016/+0.015 described as a significant SQ boost. No footnote, appendix text, or alternative definition in the paper defends the printed labelling." data-expanded="0">Independently verified. As printed in Table 6, PQ exceeds DQ*SQ by 0.145-0.160 in all four rows, and printed PQ even exceeds printed SQ itself. The paper&#x27;s per-image averaging cannot explain this: for each image PQ = DQ*SQ &lt;= SQ because DQ &lt;= 1, so mean PQ cannot exceed mean SQ. Rotating AJI/DQ/SQ/PQ back makes the Proposed rows numerical…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. The formula printed for classifying nuclei cannot give the scores shown in the results table.</h2>
+        <p class="prose-p j-prose">The methods section defines each per-type classification score so that its numerator adds correctly classified nuclei of that type and correctly classified nuclei of all other types, and its denominator adds all incorrectly classified nuclei. In plain terms, that numerator counts every correctly classified nucleus regardless of type, so a rare type would receive credit for getting common types right and its score could not fall to zero while other types are classified well. Yet the classification table reports 0.000 for DIST on miscellaneous nuclei on CoNSeP, alongside 0.617 for epithelial nuclei and a detection score of 0.712 for DIST. A conservative calculation from those reported numbers gives a minimum miscellaneous score of 0.4386 under the printed definition, not 0.000. The table must therefore have been produced with a different calculation from the one printed, or the printed definitions are wrong; readers cannot reproduce the per-class scores in Table 5 from the stated formula, and the miscellaneous-class comparison cannot be interpreted using that formula.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Nuclear Classification Evaluation section, definition of the per-type score</span>
+          “correctly classified instances of type $t$ (TP$_c$), correctly classified instances of types other than type $t$ (TN$_c$), incorrectly classified instances of type $t$ (FP$_c$) and incorrectly classified instances of types other than type $t$ (FN$_c$)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Nuclear Classification Evaluation section, weights in the per-type score</span>
+          “where we use $\alpha_0=\alpha_1=2$ and $\alpha_2=\alpha_3=1$ to give more emphasis to nuclear type classification.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, DIST row (CoNSeP detection, epithelial and miscellaneous scores)</span>
+          “| DIST \cite{naylor2018segmentation} | 0.372 | 0.712 | 0.617 | 0.534 | 0.505 | 0.000 | 0.616 | 0.464 | 0.514 | 0.275 | 0.000 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Numbers hardcoded from the classification table (Table 5), CoNSeP DIST row:</span>
+<span class="tok-com"># detection score Fd = 0.712, epithelial score = 0.617, miscellaneous score = 0.000.</span>
+<span class="tok-com"># Values are reported to three decimal places, so rounding intervals are used.</span>
+Fd_low = <span class="tok-num">0.712</span> - <span class="tok-num">0.0005</span>
+Fc_epithelial_low = <span class="tok-num">0.617</span> - <span class="tok-num">0.0005</span>
+reported_misc_max = <span class="tok-num">0.000</span> + <span class="tok-num">0.0005</span>
+
+<span class="tok-com"># Normalise the total number of correctly detected nuclei to 1.</span>
+<span class="tok-com"># Ac + Bc = that total, where Ac is correctly classified and Bc is incorrectly classified.</span>
+<span class="tok-com"># Total detection errors follow from Fd = 2 / (2 + total detection errors).</span>
+total_detection_errors_max = <span class="tok-num">2</span> / Fd_low - <span class="tok-num">2</span>
+
+<span class="tok-com"># Under the printed definition, TPc + TNc = Ac and FPc + FNc = Bc for every type.</span>
+<span class="tok-com"># With weights 2, 2, 1, 1 the epithelial denominator is at least 2,</span>
+<span class="tok-com"># so Ac is at least the (rounded-down) epithelial score.</span>
+Ac_low = Fc_epithelial_low
+
+<span class="tok-com"># Per-type detection errors are part of the total detection errors, so the</span>
+<span class="tok-com"># miscellaneous denominator is at most 2 + total_detection_errors_max.</span>
+misc_low = <span class="tok-num">2</span> * Ac_low / (<span class="tok-num">2</span> + total_detection_errors_max)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;minimum miscellaneous score under printed definition: {misc_low:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;maximum reported miscellaneous score after rounding: {reported_misc_max:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;lower bound exceeds reported maximum: {misc_low &gt; reported_misc_max}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">minimum miscellaneous score under printed definition: 0.4386
+maximum reported miscellaneous score after rounding: 0.0005
+lower bound exceeds reported maximum: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The methods section defines each per-type classification score so that its numerator adds correctly classified nuclei of that type and correctly classified nuclei of all other types, and its denominator adds all incorrectly classified nuclei. In plain terms, that numerator counts every correctly classified nucleus regardless of type, so a…" data-full="The methods section defines each per-type classification score so that its numerator adds correctly classified nuclei of that type and correctly classified nuclei of all other types, and its denominator adds all incorrectly classified nuclei. In plain terms, that numerator counts every correctly classified nucleus regardless of type, so a rare type would receive credit for getting common types right and its score could not fall to zero while other types are classified well. Yet the classification table reports 0.000 for DIST on miscellaneous nuclei on CoNSeP, alongside 0.617 for epithelial nuclei and a detection score of 0.712 for DIST. A conservative calculation from those reported numbers gives a minimum miscellaneous score of 0.4386 under the printed definition, not 0.000. The table must therefore have been produced with a different calculation from the one printed, or the printed definitions are wrong; readers cannot reproduce the per-class scores in Table 5 from the stated formula, and the miscellaneous-class comparison cannot be interpreted using that formula." data-expanded="0">The methods section defines each per-type classification score so that its numerator adds correctly classified nuclei of that type and correctly classified nuclei of all other types, and its denominator adds all incorrectly classified nuclei. In plain terms, that numerator counts every correctly classified nucleus regardless of type, so a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified; no defence found in the Discussion, Appendices, footnotes or replication files (none are present). Under the printed definitions TPc+TNc is all correctly classified correctly-detected nuclei (Ac) and FPc+FNc is all incorrectly classified correctly-detected nuclei (Bc) for every type t, so with weights 2,2,1,1 the p…" data-full="Independently verified; no defence found in the Discussion, Appendices, footnotes or replication files (none are present). Under the printed definitions TPc+TNc is all correctly classified correctly-detected nuclei (Ac) and FPc+FNc is all incorrectly classified correctly-detected nuclei (Bc) for every type t, so with weights 2,2,1,1 the per-type score is 2Ac/(2(Ac+Bc)+FPd_t+FNd_t), differing by type only in the per-type detection-error terms. For DIST on CoNSeP, detection score 0.712 caps total detection errors (normalising correctly detected nuclei to 1) at 2/0.7115-2=0.8110 after rounding; the epithelial score 0.617 forces Ac&gt;=0.6165 since its denominator is at least 2; per-type detection errors are subsets of the total, so the miscellaneous score must be at least 2*0.6165/2.8110=0.4386, far above the 0.0005 maximum that rounds to the reported 0.000. The printed formula therefore cannot have produced the Table 5 per-class scores, and no alternative definition appears elsewhere in the paper." data-expanded="0">Independently verified; no defence found in the Discussion, Appendices, footnotes or replication files (none are present). Under the printed definitions TPc+TNc is all correctly classified correctly-detected nuclei (Ac) and FPc+FNc is all incorrectly classified correctly-detected nuclei (Bc) for every type t, so with weights 2,2,1,1 the p…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. Two loss changes were tested together, so one cannot be credited alone</h2>
+        <p class="prose-p j-prose">The Appendix A loss experiment compares only two setups: Standard (La plus Lc) versus Proposed (adds both Lb to the HoVer branch and Ld Dice loss to the NP branch). No setup adds Lb alone or Ld alone, so the design cannot separate the effect of Lb, the effect of Ld, or their interaction. Yet the text singles out Lb, saying the SQ boost suggests Lb is necessary to determine where nuclei should be split. That specific attribution is not identified by the experiment, quite apart from the Table 6 column rotation which shrinks the corrected SQ gain to +0.002/+0.004. The bundled Proposed-versus-Standard comparison can be read as a package, but the Lb-necessity conclusion cannot.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A, Ablation Studies, Loss Terms paragraph (Standard setup)</span>
+          “First, we used mean squared error (MSE) of the horizontal and vertical distances $L_a$ as the loss function of the HoVer branch and binary cross entropy (BCE) loss $L_c$ as the loss function for the NP branch.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A, Ablation Studies, Loss Terms paragraph (Proposed setup adds both terms)</span>
+          “Next, we introduced the MSE of the horizontal and vertical gradients $L_b$ to the HoVer branch and the dice loss $L_d$ to the NP branch.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A, Ablation Studies, Loss Terms paragraph (attribution to Lb alone)</span>
+          “In particular, there is a significant boost in the SQ for both Kumar and CoNSeP, which suggests that our proposed loss function $L_b$ is necessary to precisely determine where nuclei should be split.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-com"># Appendix A loss ablation: Standard = La+Lc only (neither new term added).</span>
+<span class="tok-com"># Proposed = adds Lb (HoVer gradient term) AND Ld (Dice term for NP branch) together.</span>
+<span class="tok-com"># Columns: intercept, Lb added, Ld added, Lb x Ld interaction. Only two conditions were run.</span>
+X = np.array([[<span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>], [<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]], dtype=<span class="tok-bi">float</span>)
+rank = <span class="tok-bi">int</span>(np.linalg.matrix_rank(X))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;design rows standard/proposed:&quot;</span>, X.tolist())
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;rank:&quot;</span>, rank)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;parameters (intercept, Lb, Ld, interaction):&quot;</span>, X.shape[<span class="tok-num">1</span>])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;all parameters identifiable:&quot;</span>, bool(rank == X.shape[<span class="tok-num">1</span>]))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;missing cells: Lb only and Ld only were not run&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;observed contrast identifies only Lb + Ld + interaction, not Lb alone&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">design rows standard/proposed: [[1.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]]
+rank: 2
+parameters (intercept, Lb, Ld, interaction): 4
+all parameters identifiable: False
+missing cells: Lb only and Ld only were not run
+observed contrast identifies only Lb + Ld + interaction, not Lb alone</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Appendix A loss experiment compares only two setups: Standard (La plus Lc) versus Proposed (adds both Lb to the HoVer branch and Ld Dice loss to the NP branch). No setup adds Lb alone or Ld alone, so the design cannot separate the effect of Lb, the effect of Ld, or their interaction. Yet the text singles out Lb, saying the SQ boost su…" data-full="The Appendix A loss experiment compares only two setups: Standard (La plus Lc) versus Proposed (adds both Lb to the HoVer branch and Ld Dice loss to the NP branch). No setup adds Lb alone or Ld alone, so the design cannot separate the effect of Lb, the effect of Ld, or their interaction. Yet the text singles out Lb, saying the SQ boost suggests Lb is necessary to determine where nuclei should be split. That specific attribution is not identified by the experiment, quite apart from the Table 6 column rotation which shrinks the corrected SQ gain to +0.002/+0.004. The bundled Proposed-versus-Standard comparison can be read as a package, but the Lb-necessity conclusion cannot." data-expanded="0">The Appendix A loss experiment compares only two setups: Standard (La plus Lc) versus Proposed (adds both Lb to the HoVer branch and Ld Dice loss to the NP branch). No setup adds Lb alone or Ld alone, so the design cannot separate the effect of Lb, the effect of Ld, or their interaction. Yet the text singles out Lb, saying the SQ boost su…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Appendix A runs only two cells: Standard (La + Lc) and Proposed (La + Lb on the HoVer branch plus Lc + Ld on the NP branch). There is no Lb-only or Ld-only cell anywhere in the appendix, so the observed Proposed-minus-Standard difference equals effect(Lb) + effect(Ld) + interaction and cannot identify Lb alone (des…" data-full="Independently verified. Appendix A runs only two cells: Standard (La + Lc) and Proposed (La + Lb on the HoVer branch plus Lc + Ld on the NP branch). There is no Lb-only or Ld-only cell anywhere in the appendix, so the observed Proposed-minus-Standard difference equals effect(Lb) + effect(Ld) + interaction and cannot identify Lb alone (design rank 2 for intercept, Lb, Ld, interaction). Ld cannot be assumed irrelevant to SQ: the NP output tau(q,h) forms the domain that watershed splits, so a better NP mask can change both matched-instance IoU (SQ) and which instances count as true positives. The bundled multi-term comparison is interpretable as a package, but the sentence singling out Lb as necessary to determine splitting is not identified by this experiment, quite apart from the Table 6 mislabelling that shrinks the corrected SQ gain to +0.002/+0.004." data-expanded="0">Independently verified. Appendix A runs only two cells: Standard (La + Lc) and Proposed (La + Lb on the HoVer branch plus Lc + Ld on the NP branch). There is no Lb-only or Ld-only cell anywhere in the appendix, so the observed Proposed-minus-Standard difference equals effect(Lb) + effect(Ld) + interaction and cannot identify Lb alone (des…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. On one classification test set, another method beats HoVer-Net for epithelial nuclei, despite a blanket claim to the contrary.</h2>
+        <p class="prose-p j-prose">After presenting results for both CoNSeP and CRCHisto, the text states that HoVer-Net achieves the best epithelial, inflammatory and spindle scores compared with the other methods. That is true on CoNSeP, where its epithelial score is 0.635, but it is not true on CRCHisto: Mask-RCNN scores 0.503 for epithelial nuclei on CRCHisto, above HoVer-Net at 0.486, a gap of 0.017. HoVer-Net remains best on the other reported CRCHisto columns (detection, inflammatory, spindle-shaped and miscellaneous), so this is a localized overstatement rather than a reversal of the overall ranking.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Comparative Analysis of Classification Methods section</span>
+          “Furthermore, compared to other methods, our approach achieves the best F$_1$ score for epithelial, inflammatory and spindle classes.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, Mask-RCNN row (CRCHisto epithelial score 0.503)</span>
+          “| Mask-RCNN \cite{mrcnn} | 0.450 | 0.692 | 0.595 | 0.590 | 0.520 | 0.098 | 0.639 | 0.503 | 0.537 | 0.294 | 0.077 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, HoVer-Net row (CRCHisto epithelial score 0.486)</span>
+          “| HoVer-Net | 0.516 | 0.748 | 0.635 | 0.631 | 0.566 | 0.426 | 0.688 | 0.486 | 0.573 | 0.302 | 0.178 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Hardcoded CRCHisto epithelial scores from Table 5.</span>
+scores = {
+    <span class="tok-str">&quot;SC-CNN&quot;</span>: <span class="tok-num">0.246</span>,
+    <span class="tok-str">&quot;DIST&quot;</span>: <span class="tok-num">0.464</span>,
+    <span class="tok-str">&quot;Micro-Net&quot;</span>: <span class="tok-num">0.422</span>,
+    <span class="tok-str">&quot;Mask-RCNN&quot;</span>: <span class="tok-num">0.503</span>,
+    <span class="tok-str">&quot;HoVer-Net&quot;</span>: <span class="tok-num">0.486</span>,
+}
+best_method = <span class="tok-bi">max</span>(scores, key=scores.get)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;best CRCHisto epithelial score: {best_method} {scores[best_method]:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;HoVer-Net CRCHisto epithelial score: {scores[&#x27;HoVer-Net&#x27;]:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;gap: {scores[best_method] - scores[&#x27;HoVer-Net&#x27;]:.3f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">best CRCHisto epithelial score: Mask-RCNN 0.503
+HoVer-Net CRCHisto epithelial score: 0.486
+gap: 0.017</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="After presenting results for both CoNSeP and CRCHisto, the text states that HoVer-Net achieves the best epithelial, inflammatory and spindle scores compared with the other methods. That is true on CoNSeP, where its epithelial score is 0.635, but it is not true on CRCHisto: Mask-RCNN scores 0.503 for epithelial nuclei on CRCHisto, above Ho…" data-full="After presenting results for both CoNSeP and CRCHisto, the text states that HoVer-Net achieves the best epithelial, inflammatory and spindle scores compared with the other methods. That is true on CoNSeP, where its epithelial score is 0.635, but it is not true on CRCHisto: Mask-RCNN scores 0.503 for epithelial nuclei on CRCHisto, above HoVer-Net at 0.486, a gap of 0.017. HoVer-Net remains best on the other reported CRCHisto columns (detection, inflammatory, spindle-shaped and miscellaneous), so this is a localized overstatement rather than a reversal of the overall ranking." data-expanded="0">After presenting results for both CoNSeP and CRCHisto, the text states that HoVer-Net achieves the best epithelial, inflammatory and spindle scores compared with the other methods. That is true on CoNSeP, where its epithelial score is 0.635, but it is not true on CRCHisto: Mask-RCNN scores 0.503 for epithelial nuclei on CRCHisto, above Ho…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified against Table 5 and the surrounding paragraph; the sentence is unqualified and follows discussion of evaluation on both the CoNSeP test set and the entire CRCHisto dataset, with no CoNSeP-only restriction in that sentence or the preceding sentences (checked the full Comparative Results paragraph, Discussion and Appendix A - no qu…" data-full="Verified against Table 5 and the surrounding paragraph; the sentence is unqualified and follows discussion of evaluation on both the CoNSeP test set and the entire CRCHisto dataset, with no CoNSeP-only restriction in that sentence or the preceding sentences (checked the full Comparative Results paragraph, Discussion and Appendix A - no qualifier appears). On CRCHisto epithelial nuclei Mask-RCNN scores 0.503 versus HoVer-Net 0.486, a gap of 0.017 whose three-decimal rounding intervals do not overlap. The statement is true on CoNSeP and HoVer-Net remains best on the other reported CRCHisto columns, so this is the localized minor overstatement described in the ticket, not a reversal of the overall ranking." data-expanded="0">Verified against Table 5 and the surrounding paragraph; the sentence is unqualified and follows discussion of evaluation on both the CoNSeP test set and the entire CRCHisto dataset, with no CoNSeP-only restriction in that sentence or the preceding sentences (checked the full Comparative Results paragraph, Discussion and Appendix A - no qu…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">sample size drift</span>
+        </div>
+        <h2>5. New dataset split accounts for 40 of its 41 tiles</h2>
+        <p class="prose-p j-prose">The paper introduces CoNSeP as 41 tiles containing 24,319 nuclei, and Table 2 also lists 41 CoNSeP images. But the stated CoNSeP split used for the benchmark and ablation experiments is 26 training images plus 14 test images, which totals 40 tiles. One tile, holding on average about 593 nuclei at the dataset average, is left unaccounted for, with no validation or other held-out set mentioned. Readers therefore cannot reproduce the exact partition or tell whether the missing tile is a typo (27/14 or 26/15) or an unused tile. This is a localized accounting error; it does not by itself overturn the reported test scores on whichever 14 tiles were used.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Datasets section, CoNSeP description</span>
+          “consisting of 41 H&amp;E stained image tiles, each of size 1,000$\times$1,000 pixels at 40$\times$ objective magnification.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction, CoNSeP contribution bullet</span>
+          “of 24,319 exhaustively annotated nuclei within 41 colorectal adenocarcinoma image tiles.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Comparative Analysis of Segmentation Methods, Experimental Setting (CoNSeP split)</span>
+          “For CoNSeP, we devise a suitable train and test set that contains 26 and 14 images respectively.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># CoNSeP accounting from the paper: 41 tiles in total; stated split is 26 train and 14 test images.</span>
+total_tiles = <span class="tok-num">41</span>
+train_tiles = <span class="tok-num">26</span>
+test_tiles = <span class="tok-num">14</span>
+total_nuclei = <span class="tok-num">24319</span>
+accounted = train_tiles + test_tiles
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;train+test={accounted} total={total_tiles} unaccounted={total_tiles-accounted}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;average nuclei per tile={total_nuclei/total_tiles:.3f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">train+test=40 total=41 unaccounted=1
+average nuclei per tile=593.146</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper introduces CoNSeP as 41 tiles containing 24,319 nuclei, and Table 2 also lists 41 CoNSeP images. But the stated CoNSeP split used for the benchmark and ablation experiments is 26 training images plus 14 test images, which totals 40 tiles. One tile, holding on average about 593 nuclei at the dataset average, is left unaccounted f…" data-full="The paper introduces CoNSeP as 41 tiles containing 24,319 nuclei, and Table 2 also lists 41 CoNSeP images. But the stated CoNSeP split used for the benchmark and ablation experiments is 26 training images plus 14 test images, which totals 40 tiles. One tile, holding on average about 593 nuclei at the dataset average, is left unaccounted for, with no validation or other held-out set mentioned. Readers therefore cannot reproduce the exact partition or tell whether the missing tile is a typo (27/14 or 26/15) or an unused tile. This is a localized accounting error; it does not by itself overturn the reported test scores on whichever 14 tiles were used." data-expanded="0">The paper introduces CoNSeP as 41 tiles containing 24,319 nuclei, and Table 2 also lists 41 CoNSeP images. But the stated CoNSeP split used for the benchmark and ablation experiments is 26 training images plus 14 test images, which totals 40 tiles. One tile, holding on average about 593 nuclei at the dataset average, is left unaccounted f…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The Introduction, Datasets text, and Table 2 all state 41 CoNSeP tiles (24,319 nuclei), while the Experimental Setting states the CoNSeP train/test split used for the benchmark and ablations contains 26 and 14 images, totalling 40. A full-text search finds no validation set, reserved tile, or other disposition for…" data-full="Independently verified. The Introduction, Datasets text, and Table 2 all state 41 CoNSeP tiles (24,319 nuclei), while the Experimental Setting states the CoNSeP train/test split used for the benchmark and ablations contains 26 and 14 images, totalling 40. A full-text search finds no validation set, reserved tile, or other disposition for the 41st tile; the Generalisation Study&#x27;s use of both CoNSeP training and test sets still sums to the same 40 and is labelled All CoNSeP. This is a localized accounting error that prevents exact reproduction of the partition (typo versus unused tile cannot be distinguished in the paper), though it does not by itself overturn scores on the 14 test tiles actually used." data-expanded="0">Independently verified. The Introduction, Datasets text, and Table 2 all state 41 CoNSeP tiles (24,319 nuclei), while the Experimental Setting states the CoNSeP train/test split used for the benchmark and ablations contains 26 and 14 images, totalling 40. A full-text search finds no validation set, reserved tile, or other disposition for…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">sample size drift</span>
+        </div>
+        <h2>6. One of the 41 CoNSeP images is not accounted for in the reported training and test split.</h2>
+        <p class="prose-p j-prose">CoNSeP is described as consisting of 41 image tiles and Table 2 lists 41 CoNSeP images, but the experimental setup states a training set of 26 images and a test set of 14 images, which together make only 40 images. One image is therefore unaccounted for in the reported split, with no explanation of an exclusion or a separate validation use. The stated dataset total and the stated split cannot both be correct as printed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Datasets section, CoNSeP description</span>
+          “consisting of 41 H&amp;E stained image tiles”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Comparative Analysis of Segmentation Methods section, experimental setting</span>
+          “For CoNSeP, we devise a suitable train and test set that contains 26 and 14 images respectively.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Number of Images row (CoNSeP is the first data column, 41)</span>
+          “| Number of Images | 41 | 30 | 15 | 32 | 50 | 100 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Hardcoded image counts stated for CoNSeP in the text and in Table 2.</span>
+train_images = <span class="tok-num">26</span>
+test_images = <span class="tok-num">14</span>
+total_images_reported = <span class="tok-num">41</span>
+accounted = train_images + test_images
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;train + test = {accounted}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported total = {total_images_reported}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;unaccounted images = {total_images_reported - accounted}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">train + test = 40
+reported total = 41
+unaccounted images = 1</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="CoNSeP is described as consisting of 41 image tiles and Table 2 lists 41 CoNSeP images, but the experimental setup states a training set of 26 images and a test set of 14 images, which together make only 40 images. One image is therefore unaccounted for in the reported split, with no explanation of an exclusion or a separate validation us…" data-full="CoNSeP is described as consisting of 41 image tiles and Table 2 lists 41 CoNSeP images, but the experimental setup states a training set of 26 images and a test set of 14 images, which together make only 40 images. One image is therefore unaccounted for in the reported split, with no explanation of an exclusion or a separate validation use. The stated dataset total and the stated split cannot both be correct as printed." data-expanded="0">CoNSeP is described as consisting of 41 image tiles and Table 2 lists 41 CoNSeP images, but the experimental setup states a training set of 26 images and a test set of 14 images, which together make only 40 images. One image is therefore unaccounted for in the reported split, with no explanation of an exclusion or a separate validation us…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified the arithmetic and searched the full text including the Discussion, Appendices and footnotes: no validation set, exclusion or separate use explains a remaining CoNSeP image. The paper repeatedly gives the CoNSeP total as 41 images (Datasets text and Table 2) while the stated split is 26 training plus 14 test images, i.e. 40. The…" data-full="Verified the arithmetic and searched the full text including the Discussion, Appendices and footnotes: no validation set, exclusion or separate use explains a remaining CoNSeP image. The paper repeatedly gives the CoNSeP total as 41 images (Datasets text and Table 2) while the stated split is 26 training plus 14 test images, i.e. 40. The generalisation text saying both CoNSeP train and test sets form the test set, and the Table 4 &#x27;All CoNSeP&#x27; header, do not reconcile 40 with 41. At least one printed number must therefore be wrong; as printed, the dataset total and the split cannot both be correct. Minor impact, as ticketed." data-expanded="0">Verified the arithmetic and searched the full text including the Discussion, Appendices and footnotes: no validation set, exclusion or separate use explains a remaining CoNSeP image. The paper repeatedly gives the CoNSeP total as 41 images (Datasets text and Table 2) while the stated split is 26 training plus 14 test images, i.e. 40. The…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PackNet: Adding Multiple Tasks to a Single Network by Iterative Pruning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>PackNet: Adding Multiple Tasks to a Single Network by Iterative Pruning</h1>
+      <p class="article-submeta">Arun Mallya, Svetlana Lazebnik · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2017) · DOI: <a href="https://doi.org/10.1109/cvpr.2018.00810" target="_blank" rel="noopener">10.1109/cvpr.2018.00810</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">2,155 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1711_05769_faf33b4e4a/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1711_05769_faf33b4e4a/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2017_arxiv_1711_05769_faf33b4e4a/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. Averaging over every task order hides how much worse a task can do when it is added last</h2>
+        <p class="prose-p j-prose">The main table reports only averages over all six task orderings (18 pruning runs, but only 6 LwF runs and 3 runs for the other baselines), with no spread or per-ordering breakdown for the headline 75% column. The averaging for the 50% sequence is arithmetically correct: the three Cars position errors (16.00, 18.34, 19.91) average to the table&#x27;s 18.08. But a real sequential use has one fixed order, not the average of all orders. For Cars in that sequence the gap to a separate network is 2.03 points when added first, 4.11 points at the reported average, and 5.94 points when added third. Presenting the permutation average as how close the packed model is therefore overstates what a particular addition order, especially a late or unavoidable one, will deliver.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results, main fine-grained results table (table:results) caption</span>
+          “The results in the Pruning columns are averaged over 18 runs with varying order of training of the 3 datasets (6 possible orderings, 3 runs per ordering), and those in the LwF column are over 1 run per ordering.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Detailed Analysis, Effect of training order</span>
+          “Note that the results reported in Table~\ref{table:results} are averaged over all orderings for a particular dataset.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Detailed Analysis, Effect of training order</span>
+          “the top-1 error increases from 16.00\% to 18.34\% to 19.91\% for the Stanford Cars dataset as we delay its addition to the network.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Hardcoded: Stanford Cars errors by addition position in the 0.50,0.75,0.75 sequence,</span>
+<span class="tok-com"># the Individual Networks error, and that sequence&#x27;s table average.</span>
+cars_by_position = [<span class="tok-num">16.00</span>, <span class="tok-num">18.34</span>, <span class="tok-num">19.91</span>]
+individual_error = <span class="tok-num">13.97</span>
+table_average_50 = <span class="tok-num">18.08</span>
+position_mean = <span class="tok-bi">sum</span>(cars_by_position) / <span class="tok-bi">len</span>(cars_by_position)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;mean of three position errors = {position_mean:.4f} (rounds to {position_mean:.2f}; table average = {table_average_50:.2f})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;position spread (third minus first) = {cars_by_position[-1] - cars_by_position[0]:.2f} pp&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;gap to Individual when added first = {cars_by_position[0] - individual_error:.2f} pp&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;gap to Individual at the table average = {table_average_50 - individual_error:.2f} pp&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;gap to Individual when added third = {cars_by_position[-1] - individual_error:.2f} pp&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;runs in main table: pruning=18 (6 orderings x 3), LwF=6 (1 per ordering), Classifier Only/Individual=3 each, with no spread reported&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">mean of three position errors = 18.0833 (rounds to 18.08; table average = 18.08)
+position spread (third minus first) = 3.91 pp
+gap to Individual when added first = 2.03 pp
+gap to Individual at the table average = 4.11 pp
+gap to Individual when added third = 5.94 pp
+runs in main table: pruning=18 (6 orderings x 3), LwF=6 (1 per ordering), Classifier Only/Individual=3 each, with no spread reported</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The main table reports only averages over all six task orderings (18 pruning runs, but only 6 LwF runs and 3 runs for the other baselines), with no spread or per-ordering breakdown for the headline 75% column. The averaging for the 50% sequence is arithmetically correct: the three Cars position errors (16.00, 18.34, 19.91) average to the…" data-full="The main table reports only averages over all six task orderings (18 pruning runs, but only 6 LwF runs and 3 runs for the other baselines), with no spread or per-ordering breakdown for the headline 75% column. The averaging for the 50% sequence is arithmetically correct: the three Cars position errors (16.00, 18.34, 19.91) average to the table&#x27;s 18.08. But a real sequential use has one fixed order, not the average of all orders. For Cars in that sequence the gap to a separate network is 2.03 points when added first, 4.11 points at the reported average, and 5.94 points when added third. Presenting the permutation average as how close the packed model is therefore overstates what a particular addition order, especially a late or unavoidable one, will deliver." data-expanded="0">The main table reports only averages over all six task orderings (18 pruning runs, but only 6 LwF runs and 3 runs for the other baselines), with no spread or per-ordering breakdown for the headline 75% column. The averaging for the 50% sequence is arithmetically correct: the three Cars position errors (16.00, 18.34, 19.91) average to the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Overstated and already addressed in the paper as a whole, so it does not sustain a major flaw as stated. Averaging over orderings is explicitly disclosed in the main table caption and text; Detailed Analysis devotes a subsection to the effect of training order, reports the exact Stanford Cars position errors (16.00, 18.34, 19.91) with an…" data-full="Overstated and already addressed in the paper as a whole, so it does not sustain a major flaw as stated. Averaging over orderings is explicitly disclosed in the main table caption and text; Detailed Analysis devotes a subsection to the effect of training order, reports the exact Stanford Cars position errors (16.00, 18.34, 19.91) with an error-bar figure based on 6 runs per value, explicitly notes that Table table:results averages over all orderings, and advises adding the hardest task first. The supplementary material also publishes the full per-ordering PackNet and LwF tables (3 runs per ordering, 18 total). The very spread arithmetic in the ticket comes from this disclosed analysis, for the 0.50,0.75,0.75 sequence, so the paper does not hide the spread. The supplement&#x27;s per-ordering table is for that 0.50 sequence rather than the headline 0.75 column, which is a residual reporting gap, but the ticket provides no 0.75-column per-ordering evidence and mischaracterises an explicitly disclosed average plus a dedicated order-effect analysis as concealment." data-expanded="0">Overstated and already addressed in the paper as a whole, so it does not sustain a major flaw as stated. Averaging over orderings is explicitly disclosed in the main table caption and text; Detailed Analysis devotes a subsection to the effect of training order, reports the exact Stanford Cars position errors (16.00, 18.34, 19.91) with an…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="DEFENDED in narrowed form, with new evidence rather than a repeat of the R1 Cars-by-position arithmetic. I accept the meta-reviewer&#x27;s correction that the word &#x27;hide&#x27; is too broad for the 0.50,0.75,0.75 sequence, which does have a dedicated order figure and a supplementary breakdown. What survives, and is strengthened by the supplementary…" data-full="DEFENDED in narrowed form, with new evidence rather than a repeat of the R1 Cars-by-position arithmetic. I accept the meta-reviewer&#x27;s correction that the word &#x27;hide&#x27; is too broad for the 0.50,0.75,0.75 sequence, which does have a dedicated order figure and a supplementary breakdown. What survives, and is strengthened by the supplementary rows the meta-reviewer cited but R1 never used, is the scope gap for the headline column itself. The prose claim is expressly about the 75% pruned initial network and gives gaps of only 2.38, 1.78 and 1.10 points versus separate networks, yet the order-effect figure caption says it uses an initial 50% ratio, and the supplement explicitly ties its per-ordering table&#x27;s last column to the Pruning: 0.50, 0.75, 0.75 column, not to 0.75,0.75,0.75. Recomputing all six supplementary ordering columns for every fine-grained dataset (new standalone verification, hardcoded supplement values, no file reads) yields spreads of 3.37 points for CUBS, 3.99 for Stanford Cars and 2.62 for Flowers, and worst-ordering gaps versus Individual Networks of 4.70, 6.01 and 2.74 points respectively, well above the headline 75% average gaps. The same cell-by-cell supplement comparison also finds pruning failing to beat LwF in 3 of 18 dataset-by-ordering cells (CUBS/sfc by 0.35, Cars/fcs by 1.70 and Cars/cfs by 2.17 points), despite the supplement sentence claiming it outperforms LwF &#x27;in all the cases&#x27;, so a permutation mean cannot by itself establish per-ordering consistency. No minimum, maximum or six-ordering table for the 0.75,0.75,0.75 column appears in the results text, the detailed analysis, or the supplement; a practitioner locked into one unavoidable sequence therefore still cannot tell whether the headline closeness, or consistent superiority to LwF, applies to that sequence. That remaining, precisely scoped reporting flaw for the headline column is major, even though the original wording overstated concealment for the older 0.50 sequence." data-expanded="0">DEFENDED in narrowed form, with new evidence rather than a repeat of the R1 Cars-by-position arithmetic. I accept the meta-reviewer&#x27;s correction that the word &#x27;hide&#x27; is too broad for the 0.50,0.75,0.75 sequence, which does have a dedicated order figure and a supplementary breakdown. What survives, and is strengthened by the supplementary…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="CONSENSUS_FLAW in the narrowed Round-3 form, not the original broad wording. The Round-2 challenge is correct that averaging is disclosed and that the 0.50,0.75,0.75 sequence does not hide order effects: the main-table caption states the Pruning columns are averages over 18 runs (6 orderings x 3), the Detailed Analysis notes Table table:r…" data-full="CONSENSUS_FLAW in the narrowed Round-3 form, not the original broad wording. The Round-2 challenge is correct that averaging is disclosed and that the 0.50,0.75,0.75 sequence does not hide order effects: the main-table caption states the Pruning columns are averages over 18 runs (6 orderings x 3), the Detailed Analysis notes Table table:results is averaged over all orderings, and that analysis and the supplement report order effects for the 50% initial-pruning sequence. The conclusively established flaw is the scope gap for the headline column itself. The prose headline claim is expressly for tasks added to the 75% pruned initial network, with average gaps of only 2.38, 1.78 and 1.10 points versus Individual Networks, yet the only per-ordering evidence provided is explicitly scoped to the other column: the order figure caption says it uses an initial 50% ratio and that the 0.50,0.75,0.75 column reports the average over orderings, and the supplement states its per-ordering table&#x27;s averaged values correspond to the Pruning: 0.50, 0.75, 0.75 column. No minimum, maximum or six-ordering breakdown for the headline 0.75,0.75,0.75 column is reported in the results text, detailed analysis or supplement. The verified standalone recomputation (hardcoded supplement values, no file reads) shows why the omission is material rather than trivial: for the disclosed 0.50 sequence the six-ordering ranges are 3.37 points for CUBS, 3.99 for Stanford Cars and 2.62 for Flowers, with worst-ordering gaps versus Individual Networks of 4.70, 6.01 and 2.74 points, well above the headline 75% average gaps; and cell-by-cell against the supplement LwF table, pruning fails to beat LwF in 3 of 18 dataset-by-ordering cells (CUBS/sfc by 0.35, Cars/fcs by 1.70 and Cars/cfs by 2.17), contradicting the supplement sentence that it outperforms LwF in all cases for that sequence. A permutation mean therefore cannot by itself establish closeness to a separate network, or consistent superiority to LwF, for the single fixed order a practitioner must actually use, and for the headline 75% column the paper provides no values with which to assess that. That precisely scoped, verified reporting flaw for the headline column is established; the originally implied concealment for the 0.50 sequence is not." data-expanded="0">CONSENSUS_FLAW in the narrowed Round-3 form, not the original broad wording. The Round-2 challenge is correct that averaging is disclosed and that the 0.50,0.75,0.75 sequence does not hide order effects: the main-table caption states the Pruning columns are averages over 18 runs (6 orderings x 3), the Detailed Analysis notes Table table:r…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. The 595 MB size counts an ideal packed mask, not the byte storage the paper says it uses in practice</h2>
+        <p class="prose-p j-prose">The table&#x27;s 595 MB is only 33 MB above the 562 MB classifier-only model, which matches an ideal packed mask: with four tasks, 2 bits per parameter for about 134 million parameters is 33.5 MB. But the paper&#x27;s own practical-storage note says masks are stored as PyTorch ByteTensors (1 byte each) because arbitrary-precision storage is not supported. Even under the most favourable byte interpretation — one byte per parameter for a combined code — the mask alone is 134 MB and the total is at least 696 MB, at least 101 MB more than the table reports (more if a byte mask is stored per task). The qualitative claim of being much smaller than 2,173 MB of separate networks survives (about 3.1 times smaller rather than 3.65 times), but the exact 595 MB and &#x27;only 33 MB larger&#x27; figures describe the idealised packed size, not the storage the paper says is used in practice.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results, main fine-grained results table (table:results), size row</span>
+          “\# Models (Size) &amp; 1 (562 MB) &amp; 1 (562 MB) &amp; 1 (595 MB) &amp; 1 (595 MB) &amp; {4 (2,173 MB)}”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results, discussion of the main fine-grained results table (table:results)</span>
+          “our pruning-based model is much smaller than training separate networks per task (595 MB v/s 2,173 MB), and is only 33 MB larger than the classifier-only baseline.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Approach, Pruning Procedure (mask storage overhead)</span>
+          “Thus, we need at most $\log_2(N)$ bits to encode the mask per parameter, instead of 1 bit per task, per parameter.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Hardcoded from the paper: about 134 million parameters from conv1_1 to fc_7,</span>
+<span class="tok-com"># classifier-only size 562 MB, PackNet size 595 MB, individual total 2,173 MB.</span>
+params = 134_000_000
+classifier_only_mb = <span class="tok-num">562</span>
+table_packnet_mb = <span class="tok-num">595</span>
+individual_mb = <span class="tok-num">2173</span>
+theoretical_mb = params * <span class="tok-num">2</span> / <span class="tok-num">8</span> / 1_000_000
+byte_per_param_mb = params * <span class="tok-num">1</span> / 1_000_000
+practical_total_lower_bound = classifier_only_mb + byte_per_param_mb
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;table overhead over classifier-only = {table_packnet_mb - classifier_only_mb:.2f} MB&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ideal 2-bits-per-parameter mask = {theoretical_mb:.2f} MB&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;one ByteTensor element (1 byte) per parameter = {byte_per_param_mb:.2f} MB&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;practical total, most favourable byte case = {practical_total_lower_bound:.2f} MB&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;undercount versus table = {practical_total_lower_bound - table_packnet_mb:.2f} MB&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;size ratio claimed = {individual_mb / table_packnet_mb:.2f}x; byte-case ratio = {individual_mb / practical_total_lower_bound:.2f}x&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">table overhead over classifier-only = 33.00 MB
+ideal 2-bits-per-parameter mask = 33.50 MB
+one ByteTensor element (1 byte) per parameter = 134.00 MB
+practical total, most favourable byte case = 696.00 MB
+undercount versus table = 101.00 MB
+size ratio claimed = 3.65x; byte-case ratio = 3.12x</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The table&#x27;s 595 MB is only 33 MB above the 562 MB classifier-only model, which matches an ideal packed mask: with four tasks, 2 bits per parameter for about 134 million parameters is 33.5 MB. But the paper&#x27;s own practical-storage note says masks are stored as PyTorch ByteTensors (1 byte each) because arbitrary-precision storage is not sup…" data-full="The table&#x27;s 595 MB is only 33 MB above the 562 MB classifier-only model, which matches an ideal packed mask: with four tasks, 2 bits per parameter for about 134 million parameters is 33.5 MB. But the paper&#x27;s own practical-storage note says masks are stored as PyTorch ByteTensors (1 byte each) because arbitrary-precision storage is not supported. Even under the most favourable byte interpretation — one byte per parameter for a combined code — the mask alone is 134 MB and the total is at least 696 MB, at least 101 MB more than the table reports (more if a byte mask is stored per task). The qualitative claim of being much smaller than 2,173 MB of separate networks survives (about 3.1 times smaller rather than 3.65 times), but the exact 595 MB and &#x27;only 33 MB larger&#x27; figures describe the idealised packed size, not the storage the paper says is used in practice." data-expanded="0">The table&#x27;s 595 MB is only 33 MB above the 562 MB classifier-only model, which matches an ideal packed mask: with four tasks, 2 bits per parameter for about 134 million parameters is 33.5 MB. But the paper&#x27;s own practical-storage note says masks are stored as PyTorch ByteTensors (1 byte each) because arbitrary-precision storage is not sup…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified. The table overhead 595-562=33 MB matches the ideal packed mask: log2(4)=2 bits per parameter for about 134 million parameters is 33.5 MB, and the text presents 595 MB and &#x27;only 33 MB larger&#x27; as the model size. The paper&#x27;s own footnote states that in practice masks are stored in a PyTorch ByteTensor (1 byte each) because arbitrar…" data-full="Verified. The table overhead 595-562=33 MB matches the ideal packed mask: log2(4)=2 bits per parameter for about 134 million parameters is 33.5 MB, and the text presents 595 MB and &#x27;only 33 MB larger&#x27; as the model size. The paper&#x27;s own footnote states that in practice masks are stored in a PyTorch ByteTensor (1 byte each) because arbitrary-precision storage is not supported. Even on the most favourable byte interpretation (one combined byte code per parameter) the mask is 134 MB, giving at least 562+134=696 MB, an undercount of at least 101 MB versus the table; per-task byte masks would be larger. The qualitative claim of being much smaller than 2,173 MB survives (about 3.1x rather than 3.65x), but the exact 595 MB and 33 MB figures describe the idealised packed size, not the stated practical storage. No discussion, appendix or supplementary note defends the table figure as a practical size." data-expanded="0">Verified. The table overhead 595-562=33 MB matches the ideal packed mask: log2(4)=2 bits per parameter for about 134 million parameters is 33.5 MB, and the text presents 595 MB and &#x27;only 33 MB larger&#x27; as the model size. The paper&#x27;s own footnote states that in practice masks are stored in a PyTorch ByteTensor (1 byte each) because arbitrar…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>3. Main-text improvement numbers do not match the main results table</h2>
+        <p class="prose-p j-prose">The sentence is tied to the 75% pruned network and claims error reductions versus Classifier Only of 11.04, 30.41 and 10.41 for CUBS, Stanford Cars and Flowers (these are percentage-point differences, despite the percent signs). Subtracting the table&#x27;s 75% pruning column from Classifier Only instead gives 11.81, 40.67 and 10.75 points. The CUBS and Flowers claimed values match the 50% column, and the Cars value matches neither column (the 50% difference is 38.34 points). The mistake understates the gains in the table, so it does not invent superiority over Classifier Only, but the paragraph&#x27;s improvement numbers are wrong and appear stale relative to the table.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results, discussion of the main fine-grained results table (table:results)</span>
+          “When three tasks are added to the 75\% pruned initial network, we achieve errors”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results, discussion of the main fine-grained results table (table:results)</span>
+          “At the same time, the errors are reduced by 11.04\%, 30.41\%, and 10.41\% compared to the Classifier Only baseline.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results, main fine-grained results table (table:results), CUBS row</span>
+          “CUBS &amp; 36.76 &amp; 30.42 &amp; 25.72 &amp; 24.95 &amp; 22.57 \\\hline”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Hardcoded from the main fine-grained results table (Experiments and Results).</span>
+classifier_only = {<span class="tok-str">&quot;CUBS&quot;</span>: <span class="tok-num">36.76</span>, <span class="tok-str">&quot;Stanford Cars&quot;</span>: <span class="tok-num">56.42</span>, <span class="tok-str">&quot;Flowers&quot;</span>: <span class="tok-num">20.50</span>}
+pruning_50 = {<span class="tok-str">&quot;CUBS&quot;</span>: <span class="tok-num">25.72</span>, <span class="tok-str">&quot;Stanford Cars&quot;</span>: <span class="tok-num">18.08</span>, <span class="tok-str">&quot;Flowers&quot;</span>: <span class="tok-num">10.09</span>}
+pruning_75 = {<span class="tok-str">&quot;CUBS&quot;</span>: <span class="tok-num">24.95</span>, <span class="tok-str">&quot;Stanford Cars&quot;</span>: <span class="tok-num">15.75</span>, <span class="tok-str">&quot;Flowers&quot;</span>: <span class="tok-num">9.75</span>}
+claimed_reduction = {<span class="tok-str">&quot;CUBS&quot;</span>: <span class="tok-num">11.04</span>, <span class="tok-str">&quot;Stanford Cars&quot;</span>: <span class="tok-num">30.41</span>, <span class="tok-str">&quot;Flowers&quot;</span>: <span class="tok-num">10.41</span>}
+<span class="tok-kw">for</span> name <span class="tok-kw">in</span> classifier_only:
+    diff_75 = classifier_only[name] - pruning_75[name]
+    diff_50 = classifier_only[name] - pruning_50[name]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: table 75% reduction={diff_75:.2f} pp, table 50% reduction={diff_50:.2f} pp, text claim={claimed_reduction[name]:.2f} pp, text minus 75% table={claimed_reduction[name]-diff_75:.2f} pp&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">CUBS: table 75% reduction=11.81 pp, table 50% reduction=11.04 pp, text claim=11.04 pp, text minus 75% table=-0.77 pp
+Stanford Cars: table 75% reduction=40.67 pp, table 50% reduction=38.34 pp, text claim=30.41 pp, text minus 75% table=-10.26 pp
+Flowers: table 75% reduction=10.75 pp, table 50% reduction=10.41 pp, text claim=10.41 pp, text minus 75% table=-0.34 pp</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The sentence is tied to the 75% pruned network and claims error reductions versus Classifier Only of 11.04, 30.41 and 10.41 for CUBS, Stanford Cars and Flowers (these are percentage-point differences, despite the percent signs). Subtracting the table&#x27;s 75% pruning column from Classifier Only instead gives 11.81, 40.67 and 10.75 points. Th…" data-full="The sentence is tied to the 75% pruned network and claims error reductions versus Classifier Only of 11.04, 30.41 and 10.41 for CUBS, Stanford Cars and Flowers (these are percentage-point differences, despite the percent signs). Subtracting the table&#x27;s 75% pruning column from Classifier Only instead gives 11.81, 40.67 and 10.75 points. The CUBS and Flowers claimed values match the 50% column, and the Cars value matches neither column (the 50% difference is 38.34 points). The mistake understates the gains in the table, so it does not invent superiority over Classifier Only, but the paragraph&#x27;s improvement numbers are wrong and appear stale relative to the table." data-expanded="0">The sentence is tied to the 75% pruned network and claims error reductions versus Classifier Only of 11.04, 30.41 and 10.41 for CUBS, Stanford Cars and Flowers (these are percentage-point differences, despite the percent signs). Subtracting the table&#x27;s 75% pruning column from Classifier Only instead gives 11.81, 40.67 and 10.75 points. Th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the main results table. The sentence is explicitly tied to the 75% pruned initial network, but Classifier Only minus the table&#x27;s 75% pruning column is CUBS 36.76-24.95=11.81, Stanford Cars 56.42-15.75=40.67, and Flowers 20.50-9.75=10.75 points, not the claimed 11.04, 30.41 and 10.41. The claimed CUBS and Flo…" data-full="Independently verified against the main results table. The sentence is explicitly tied to the 75% pruned initial network, but Classifier Only minus the table&#x27;s 75% pruning column is CUBS 36.76-24.95=11.81, Stanford Cars 56.42-15.75=40.67, and Flowers 20.50-9.75=10.75 points, not the claimed 11.04, 30.41 and 10.41. The claimed CUBS and Flowers values match the 50% column instead (36.76-25.72=11.04; 20.50-10.09=10.41), and the Cars value matches neither column (50% difference is 38.34). No footnote, appendix, discussion or supplementary note in the workspace explains or corrects this. The error understates the gains, so it does not invent superiority over Classifier Only, but the paragraph numbers are wrong and appear stale relative to the table." data-expanded="0">Independently verified against the main results table. The sentence is explicitly tied to the 75% pruned initial network, but Classifier Only minus the table&#x27;s 75% pruning column is CUBS 36.76-24.95=11.81, Stanford Cars 56.42-15.75=40.67, and Flowers 20.50-9.75=10.75 points, not the claimed 11.04, 30.41 and 10.41. The claimed CUBS and Flo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

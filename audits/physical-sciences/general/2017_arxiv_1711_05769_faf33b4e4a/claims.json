@@ -1,0 +1,147 @@
+{
+  "paper_type": "empirical_experimental",
+  "discipline": "Computer Science: Computer Vision / Machine Learning",
+  "identification_strategy": "Controlled machine-learning benchmark experiments: sequential pruning/retraining and masking (PackNet) compared against Classifier-Only, LwF, Individual Networks and Joint Training baselines, varying task order, pruning ratios and architectures across repeated runs; no econometric identification strategy (no DiD/IV/RDD/RCT in that sense)",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Three fine-grained tasks (CUBS, Stanford Cars, Flowers) can be sequentially packed into a single ImageNet-trained VGG-16 by iterative pruning/retraining with errors close to separately trained Individual Networks, at far smaller total size.",
+      "location": "Abstract and raw/latex/results.tex, Experiments and Results, Table table:results (75%,0.75,0.75 Pruning column vs Individual Networks)",
+      "supporting_tables": [
+        "table:results",
+        "table:dataset_stats"
+      ],
+      "supporting_stats": [
+        "Top-1 error, Pruning 0.75,0.75,0.75 vs Individual: CUBS 24.95% vs 22.57% (difference 2.38 points)",
+        "Stanford Cars 15.75% vs 13.97% (difference 1.78 points)",
+        "Flowers 9.75% vs 8.65% (difference 1.10 points)",
+        "ImageNet top-1 error after initial pruning/retraining: 28.42% unpruned vs 29.33% at 50% pruning and 30.87% at 75% pruning; top-5 9.61% vs 9.99% and 10.93%",
+        "Model size: 1 PackNet model 595 MB vs 4 Individual Networks 2,173 MB; Classifier-Only baseline 562 MB (PackNet only 33 MB larger)",
+        "Pruning results averaged over 18 runs: 6 task orderings x 3 runs per ordering"
+      ],
+      "exact_quote": null
+    },
+    {
+      "claim_id": "C2",
+      "text": "PackNet avoids catastrophic forgetting on prior tasks (prior-task weights are frozen and task-specific masks are applied at inference) and consistently beats the LwF and Classifier-Only baselines on all fine-grained datasets.",
+      "location": "raw/latex/approach.tex (Training/Pruning Procedure/Inference) and raw/latex/results.tex, Table table:results and Figure fig:change_with_addition discussion",
+      "supporting_tables": [
+        "table:results"
+      ],
+      "supporting_stats": [
+        "Top-1 error LwF vs Pruning (0.75,0.75,0.75): ImageNet 39.23% vs 30.87%",
+        "CUBS: LwF 30.42% vs Pruning 24.95% vs Classifier-Only 36.76%",
+        "Stanford Cars: LwF 22.97% vs Pruning 15.75% vs Classifier-Only 56.42%",
+        "Flowers: LwF 15.21% vs Pruning 9.75% vs Classifier-Only 20.50%",
+        "Paper states prior-task error remains fixed for PackNet as new tasks are added, whereas LwF error on older tasks increases continuously; inference uses binary masking with no extra runtime computation"
+      ],
+      "exact_quote": null
+    },
+    {
+      "claim_id": "C3",
+      "text": "Adding the large-scale Places365 task to a pruned ImageNet VGG-16 achieves performance close to an individually trained Places365 network, after only 10 epochs, and avoids the large ImageNet degradation seen with joint training.",
+      "location": "raw/latex/results.tex, Table table:results_places and paragraph 'Adding another large-scale dataset task'",
+      "supporting_tables": [
+        "table:results_places",
+        "table:dataset_stats"
+      ],
+      "supporting_stats": [
+        "Places365 top-1 error: Pruning 0.75 = 46.99% vs Individual 46.35% (within 0.64 points); top-5 16.24% vs 16.14% (within 0.10 points)",
+        "ImageNet top-1 error: Jointly Trained 33.49% vs Individual 28.42% vs Pruning 0.75 = 30.87%; top-5 Joint 12.25% vs Individual 9.61% vs Pruning 9.99%",
+        "Places365 has 1,803,460 train / 36,500 eval / 365 classes vs ImageNet 1,281,144 / 50,000 / 1,000 (Table table:dataset_stats)",
+        "PackNet Places365 training stated as 10 epochs vs 60-90 epochs for joint/individual networks; sizes: 1 model 576 MB (pruning) / 559 MB (joint) vs 2 Individual Networks 1,096 MB"
+      ],
+      "exact_quote": null
+    },
+    {
+      "claim_id": "C4",
+      "text": "The method generalizes beyond vanilla VGG-16 to VGG-16 with Batch Normalization, ResNet-50 and DenseNet-121, obtaining errors much lower than Classifier-Only and in almost all cases within 1-2 points of one-network-per-task, despite freezing batch-normalization/bias parameters.",
+      "location": "raw/latex/results.tex, Table table:other_results and paragraph 'Extension to other networks'",
+      "supporting_tables": [
+        "table:other_results"
+      ],
+      "supporting_stats": [
+        "VGG-16-BN ImageNet top-1: Classifier-Only/Individual 26.63% vs Pruning 27.18%; CUBS 35.26% vs 21.89% vs Individual 19.83%; Cars 57.21% vs 14.57% vs 13.29%; Flowers 21.79% vs 7.45% vs 6.04%; size 595 MB vs 2,173 MB",
+        "ResNet-50 ImageNet: 23.84% vs Pruning 24.29% (0.45 points worse); CUBS 34.83% vs 21.13% vs 19.56%; Cars 58.15% vs 13.75% vs 12.99%; Flowers 18.53% vs 7.10% vs Individual 8.50%; size 112 MB vs 389 MB",
+        "DenseNet-121 ImageNet: 25.56% vs Pruning 25.60% (0.04 points worse), top-5 8.02% vs 7.89%; CUBS 28.88% vs 21.84% vs 19.72%; Cars 47.65% vs 15.55% vs 13.15%; Flowers 17.12% vs 7.71% vs 8.02%; size 36 MB vs 119 MB",
+        "Classifier-Only parameter counts cited: VGG-16 140M, ResNet-50 27M, DenseNet-121 8.6M"
+      ],
+      "exact_quote": null
+    },
+    {
+      "claim_id": "C5",
+      "text": "Task-addition order and available free parameters materially affect accuracy: delaying a task reduces accuracy (about 3 points on average from first to third addition), and the most challenging/unrelated task should be added first; storage overhead per added task is only the sparsity mask.",
+      "location": "raw/latex/analysis.tex, Detailed Analysis (Effect of training order) and raw/latex/approach.tex (mask storage overhead)",
+      "supporting_tables": [
+        "table:results",
+        "table:bias_comparison",
+        "table:filter_pruning_comparison"
+      ],
+      "supporting_stats": [
+        "Stanford Cars top-1 error increases 16.00% to 18.34% to 19.91% as its addition is delayed (0.50,0.75,0.75 sequence, Figure fig:training_order_nobias)",
+        "Paper states error increases by 3% on average when order of addition changes from first to third across datasets",
+        "VGG-16 conv1_1 to fc_7 has about 134M parameters: about 67M free after initial 50% pruning, 16.75M used by Task II leaving 50.25M free, Task III uses about 13M leaving about 37M free",
+        "Mask overhead stated as about 17 MB for one added task and about 34 MB for three added tasks on a 537 MB VGG-16 (before classifiers), about 1/16 total increase for four tasks; in practice masks stored as PyTorch ByteTensor",
+        "Separate vs shared biases (Table table:bias_comparison): CUBS 25.62% vs 25.72%, Cars 18.17% vs 18.08%, Flowers 10.11% vs 10.09% - no noticeable difference; weight pruning beats filter pruning e.g. Cars 13.97% vs 34.78% for one added task (Table table:filter_pruning_comparison)"
+      ],
+      "exact_quote": null
+    }
+  ],
+  "tables_summary": "CRITICAL PARSING MISMATCH: parsed/tables/table_1.json (and parsed/paper.md / parsed/document.json) is NOT a PackNet results table - it is the CVPR 2018 LaTeX template example table ('Results. Ours is better.', Method/Frobnability: Theirs=Frumpy, Yours=Frobbly, Ours=Makes one's heart Frob), apparently parsed from raw/latex/egpaper_final.tex instead of main.tex. The real PackNet tables are only in the raw LaTeX source: (1) table:dataset_stats in raw/latex/results.tex - ImageNet 1,281,144 train/50,000 eval/1,000 classes, Places365 1,803,460/36,500/365, CUBS 5,994/5,794/200, Stanford Cars 8,144/8,041/196, Flowers 2,040/6,149/102. (2) table:results - VGG-16 fine-grained errors for Classifier-Only, LwF, Pruning (0.50,0.75,0.75 and 0.75,0.75,0.75) and Individual Networks, plus model sizes 562/562/595/595/2,173 MB. (3) table:results_places - ImageNet+Places365 joint vs pruning vs individual errors and sizes. (4) table:other_results - VGG-16-BN, ResNet-50, DenseNet-121 Classifier-Only vs Pruning (0.50,0.75,0.75) vs Individual errors/sizes. (5) table:bias_comparison in raw/latex/analysis.tex - separate vs shared bias errors. (6) table:filter_pruning_comparison - filter vs weight pruning for one added task. exact_quote is set to null for C1-C5 because the verifier grounding corpus is built only from the parsed template (parsed/paper.md, document.json, parsed tables, replication/), which does not contain the real PackNet text in raw/latex/*.tex; locations above give the raw file, section and exact table label for manual checking against the source.",
+  "replication_notes": "No replication files are present in replication/ (empty directory) and meta.json lists no replication_urls; forensics.json reports 0 flags but was computed on the mis-parsed template (16 sections, 1 template table, 5 references), so it does not audit the real PackNet results. The paper itself (raw/latex/abstract.tex and meta.json abstract) states 'Code available at https://github.com/arunmallya/packnet', but that external code is not included in this workspace - downstream reviewers cannot re-run experiments from workspace files alone and must rely on the tables/figures in raw/latex/results.tex and analysis.tex (figures are PDFs in raw/latex/images/, e.g. training_order_nobias.pdf, pruning_ratio_nobias.pdf, layers_ft_nobias.pdf, change_lwf.pdf, change_pruning.pdf). Training details in raw/latex/results.tex: start from ImageNet-trained network, add new output layer per task, batch size 32, default dropout, specified epochs/learning-rate decays per dataset, one-shot magnitude pruning of lowest 50% or 75% per layer (raw/latex/approach.tex).",
+  "recommended_subpackets": [
+    {
+      "scope_label": "main_finegrained_packnet_results",
+      "description": "Audit the core VGG-16 sequential fine-grained results, LwF/Classifier-Only/Individual baselines, averaging over task orderings, and the 595 MB vs 2,173 MB size claim in Table table:results.",
+      "target_sections": [
+        "Experiments and Results",
+        "raw/latex/results.tex"
+      ],
+      "target_tables": [
+        "table:results",
+        "table:dataset_stats"
+      ],
+      "target_claims": [
+        "C1",
+        "C2"
+      ],
+      "priority": 3
+    },
+    {
+      "scope_label": "places365_and_architecture_generalization",
+      "description": "Audit the Places365 large-scale addition and joint-training comparison, and extension to VGG-16-BN, ResNet-50 and DenseNet-121 in Tables table:results_places and table:other_results.",
+      "target_sections": [
+        "Experiments and Results",
+        "raw/latex/results.tex"
+      ],
+      "target_tables": [
+        "table:results_places",
+        "table:other_results"
+      ],
+      "target_claims": [
+        "C3",
+        "C4"
+      ],
+      "priority": 2
+    },
+    {
+      "scope_label": "analysis_order_pruning_and_overhead",
+      "description": "Audit Detailed Analysis: task-order effects, pruning-ratio/retraining effects, separate vs shared biases, necessity of training all layers, weight vs filter pruning, and mask storage overhead claims.",
+      "target_sections": [
+        "Detailed Analysis",
+        "Approach",
+        "raw/latex/analysis.tex",
+        "raw/latex/approach.tex"
+      ],
+      "target_tables": [
+        "table:bias_comparison",
+        "table:filter_pruning_comparison",
+        "table:results"
+      ],
+      "target_claims": [
+        "C5"
+      ],
+      "priority": 1
+    }
+  ]
+}

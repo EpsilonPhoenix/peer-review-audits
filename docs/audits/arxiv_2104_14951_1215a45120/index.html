@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRDiff: Single Image Super-Resolution with Diffusion Probabilistic Models — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>SRDiff: Single Image Super-Resolution with Diffusion Probabilistic Models</h1>
+      <p class="article-submeta">Haoying Li, Yifan Yang, Meng Chang, Huajun Feng, Zhihai Xu, Qi Li, Yueting Chen · Neurocomputing (2021) · DOI: <a href="https://doi.org/10.1016/j.neucom.2022.01.029" target="_blank" rel="noopener">10.1016/j.neucom.2022.01.029</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">5 flaws</span><span class="meta-chip">1,112 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 5</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. non significant spin</a></li><li><a href="#flaw-3">3. math derivation error</a></li><li><a href="#flaw-4">4. non significant spin</a></li><li><a href="#flaw-5">5. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2104_14951_1215a45120/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2104_14951_1215a45120/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2021_arxiv_2104_14951_1215a45120/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The test meant to prove residual prediction trains faster also gives the comparison model twice as much training</h2>
+        <p class="prose-p j-prose">The residual-prediction comparison in Table 3 changes two things at once: the default row uses residual prediction with 300k training steps, while the no-residual row uses 600k steps. Because the learning rate is halved every 100k steps, the two runs also follow different schedules over twice as many 100k intervals. The paper defines no convergence criterion and reports no training time for these rows, so the step counts alone cannot isolate an effect of residual prediction on training speed, nor the size of its effect on quality at equal training budget. The no-residual row is still worse despite double the steps, so this ticket does not dispute the direction of the quality gap; it disputes attributing both faster training and the measured quality advantage to residual prediction alone from this comparison.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments, Ablation Study</span>
+          “To probe the influences of the total diffusion step $T$, noise predictor channel size $c$ and the effectiveness of residual prediction, we conduct some ablation studies as illustrated in Table \ref{tab:abalation_results}. From row 1, 2, 3 and 4, we can see that the image quality is enhanced as total diffusion steps increases. From row 1, 5 and 6, we can see that larger model width results in better performance. However, larger total diffusion steps and model width both lead to slower inference, and therefore, we choose $T=100$ and $c=64$ as the default setting after trading off. Row 1 and 7 indicate that the residual prediction not only greatly enhances the image quality but also speeds up the training, which demonstrates the effectiveness of residual prediction.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, T=100, c=64, residual on</span>
+          “| 100 | 64 | $\surd$ | 25.38 | 0.74 | 0.106 | 52.34 | 300k |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, T=100, c=64, residual off</span>
+          “| 100 | 64 | $\times$ | 24.88 | 0.70 | 0.111 | 51.90 | 600k |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of the residual-prediction comparison in Table 3.</span>
+<span class="tok-com"># Row 1: T=100, c=64, residual on. Row 7: T=100, c=64, residual off.</span>
+<span class="tok-com"># Order below: PSNR, SSIM, LPIPS, LR-PSNR, training steps.</span>
+default = (<span class="tok-num">25.38</span>, <span class="tok-num">0.74</span>, <span class="tok-num">0.106</span>, <span class="tok-num">52.34</span>, <span class="tok-num">300000</span>)
+no_res = (<span class="tok-num">24.88</span>, <span class="tok-num">0.70</span>, <span class="tok-num">0.111</span>, <span class="tok-num">51.90</span>, <span class="tok-num">600000</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;PSNR difference (on minus off) = {default[0] - no_res[0]:+.2f} dB&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;SSIM difference (on minus off) = {default[1] - no_res[1]:+.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;LPIPS difference (on minus off) = {default[2] - no_res[2]:+.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;LR-PSNR difference (on minus off) = {default[3] - no_res[3]:+.2f} dB&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Training-step ratio (off / on) = {no_res[4] / default[4]:.1f}x&quot;</span>)
+initial_lr = <span class="tok-num">2e-4</span>
+<span class="tok-kw">for</span> label, steps <span class="tok-kw">in</span> [(<span class="tok-str">&quot;residual on&quot;</span>, <span class="tok-num">300000</span>), (<span class="tok-str">&quot;residual off&quot;</span>, <span class="tok-num">600000</span>)]:
+    halvings = (steps - <span class="tok-num">1</span>) // <span class="tok-num">100000</span>
+    final_lr = initial_lr / (<span class="tok-num">2</span> ** halvings)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: steps={steps}, halvings during training={halvings}, lr after those halvings={final_lr:.3e}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Both residual status and training length/schedule differ between the two rows.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">PSNR difference (on minus off) = +0.50 dB
+SSIM difference (on minus off) = +0.04
+LPIPS difference (on minus off) = -0.005
+LR-PSNR difference (on minus off) = +0.44 dB
+Training-step ratio (off / on) = 2.0x
+residual on: steps=300000, halvings during training=2, lr after those halvings=5.000e-05
+residual off: steps=600000, halvings during training=5, lr after those halvings=6.250e-06
+Both residual status and training length/schedule differ between the two rows.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The residual-prediction comparison in Table 3 changes two things at once: the default row uses residual prediction with 300k training steps, while the no-residual row uses 600k steps. Because the learning rate is halved every 100k steps, the two runs also follow different schedules over twice as many 100k intervals. The paper defines no c…" data-full="The residual-prediction comparison in Table 3 changes two things at once: the default row uses residual prediction with 300k training steps, while the no-residual row uses 600k steps. Because the learning rate is halved every 100k steps, the two runs also follow different schedules over twice as many 100k intervals. The paper defines no convergence criterion and reports no training time for these rows, so the step counts alone cannot isolate an effect of residual prediction on training speed, nor the size of its effect on quality at equal training budget. The no-residual row is still worse despite double the steps, so this ticket does not dispute the direction of the quality gap; it disputes attributing both faster training and the measured quality advantage to residual prediction alone from this comparison." data-expanded="0">The residual-prediction comparison in Table 3 changes two things at once: the default row uses residual prediction with 300k training steps, while the no-residual row uses 600k steps. Because the learning rate is halved every 100k steps, the two runs also follow different schedules over twice as many 100k intervals. The paper defines no c…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified: Table 3 row 1 (T=100,c=64,residual on) reports 300k steps while row 7 (same T,c,residual off) reports 600k steps, a 2.0x difference, and the stated schedule (learning rate 2e-4 halved every 100k steps) therefore gives different LR trajectories (standalone check: 2 halvings/5.000e-05 vs 5 halvings/6.250e-06). Full-t…" data-full="Independently verified: Table 3 row 1 (T=100,c=64,residual on) reports 300k steps while row 7 (same T,c,residual off) reports 600k steps, a 2.0x difference, and the stated schedule (learning rate 2e-4 halved every 100k steps) therefore gives different LR trajectories (standalone check: 2 halvings/5.000e-05 vs 5 halvings/6.250e-06). Full-text, footnote, caption and settings check found no defined convergence criterion for the Steps column, no wall-clock or time-to-quality/time-to-threshold measurement for these rows, and no equal-budget run; the generic training UNTIL-converged line and the fixed 300k/400k budgets elsewhere do not operationalize a threshold for row 7, and no replication files exist. The defense that the off-row still loses despite double training supports the direction of the quality gap (which the ticket explicitly does not dispute: PSNR +0.50, SSIM +0.04, LPIPS -0.005, LR-PSNR +0.44 for residual-on) but does not isolate residual prediction&#x27;s effect on training speed or its effect size at equal budget/schedule from different-quality endpoints. The identification flaw as scoped is therefore confirmed." data-expanded="0">Independently verified: Table 3 row 1 (T=100,c=64,residual on) reports 300k steps while row 7 (same T,c,residual off) reports 600k steps, a 2.0x difference, and the stated schedule (learning rate 2e-4 halved every 100k steps) therefore gives different LR trajectories (standalone check: 2 halvings/5.000e-05 vs 5 halvings/6.250e-06). Full-t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>2. The ablation table does not show a clean improvement every time the settings get bigger</h2>
+        <p class="prose-p j-prose">In Table 3 for CelebA face super-resolution, raising the total diffusion steps from 100 to 200 lowers LR-PSNR from 52.34 to 52.31 while SSIM and LPIPS stay unchanged, and widening the model from channel size 64 to 128 leaves SSIM and LPIPS unchanged with a PSNR gain of only 0.02 dB. Across the whole range from 100 to 1000 diffusion steps the PSNR gain is only 0.05 dB. The paper reports a single value per setting with no repeated runs, seed variation, or uncertainty, yet states without qualification that image quality is enhanced as diffusion steps increase and that a larger model width results in better performance. Those unqualified trend claims go beyond, and for LR-PSNR contradict, the reported numbers. This does not by itself overturn the default setting, but it means the stated reasons for expecting monotonic gains are not established.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments, Ablation Study</span>
+          “To probe the influences of the total diffusion step $T$, noise predictor channel size $c$ and the effectiveness of residual prediction, we conduct some ablation studies as illustrated in Table \ref{tab:abalation_results}. From row 1, 2, 3 and 4, we can see that the image quality is enhanced as total diffusion steps increases. From row 1, 5 and 6, we can see that larger model width results in better performance. However, larger total diffusion steps and model width both lead to slower inference, and therefore, we choose $T=100$ and $c=64$ as the default setting after trading off. Row 1 and 7 indicate that the residual prediction not only greatly enhances the image quality but also speeds up the training, which demonstrates the effectiveness of residual prediction.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, T=100, c=64, residual on</span>
+          “| 100 | 64 | $\surd$ | 25.38 | 0.74 | 0.106 | 52.34 | 300k |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, T=200, c=64, residual on</span>
+          “| 200 | 64 | $\surd$ | 25.41 | 0.74 | 0.106 | 52.31 | 300k |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of Table 3 ablation trends (CelebA 8x face SR).</span>
+<span class="tok-com"># Values transcribed from Table 3: order is PSNR, SSIM, LPIPS, LR-PSNR.</span>
+<span class="tok-com"># LPIPS is better when lower; the other three are better when higher.</span>
+t_rows = {
+    <span class="tok-num">25</span>: (<span class="tok-num">25.12</span>, <span class="tok-num">0.71</span>, <span class="tok-num">0.109</span>, <span class="tok-num">52.17</span>),
+    <span class="tok-num">100</span>: (<span class="tok-num">25.38</span>, <span class="tok-num">0.74</span>, <span class="tok-num">0.106</span>, <span class="tok-num">52.34</span>),
+    <span class="tok-num">200</span>: (<span class="tok-num">25.41</span>, <span class="tok-num">0.74</span>, <span class="tok-num">0.106</span>, <span class="tok-num">52.31</span>),
+    <span class="tok-num">1000</span>: (<span class="tok-num">25.43</span>, <span class="tok-num">0.75</span>, <span class="tok-num">0.105</span>, <span class="tok-num">52.35</span>),
+}
+c_rows = {
+    <span class="tok-num">32</span>: (<span class="tok-num">25.15</span>, <span class="tok-num">0.72</span>, <span class="tok-num">0.108</span>, <span class="tok-num">52.20</span>),
+    <span class="tok-num">64</span>: (<span class="tok-num">25.38</span>, <span class="tok-num">0.74</span>, <span class="tok-num">0.106</span>, <span class="tok-num">52.34</span>),
+    <span class="tok-num">128</span>: (<span class="tok-num">25.40</span>, <span class="tok-num">0.74</span>, <span class="tok-num">0.106</span>, <span class="tok-num">52.37</span>),
+}
+
+<span class="tok-kw">def</span> changes(rows, keys, label):
+    <span class="tok-bi">print</span>(label)
+    <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(keys, keys[<span class="tok-num">1</span>:]):
+        d = [rows[b][i] - rows[a][i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">4</span>)]
+        improved = <span class="tok-bi">int</span>(d[<span class="tok-num">0</span>] &gt; <span class="tok-num">0</span>) + <span class="tok-bi">int</span>(d[<span class="tok-num">1</span>] &gt; <span class="tok-num">0</span>) + <span class="tok-bi">int</span>(d[<span class="tok-num">2</span>] &lt; <span class="tok-num">0</span>) + <span class="tok-bi">int</span>(d[<span class="tok-num">3</span>] &gt; <span class="tok-num">0</span>)
+        flat = <span class="tok-bi">int</span>(d[<span class="tok-num">0</span>] == <span class="tok-num">0</span>) + <span class="tok-bi">int</span>(d[<span class="tok-num">1</span>] == <span class="tok-num">0</span>) + <span class="tok-bi">int</span>(d[<span class="tok-num">2</span>] == <span class="tok-num">0</span>) + <span class="tok-bi">int</span>(d[<span class="tok-num">3</span>] == <span class="tok-num">0</span>)
+        worsened = <span class="tok-num">4</span> - improved - flat
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{a}-&gt;{b}: dPSNR={d[0]:+.2f} dSSIM={d[1]:+.2f} dLPIPS={d[2]:+.3f} dLR-PSNR={d[3]:+.2f} improved={improved} flat={flat} worsened={worsened}&quot;</span>)
+
+changes(t_rows, [<span class="tok-num">25</span>, <span class="tok-num">100</span>, <span class="tok-num">200</span>, <span class="tok-num">1000</span>], <span class="tok-str">&quot;Diffusion steps T (c=64, residual on):&quot;</span>)
+changes(c_rows, [<span class="tok-num">32</span>, <span class="tok-num">64</span>, <span class="tok-num">128</span>], <span class="tok-str">&quot;Channel size c (T=100, residual on):&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;T=100 to T=1000 total PSNR gain = {t_rows[1000][0] - t_rows[100][0]:+.2f} dB&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;c=64 to c=128 total PSNR gain = {c_rows[128][0] - c_rows[64][0]:+.2f} dB&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Diffusion steps T (c=64, residual on):
+25-&gt;100: dPSNR=+0.26 dSSIM=+0.03 dLPIPS=-0.003 dLR-PSNR=+0.17 improved=4 flat=0 worsened=0
+100-&gt;200: dPSNR=+0.03 dSSIM=+0.00 dLPIPS=+0.000 dLR-PSNR=-0.03 improved=1 flat=2 worsened=1
+200-&gt;1000: dPSNR=+0.02 dSSIM=+0.01 dLPIPS=-0.001 dLR-PSNR=+0.04 improved=4 flat=0 worsened=0
+Channel size c (T=100, residual on):
+32-&gt;64: dPSNR=+0.23 dSSIM=+0.02 dLPIPS=-0.002 dLR-PSNR=+0.14 improved=4 flat=0 worsened=0
+64-&gt;128: dPSNR=+0.02 dSSIM=+0.00 dLPIPS=+0.000 dLR-PSNR=+0.03 improved=2 flat=2 worsened=0
+T=100 to T=1000 total PSNR gain = +0.05 dB
+c=64 to c=128 total PSNR gain = +0.02 dB</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 3 for CelebA face super-resolution, raising the total diffusion steps from 100 to 200 lowers LR-PSNR from 52.34 to 52.31 while SSIM and LPIPS stay unchanged, and widening the model from channel size 64 to 128 leaves SSIM and LPIPS unchanged with a PSNR gain of only 0.02 dB. Across the whole range from 100 to 1000 diffusion steps…" data-full="In Table 3 for CelebA face super-resolution, raising the total diffusion steps from 100 to 200 lowers LR-PSNR from 52.34 to 52.31 while SSIM and LPIPS stay unchanged, and widening the model from channel size 64 to 128 leaves SSIM and LPIPS unchanged with a PSNR gain of only 0.02 dB. Across the whole range from 100 to 1000 diffusion steps the PSNR gain is only 0.05 dB. The paper reports a single value per setting with no repeated runs, seed variation, or uncertainty, yet states without qualification that image quality is enhanced as diffusion steps increase and that a larger model width results in better performance. Those unqualified trend claims go beyond, and for LR-PSNR contradict, the reported numbers. This does not by itself overturn the default setting, but it means the stated reasons for expecting monotonic gains are not established." data-expanded="0">In Table 3 for CelebA face super-resolution, raising the total diffusion steps from 100 to 200 lowers LR-PSNR from 52.34 to 52.31 while SSIM and LPIPS stay unchanged, and widening the model from channel size 64 to 128 leaves SSIM and LPIPS unchanged with a PSNR gain of only 0.02 dB. Across the whole range from 100 to 1000 diffusion steps…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against Table 3 in parsed/paper.md and parsed/tables/table_3.json. Sorted by diffusion steps at c=64 with residual on, T=100-&gt;200 lowers LR-PSNR 52.34-&gt;52.31 while SSIM (0.74) and LPIPS (0.106) are unchanged at reported precision; sorted by width at T=100, c=64-&gt;128 leaves SSIM and LPIPS unchanged with PSNR only +0.…" data-full="Independently verified against Table 3 in parsed/paper.md and parsed/tables/table_3.json. Sorted by diffusion steps at c=64 with residual on, T=100-&gt;200 lowers LR-PSNR 52.34-&gt;52.31 while SSIM (0.74) and LPIPS (0.106) are unchanged at reported precision; sorted by width at T=100, c=64-&gt;128 leaves SSIM and LPIPS unchanged with PSNR only +0.02 dB (25.38-&gt;25.40); T=100-&gt;1000 PSNR gain is only +0.05 dB. The ablation text makes unqualified trend claims (&#x27;image quality is enhanced as total diffusion steps increases&#x27;; &#x27;larger model width results in better performance&#x27;) covering the reported metric suite. I checked the full paper including footnotes and found no Discussion/Limitations/appendix, no repeated runs, seed variation, uncertainty, or statement of how many stochastic samples per test image underlie Table 3 rows, and no replication files exist. The possible defense that PSNR is monotonic and endpoints improve does not rescue the unqualified stepwise claim for the full suite (LR-PSNR contradicts it at 100-&gt;200) and does not establish expected monotonic gains from single rounded values per setting. This confirms the ticket as scoped; as the ticket notes, it does not by itself overturn the default T=100,c=64 tradeoff choice." data-expanded="0">Independently verified against Table 3 in parsed/paper.md and parsed/tables/table_3.json. Sorted by diffusion steps at c=64 with residual on, T=100-&gt;200 lowers LR-PSNR 52.34-&gt;52.31 while SSIM (0.74) and LPIPS (0.106) are unchanged at reported precision; sorted by width at T=100, c=64-&gt;128 leaves SSIM and LPIPS unchanged with PSNR only +0.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. The written latent-interpolation recipe does not match the generation method described elsewhere in the paper</h2>
+        <p class="prose-p j-prose">The text describes latent interpolation as mixing two latents drawn from the diffusion distribution at an intermediate step and decoding the mixture with the reverse process. The algorithm box for the same extension instead draws both latents from a plain standard normal at that intermediate step, and in every reverse step calls the noise predictor on the fixed interpolated latent rather than on the current sample being denoised. Elsewhere in the paper the noise predictor is called on the current sample in the reverse update, in the inference algorithm, and in the content-fusion algorithm. As written, the latent-interpolation procedure therefore does not implement the reverse chain the paper defines, so a reader following the algorithm box cannot reproduce the described extension. The main super-resolution results are not affected by this specification error.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments, Extensions, Latent Space Interpolation</span>
+          “Given an LR image, SRDiff can manipulate its prediction by latent space interpolation, which linearly interpolates the latents of two SR predictions and generate a new one. Let $x_{\bar{t}},x&#x27;_{\bar{t}}\sim q(x_{\bar{t}}|x_0)$ and we decode the latent $\bar{x}_{\bar{t}} = \lambda x_{\bar{t}} + (1-\lambda)x&#x27;_{\bar{t}}$ by the reverse process, which feeds $\bar{x}_{\bar{t}}$ into the noise predictor with the LR information encoded by LR encoder iteratively. Then, we add the output residual result to the $up(x_{L})$ to obtain the interpolated SR prediction. We set $\bar{t}=50$ and $\lambda \in \{0.0,0.4,0.8,1.0\}$. It could be observed in Figure \ref{fig:latent_interpolation} that with $\lambda$ approaching to 1.0, the woman&#x27;s expression becomes closer to $x_t$, which is the top right image holding a big laugh. In the same way, the man&#x27;s mouth turns wider and bigger from $\lambda=0.0$ to $\lambda=1.0$. The trend of the interpolated images shows the effectiveness of SRDiff in latent space interpolation. The detailed algorithm of latent space interpolation is shown in Algorithm \ref{alg:latent_space_interpolation}.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Latent Space Interpolation algorithm, sampling step</span>
+          “\STATE Sample $x_{\bar{t}},x_{\bar{t}}&#x27; \sim \mathcal{N}(0, I)$”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Latent Space Interpolation algorithm, reverse update step</span>
+          “\STATE Compute $x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\left(x_t-\frac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}} \epsilon_\theta(\bar{x_t},x_e,t)\right) + \sigma_\theta(x_t, t) z$”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Variance of lambda*X + (1-lambda)*Y for independent X, Y ~ N(0, I):</span>
+<span class="tok-com"># Var = (lambda^2 + (1-lambda)^2) * I. Lambdas are those used in the paper.</span>
+<span class="tok-kw">for</span> lam <span class="tok-kw">in</span> [<span class="tok-num">0.0</span>, <span class="tok-num">0.4</span>, <span class="tok-num">0.8</span>, <span class="tok-num">1.0</span>]:
+    var = lam ** <span class="tok-num">2</span> + (<span class="tok-num">1</span> - lam) ** <span class="tok-num">2</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;lambda={lam:.1f}: variance factor={var:.2f}, sd factor={var ** 0.5:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Endpoints retain unit variance; interior values used in the paper (0.4 and 0.8) do not.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">lambda=0.0: variance factor=1.00, sd factor=1.000
+lambda=0.4: variance factor=0.52, sd factor=0.721
+lambda=0.8: variance factor=0.68, sd factor=0.825
+lambda=1.0: variance factor=1.00, sd factor=1.000
+Endpoints retain unit variance; interior values used in the paper (0.4 and 0.8) do not.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The text describes latent interpolation as mixing two latents drawn from the diffusion distribution at an intermediate step and decoding the mixture with the reverse process. The algorithm box for the same extension instead draws both latents from a plain standard normal at that intermediate step, and in every reverse step calls the noise…" data-full="The text describes latent interpolation as mixing two latents drawn from the diffusion distribution at an intermediate step and decoding the mixture with the reverse process. The algorithm box for the same extension instead draws both latents from a plain standard normal at that intermediate step, and in every reverse step calls the noise predictor on the fixed interpolated latent rather than on the current sample being denoised. Elsewhere in the paper the noise predictor is called on the current sample in the reverse update, in the inference algorithm, and in the content-fusion algorithm. As written, the latent-interpolation procedure therefore does not implement the reverse chain the paper defines, so a reader following the algorithm box cannot reproduce the described extension. The main super-resolution results are not affected by this specification error." data-expanded="0">The text describes latent interpolation as mixing two latents drawn from the diffusion distribution at an intermediate step and decoding the mixture with the reverse process. The algorithm box for the same extension instead draws both latents from a plain standard normal at that intermediate step, and in every reverse step calls the noise…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified the three verbatim mismatches in the Extensions. (1) Text samples latents from q(x_bar|x0) and decodes their mixture by the reverse process, and the paper defines q(x_t|x0)=N(sqrt(alpha_bar_t)x0,(1-alpha_bar_t)I) while reserving N(0,I) for the terminal latent x_T; the Latent Space Interpolation algorithm instead sam…" data-full="Independently verified the three verbatim mismatches in the Extensions. (1) Text samples latents from q(x_bar|x0) and decodes their mixture by the reverse process, and the paper defines q(x_t|x0)=N(sqrt(alpha_bar_t)x0,(1-alpha_bar_t)I) while reserving N(0,I) for the terminal latent x_T; the Latent Space Interpolation algorithm instead samples both intermediate (t_bar=50) latents from N(0,I). (2) That algorithm computes each reverse step with epsilon_theta(bar{x_t},x_e,t) on the fixed pre-loop interpolated value, whereas the parameterization, Inference algorithm and Content Fusion algorithm all call epsilon_theta(x_t,x_e,t) on the current sample. (3) For the algorithm&#x27;s independent N(0,I) sources Var(lambda X+(1-lambda)Y)=(lambda^2+(1-lambda)^2)I, i.e. 0.52 at lambda=0.4 and 0.68 at lambda=0.8 vs 1.00 at endpoints, matching the ticket script. I checked footnotes and the rest of the paper (no appendix/limitations/replication) and found no erratum or notation explanation reconciling these. The ticket is correctly scoped to the written specification (a reader following Algorithm box cannot reproduce the described reverse chain) and makes no claim about unpublished code or main SR results, so it is confirmed at minor impact." data-expanded="0">Independently verified the three verbatim mismatches in the Extensions. (1) Text samples latents from q(x_bar|x0) and decodes their mixture by the reverse process, and the paper defines q(x_t|x0)=N(sqrt(alpha_bar_t)x0,(1-alpha_bar_t)I) while reserving N(0,I) for the terminal latent x_T; the Latent Space Interpolation algorithm instead sam…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>4. Tiny winning margins are reported with no sense of run-to-run variability.</h2>
+        <p class="prose-p j-prose">SRDiff and SRFlow both produce results by random sampling, yet Table 1 gives single values with no repeat runs, random seeds, error ranges, or statement of how many sampled images per input were used to compute the diversity score. The reported edges over SRFlow are as small as 0.06 dB in PSNR and 0.002 in LPIPS on Bicubic data (0.04 dB and 0.003 on Prog. data). From what is reported, a reader cannot tell whether those particular rankings would survive a different random sample or training run. This does not prove the rankings are wrong; it means that part of the claim is unverifiable as written.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · SRDiff &gt; Inference (description of the sampling algorithm)</span>
+          “We sample a latent variable $x_T$ from the standard Gaussian distribution (Line 3)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental Settings &gt; Training and Evaluation (metric definitions)</span>
+          “we also evaluate our SRDiff on LPIPS \cite{zhang2018unreasonable}, LR-PSNR \cite{lugmayr2020srflow} and the pixel standard deviation $\sigma$.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, Bicubic block</span>
+          “| | SRFlow | 25.32 | 0.72 | 0.108 | 50.73 | 5.21 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Standalone check of the SRDiff-SRFlow margins in Table 1 (8x face SR on CelebA).</span>
+<span class="tok-com"># Numbers hardcoded from Table 1: (PSNR, SSIM, LPIPS, LR-PSNR, sigma).</span>
+<span class="tok-com"># Higher is better except LPIPS, where lower is better.</span>
+bicubic = {
+    <span class="tok-str">&quot;SRFlow&quot;</span>: (<span class="tok-num">25.32</span>, <span class="tok-num">0.72</span>, <span class="tok-num">0.108</span>, <span class="tok-num">50.73</span>, <span class="tok-num">5.21</span>),
+    <span class="tok-str">&quot;SRDiff&quot;</span>: (<span class="tok-num">25.38</span>, <span class="tok-num">0.74</span>, <span class="tok-num">0.106</span>, <span class="tok-num">52.34</span>, <span class="tok-num">6.13</span>),
+}
+prog = {
+    <span class="tok-str">&quot;SRFlow&quot;</span>: (<span class="tok-num">25.28</span>, <span class="tok-num">0.72</span>, <span class="tok-num">0.109</span>, <span class="tok-num">51.15</span>, <span class="tok-num">5.32</span>),
+    <span class="tok-str">&quot;SRDiff&quot;</span>: (<span class="tok-num">25.32</span>, <span class="tok-num">0.73</span>, <span class="tok-num">0.106</span>, <span class="tok-num">51.41</span>, <span class="tok-num">6.19</span>),
+}
+names = [<span class="tok-str">&quot;PSNR&quot;</span>, <span class="tok-str">&quot;SSIM&quot;</span>, <span class="tok-str">&quot;LPIPS&quot;</span>, <span class="tok-str">&quot;LR-PSNR&quot;</span>, <span class="tok-str">&quot;sigma&quot;</span>]
+<span class="tok-kw">for</span> label, d <span class="tok-kw">in</span> [(<span class="tok-str">&quot;Bicubic&quot;</span>, bicubic), (<span class="tok-str">&quot;Prog.&quot;</span>, prog)]:
+    diffs = [d[<span class="tok-str">&quot;SRDiff&quot;</span>][i] - d[<span class="tok-str">&quot;SRFlow&quot;</span>][i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">5</span>)]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label} SRDiff minus SRFlow: &quot;</span> + <span class="tok-str">&quot;, &quot;</span>.join(<span class="tok-str">f&quot;{n}={v:+.3f}&quot;</span> <span class="tok-kw">if</span> n == <span class="tok-str">&quot;LPIPS&quot;</span> <span class="tok-kw">else</span> <span class="tok-str">f&quot;{n}={v:+.2f}&quot;</span> <span class="tok-kw">for</span> n, v <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(names, diffs)))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Bicubic PSNR margin as share of SRFlow value: {(bicubic[&#x27;SRDiff&#x27;][0]-bicubic[&#x27;SRFlow&#x27;][0])/bicubic[&#x27;SRFlow&#x27;][0]*100:.2f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Prog. PSNR margin as share of SRFlow value: {(prog[&#x27;SRDiff&#x27;][0]-prog[&#x27;SRFlow&#x27;][0])/prog[&#x27;SRFlow&#x27;][0]*100:.2f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Bicubic SRDiff minus SRFlow: PSNR=+0.06, SSIM=+0.02, LPIPS=-0.002, LR-PSNR=+1.61, sigma=+0.92
+Prog. SRDiff minus SRFlow: PSNR=+0.04, SSIM=+0.01, LPIPS=-0.003, LR-PSNR=+0.26, sigma=+0.87
+Bicubic PSNR margin as share of SRFlow value: 0.24%
+Prog. PSNR margin as share of SRFlow value: 0.16%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="SRDiff and SRFlow both produce results by random sampling, yet Table 1 gives single values with no repeat runs, random seeds, error ranges, or statement of how many sampled images per input were used to compute the diversity score. The reported edges over SRFlow are as small as 0.06 dB in PSNR and 0.002 in LPIPS on Bicubic data (0.04 dB a…" data-full="SRDiff and SRFlow both produce results by random sampling, yet Table 1 gives single values with no repeat runs, random seeds, error ranges, or statement of how many sampled images per input were used to compute the diversity score. The reported edges over SRFlow are as small as 0.06 dB in PSNR and 0.002 in LPIPS on Bicubic data (0.04 dB and 0.003 on Prog. data). From what is reported, a reader cannot tell whether those particular rankings would survive a different random sample or training run. This does not prove the rankings are wrong; it means that part of the claim is unverifiable as written." data-expanded="0">SRDiff and SRFlow both produce results by random sampling, yet Table 1 gives single values with no repeat runs, random seeds, error ranges, or statement of how many sampled images per input were used to compute the diversity score. The reported edges over SRFlow are as small as 0.06 dB in PSNR and 0.002 in LPIPS on Bicubic data (0.04 dB a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified, with the 5000-image test set considered as a partial mitigation. Recomputed SRDiff-minus-SRFlow margins are PSNR +0.06 and LPIPS -0.002 in the Bicubic block and PSNR +0.04 and LPIPS -0.003 in the Prog. block, and inference is stochastic (a latent is sampled from a standard Gaussian, with further sampling at each reverse step). A…" data-full="Verified, with the 5000-image test set considered as a partial mitigation. Recomputed SRDiff-minus-SRFlow margins are PSNR +0.06 and LPIPS -0.002 in the Bicubic block and PSNR +0.04 and LPIPS -0.003 in the Prog. block, and inference is stochastic (a latent is sampled from a standard Gaussian, with further sampling at each reverse step). A search of Experimental Settings, Performance, the footnotes and the Conclusion (there is no Discussion, Limitations or Appendix addressing this) found no random seeds, repeat training or sampling runs, error ranges or confidence intervals, and no statement of how many sampled images per input were used to compute sigma. Evaluating on 5000 test images reduces inference Monte Carlo noise for aggregate scores but the paper reports no per-image variability to bound it, and it does not address training-run variability or the sigma sample count, on which the sigma estimate itself depends. The ticket is appropriately narrow: it claims only that the tiny PSNR/SSIM/LPIPS edges over SRFlow are unverifiable as written, not that the rankings are wrong, and it exempts the larger LR-PSNR and sigma margins. That narrow claim stands." data-expanded="0">Verified, with the 5000-image test set considered as a partial mitigation. Recomputed SRDiff-minus-SRFlow margins are PSNR +0.06 and LPIPS -0.002 in the Bicubic block and PSNR +0.04 and LPIPS -0.003 in the Prog. block, and inference is stochastic (a latent is sampled from a standard Gaussian, with further sampling at each reverse step). A…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>5. The headline savings in model size and training time are overstated.</h2>
+        <p class="prose-p j-prose">Using the paper&#x27;s own numbers, 12 million is 30% of SRFlow&#x27;s 40 million, not one quarter (10 million). The paper also describes CelebA training as about 30 hours in the Introduction and Performance sections but states 34 hours for CelebA (300,000 steps) in Experimental Settings. Against the stated five days (120 hours) for SRFlow, the 34-hour figure implies a 3.5-fold saving rather than the 4-fold saving implied by 30 hours. The qualitative point - smaller and faster - survives, but the headline multipliers are overstated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction (summary of contributions)</span>
+          “SRDiff only has 1/4 parameters and is stable and fast to train (about 30 hours on 1 GPU until convergence) compared with SRFlow”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments &gt; Performance &gt; Face SR</span>
+          “SRDiff uses fewer model parameters (12M) than SRFlow (40M)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments &gt; Performance &gt; Face SR</span>
+          “only takes about 30 hours until converge as described in Section \ref{sec:exp_setting}, while SRFlow needs 5 days”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Standalone arithmetic check of the model-size and training-time claims.</span>
+<span class="tok-com"># Numbers hardcoded from the paper text: SRDiff 12M vs SRFlow 40M parameters;</span>
+<span class="tok-com"># SRDiff about 30 hours (Introduction/Performance) vs 34 hours for CelebA</span>
+<span class="tok-com"># (Experimental Settings); SRFlow stated as 5 days.</span>
+srdiff_params_m = <span class="tok-num">12</span>
+srflow_params_m = <span class="tok-num">40</span>
+srdiff_hours_quoted = <span class="tok-num">30</span>
+srdiff_hours_celebA = <span class="tok-num">34</span>
+srflow_hours = <span class="tok-num">5</span> * <span class="tok-num">24</span>
+ratio = srdiff_params_m / srflow_params_m
+quarter_m = srflow_params_m / <span class="tok-num">4</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Parameter ratio: {srdiff_params_m}/{srflow_params_m} = {ratio:.3f} ({ratio*100:.1f}%), not 0.250 (25%).&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;One quarter of {srflow_params_m}M would be {quarter_m:.0f}M; 12M is {(srdiff_params_m-quarter_m)/quarter_m*100:.1f}% above that.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;SRFlow 5 days = {srflow_hours} hours. Speedup at 30h: {srflow_hours/srdiff_hours_quoted:.2f}x; at 34h: {srflow_hours/srdiff_hours_celebA:.2f}x.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;CelebA hours in Experimental Settings exceed the quoted 30h by {srdiff_hours_celebA-srdiff_hours_quoted}h ({(srdiff_hours_celebA-srdiff_hours_quoted)/srdiff_hours_quoted*100:.1f}%).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Parameter ratio: 12/40 = 0.300 (30.0%), not 0.250 (25%).
+One quarter of 40M would be 10M; 12M is 20.0% above that.
+SRFlow 5 days = 120 hours. Speedup at 30h: 4.00x; at 34h: 3.53x.
+CelebA hours in Experimental Settings exceed the quoted 30h by 4h (13.3%).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Using the paper&#x27;s own numbers, 12 million is 30% of SRFlow&#x27;s 40 million, not one quarter (10 million). The paper also describes CelebA training as about 30 hours in the Introduction and Performance sections but states 34 hours for CelebA (300,000 steps) in Experimental Settings. Against the stated five days (120 hours) for SRFlow, the 34-…" data-full="Using the paper&#x27;s own numbers, 12 million is 30% of SRFlow&#x27;s 40 million, not one quarter (10 million). The paper also describes CelebA training as about 30 hours in the Introduction and Performance sections but states 34 hours for CelebA (300,000 steps) in Experimental Settings. Against the stated five days (120 hours) for SRFlow, the 34-hour figure implies a 3.5-fold saving rather than the 4-fold saving implied by 30 hours. The qualitative point - smaller and faster - survives, but the headline multipliers are overstated." data-expanded="0">Using the paper&#x27;s own numbers, 12 million is 30% of SRFlow&#x27;s 40 million, not one quarter (10 million). The paper also describes CelebA training as about 30 hours in the Introduction and Performance sections but states 34 hours for CelebA (300,000 steps) in Experimental Settings. Against the stated five days (120 hours) for SRFlow, the 34-…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified from the paper&#x27;s own numbers: 12/40 = 0.300 (30%), not 1/4 = 0.250; one quarter of 40M would be 10M, so 12M is 20% above a true quarter. The Performance text says SRDiff takes about 30 hours &#x27;as described in&#x27; the Experimental Settings section, but that section states about 34 hours for CelebA (300k steps), so against SRFlow&#x27;s sta…" data-full="Verified from the paper&#x27;s own numbers: 12/40 = 0.300 (30%), not 1/4 = 0.250; one quarter of 40M would be 10M, so 12M is 20% above a true quarter. The Performance text says SRDiff takes about 30 hours &#x27;as described in&#x27; the Experimental Settings section, but that section states about 34 hours for CelebA (300k steps), so against SRFlow&#x27;s stated 5 days (120 hours) the implied speedup is 120/30 = 4.00x on the quoted figure versus 120/34 = 3.53x on the detailed figure. A full-text and footnote check found no alternative parameter-counting basis that reconciles &#x27;1/4&#x27; with 12M vs 40M; the word &#x27;about&#x27; softens the 30 vs 34 hour gap but does not remove the cross-reference mismatch, and &#x27;1/4&#x27; is unqualified. Impact is minor as the ticket states, because the qualitative point (smaller and faster: about 30% of SRFlow&#x27;s size and about 3.5x faster on the corrected figures) survives." data-expanded="0">Verified from the paper&#x27;s own numbers: 12/40 = 0.300 (30%), not 1/4 = 0.250; one quarter of 40M would be 10M, so 12M is 20% above a true quarter. The Performance text says SRDiff takes about 30 hours &#x27;as described in&#x27; the Experimental Settings section, but that section states about 34 hours for CelebA (300k steps), so against SRFlow&#x27;s sta…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

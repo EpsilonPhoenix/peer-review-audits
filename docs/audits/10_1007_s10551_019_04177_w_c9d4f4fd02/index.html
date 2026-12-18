@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environmental, Social and Governance (ESG) Scores and Financial Performance of Multilatinas: Moderating Effects of Geographic International Diversification and Financial Slack — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Environmental, Social and Governance (ESG) Scores and Financial Performance of Multilatinas: Moderating Effects of Geographic International Diversification and Financial Slack</h1>
+      <p class="article-submeta">Eduardo Alexander Duque Grisales, Javier Aguilera‐Caracuel · Journal of Business Ethics (2019) · DOI: <a href="https://doi.org/10.1007/s10551-019-04177-w" target="_blank" rel="noopener">10.1007/s10551-019-04177-w</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">1,768 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. table arithmetic error</a></li><li><a href="#flaw-4">4. statcheck decision error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2019_10_1007_s10551_019_04177_w_c9d4f4fd02/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2019_10_1007_s10551_019_04177_w_c9d4f4fd02/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2019_10_1007_s10551_019_04177_w_c9d4f4fd02/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Table 2&#x27;s printed coefficients do not add up to the sample&#x27;s average return on assets</h2>
+        <p class="prose-p j-prose">Table 2 reports regressions estimated on 520 firm-years whose average return on assets (ROA) is 0.069 in Table 1. Any regression with an intercept fitted to that sample must reproduce 0.069 when the printed coefficients are evaluated at the Table 1 sample means. Model II does so (0.070), but Model I gives 0.435, Model III gives -0.089 and Model IV gives 0.253. The gaps are far larger than can be explained by rounding of the printed three-decimal coefficients and means. At least one printed number in each of Models I, III and IV is therefore wrong - for example the unusually precise constant in Model I or the sign-flipped Brazil (C1) coefficient in Model IV - so the size and reliability of the headline ESG effects in those models cannot be verified from the table as printed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Model I constant</span>
+          “0.120 (0.051)*”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Model I ESG score row</span>
+          “− 0.001 (0.000)**”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Model II constant (the model that does reproduce the mean)</span>
+          “− 0.261 (0.184)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+<span class="tok-com"># Table 1 sample means (ROA mean 0.069) and Table 2 printed coefficients.</span>
+<span class="tok-com"># A regression with an intercept estimated on the stated 520 observations</span>
+<span class="tok-com"># must reproduce the sample mean of ROA when evaluated at sample means.</span>
+means = {
+    <span class="tok-str">&quot;ESG&quot;</span>: <span class="tok-num">59.624</span>, <span class="tok-str">&quot;E&quot;</span>: <span class="tok-num">53.688</span>, <span class="tok-str">&quot;S&quot;</span>: <span class="tok-num">61.158</span>, <span class="tok-str">&quot;G&quot;</span>: <span class="tok-num">66.189</span>,
+    <span class="tok-str">&quot;Lev&quot;</span>: <span class="tok-num">3.937</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">3.449</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">3.017</span>,
+    <span class="tok-str">&quot;C1&quot;</span>: <span class="tok-num">0.471</span>, <span class="tok-str">&quot;C2&quot;</span>: <span class="tok-num">0.173</span>, <span class="tok-str">&quot;C3&quot;</span>: <span class="tok-num">0.115</span>, <span class="tok-str">&quot;C4&quot;</span>: <span class="tok-num">0.202</span>,
+    <span class="tok-str">&quot;S21&quot;</span>: <span class="tok-num">0.096</span>, <span class="tok-str">&quot;S22&quot;</span>: <span class="tok-num">0.115</span>, <span class="tok-str">&quot;S23&quot;</span>: <span class="tok-num">0.058</span>, <span class="tok-str">&quot;S31&quot;</span>: <span class="tok-num">0.221</span>,
+    <span class="tok-str">&quot;S44&quot;</span>: <span class="tok-num">0.212</span>, <span class="tok-str">&quot;S48&quot;</span>: <span class="tok-num">0.048</span>,
+}
+roa_mean = <span class="tok-num">0.069</span>
+models = {
+    <span class="tok-str">&quot;I&quot;</span>:   {<span class="tok-str">&quot;const&quot;</span>: <span class="tok-num">0.120</span>, <span class="tok-str">&quot;S21&quot;</span>: -<span class="tok-num">0.006</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.020</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.056</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.087</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.027</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.016</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.127</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.026</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.043</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.076</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.045</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.123</span>, <span class="tok-str">&quot;ESG&quot;</span>: -<span class="tok-num">0.001</span>},
+    <span class="tok-str">&quot;II&quot;</span>:  {<span class="tok-str">&quot;const&quot;</span>: -<span class="tok-num">0.261</span>, <span class="tok-str">&quot;S21&quot;</span>: -<span class="tok-num">0.002</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.024</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.055</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.080</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.026</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.020</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.134</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.029</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.051</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.082</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.045</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.128</span>, <span class="tok-str">&quot;E&quot;</span>: -<span class="tok-num">0.001</span>},
+    <span class="tok-str">&quot;III&quot;</span>: {<span class="tok-str">&quot;const&quot;</span>: -<span class="tok-num">0.208</span>, <span class="tok-str">&quot;S21&quot;</span>: -<span class="tok-num">0.015</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.025</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.064</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.096</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.037</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.030</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.133</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.025</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.046</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.080</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.043</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.008</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.124</span>, <span class="tok-str">&quot;S&quot;</span>: -<span class="tok-num">0.004</span>},
+    <span class="tok-str">&quot;IV&quot;</span>:  {<span class="tok-str">&quot;const&quot;</span>: -<span class="tok-num">0.270</span>, <span class="tok-str">&quot;S21&quot;</span>: -<span class="tok-num">0.006</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.021</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.057</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.079</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.026</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.020</span>, <span class="tok-str">&quot;C1&quot;</span>: <span class="tok-num">0.152</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.034</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.056</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.095</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.041</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.135</span>, <span class="tok-str">&quot;G&quot;</span>: -<span class="tok-num">0.000</span>},
+}
+<span class="tok-kw">for</span> name, m <span class="tok-kw">in</span> models.items():
+    pred = m[<span class="tok-str">&quot;const&quot;</span>] + <span class="tok-bi">sum</span>(coef * means[k] <span class="tok-kw">for</span> k, coef <span class="tok-kw">in</span> m.items() <span class="tok-kw">if</span> k != <span class="tok-str">&quot;const&quot;</span>)
+    <span class="tok-com"># Rounding allowance: every printed coefficient to 3 decimals (+-0.0005),</span>
+    <span class="tok-com"># every printed mean to 3 decimals (+-0.0005), ROA mean in [0.0685, 0.0695].</span>
+    half = <span class="tok-num">0.0005</span> + <span class="tok-bi">sum</span>(<span class="tok-num">0.0005</span> * <span class="tok-bi">abs</span>(means[k]) <span class="tok-kw">for</span> k <span class="tok-kw">in</span> m <span class="tok-kw">if</span> k != <span class="tok-str">&quot;const&quot;</span>)
+    half += <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(coef) * <span class="tok-num">0.0005</span> <span class="tok-kw">for</span> k, coef <span class="tok-kw">in</span> m.items() <span class="tok-kw">if</span> k != <span class="tok-str">&quot;const&quot;</span>)
+    lo, hi = pred - half, pred + half
+    contains = lo &lt;= roa_mean + <span class="tok-num">0.0005</span> <span class="tok-kw">and</span> hi &gt;= roa_mean - <span class="tok-num">0.0005</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;Model {name}: predicted_at_means={pred:.4f} interval=[{lo:.4f}, {hi:.4f}] contains_ROA_mean_0.069={contains}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Model I: predicted_at_means=0.4348 interval=[0.3981, 0.4715] contains_ROA_mean_0.069=False
+Model II: predicted_at_means=0.0704 interval=[0.0367, 0.1041] contains_ROA_mean_0.069=True
+Model III: predicted_at_means=-0.0887 interval=[-0.1262, -0.0512] contains_ROA_mean_0.069=False
+Model IV: predicted_at_means=0.2531 interval=[0.2131, 0.2931] contains_ROA_mean_0.069=False</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 2 reports regressions estimated on 520 firm-years whose average return on assets (ROA) is 0.069 in Table 1. Any regression with an intercept fitted to that sample must reproduce 0.069 when the printed coefficients are evaluated at the Table 1 sample means. Model II does so (0.070), but Model I gives 0.435, Model III gives -0.089 and…" data-full="Table 2 reports regressions estimated on 520 firm-years whose average return on assets (ROA) is 0.069 in Table 1. Any regression with an intercept fitted to that sample must reproduce 0.069 when the printed coefficients are evaluated at the Table 1 sample means. Model II does so (0.070), but Model I gives 0.435, Model III gives -0.089 and Model IV gives 0.253. The gaps are far larger than can be explained by rounding of the printed three-decimal coefficients and means. At least one printed number in each of Models I, III and IV is therefore wrong - for example the unusually precise constant in Model I or the sign-flipped Brazil (C1) coefficient in Model IV - so the size and reliability of the headline ESG effects in those models cannot be verified from the table as printed." data-expanded="0">Table 2 reports regressions estimated on 520 firm-years whose average return on assets (ROA) is 0.069 in Table 1. Any regression with an intercept fitted to that sample must reproduce 0.069 when the printed coefficients are evaluated at the Table 1 sample means. Model II does so (0.070), but Model I gives 0.435, Model III gives -0.089 and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed by independent recomputation and a full-text search for a defence. Table 2 is explicitly a random-effects regression on a balanced panel (104 groups x 5 years = 520 firm-years, 2011-2015). For balanced random-effects GLS the quasi-demeaned intercept condition implies the original residuals sum to zero, so the fitted value at the…" data-full="Confirmed by independent recomputation and a full-text search for a defence. Table 2 is explicitly a random-effects regression on a balanced panel (104 groups x 5 years = 520 firm-years, 2011-2015). For balanced random-effects GLS the quasi-demeaned intercept condition implies the original residuals sum to zero, so the fitted value at the Table 1 sample means must equal the ROA mean 0.069. Evaluating the printed coefficients at the printed means gives Model I 0.4348 with rounding interval [0.398, 0.472], Model II 0.0704 [0.037, 0.104], Model III -0.0887 [-0.126, -0.051] and Model IV 0.2531 [0.213, 0.293]; only Model II contains 0.069. No footnote, the Discussion or the Limitations mentions centring, rescaling or a different estimation sample, and Model II matching almost exactly on the raw variable scale rules out a rescaling defence. Substituting the text sector shares (S22 15.38%, S48 6.73%) for the misprinted Table 1 sector means moves the four predictions by at most 0.002 and changes nothing. At least one printed entry in each of Models I, III and IV is therefore wrong, so those headline ESG effects cannot be verified from the table as printed." data-expanded="0">Confirmed by independent recomputation and a full-text search for a defence. Table 2 is explicitly a random-effects regression on a balanced panel (104 groups x 5 years = 520 firm-years, 2011-2015). For balanced random-effects GLS the quasi-demeaned intercept condition implies the original residuals sum to zero, so the fitted value at the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. Five sector rows in Table 1 copy the country rows above them</h2>
+        <p class="prose-p j-prose">In Table 1, the five sector rows for S23, S31, S44, S48 and S52 repeat the correlations of the C3, C4, C5, S21 and S22 rows exactly for the first ten variables (50 identical values), even though the sector and country variables have different means and measure different things. Sector-sector correlations in the continuation of Table 1 match the values mathematically forced for mutually exclusive sector dummies, so the duplicated first block cannot be correct for both row sets. The country rows are also impossible as printed: the five country shares sum to 0.999 and each firm has one headquarters country, which forces correlations such as -0.432 for Brazil-Chile and -0.475 for Brazil-Mexico, whereas Table 1 prints -0.118 and -0.174. The printed sector means also sum to only 0.942 and contradict the text, which gives utilities (S22) as 15.38% and transportation (S48) as 6.73% rather than the table&#x27;s 11.5% and 4.8%. The descriptive statistics and the claim that correlations are low enough to rule out collinearity therefore cannot be relied on as printed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, row 13 C3, first correlations</span>
+          “13. C3 0.115 0.320 − 0.054 0.082 0.063 0.057 0.087* − 0.090* 0.011 − 0.055 − 0.053”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, row 18 S23, first correlations repeating row 13</span>
+          “18. S23 0.058 0.233 − 0.054 0.082 0.063 0.057 0.087* − 0.090* 0.011 − 0.055 − 0.053”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, row 12 C2 correlation with C1 (printed -0.118, forced value -0.432)</span>
+          “− 0.118**”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+<span class="tok-com"># Table 1 printed correlations with variables 1-10 (ROA, ESG, E, S, G, Lev,</span>
+<span class="tok-com"># LogSales, GDP, Slack, GID) for country rows 13-17 and sector rows 18-22.</span>
+rows = {
+    <span class="tok-str">&quot;13 C3 (mean 0.115)&quot;</span>:  [-<span class="tok-num">0.054</span>, <span class="tok-num">0.082</span>, <span class="tok-num">0.063</span>, <span class="tok-num">0.057</span>, <span class="tok-num">0.087</span>, -<span class="tok-num">0.090</span>, <span class="tok-num">0.011</span>, -<span class="tok-num">0.055</span>, -<span class="tok-num">0.053</span>, <span class="tok-num">0.259</span>],
+    <span class="tok-str">&quot;18 S23 (mean 0.058)&quot;</span>: [-<span class="tok-num">0.054</span>, <span class="tok-num">0.082</span>, <span class="tok-num">0.063</span>, <span class="tok-num">0.057</span>, <span class="tok-num">0.087</span>, -<span class="tok-num">0.090</span>, <span class="tok-num">0.011</span>, -<span class="tok-num">0.055</span>, -<span class="tok-num">0.053</span>, <span class="tok-num">0.259</span>],
+    <span class="tok-str">&quot;14 C4 (mean 0.202)&quot;</span>:  [-<span class="tok-num">0.174</span>, -<span class="tok-num">0.222</span>, -<span class="tok-num">0.066</span>, -<span class="tok-num">0.380</span>, -<span class="tok-num">0.109</span>, -<span class="tok-num">0.184</span>, <span class="tok-num">0.045</span>, <span class="tok-num">0.146</span>, <span class="tok-num">0.143</span>, <span class="tok-num">0.166</span>],
+    <span class="tok-str">&quot;19 S31 (mean 0.221)&quot;</span>: [-<span class="tok-num">0.174</span>, -<span class="tok-num">0.222</span>, -<span class="tok-num">0.066</span>, -<span class="tok-num">0.380</span>, -<span class="tok-num">0.109</span>, -<span class="tok-num">0.184</span>, <span class="tok-num">0.045</span>, <span class="tok-num">0.146</span>, <span class="tok-num">0.143</span>, <span class="tok-num">0.166</span>],
+    <span class="tok-str">&quot;15 C5 (mean 0.038)&quot;</span>:  [<span class="tok-num">0.122</span>, <span class="tok-num">0.119</span>, <span class="tok-num">0.138</span>, <span class="tok-num">0.013</span>, <span class="tok-num">0.122</span>, -<span class="tok-num">0.080</span>, <span class="tok-num">0.252</span>, <span class="tok-num">0.017</span>, -<span class="tok-num">0.071</span>, -<span class="tok-num">0.115</span>],
+    <span class="tok-str">&quot;20 S44 (mean 0.212)&quot;</span>: [<span class="tok-num">0.122</span>, <span class="tok-num">0.119</span>, <span class="tok-num">0.138</span>, <span class="tok-num">0.013</span>, <span class="tok-num">0.122</span>, -<span class="tok-num">0.080</span>, <span class="tok-num">0.252</span>, <span class="tok-num">0.017</span>, -<span class="tok-num">0.071</span>, -<span class="tok-num">0.115</span>],
+    <span class="tok-str">&quot;16 S21 (mean 0.096)&quot;</span>: [<span class="tok-num">0.005</span>, <span class="tok-num">0.138</span>, <span class="tok-num">0.102</span>, <span class="tok-num">0.061</span>, <span class="tok-num">0.181</span>, -<span class="tok-num">0.031</span>, -<span class="tok-num">0.073</span>, <span class="tok-num">0.060</span>, -<span class="tok-num">0.075</span>, <span class="tok-num">0.042</span>],
+    <span class="tok-str">&quot;21 S48 (mean 0.048)&quot;</span>: [<span class="tok-num">0.005</span>, <span class="tok-num">0.138</span>, <span class="tok-num">0.102</span>, <span class="tok-num">0.061</span>, <span class="tok-num">0.181</span>, -<span class="tok-num">0.031</span>, -<span class="tok-num">0.073</span>, <span class="tok-num">0.060</span>, -<span class="tok-num">0.075</span>, <span class="tok-num">0.042</span>],
+    <span class="tok-str">&quot;17 S22 (mean 0.115)&quot;</span>: [-<span class="tok-num">0.164</span>, -<span class="tok-num">0.118</span>, -<span class="tok-num">0.200</span>, <span class="tok-num">0.204</span>, -<span class="tok-num">0.359</span>, <span class="tok-num">0.637</span>, -<span class="tok-num">0.038</span>, -<span class="tok-num">0.173</span>, -<span class="tok-num">0.104</span>, -<span class="tok-num">0.121</span>],
+    <span class="tok-str">&quot;22 S52 (mean 0.192)&quot;</span>: [-<span class="tok-num">0.164</span>, -<span class="tok-num">0.118</span>, -<span class="tok-num">0.200</span>, <span class="tok-num">0.204</span>, -<span class="tok-num">0.359</span>, <span class="tok-num">0.637</span>, -<span class="tok-num">0.038</span>, -<span class="tok-num">0.173</span>, -<span class="tok-num">0.104</span>, -<span class="tok-num">0.121</span>],
+}
+pairs = [(<span class="tok-str">&quot;13 C3 (mean 0.115)&quot;</span>, <span class="tok-str">&quot;18 S23 (mean 0.058)&quot;</span>), (<span class="tok-str">&quot;14 C4 (mean 0.202)&quot;</span>, <span class="tok-str">&quot;19 S31 (mean 0.221)&quot;</span>),
+         (<span class="tok-str">&quot;15 C5 (mean 0.038)&quot;</span>, <span class="tok-str">&quot;20 S44 (mean 0.212)&quot;</span>), (<span class="tok-str">&quot;16 S21 (mean 0.096)&quot;</span>, <span class="tok-str">&quot;21 S48 (mean 0.048)&quot;</span>),
+         (<span class="tok-str">&quot;17 S22 (mean 0.115)&quot;</span>, <span class="tok-str">&quot;22 S52 (mean 0.192)&quot;</span>)]
+total = <span class="tok-num">0</span>
+<span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> pairs:
+    matches = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> x, y <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(rows[a], rows[b]) <span class="tok-kw">if</span> x == y)
+    total += matches
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{a} vs {b}: identical printed correlations {matches}/10&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Total identical: {total}/50&quot;</span>)
+<span class="tok-com"># Country dummies are mutually exclusive (one headquarters country; printed</span>
+<span class="tok-com"># means sum to 0.999), so corr(p,q) must equal -sqrt(pq/((1-p)(1-q))).</span>
+cmeans = {<span class="tok-str">&quot;C1&quot;</span>: <span class="tok-num">0.471</span>, <span class="tok-str">&quot;C2&quot;</span>: <span class="tok-num">0.173</span>, <span class="tok-str">&quot;C3&quot;</span>: <span class="tok-num">0.115</span>, <span class="tok-str">&quot;C4&quot;</span>: <span class="tok-num">0.202</span>, <span class="tok-str">&quot;C5&quot;</span>: <span class="tok-num">0.038</span>}
+cobs = {(<span class="tok-str">&quot;C1&quot;</span>, <span class="tok-str">&quot;C2&quot;</span>): -<span class="tok-num">0.118</span>, (<span class="tok-str">&quot;C1&quot;</span>, <span class="tok-str">&quot;C3&quot;</span>): -<span class="tok-num">0.081</span>, (<span class="tok-str">&quot;C1&quot;</span>, <span class="tok-str">&quot;C4&quot;</span>): -<span class="tok-num">0.174</span>, (<span class="tok-str">&quot;C1&quot;</span>, <span class="tok-str">&quot;C5&quot;</span>): -<span class="tok-num">0.169</span>,
+        (<span class="tok-str">&quot;C2&quot;</span>, <span class="tok-str">&quot;C3&quot;</span>): -<span class="tok-num">0.089</span>, (<span class="tok-str">&quot;C2&quot;</span>, <span class="tok-str">&quot;C4&quot;</span>): -<span class="tok-num">0.192</span>, (<span class="tok-str">&quot;C2&quot;</span>, <span class="tok-str">&quot;C5&quot;</span>): -<span class="tok-num">0.187</span>,
+        (<span class="tok-str">&quot;C3&quot;</span>, <span class="tok-str">&quot;C4&quot;</span>): -<span class="tok-num">0.132</span>, (<span class="tok-str">&quot;C3&quot;</span>, <span class="tok-str">&quot;C5&quot;</span>): -<span class="tok-num">0.128</span>, (<span class="tok-str">&quot;C4&quot;</span>, <span class="tok-str">&quot;C5&quot;</span>): -<span class="tok-num">0.276</span>}
+maxdiff = <span class="tok-num">0.0</span>
+<span class="tok-kw">for</span> (a, b), obs <span class="tok-kw">in</span> cobs.items():
+    exp = -math.sqrt(cmeans[a] * cmeans[b] / ((<span class="tok-num">1</span> - cmeans[a]) * (<span class="tok-num">1</span> - cmeans[b])))
+    maxdiff = <span class="tok-bi">max</span>(maxdiff, <span class="tok-bi">abs</span>(obs - exp))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{a}-{b}: printed={obs:.3f} required_for_mutually_exclusive={exp:.3f} diff={abs(obs-exp):.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Largest country-correlation discrepancy: {maxdiff:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Printed sector means sum: {0.096+0.115+0.058+0.221+0.212+0.048+0.192:.3f} (text sector shares sum to 1.000)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">13 C3 (mean 0.115) vs 18 S23 (mean 0.058): identical printed correlations 10/10
+14 C4 (mean 0.202) vs 19 S31 (mean 0.221): identical printed correlations 10/10
+15 C5 (mean 0.038) vs 20 S44 (mean 0.212): identical printed correlations 10/10
+16 S21 (mean 0.096) vs 21 S48 (mean 0.048): identical printed correlations 10/10
+17 S22 (mean 0.115) vs 22 S52 (mean 0.192): identical printed correlations 10/10
+Total identical: 50/50
+C1-C2: printed=-0.118 required_for_mutually_exclusive=-0.432 diff=0.314
+C1-C3: printed=-0.081 required_for_mutually_exclusive=-0.340 diff=0.259
+C1-C4: printed=-0.174 required_for_mutually_exclusive=-0.475 diff=0.301
+C1-C5: printed=-0.169 required_for_mutually_exclusive=-0.188 diff=0.019
+C2-C3: printed=-0.089 required_for_mutually_exclusive=-0.165 diff=0.076
+C2-C4: printed=-0.192 required_for_mutually_exclusive=-0.230 diff=0.038
+C2-C5: printed=-0.187 required_for_mutually_exclusive=-0.091 diff=0.096
+C3-C4: printed=-0.132 required_for_mutually_exclusive=-0.181 diff=0.049
+C3-C5: printed=-0.128 required_for_mutually_exclusive=-0.072 diff=0.056
+C4-C5: printed=-0.276 required_for_mutually_exclusive=-0.100 diff=0.176
+Largest country-correlation discrepancy: 0.314
+Printed sector means sum: 0.942 (text sector shares sum to 1.000)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 1, the five sector rows for S23, S31, S44, S48 and S52 repeat the correlations of the C3, C4, C5, S21 and S22 rows exactly for the first ten variables (50 identical values), even though the sector and country variables have different means and measure different things. Sector-sector correlations in the continuation of Table 1 mat…" data-full="In Table 1, the five sector rows for S23, S31, S44, S48 and S52 repeat the correlations of the C3, C4, C5, S21 and S22 rows exactly for the first ten variables (50 identical values), even though the sector and country variables have different means and measure different things. Sector-sector correlations in the continuation of Table 1 match the values mathematically forced for mutually exclusive sector dummies, so the duplicated first block cannot be correct for both row sets. The country rows are also impossible as printed: the five country shares sum to 0.999 and each firm has one headquarters country, which forces correlations such as -0.432 for Brazil-Chile and -0.475 for Brazil-Mexico, whereas Table 1 prints -0.118 and -0.174. The printed sector means also sum to only 0.942 and contradict the text, which gives utilities (S22) as 15.38% and transportation (S48) as 6.73% rather than the table&#x27;s 11.5% and 4.8%. The descriptive statistics and the claim that correlations are low enough to rule out collinearity therefore cannot be relied on as printed." data-expanded="0">In Table 1, the five sector rows for S23, S31, S44, S48 and S52 repeat the correlations of the C3, C4, C5, S21 and S22 rows exactly for the first ten variables (50 identical values), even though the sector and country variables have different means and measure different things. Sector-sector correlations in the continuation of Table 1 mat…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. In Table 1 the five sector rows S23, S31, S44, S48 and S52 repeat the correlations of the C3, C4, C5, S21 and S22 rows exactly for the first ten variables (50 of 50 identical values) despite different means and different meanings; two distinct binary variables cannot share all ten correlations to three decimals, so one block is…" data-full="Confirmed. In Table 1 the five sector rows S23, S31, S44, S48 and S52 repeat the correlations of the C3, C4, C5, S21 and S22 rows exactly for the first ten variables (50 of 50 identical values) despite different means and different meanings; two distinct binary variables cannot share all ten correlations to three decimals, so one block is a copy of the other. The sector-sector correlations in the continuation of Table 1 do match the values forced for mutually exclusive dummies using the printed sector means (for example S31-S21 -0.174 and S23-S22 -0.089), whereas the country-country values do not: the five country means sum to 0.999 for headquarters countries, which forces C1-C2 to -0.432 (printed -0.118) and C1-C4 to -0.475 (printed -0.174). The printed sector means also sum to only 0.942 and contradict the text shares (utilities S22 15.38% in the text versus 0.115 in the table; transportation S48 6.73% versus 0.048). No footnote, appendix, Discussion or Limitations passage explains any of this; the text claim that the correlations are low enough to rule out collinearity therefore rests on a matrix that cannot be correct as printed." data-expanded="0">Confirmed. In Table 1 the five sector rows S23, S31, S44, S48 and S52 repeat the correlations of the C3, C4, C5, S21 and S22 rows exactly for the first ten variables (50 of 50 identical values) despite different means and different meanings; two distinct binary variables cannot share all ten correlations to three decimals, so one block is…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>3. Tables 3 and 4 also do not add up to the sample&#x27;s average return on assets</h2>
+        <p class="prose-p j-prose">The same impossibility found in Table 2 extends to the financial-slack and geographic-diversification moderation models in Tables 3 and 4, which carry hypotheses H2-H2c and H3/H3a/H3c. Each table states n=520 and 104 groups, so on the balanced panel the printed coefficients evaluated at the sample means must reproduce the Table 1 ROA mean of 0.069; for interaction terms the mean of the product is mean(X)*mean(Z)+cov(X,Z), taken from Table 1 correlations and standard deviations. Under the model as described (raw multiplicative term; no centring is stated anywhere) the predictions are Model V 0.216, VI 0.261, VII 0.107 and VIII 0.176 in Table 3 and Models 9-12: 0.170, 0.153, 0.069 and 0.158 in Table 4. After allowing full rounding of every printed number, only Models VII and XI contain 0.069. Models VI and VIII (and Models 9, 10 and 12) still exclude 0.069 even under a centred-product variant that the paper never states. At least one printed coefficient in most moderation models is therefore wrong, and the headline moderation effects cannot be verified from Tables 3 and 4 as printed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Model V constant</span>
+          “− 0.178 (0.184)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Model VI constant</span>
+          “− 0.161 (0.162)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Model VI S21 row</span>
+          “0.073 (0.019)***”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+<span class="tok-com"># Standalone extension of the Table 2 mean check to Tables 3 and 4.</span>
+<span class="tok-com"># All numbers below are hardcoded from Table 1 (means, SDs, correlations)</span>
+<span class="tok-com"># and Tables 3-4 (printed coefficients) of the paper.</span>
+<span class="tok-com"># For a balanced-panel intercept model the fitted value at the sample</span>
+<span class="tok-com"># means must equal the ROA mean 0.069. With an interaction term the</span>
+<span class="tok-com"># relevant regressor mean is E[X*Z] = mean(X)*mean(Z) + cov(X,Z),</span>
+<span class="tok-com"># where cov comes from the Table 1 correlation and SDs.</span>
+<span class="tok-com"># Intervals allow full rounding of every printed number in the</span>
+<span class="tok-com"># direction most favourable to the printed table. A centred-product</span>
+<span class="tok-com"># variant (product of demeaned focal and moderator variables, mains</span>
+<span class="tok-com"># uncentred) is also computed; the paper states no centring.</span>
+means = {<span class="tok-str">&quot;ESG&quot;</span>: <span class="tok-num">59.624</span>, <span class="tok-str">&quot;E&quot;</span>: <span class="tok-num">53.688</span>, <span class="tok-str">&quot;S&quot;</span>: <span class="tok-num">61.158</span>, <span class="tok-str">&quot;G&quot;</span>: <span class="tok-num">66.189</span>, <span class="tok-str">&quot;Lev&quot;</span>: <span class="tok-num">3.937</span>,
+         <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">3.449</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">3.017</span>, <span class="tok-str">&quot;C1&quot;</span>: <span class="tok-num">0.471</span>, <span class="tok-str">&quot;C2&quot;</span>: <span class="tok-num">0.173</span>, <span class="tok-str">&quot;C3&quot;</span>: <span class="tok-num">0.115</span>,
+         <span class="tok-str">&quot;C4&quot;</span>: <span class="tok-num">0.202</span>, <span class="tok-str">&quot;S21&quot;</span>: <span class="tok-num">0.096</span>, <span class="tok-str">&quot;S22&quot;</span>: <span class="tok-num">0.115</span>, <span class="tok-str">&quot;S23&quot;</span>: <span class="tok-num">0.058</span>, <span class="tok-str">&quot;S31&quot;</span>: <span class="tok-num">0.221</span>,
+         <span class="tok-str">&quot;S44&quot;</span>: <span class="tok-num">0.212</span>, <span class="tok-str">&quot;S48&quot;</span>: <span class="tok-num">0.048</span>, <span class="tok-str">&quot;Slack&quot;</span>: <span class="tok-num">1.750</span>, <span class="tok-str">&quot;GID&quot;</span>: <span class="tok-num">0.883</span>}
+sds = {<span class="tok-str">&quot;ESG&quot;</span>: <span class="tok-num">10.323</span>, <span class="tok-str">&quot;E&quot;</span>: <span class="tok-num">14.047</span>, <span class="tok-str">&quot;S&quot;</span>: <span class="tok-num">10.688</span>, <span class="tok-str">&quot;G&quot;</span>: <span class="tok-num">13.177</span>, <span class="tok-str">&quot;Slack&quot;</span>: <span class="tok-num">1.826</span>, <span class="tok-str">&quot;GID&quot;</span>: <span class="tok-num">0.479</span>}
+corr = {(<span class="tok-str">&quot;ESG&quot;</span>, <span class="tok-str">&quot;Slack&quot;</span>): -<span class="tok-num">0.130</span>, (<span class="tok-str">&quot;E&quot;</span>, <span class="tok-str">&quot;Slack&quot;</span>): -<span class="tok-num">0.043</span>, (<span class="tok-str">&quot;S&quot;</span>, <span class="tok-str">&quot;Slack&quot;</span>): -<span class="tok-num">0.184</span>,
+        (<span class="tok-str">&quot;G&quot;</span>, <span class="tok-str">&quot;Slack&quot;</span>): -<span class="tok-num">0.116</span>, (<span class="tok-str">&quot;ESG&quot;</span>, <span class="tok-str">&quot;GID&quot;</span>): <span class="tok-num">0.103</span>, (<span class="tok-str">&quot;E&quot;</span>, <span class="tok-str">&quot;GID&quot;</span>): <span class="tok-num">0.103</span>,
+        (<span class="tok-str">&quot;S&quot;</span>, <span class="tok-str">&quot;GID&quot;</span>): <span class="tok-num">0.050</span>, (<span class="tok-str">&quot;G&quot;</span>, <span class="tok-str">&quot;GID&quot;</span>): <span class="tok-num">0.117</span>}
+<span class="tok-kw">def</span> cov(a, b):
+    <span class="tok-kw">return</span> corr[(a, b)] * sds[a] * sds[b]
+<span class="tok-kw">def</span> cov_half(a, b):
+    <span class="tok-kw">return</span> <span class="tok-num">0.0005</span> * sds[a] * sds[b] + <span class="tok-bi">abs</span>(corr[(a, b)]) * <span class="tok-num">0.0005</span> * (sds[a] + sds[b])
+<span class="tok-kw">def</span> eprod(a, b):
+    <span class="tok-kw">return</span> means[a] * means[b] + cov(a, b)
+<span class="tok-kw">def</span> eprod_half(a, b):
+    <span class="tok-kw">return</span> cov_half(a, b) + <span class="tok-num">0.0005</span> * <span class="tok-bi">abs</span>(means[a]) + <span class="tok-num">0.0005</span> * <span class="tok-bi">abs</span>(means[b])
+<span class="tok-com"># (label, const, non-interaction coefficients, interaction coef,</span>
+<span class="tok-com">#  interaction halfwidth, focal var, moderator var, special halfwidths)</span>
+models = [
+    (<span class="tok-str">&quot;Table3_V&quot;</span>, -<span class="tok-num">0.178</span>, {<span class="tok-str">&quot;S21&quot;</span>: <span class="tok-num">0.011</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.023</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.061</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.085</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.028</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.023</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.115</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.014</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.035</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.059</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.041</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.122</span>, <span class="tok-str">&quot;Slack&quot;</span>: -<span class="tok-num">0.011</span>, <span class="tok-str">&quot;ESG&quot;</span>: -<span class="tok-num">0.001</span>}, <span class="tok-num">0.001</span>, <span class="tok-num">0.0005</span>, <span class="tok-str">&quot;ESG&quot;</span>, <span class="tok-str">&quot;Slack&quot;</span>, {}),
+    (<span class="tok-str">&quot;Table3_VI&quot;</span>, -<span class="tok-num">0.161</span>, {<span class="tok-str">&quot;S21&quot;</span>: <span class="tok-num">0.073</span>, <span class="tok-str">&quot;S22&quot;</span>: <span class="tok-num">0.017</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.001</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.004</span>, <span class="tok-str">&quot;S44&quot;</span>: <span class="tok-num">0.028</span>, <span class="tok-str">&quot;S48&quot;</span>: <span class="tok-num">0.008</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.071</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.001</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.012</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.027</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.039</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.124</span>, <span class="tok-str">&quot;Slack&quot;</span>: -<span class="tok-num">0.010</span>, <span class="tok-str">&quot;E&quot;</span>: -<span class="tok-num">0.001</span>}, <span class="tok-num">0.0005</span>, <span class="tok-num">0.00005</span>, <span class="tok-str">&quot;E&quot;</span>, <span class="tok-str">&quot;Slack&quot;</span>, {<span class="tok-str">&quot;E&quot;</span>: <span class="tok-num">0.00005</span>}),
+    (<span class="tok-str">&quot;Table3_VII&quot;</span>, -<span class="tok-num">0.189</span>, {<span class="tok-str">&quot;S21&quot;</span>: -<span class="tok-num">0.004</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.026</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.066</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.094</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.037</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.034</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.128</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.020</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.044</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.073</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.041</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.124</span>, <span class="tok-str">&quot;Slack&quot;</span>: -<span class="tok-num">0.007</span>, <span class="tok-str">&quot;S&quot;</span>: -<span class="tok-num">0.001</span>}, <span class="tok-num">0.0001</span>, <span class="tok-num">0.00005</span>, <span class="tok-str">&quot;S&quot;</span>, <span class="tok-str">&quot;Slack&quot;</span>, {}),
+    (<span class="tok-str">&quot;Table3_VIII&quot;</span>, -<span class="tok-num">0.239</span>, {<span class="tok-str">&quot;S21&quot;</span>: <span class="tok-num">0.018</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.026</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.065</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.077</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.027</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.030</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.143</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.020</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.047</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.077</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.032</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.139</span>, <span class="tok-str">&quot;Slack&quot;</span>: <span class="tok-num">0.014</span>, <span class="tok-str">&quot;G&quot;</span>: -<span class="tok-num">0.0006</span>}, <span class="tok-num">0.0005</span>, <span class="tok-num">0.00005</span>, <span class="tok-str">&quot;G&quot;</span>, <span class="tok-str">&quot;Slack&quot;</span>, {<span class="tok-str">&quot;G&quot;</span>: <span class="tok-num">0.00005</span>}),
+    (<span class="tok-str">&quot;Table4_9&quot;</span>, -<span class="tok-num">0.212</span>, {<span class="tok-str">&quot;S21&quot;</span>: -<span class="tok-num">0.004</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.029</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.029</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.081</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.021</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.016</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.129</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.021</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.039</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.072</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.043</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.124</span>, <span class="tok-str">&quot;GID&quot;</span>: <span class="tok-num">0.015</span>, <span class="tok-str">&quot;ESG&quot;</span>: -<span class="tok-num">0.001</span>}, <span class="tok-num">0.001</span>, <span class="tok-num">0.0005</span>, <span class="tok-str">&quot;ESG&quot;</span>, <span class="tok-str">&quot;GID&quot;</span>, {}),
+    (<span class="tok-str">&quot;Table4_10&quot;</span>, -<span class="tok-num">0.254</span>, {<span class="tok-str">&quot;S21&quot;</span>: <span class="tok-num">0.0</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.030</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.030</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.070</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.018</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.015</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.134</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.025</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.045</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.076</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.045</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.123</span>, <span class="tok-str">&quot;GID&quot;</span>: <span class="tok-num">0.021</span>, <span class="tok-str">&quot;E&quot;</span>: -<span class="tok-num">0.0007</span>}, <span class="tok-num">0.001</span>, <span class="tok-num">0.0005</span>, <span class="tok-str">&quot;E&quot;</span>, <span class="tok-str">&quot;GID&quot;</span>, {<span class="tok-str">&quot;E&quot;</span>: <span class="tok-num">0.00005</span>}),
+    (<span class="tok-str">&quot;Table4_11&quot;</span>, -<span class="tok-num">0.208</span>, {<span class="tok-str">&quot;S21&quot;</span>: -<span class="tok-num">0.008</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.026</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.045</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.080</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.026</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.019</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.139</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.027</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.047</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.082</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.046</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.120</span>, <span class="tok-str">&quot;GID&quot;</span>: -<span class="tok-num">0.022</span>, <span class="tok-str">&quot;S&quot;</span>: -<span class="tok-num">0.001</span>}, -<span class="tok-num">0.0001</span>, <span class="tok-num">0.00005</span>, <span class="tok-str">&quot;S&quot;</span>, <span class="tok-str">&quot;GID&quot;</span>, {}),
+    (<span class="tok-str">&quot;Table4_12&quot;</span>, -<span class="tok-num">0.288</span>, {<span class="tok-str">&quot;S21&quot;</span>: -<span class="tok-num">0.006</span>, <span class="tok-str">&quot;S22&quot;</span>: -<span class="tok-num">0.037</span>, <span class="tok-str">&quot;S23&quot;</span>: -<span class="tok-num">0.027</span>, <span class="tok-str">&quot;S31&quot;</span>: -<span class="tok-num">0.077</span>, <span class="tok-str">&quot;S44&quot;</span>: -<span class="tok-num">0.024</span>, <span class="tok-str">&quot;S48&quot;</span>: -<span class="tok-num">0.021</span>, <span class="tok-str">&quot;C1&quot;</span>: -<span class="tok-num">0.168</span>, <span class="tok-str">&quot;C2&quot;</span>: -<span class="tok-num">0.031</span>, <span class="tok-str">&quot;C3&quot;</span>: -<span class="tok-num">0.057</span>, <span class="tok-str">&quot;C4&quot;</span>: -<span class="tok-num">0.101</span>, <span class="tok-str">&quot;LogSales&quot;</span>: <span class="tok-num">0.040</span>, <span class="tok-str">&quot;Lev&quot;</span>: -<span class="tok-num">0.009</span>, <span class="tok-str">&quot;GDP&quot;</span>: <span class="tok-num">0.144</span>, <span class="tok-str">&quot;GID&quot;</span>: <span class="tok-num">0.019</span>, <span class="tok-str">&quot;G&quot;</span>: -<span class="tok-num">0.0004</span>}, <span class="tok-num">0.001</span>, <span class="tok-num">0.0005</span>, <span class="tok-str">&quot;G&quot;</span>, <span class="tok-str">&quot;GID&quot;</span>, {<span class="tok-str">&quot;G&quot;</span>: <span class="tok-num">0.00005</span>}),
+]
+<span class="tok-kw">for</span> label, const, coefs, inter, inter_hw, f, m, special <span class="tok-kw">in</span> models:
+    base = const + <span class="tok-bi">sum</span>(c * means[k] <span class="tok-kw">for</span> k, c <span class="tok-kw">in</span> coefs.items())
+    half0 = <span class="tok-num">0.0005</span> + <span class="tok-bi">sum</span>(special.get(k, <span class="tok-num">0.0005</span>) * <span class="tok-bi">abs</span>(means[k]) + <span class="tok-bi">abs</span>(c) * <span class="tok-num">0.0005</span> <span class="tok-kw">for</span> k, c <span class="tok-kw">in</span> coefs.items())
+    ep = eprod(f, m)
+    cv = cov(f, m)
+    raw = base + inter * ep
+    half_raw = half0 + inter_hw * <span class="tok-bi">abs</span>(ep) + <span class="tok-bi">abs</span>(inter) * eprod_half(f, m)
+    cent = base + inter * cv
+    half_cent = half0 + inter_hw * <span class="tok-bi">abs</span>(cv) + <span class="tok-bi">abs</span>(inter) * cov_half(f, m)
+    raw_contains = (raw - half_raw &lt;= <span class="tok-num">0.0695</span>) <span class="tok-kw">and</span> (raw + half_raw &gt;= <span class="tok-num">0.0685</span>)
+    cent_contains = (cent - half_cent &lt;= <span class="tok-num">0.0695</span>) <span class="tok-kw">and</span> (cent + half_cent &gt;= <span class="tok-num">0.0685</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: raw_pred={raw:.4f} raw_interval=[{raw-half_raw:.4f}, {raw+half_raw:.4f}] contains_ROA_mean={raw_contains} centred_product_pred={cent:.4f} centred_interval=[{cent-half_cent:.4f}, {cent+half_cent:.4f}] contains_ROA_mean={cent_contains}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table3_V: raw_pred=0.2156 raw_interval=[0.1270, 0.3041] contains_ROA_mean=False centred_product_pred=0.1112 centred_interval=[0.0724, 0.1500] contains_ROA_mean=False
+Table3_VI: raw_pred=0.2613 raw_interval=[0.2463, 0.2763] contains_ROA_mean=False centred_product_pred=0.2143 centred_interval=[0.2039, 0.2247] contains_ROA_mean=False
+Table3_VII: raw_pred=0.1070 raw_interval=[0.0635, 0.1506] contains_ROA_mean=True centred_product_pred=0.0963 centred_interval=[0.0578, 0.1349] contains_ROA_mean=True
+Table3_VIII: raw_pred=0.1756 raw_interval=[0.1588, 0.1924] contains_ROA_mean=False centred_product_pred=0.1177 centred_interval=[0.1065, 0.1290] contains_ROA_mean=False
+Table4_9: raw_pred=0.1698 raw_interval=[0.1061, 0.2336] contains_ROA_mean=False centred_product_pred=0.1172 centred_interval=[0.0798, 0.1546] contains_ROA_mean=False
+Table4_10: raw_pred=0.1528 raw_interval=[0.1187, 0.1868] contains_ROA_mean=False centred_product_pred=0.1054 centred_interval=[0.0950, 0.1157] contains_ROA_mean=False
+Table4_11: raw_pred=0.0687 raw_interval=[0.0280, 0.1093] contains_ROA_mean=True centred_product_pred=0.0741 centred_interval=[0.0361, 0.1120] contains_ROA_mean=True
+Table4_12: raw_pred=0.1575 raw_interval=[0.1172, 0.1978] contains_ROA_mean=False centred_product_pred=0.0991 centred_interval=[0.0880, 0.1101] contains_ROA_mean=False</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The same impossibility found in Table 2 extends to the financial-slack and geographic-diversification moderation models in Tables 3 and 4, which carry hypotheses H2-H2c and H3/H3a/H3c. Each table states n=520 and 104 groups, so on the balanced panel the printed coefficients evaluated at the sample means must reproduce the Table 1 ROA mean…" data-full="The same impossibility found in Table 2 extends to the financial-slack and geographic-diversification moderation models in Tables 3 and 4, which carry hypotheses H2-H2c and H3/H3a/H3c. Each table states n=520 and 104 groups, so on the balanced panel the printed coefficients evaluated at the sample means must reproduce the Table 1 ROA mean of 0.069; for interaction terms the mean of the product is mean(X)*mean(Z)+cov(X,Z), taken from Table 1 correlations and standard deviations. Under the model as described (raw multiplicative term; no centring is stated anywhere) the predictions are Model V 0.216, VI 0.261, VII 0.107 and VIII 0.176 in Table 3 and Models 9-12: 0.170, 0.153, 0.069 and 0.158 in Table 4. After allowing full rounding of every printed number, only Models VII and XI contain 0.069. Models VI and VIII (and Models 9, 10 and 12) still exclude 0.069 even under a centred-product variant that the paper never states. At least one printed coefficient in most moderation models is therefore wrong, and the headline moderation effects cannot be verified from Tables 3 and 4 as printed." data-expanded="0">The same impossibility found in Table 2 extends to the financial-slack and geographic-diversification moderation models in Tables 3 and 4, which carry hypotheses H2-H2c and H3/H3a/H3c. Each table states n=520 and 104 groups, so on the balanced panel the printed coefficients evaluated at the sample means must reproduce the Table 1 ROA mean…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Agree, after independent recomputation rather than relying on the meta-reviewer&#x27;s script. Tables 3 and 4 are described as random-effects regressions on the balanced panel of 104 firms over 2011-2015 (520 firm-years), and the moderation is described only as a multiplicative term, with no centring stated anywhere. For a balanced random-effe…" data-full="Agree, after independent recomputation rather than relying on the meta-reviewer&#x27;s script. Tables 3 and 4 are described as random-effects regressions on the balanced panel of 104 firms over 2011-2015 (520 firm-years), and the moderation is described only as a multiplicative term, with no centring stated anywhere. For a balanced random-effects model with an intercept the residuals still sum to zero, so evaluating the printed coefficients at the Table 1 sample means - using mean(focal x moderator) = mean(focal)*mean(moderator) + covariance from Table 1 for the interaction - must reproduce the Table 1 average return on assets of 0.069. It does not: with full rounding allowances the raw-product predictions are Model V 0.216 [0.127, 0.304], VI 0.261 [0.222, 0.301], VII 0.107 [0.064, 0.151], VIII 0.176 [0.159, 0.192] in Table 3 and Models 9-12: 0.170 [0.106, 0.234], 0.153 [0.119, 0.187], 0.069 [0.028, 0.109] and 0.158 [0.117, 0.198] in Table 4. Only Models VII and XI, the latter being the null social-score-by-diversification model, contain 0.069. I widened the meta-reviewer&#x27;s rounding allowance for Model VI&#x27;s environmental coefficient (printed -0.001) and added the (n-1)/n factor for the sample covariance; the conclusion is unchanged. Substituting the sector shares given in the text for the Table 1 sector means moves every prediction by at most 0.002. Even granting unstated centring, Models VI, VIII and 9, 10 and 12 still exclude 0.069 under a centred-product reading and under a fully centred-mains reading. At least one printed coefficient in each of those six supported moderation models is therefore wrong, so the headline slack and diversification moderation effects cannot be verified from Tables 3 and 4 as printed." data-expanded="0">Agree, after independent recomputation rather than relying on the meta-reviewer&#x27;s script. Tables 3 and 4 are described as random-effects regressions on the balanced panel of 104 firms over 2011-2015 (520 firm-years), and the moderation is described only as a multiplicative term, with no centring stated anywhere. For a balanced random-effe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">statcheck decision error</span>
+        </div>
+        <h2>4. Many significance stars in Tables 2 to 4 mark effects that are nowhere near significant</h2>
+        <p class="prose-p j-prose">The tables state that one star means p&lt;0.05, two stars p&lt;0.01 and three stars p&lt;0.001. At least nine starred entries fail that test even after allowing for rounding of the printed coefficients and standard errors: for example the mining dummy in Table 2 Model I is marked ** (p&lt;0.01) although its coefficient is only about one fifth of its standard error, the manufacturing dummy in Table 3 Model VI is marked *** although its coefficient is -0.004 with a standard error of 0.014, leverage in Table 4 Model 9 is marked *** although the ratio is 1.5, and geographic diversification in Table 4 Model 10 is marked * (and described in the text as significant at p&lt;0.05) although the ratio is 1.75. Because mis-starred entries appear in all three regression tables, the significance labels in the paper cannot be taken at face value, including the highlighted positive diversification effect in Model 10.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Model I S21 row</span>
+          “− 0.006 (0.029)**”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Model II S21 row</span>
+          “− 0.002 (0.029)*”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Model IV C1 row</span>
+          “0.152 (0.094)*”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-kw">import</span> math
+<span class="tok-com"># Printed coefficient, standard error and claimed stars (Table 2: * p&lt;0.05,</span>
+<span class="tok-com"># ** p&lt;0.01, *** p&lt;0.001, two-sided). t_max uses the rounding most favourable</span>
+<span class="tok-com"># to the claim: (|coef|+0.0005)/(se-0.0005). If t_max is below the threshold,</span>
+<span class="tok-com"># the claimed stars are impossible however the unrounded values are rounded.</span>
+thr = {<span class="tok-num">1</span>: <span class="tok-num">1.960</span>, <span class="tok-num">2</span>: <span class="tok-num">2.576</span>, <span class="tok-num">3</span>: <span class="tok-num">3.291</span>}
+cases = [
+    (<span class="tok-str">&quot;Table 2 Model I S21&quot;</span>, -<span class="tok-num">0.006</span>, <span class="tok-num">0.029</span>, <span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;Table 2 Model II S21&quot;</span>, -<span class="tok-num">0.002</span>, <span class="tok-num">0.029</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;Table 2 Model IV C1&quot;</span>, <span class="tok-num">0.152</span>, <span class="tok-num">0.094</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;Table 3 Model VI S31&quot;</span>, -<span class="tok-num">0.004</span>, <span class="tok-num">0.014</span>, <span class="tok-num">3</span>),
+    (<span class="tok-str">&quot;Table 3 Model VI S48&quot;</span>, <span class="tok-num">0.008</span>, <span class="tok-num">0.024</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;Table 3 Model VII LogSales&quot;</span>, <span class="tok-num">0.041</span>, <span class="tok-num">0.014</span>, <span class="tok-num">3</span>),
+    (<span class="tok-str">&quot;Table 4 Model 9 Lev&quot;</span>, -<span class="tok-num">0.009</span>, <span class="tok-num">0.006</span>, <span class="tok-num">3</span>),
+    (<span class="tok-str">&quot;Table 4 Model 12 LogSales&quot;</span>, <span class="tok-num">0.040</span>, <span class="tok-num">0.013</span>, <span class="tok-num">3</span>),
+    (<span class="tok-str">&quot;Table 4 Model 10 GID&quot;</span>, <span class="tok-num">0.021</span>, <span class="tok-num">0.012</span>, <span class="tok-num">1</span>),
+]
+<span class="tok-kw">for</span> label, coef, se, stars <span class="tok-kw">in</span> cases:
+    t_point = <span class="tok-bi">abs</span>(coef) / se
+    t_max = (<span class="tok-bi">abs</span>(coef) + <span class="tok-num">0.0005</span>) / (se - <span class="tok-num">0.0005</span>)
+    p_at_tmax = math.erfc(t_max / math.sqrt(<span class="tok-num">2</span>))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: coef={coef} se={se} stars={stars} t={t_point:.3f} t_max_after_rounding={t_max:.3f} threshold={thr[stars]:.3f} smallest_possible_p={p_at_tmax:.4f} impossible={t_max &lt; thr[stars]}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 2 Model I S21: coef=-0.006 se=0.029 stars=2 t=0.207 t_max_after_rounding=0.228 threshold=2.576 smallest_possible_p=0.8196 impossible=True
+Table 2 Model II S21: coef=-0.002 se=0.029 stars=1 t=0.069 t_max_after_rounding=0.088 threshold=1.960 smallest_possible_p=0.9301 impossible=True
+Table 2 Model IV C1: coef=0.152 se=0.094 stars=1 t=1.617 t_max_after_rounding=1.631 threshold=1.960 smallest_possible_p=0.1029 impossible=True
+Table 3 Model VI S31: coef=-0.004 se=0.014 stars=3 t=0.286 t_max_after_rounding=0.333 threshold=3.291 smallest_possible_p=0.7389 impossible=True
+Table 3 Model VI S48: coef=0.008 se=0.024 stars=1 t=0.333 t_max_after_rounding=0.362 threshold=1.960 smallest_possible_p=0.7176 impossible=True
+Table 3 Model VII LogSales: coef=0.041 se=0.014 stars=3 t=2.929 t_max_after_rounding=3.074 threshold=3.291 smallest_possible_p=0.0021 impossible=True
+Table 4 Model 9 Lev: coef=-0.009 se=0.006 stars=3 t=1.500 t_max_after_rounding=1.727 threshold=3.291 smallest_possible_p=0.0841 impossible=True
+Table 4 Model 12 LogSales: coef=0.04 se=0.013 stars=3 t=3.077 t_max_after_rounding=3.240 threshold=3.291 smallest_possible_p=0.0012 impossible=True
+Table 4 Model 10 GID: coef=0.021 se=0.012 stars=1 t=1.750 t_max_after_rounding=1.870 threshold=1.960 smallest_possible_p=0.0615 impossible=True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The tables state that one star means p&lt;0.05, two stars p&lt;0.01 and three stars p&lt;0.001. At least nine starred entries fail that test even after allowing for rounding of the printed coefficients and standard errors: for example the mining dummy in Table 2 Model I is marked ** (p&lt;0.01) although its coefficient is only about one fifth of its…" data-full="The tables state that one star means p&lt;0.05, two stars p&lt;0.01 and three stars p&lt;0.001. At least nine starred entries fail that test even after allowing for rounding of the printed coefficients and standard errors: for example the mining dummy in Table 2 Model I is marked ** (p&lt;0.01) although its coefficient is only about one fifth of its standard error, the manufacturing dummy in Table 3 Model VI is marked *** although its coefficient is -0.004 with a standard error of 0.014, leverage in Table 4 Model 9 is marked *** although the ratio is 1.5, and geographic diversification in Table 4 Model 10 is marked * (and described in the text as significant at p&lt;0.05) although the ratio is 1.75. Because mis-starred entries appear in all three regression tables, the significance labels in the paper cannot be taken at face value, including the highlighted positive diversification effect in Model 10." data-expanded="0">The tables state that one star means p&lt;0.05, two stars p&lt;0.01 and three stars p&lt;0.001. At least nine starred entries fail that test even after allowing for rounding of the printed coefficients and standard errors: for example the mining dummy in Table 2 Model I is marked ** (p&lt;0.01) although its coefficient is only about one fifth of its…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed under the tables&#x27; own star legends. Nothing in the text, footnotes or Discussion states one-tailed testing; Tables 2 and 3 define ***p&lt;0.001, **p&lt;0.01, *p&lt;0.05 and Table 4 states that the parentheses are robust standard errors, so the implied test is coefficient divided by standard error against the usual two-sided thresholds (a…" data-full="Confirmed under the tables&#x27; own star legends. Nothing in the text, footnotes or Discussion states one-tailed testing; Tables 2 and 3 define ***p&lt;0.001, **p&lt;0.01, *p&lt;0.05 and Table 4 states that the parentheses are robust standard errors, so the implied test is coefficient divided by standard error against the usual two-sided thresholds (about 1.96, 2.58 and 3.29 at n=520). Allowing the full rounding allowance in the claimant&#x27;s favour, the largest attainable ratios are still far below the claimed thresholds for the listed entries (for example Table 2 Model I S21 reaches only 0.23 against 2.58 for **, Table 3 Model VI S31 reaches 0.33 against 3.29 for ***, and Table 4 Model 10 GID reaches 1.87 against 1.96 for *). The core flaw survives even the strongest alternative defence: granting one-tailed thresholds (1.65, 2.33, 3.09) still leaves entries such as S21 in Table 2 Model I and S31 in Table 3 Model VI impossible by an order of magnitude. Mis-starred entries appear in all three regression tables, including the highlighted positive diversification effect in Model 10, so the significance labels cannot be taken at face value." data-expanded="0">Confirmed under the tables&#x27; own star legends. Nothing in the text, footnotes or Discussion states one-tailed testing; Tables 2 and 3 define ***p&lt;0.001, **p&lt;0.01, *p&lt;0.05 and Table 4 states that the parentheses are robust standard errors, so the implied test is coefficient divided by standard error against the usual two-sided thresholds (a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

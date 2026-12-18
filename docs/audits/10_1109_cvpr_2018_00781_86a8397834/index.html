@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-task Learning Using Uncertainty to Weigh Losses for Scene Geometry and Semantics — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Multi-task Learning Using Uncertainty to Weigh Losses for Scene Geometry and Semantics</h1>
+      <p class="article-submeta">Roberto Cipolla, Yarin Gal, Alex Kendall · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2018) · DOI: <a href="https://doi.org/10.1109/cvpr.2018.00781" target="_blank" rel="noopener">10.1109/cvpr.2018.00781</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">6,098 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_1109_cvpr_2018_00781_86a8397834/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_1109_cvpr_2018_00781_86a8397834/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2018_10_1109_cvpr_2018_00781_86a8397834/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The reported final task weights do not add up, and two tasks look swapped</h2>
+        <p class="prose-p j-prose">Appendix B lists the 500-iteration variances in semantic, instance, depth order and correctly converts 0.60, 62.5 and 13.5 into about 23:0.22:1. It then lists final variances 0.075, 3.25 and 20.4 and says they give 43:0.16:1 for semantic:instance:depth; Section 5.1 repeats this as 43:1:0.16 for semantic:depth:instance. Using the paper&#x27;s own rule for that paragraph - losses weighted by the inverse uncertainty - the final numbers in the established order give 272:6.28:1, not 43:0.16:1. The claimed ratio is exactly what results if the instance and depth final variances are swapped. So the text cannot be relied on for whether the instance loss ended up weighted about six times the depth loss or about one-sixth of it, a roughly 39-fold difference in that relative weight.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix B, Further Analysis</span>
+          “the model estimates task variance of 0.60, 62.5 and 13.5 for”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix B, Further Analysis</span>
+          “semantic segmentation, instance segmentation and depth re-gression, respectively. Becuase the losses are weighted by”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix B, Further Analysis</span>
+          “weighting ratio of approximately 23 : 0.22 : 1 between semantics, instance and depth, respectively. At the conclusion of training, the three tasks have uncertainty estimates”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+<span class="tok-com"># Numbers hardcoded from Appendix B / Section 5.1 of the paper.</span>
+<span class="tok-com"># 500-iteration variances, in semantic / instance / depth order:</span>
+var_500 = {<span class="tok-str">&quot;semantic&quot;</span>: <span class="tok-num">0.60</span>, <span class="tok-str">&quot;instance&quot;</span>: <span class="tok-num">62.5</span>, <span class="tok-str">&quot;depth&quot;</span>: <span class="tok-num">13.5</span>}
+<span class="tok-com"># Final variances listed immediately afterwards (same order in the text):</span>
+var_final = {<span class="tok-str">&quot;semantic&quot;</span>: <span class="tok-num">0.075</span>, <span class="tok-str">&quot;instance&quot;</span>: <span class="tok-num">3.25</span>, <span class="tok-str">&quot;depth&quot;</span>: <span class="tok-num">20.4</span>}
+
+<span class="tok-kw">def</span> ratio_to_depth(var):
+    w = {k: <span class="tok-num">1.0</span> / v <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> var.items()}
+    <span class="tok-kw">return</span> {k: w[k] / w[<span class="tok-str">&quot;depth&quot;</span>] <span class="tok-kw">for</span> k <span class="tok-kw">in</span> w}
+
+r500 = ratio_to_depth(var_500)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;500-iter inverse-variance ratio (semantic:instance:depth):&quot;</span>, {k: <span class="tok-bi">round</span>(v, <span class="tok-num">4</span>) <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> r500.items()})
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper 500-iter claim: 23 : 0.22 : 1&quot;</span>)
+rf = ratio_to_depth(var_final)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Final inverse-variance ratio under stated order (semantic:instance:depth):&quot;</span>, {k: <span class="tok-bi">round</span>(v, <span class="tok-num">4</span>) <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> rf.items()})
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper final claim (semantic:instance:depth): 43 : 0.16 : 1&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Semantic/depth from final variances:&quot;</span>, <span class="tok-num">20.4</span> / <span class="tok-num">0.075</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Instance/depth from final variances:&quot;</span>, <span class="tok-num">20.4</span> / <span class="tok-num">3.25</span>)
+<span class="tok-com"># What assignment would reproduce the claimed final ratio?</span>
+var_swapped = {<span class="tok-str">&quot;semantic&quot;</span>: <span class="tok-num">0.075</span>, <span class="tok-str">&quot;instance&quot;</span>: <span class="tok-num">20.4</span>, <span class="tok-str">&quot;depth&quot;</span>: <span class="tok-num">3.25</span>}
+rsw = ratio_to_depth(var_swapped)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ratio if instance and depth final variances are swapped:&quot;</span>, {k: <span class="tok-bi">round</span>(v, <span class="tok-num">4</span>) <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> rsw.items()})
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Discrepancy factor for instance/depth weight:&quot;</span>, rf[<span class="tok-str">&quot;instance&quot;</span>] / <span class="tok-num">0.16</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">500-iter inverse-variance ratio (semantic:instance:depth): {&#x27;semantic&#x27;: 22.5, &#x27;instance&#x27;: 0.216, &#x27;depth&#x27;: 1.0}
+Paper 500-iter claim: 23 : 0.22 : 1
+Final inverse-variance ratio under stated order (semantic:instance:depth): {&#x27;semantic&#x27;: 272.0, &#x27;instance&#x27;: 6.2769, &#x27;depth&#x27;: 1.0}
+Paper final claim (semantic:instance:depth): 43 : 0.16 : 1
+Semantic/depth from final variances: 272.0
+Instance/depth from final variances: 6.276923076923077
+Ratio if instance and depth final variances are swapped: {&#x27;semantic&#x27;: 43.3333, &#x27;instance&#x27;: 0.1593, &#x27;depth&#x27;: 1.0}
+Discrepancy factor for instance/depth weight: 39.230769230769226</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Appendix B lists the 500-iteration variances in semantic, instance, depth order and correctly converts 0.60, 62.5 and 13.5 into about 23:0.22:1. It then lists final variances 0.075, 3.25 and 20.4 and says they give 43:0.16:1 for semantic:instance:depth; Section 5.1 repeats this as 43:1:0.16 for semantic:depth:instance. Using the paper&#x27;s o…" data-full="Appendix B lists the 500-iteration variances in semantic, instance, depth order and correctly converts 0.60, 62.5 and 13.5 into about 23:0.22:1. It then lists final variances 0.075, 3.25 and 20.4 and says they give 43:0.16:1 for semantic:instance:depth; Section 5.1 repeats this as 43:1:0.16 for semantic:depth:instance. Using the paper&#x27;s own rule for that paragraph - losses weighted by the inverse uncertainty - the final numbers in the established order give 272:6.28:1, not 43:0.16:1. The claimed ratio is exactly what results if the instance and depth final variances are swapped. So the text cannot be relied on for whether the instance loss ended up weighted about six times the depth loss or about one-sixth of it, a roughly 39-fold difference in that relative weight." data-expanded="0">Appendix B lists the 500-iteration variances in semantic, instance, depth order and correctly converts 0.60, 62.5 and 13.5 into about 23:0.22:1. It then lists final variances 0.075, 3.25 and 20.4 and says they give 43:0.16:1 for semantic:instance:depth; Section 5.1 repeats this as 43:1:0.16 for semantic:depth:instance. Using the paper&#x27;s o…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed with the paragraph&#x27;s own pure inverse-variance rule: the 500-iteration variances 0.60, 62.5, 13.5 in semantic/instance/depth order give 22.5:0.216:1, matching the paper&#x27;s 23:0.22:1 and confirming both the order and the arithmetic rule used in Appendix B. The final variances listed next, 0.075, 3.25, 20.4, in that…" data-full="Independently recomputed with the paragraph&#x27;s own pure inverse-variance rule: the 500-iteration variances 0.60, 62.5, 13.5 in semantic/instance/depth order give 22.5:0.216:1, matching the paper&#x27;s 23:0.22:1 and confirming both the order and the arithmetic rule used in Appendix B. The final variances listed next, 0.075, 3.25, 20.4, in that established order give 272.0:6.28:1 (and 544:6.28:1 if Eq. (10)&#x27;s 1/2 regression factors are applied), not the claimed 43:0.16:1. Swapping only the instance and depth final variances gives 43.33:0.159:1, exactly the claimed ratio, and Section 5.1 repeats the same ratio as 43:1:0.16 for semantic/depth/instance. No footnote, appendix text, or figure caption in the paper resolves which assignment is correct. At least one of the variance assignment or the ratio/order is therefore misreported, leaving a roughly 39-fold ambiguity in the instance-versus-depth relative weight. The flaw is confirmed on the paper&#x27;s own numbers." data-expanded="0">Independently recomputed with the paragraph&#x27;s own pure inverse-variance rule: the 500-iteration variances 0.60, 62.5, 13.5 in semantic/instance/depth order give 22.5:0.216:1, matching the paper&#x27;s 23:0.22:1 and confirming both the order and the arithmetic rule used in Appendix B. The final variances listed next, 0.075, 3.25, 20.4, in that…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. The classification shortcut is only exact at one setting, but the learned setting is far from it</h2>
+        <p class="prose-p j-prose">Section 3.2 defines the classification probability by scaling the network output by 1/sigma^2 (Equation 8) and writes the exact log-probability (Equation 9). Equation (10) then replaces the exact scaled-softmax loss with unscaled cross-entropy divided by sigma^2 plus log(sigma). The paper acknowledges this uses a simplifying assumption that becomes an equality only when sigma^2 tends to 1, and says it helps empirically. But the reported final semantic variance is 0.075, far from 1, and at that value the replacement is not close to the exact scaled-softmax loss in general: for a simple three-class example it changes both the loss value and the gradient used for training by a large factor. The resulting objective may be a useful heuristic, but the derivation in the paper does not establish it as a principled consequence of the stated classification likelihood, despite the text calling the construction principled and well-founded.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, Multi-task likelihoods</span>
+          “likelihood to squash a scaled version of the model output”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, Multi-task likelihoods</span>
+          “which becomes an equality”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, Multi-task likelihoods</span>
+          “when σ2 →1. This has the advantage of simplifying the”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+<span class="tok-com"># Illustrative logits (true class = 0). Variance values are hardcoded:</span>
+<span class="tok-com"># sigma^2 = 1 is the equality case stated in the paper; sigma^2 = 0.075 is</span>
+<span class="tok-com"># the reported final semantic-segmentation variance.</span>
+logits = [<span class="tok-num">0.5</span>, <span class="tok-num">0.2</span>, <span class="tok-num">0.0</span>]
+true_class = <span class="tok-num">0</span>
+
+<span class="tok-kw">def</span> softmax(z):
+    m = <span class="tok-bi">max</span>(z)
+    e = [math.exp(x - m) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> z]
+    s = <span class="tok-bi">sum</span>(e)
+    <span class="tok-kw">return</span> [x / s <span class="tok-kw">for</span> x <span class="tok-kw">in</span> e]
+
+<span class="tok-kw">def</span> exact_scaled_nll(f, var):
+    z = [x / var <span class="tok-kw">for</span> x <span class="tok-kw">in</span> f]
+    <span class="tok-kw">return</span> -math.log(softmax(z)[true_class])
+
+<span class="tok-kw">def</span> unscaled_ce(f):
+    <span class="tok-kw">return</span> -math.log(softmax(f)[true_class])
+
+<span class="tok-kw">def</span> eq10_classification_part(f, var):
+    <span class="tok-com"># (1/sigma^2) * CE(unscaled logits) + log(sigma), sigma = sqrt(var)</span>
+    <span class="tok-kw">return</span> unscaled_ce(f) / var + <span class="tok-num">0.5</span> * math.log(var)
+
+<span class="tok-kw">for</span> var <span class="tok-kw">in</span> [<span class="tok-num">1.0</span>, <span class="tok-num">0.075</span>]:
+    exact = exact_scaled_nll(logits, var)
+    approx = eq10_classification_part(logits, var)
+    p_exact = softmax([x / var <span class="tok-kw">for</span> x <span class="tok-kw">in</span> logits])
+    p_unscaled = softmax(logits)
+    grad_exact = [(p_exact[i] - (<span class="tok-num">1.0</span> <span class="tok-kw">if</span> i == true_class <span class="tok-kw">else</span> <span class="tok-num">0.0</span>)) / var <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-bi">len</span>(logits))]
+    grad_approx = [(p_unscaled[i] - (<span class="tok-num">1.0</span> <span class="tok-kw">if</span> i == true_class <span class="tok-kw">else</span> <span class="tok-num">0.0</span>)) / var <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-bi">len</span>(logits))]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;sigma^2={var}: exact scaled-softmax NLL={exact:.6f}, Eq10 part={approx:.6f}, difference={approx-exact:.6f}&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  gradient wrt logits, exact={[round(x, 6) for x in grad_exact]}&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  gradient wrt logits, Eq10={[round(x, 6) for x in grad_approx]}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">sigma^2=1.0: exact scaled-softmax NLL=0.853287, Eq10 part=0.853287, difference=0.000000
+  gradient wrt logits, exact=[-0.573987, 0.315598, 0.25839]
+  gradient wrt logits, Eq10=[-0.573987, 0.315598, 0.25839]
+sigma^2=0.075: exact scaled-softmax NLL=0.019399, Eq10 part=10.082020, difference=10.062622
+  gradient wrt logits, exact=[-0.256159, 0.239517, 0.016642]
+  gradient wrt logits, Eq10=[-7.653166, 4.207971, 3.445195]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.2 defines the classification probability by scaling the network output by 1/sigma^2 (Equation 8) and writes the exact log-probability (Equation 9). Equation (10) then replaces the exact scaled-softmax loss with unscaled cross-entropy divided by sigma^2 plus log(sigma). The paper acknowledges this uses a simplifying assumption th…" data-full="Section 3.2 defines the classification probability by scaling the network output by 1/sigma^2 (Equation 8) and writes the exact log-probability (Equation 9). Equation (10) then replaces the exact scaled-softmax loss with unscaled cross-entropy divided by sigma^2 plus log(sigma). The paper acknowledges this uses a simplifying assumption that becomes an equality only when sigma^2 tends to 1, and says it helps empirically. But the reported final semantic variance is 0.075, far from 1, and at that value the replacement is not close to the exact scaled-softmax loss in general: for a simple three-class example it changes both the loss value and the gradient used for training by a large factor. The resulting objective may be a useful heuristic, but the derivation in the paper does not establish it as a principled consequence of the stated classification likelihood, despite the text calling the construction principled and well-founded." data-expanded="0">Section 3.2 defines the classification probability by scaling the network output by 1/sigma^2 (Equation 8) and writes the exact log-probability (Equation 9). Equation (10) then replaces the exact scaled-softmax loss with unscaled cross-entropy divided by sigma^2 plus log(sigma). The paper acknowledges this uses a simplifying assumption th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper does disclose a simplifying assumption and states equality when sigma^2 tends to 1, but that disclosure does not address the magnitude of the error at the learned value. Independently recomputed for logits [0.5, 0.2, 0.0] with true class 0: at variance 1.0 the exact scaled-softmax loss and the Equation (10) part coincide at 0.85…" data-full="The paper does disclose a simplifying assumption and states equality when sigma^2 tends to 1, but that disclosure does not address the magnitude of the error at the learned value. Independently recomputed for logits [0.5, 0.2, 0.0] with true class 0: at variance 1.0 the exact scaled-softmax loss and the Equation (10) part coincide at 0.853287; at the reported final semantic variance 0.075 the exact loss is 0.019399 versus 10.082020 for Equation (10), a difference of 10.062622, and the logit gradients differ materially (exact approx. [-0.256159, 0.239517, 0.016642] versus Equation (10) [-7.653166, 4.207971, 3.445195]). No discussion, footnote, or appendix bounds this approximation error or explains why the learned variance far from 1 preserves the derivation, while the text calls the construction principled and well-founded. The Equation (10) objective may be a useful heuristic and this does not by itself overturn the empirical tables, but it is not established as a principled consequence of the exact scaled-softmax likelihood in Equations (8)-(9). The narrow derivation flaw is confirmed." data-expanded="0">The paper does disclose a simplifying assumption and states equality when sigma^2 tends to 1, but that disclosure does not address the magnitude of the error at the learned value. Independently recomputed for logits [0.5, 0.2, 0.0] with true class 0: at variance 1.0 the exact scaled-softmax loss and the Equation (10) part coincide at 0.85…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. The maths was worked out for squared errors, but the two measurement tasks used absolute errors</h2>
+        <p class="prose-p j-prose">Equations (5)-(7) derive the regression weighting from a Gaussian likelihood and define the regression losses as squared distances, ||y - f(x)||^2. Section 4 then specifies different losses for the two regression tasks actually trained: instance vectors are trained with an averaged L1 loss and inverse depth is trained with an L1 loss. The paper does not derive the corresponding Laplace (absolute-error) version or adjust the coefficients. Putting an L1 loss into the Gaussian formula changes the optimum compared with the proper Laplace likelihood (by a factor of two in effective weight in the scalar case, with a different log-term coefficient). The qualitative idea - weight inversely to a learned scale, with a log penalty - survives, so this does not by itself overturn the reported performance tables, but the exact derived coefficients do not follow for the losses specified for the experiments.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, Multi-task likelihoods</span>
+          “each following a Gaussian distribution:”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, Multi-task likelihoods</span>
+          “Where we wrote L1(W) = ||y1 −f W(x)||2 for the loss of”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, Multi-task likelihoods</span>
+          “for a Gaussian likelihood (or similarly for a Laplace likelihood) with σ the model’s observation noise parameter –”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+<span class="tok-com"># Illustrative mean absolute errors A (no accessing local files).</span>
+<span class="tok-com"># Paper Eq. (7) form plugged with an L1 loss: f(sigma) = A/(2*sigma^2) + log(sigma)</span>
+<span class="tok-com"># Proper Laplace negative log-likelihood per scalar observation, averaged:</span>
+<span class="tok-com"># g(b) = A/b + log(2*b), where b is the Laplace scale.</span>
+<span class="tok-com"># Both optima below are found by ternary-style numeric search on log-scale.</span>
+
+<span class="tok-kw">def</span> minimise_on_log_scale(func):
+    lo, hi = -<span class="tok-num">10.0</span>, <span class="tok-num">10.0</span>
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">200</span>):
+        m1 = lo + (hi - lo) / <span class="tok-num">3.0</span>
+        m2 = hi - (hi - lo) / <span class="tok-num">3.0</span>
+        <span class="tok-kw">if</span> func(math.exp(m1)) &lt; func(math.exp(m2)):
+            hi = m2
+        <span class="tok-kw">else</span>:
+            lo = m1
+    x = math.exp((lo + hi) / <span class="tok-num">2.0</span>)
+    <span class="tok-kw">return</span> x, func(x)
+
+<span class="tok-kw">for</span> A <span class="tok-kw">in</span> [<span class="tok-num">0.5</span>, <span class="tok-num">2.0</span>, <span class="tok-num">5.0</span>]:
+    f = <span class="tok-kw">lambda</span> s, A=A: A / (<span class="tok-num">2.0</span> * s * s) + math.log(s)
+    g = <span class="tok-kw">lambda</span> b, A=A: A / b + math.log(<span class="tok-num">2.0</span> * b)
+    s_opt, f_opt = minimise_on_log_scale(f)
+    b_opt, g_opt = minimise_on_log_scale(g)
+    w_paper = <span class="tok-num">1.0</span> / (<span class="tok-num">2.0</span> * s_opt * s_opt)
+    w_laplace = <span class="tok-num">1.0</span> / b_opt
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;A={A}: paper-form sigma={s_opt:.6f} (sigma^2={s_opt*s_opt:.6f}), effective weight={w_paper:.6f}&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;A={A}: Laplace scale b={b_opt:.6f}, effective weight={w_laplace:.6f}, ratio Laplace/paper={w_laplace/w_paper:.6f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">A=0.5: paper-form sigma=0.707107 (sigma^2=0.500000), effective weight=1.000000
+A=0.5: Laplace scale b=0.500000, effective weight=2.000000, ratio Laplace/paper=2.000000
+A=2.0: paper-form sigma=1.414214 (sigma^2=2.000000), effective weight=0.250000
+A=2.0: Laplace scale b=2.000000, effective weight=0.500000, ratio Laplace/paper=2.000000
+A=5.0: paper-form sigma=2.236068 (sigma^2=5.000000), effective weight=0.100000
+A=5.0: Laplace scale b=5.000000, effective weight=0.200000, ratio Laplace/paper=2.000000</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Equations (5)-(7) derive the regression weighting from a Gaussian likelihood and define the regression losses as squared distances, ||y - f(x)||^2. Section 4 then specifies different losses for the two regression tasks actually trained: instance vectors are trained with an averaged L1 loss and inverse depth is trained with an L1 loss. The…" data-full="Equations (5)-(7) derive the regression weighting from a Gaussian likelihood and define the regression losses as squared distances, ||y - f(x)||^2. Section 4 then specifies different losses for the two regression tasks actually trained: instance vectors are trained with an averaged L1 loss and inverse depth is trained with an L1 loss. The paper does not derive the corresponding Laplace (absolute-error) version or adjust the coefficients. Putting an L1 loss into the Gaussian formula changes the optimum compared with the proper Laplace likelihood (by a factor of two in effective weight in the scalar case, with a different log-term coefficient). The qualitative idea - weight inversely to a learned scale, with a log penalty - survives, so this does not by itself overturn the reported performance tables, but the exact derived coefficients do not follow for the losses specified for the experiments." data-expanded="0">Equations (5)-(7) derive the regression weighting from a Gaussian likelihood and define the regression losses as squared distances, ||y - f(x)||^2. Section 4 then specifies different losses for the two regression tasks actually trained: instance vectors are trained with an averaged L1 loss and inverse depth is trained with an L1 loss. The…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Equations (5)-(7) derive the regression term for a Gaussian with squared loss L=||y-f(x)||^2, whereas Section 4 specifies L1 losses for both regression tasks actually trained (instance vectors and inverse depth). The single parenthetical &#x27;similarly for a Laplace likelihood&#x27; gives no Laplace formula or adjusted coefficients anywhere in the…" data-full="Equations (5)-(7) derive the regression term for a Gaussian with squared loss L=||y-f(x)||^2, whereas Section 4 specifies L1 losses for both regression tasks actually trained (instance vectors and inverse depth). The single parenthetical &#x27;similarly for a Laplace likelihood&#x27; gives no Laplace formula or adjusted coefficients anywhere in the paper. Independently checked in the scalar averaged-absolute-error case: plugging mean absolute error A into the Gaussian form A/(2 sigma^2)+log sigma gives optimum sigma^2=A and effective weight 1/(2A), while the proper Laplace form A/b+log(2b) gives b=A and weight 1/A, a factor of two for every A&gt;0 (e.g. A=0.5, 2.0, 5.0 give paper weights 1.0, 0.25, 0.10 versus Laplace weights 2.0, 0.50, 0.20), with a different log term. The common factor leaves the two regression tasks&#x27; relative weight unchanged and the qualitative inverse-scale idea survives, so impact is minor and the performance tables are not overturned, but the exact derived coefficients do not follow for the L1 losses used in the experiments. The narrow flaw is confirmed." data-expanded="0">Equations (5)-(7) derive the regression term for a Gaussian with squared loss L=||y-f(x)||^2, whereas Section 4 specifies L1 losses for both regression tasks actually trained (instance vectors and inverse depth). The single parenthetical &#x27;similarly for a Laplace likelihood&#x27; gives no Laplace formula or adjusted coefficients anywhere in the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

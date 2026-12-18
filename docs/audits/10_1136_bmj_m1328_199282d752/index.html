@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediction models for diagnosis and prognosis of covid-19: systematic review and critical appraisal — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biomedical &amp; Health</span></nav>
+    <header class="article-header">
+      <h1>Prediction models for diagnosis and prognosis of covid-19: systematic review and critical appraisal</h1>
+      <p class="article-submeta">Laure Wynants, Ben VAN CALSTER, Gary S. Collins, Richard D Riley, Georg Heinze, Ewoud Schuit, Elena Albu, Banafsheh Arshi et al. (57 authors) · BMJ (2020) · DOI: <a href="https://doi.org/10.1136/bmj.m1328" target="_blank" rel="noopener">10.1136/bmj.m1328</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">3,591 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2020_10_1136_bmj_m1328_199282d752/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2020_10_1136_bmj_m1328_199282d752/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/health-sciences/general/2020_10_1136_bmj_m1328_199282d752/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. Some reviewed models reported no predictive performance at all, despite a summary saying all did</h2>
+        <p class="prose-p j-prose">In the Discussion the review states that all models reported good to excellent predictive performance. That universal statement conflicts with the review&#x27;s own Risk of bias section, which says three studies did not report predictive performance, and with Table 1, which lists performance as not reported for four models (including a length-of-hospital-stay model from Wang et al42, whose other diagnostic model did report performance). The error is localized wording overstatement: it does not change the high-risk-of-bias ratings or the recommendation against clinical use, but the Discussion sentence should have said that models which reported performance generally looked good.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Discussion</span>
+          “All models reported good to excellent predictive performance, but all were appraised to have high risk of bias”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Risk of bias section</span>
+          “Three studies did not report the predictive performance of the developed model”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from Table 1 and the Risk of bias section:</span>
+<span class="tok-com"># Table 1 lists performance as &quot;Not reported&quot; for these four models.</span>
+not_reported_models = [
+    <span class="tok-str">&quot;Caramelo et al18 - mortality model&quot;</span>,
+    <span class="tok-str">&quot;Lu et al19 - mortality model&quot;</span>,
+    <span class="tok-str">&quot;Shi et al37 - death or severe covid-19 model&quot;</span>,
+    <span class="tok-str">&quot;Wang et al42 - length of hospital stay model&quot;</span>,
+]
+<span class="tok-com"># Wang et al42 has a separate diagnostic model in Table 1 with a reported</span>
+<span class="tok-com"># C index, so studies with no reported performance at all are the other three.</span>
+wang42_other_model_reported = <span class="tok-kw">True</span>
+<span class="tok-kw">if</span> wang42_other_model_reported:
+    studies_with_no_reported_performance = [
+        m <span class="tok-kw">for</span> m <span class="tok-kw">in</span> not_reported_models <span class="tok-kw">if</span> <span class="tok-kw">not</span> m.startswith(<span class="tok-str">&quot;Wang et al42&quot;</span>)
+    ]
+<span class="tok-kw">else</span>:
+    studies_with_no_reported_performance = not_reported_models
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;models_with_performance_not_reported_in_table_1={len(not_reported_models)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;studies_with_no_reported_performance={len(studies_with_no_reported_performance)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;all_models_reported_performance_consistent={len(not_reported_models) == 0}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">models_with_performance_not_reported_in_table_1=4
+studies_with_no_reported_performance=3
+all_models_reported_performance_consistent=False</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the Discussion the review states that all models reported good to excellent predictive performance. That universal statement conflicts with the review&#x27;s own Risk of bias section, which says three studies did not report predictive performance, and with Table 1, which lists performance as not reported for four models (including a length-…" data-full="In the Discussion the review states that all models reported good to excellent predictive performance. That universal statement conflicts with the review&#x27;s own Risk of bias section, which says three studies did not report predictive performance, and with Table 1, which lists performance as not reported for four models (including a length-of-hospital-stay model from Wang et al42, whose other diagnostic model did report performance). The error is localized wording overstatement: it does not change the high-risk-of-bias ratings or the recommendation against clinical use, but the Discussion sentence should have said that models which reported performance generally looked good." data-expanded="0">In the Discussion the review states that all models reported good to excellent predictive performance. That universal statement conflicts with the review&#x27;s own Risk of bias section, which says three studies did not report predictive performance, and with Table 1, which lists performance as not reported for four models (including a length-…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the full text and Table 1. The Discussion states that all models reported good to excellent predictive performance, but the Risk of bias section states that three studies did not report predictive performance, and Table 1 lists performance as Not reported for four models (Caramelo et al18, Lu et al19, Shi et al37…" data-full="Independently verified in the full text and Table 1. The Discussion states that all models reported good to excellent predictive performance, but the Risk of bias section states that three studies did not report predictive performance, and Table 1 lists performance as Not reported for four models (Caramelo et al18, Lu et al19, Shi et al37, and the Wang et al42 length-of-hospital-stay model, whose separate diagnostic model did report). I found no qualifying footnote, limitation, appendix, or other passage that reconciles the universal Discussion wording. This is a minor wording overstatement: it does not change the high risk-of-bias ratings or the recommendation against clinical use." data-expanded="0">Independently verified in the full text and Table 1. The Discussion states that all models reported good to excellent predictive performance, but the Risk of bias section states that three studies did not report predictive performance, and Table 1 lists performance as Not reported for four models (Caramelo et al18, Lu et al19, Shi et al37…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. A count of six unrepresentative external validations does not match the five studies listed</h2>
+        <p class="prose-p j-prose">The Risk of bias section says nine models were developed and externally validated in the same study, then says six of these had unrepresentative external-validation datasets. Only five references are cited for that six, and the following sentences account for the rest of the nine as two with unclear representativeness (Gozes et al52 and Fu et al51) and two with probably unbiased but small datasets (Gong et al32 and Wang et al43). Five cited plus two plus two equals the stated total of nine; six plus two plus two would equal ten. This is a small counting slip in one sentence and does not affect the broader conclusion that external validation was scarce and often unrepresentative.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Risk of bias section</span>
+          “Nine models were developed and externally validated in the same study (in an independent dataset, excluding random training test splits and temporal splits).7”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Risk of bias section</span>
+          “in six of these models, the datasets used for the external validation were not representative of the target population.7”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Risk of bias section</span>
+          “Gozes and colleagues52 and Fu and colleagues51 had satisfactory predictive performance on an external validation set, but it is unclear how the data for the external validation were collected, and whether they are representative.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Reference numbers hardcoded from the Risk of bias section.</span>
+<span class="tok-com"># Nine models developed and externally validated in the same study:</span>
+nine = [<span class="tok-num">7</span>, <span class="tok-num">12</span>, <span class="tok-num">25</span>, <span class="tok-num">32</span>, <span class="tok-num">42</span>, <span class="tok-num">43</span>, <span class="tok-num">51</span>, <span class="tok-num">52</span>, <span class="tok-num">59</span>]
+<span class="tok-com"># Cited after &quot;not representative of the target population&quot;:</span>
+nonrepresentative_cited = [<span class="tok-num">7</span>, <span class="tok-num">12</span>, <span class="tok-num">25</span>, <span class="tok-num">42</span>, <span class="tok-num">59</span>]
+<span class="tok-com"># Gozes et al52 and Fu et al51: unclear whether representative</span>
+unclear_whether_representative = [<span class="tok-num">51</span>, <span class="tok-num">52</span>]
+<span class="tok-com"># Gong et al32 and Wang et al43: probably unbiased but small</span>
+probably_unbiased = [<span class="tok-num">32</span>, <span class="tok-num">43</span>]
+claimed_nonrepresentative = <span class="tok-num">6</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;nine_developed_and_externally_validated={len(nine)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;nonrepresentative_refs_cited={len(nonrepresentative_cited)} {nonrepresentative_cited}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;unclear_whether_representative={len(unclear_whether_representative)} {unclear_whether_representative}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;probably_unbiased={len(probably_unbiased)} {probably_unbiased}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;partition_total_if_six_claimed={claimed_nonrepresentative + len(unclear_whether_representative) + len(probably_unbiased)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;partition_total_with_cited_five={len(nonrepresentative_cited) + len(unclear_whether_representative) + len(probably_unbiased)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;claimed_six_consistent={claimed_nonrepresentative == len(nonrepresentative_cited) and claimed_nonrepresentative + len(unclear_whether_representative) + len(probably_unbiased) == len(nine)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">nine_developed_and_externally_validated=9
+nonrepresentative_refs_cited=5 [7, 12, 25, 42, 59]
+unclear_whether_representative=2 [51, 52]
+probably_unbiased=2 [32, 43]
+partition_total_if_six_claimed=10
+partition_total_with_cited_five=9
+claimed_six_consistent=False</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Risk of bias section says nine models were developed and externally validated in the same study, then says six of these had unrepresentative external-validation datasets. Only five references are cited for that six, and the following sentences account for the rest of the nine as two with unclear representativeness (Gozes et al52 and F…" data-full="The Risk of bias section says nine models were developed and externally validated in the same study, then says six of these had unrepresentative external-validation datasets. Only five references are cited for that six, and the following sentences account for the rest of the nine as two with unclear representativeness (Gozes et al52 and Fu et al51) and two with probably unbiased but small datasets (Gong et al32 and Wang et al43). Five cited plus two plus two equals the stated total of nine; six plus two plus two would equal ten. This is a small counting slip in one sentence and does not affect the broader conclusion that external validation was scarce and often unrepresentative." data-expanded="0">The Risk of bias section says nine models were developed and externally validated in the same study, then says six of these had unrepresentative external-validation datasets. Only five references are cited for that six, and the following sentences account for the rest of the nine as two with unclear representativeness (Gozes et al52 and F…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the Risk of bias paragraph and cross-checked against Table 1. Nine models are listed as developed and externally validated in the same study, with references 7, 12, 25, 32, 42, 43, 51, 52 and 59. The next sentence claims six of these had non-representative external-validation datasets but cites only five referenc…" data-full="Independently verified in the Risk of bias paragraph and cross-checked against Table 1. Nine models are listed as developed and externally validated in the same study, with references 7, 12, 25, 32, 42, 43, 51, 52 and 59. The next sentence claims six of these had non-representative external-validation datasets but cites only five references (7, 12, 25, 42 and 59). The following sentences classify references 51 and 52 as unclear whether representative and references 32 and 43 as probably unbiased, giving 5 + 2 + 2 = 9 with the cited five, whereas the claimed six would give 6 + 2 + 2 = 10. A possible double-counting defence does not rescue the sentence: Table 1 shows one externally validated model for each listed reference, and the second Wang et al42 model has validation and performance listed as Not reported, so it cannot supply a sixth externally validated non-representative model. No footnote or limitation reconciles the count. This remains a minor counting slip that does not affect the broader conclusion that external validation was scarce." data-expanded="0">Independently verified in the Risk of bias paragraph and cross-checked against Table 1. Nine models are listed as developed and externally validated in the same study, with references 7, 12, 25, 32, 42, 43, 51, 52 and 59. The next sentence claims six of these had non-representative external-validation datasets but cites only five referenc…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

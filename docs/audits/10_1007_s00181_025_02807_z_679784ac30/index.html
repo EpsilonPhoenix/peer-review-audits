@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-way fixed effects, the two-way mundlak regression, and difference-in-differences estimators — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Two-way fixed effects, the two-way mundlak regression, and difference-in-differences estimators</h1>
+      <p class="article-submeta">Jeffrey M. Wooldridge · Empirical Economics (2025) · DOI: <a href="https://doi.org/10.1007/s00181-025-02807-z" target="_blank" rel="noopener">10.1007/s00181-025-02807-z</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">761 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2025_10_1007_s00181_025_02807_z_679784ac30/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2025_10_1007_s00181_025_02807_z_679784ac30/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/econometrics/2025_10_1007_s00181_025_02807_z_679784ac30/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. A sentence in the event-study section equates the wrong long-difference coefficient with the moderating effect, although the treatment-effect equivalence itself is correct.</h2>
+        <p class="prose-p j-prose">In Section 6, after presenting the long-difference regression (6.5), the paper states that the coefficients on the centered covariates in that regression are the same as the moderating effects in the long leads-and-lags regression (6.4). That is not correct for the main covariate coefficients as written. In (6.5) the main covariate coefficient is the never-treated group&#x27;s trend slope between the reference period and period s, whereas the moderating effect in (6.4) equals the coefficient on the treated-group interaction with the centered covariates in (6.5). The equivalence of the treatment-effect and pre-trend coefficients themselves is correct, so this is a localized mislabeling of one secondary coefficient mapping rather than a failure of the main event-study equivalence.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6, discussion of equation (6.5)</span>
+          “the coefficients on ̇xig in (6.5) are the same as the moderating effects on dgi · f st · ̇xig”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6, equation (6.5)</span>
+          “yis −yi,g−1 on 1, dgi, ̇xig, dgi · ̇xig using dgi = 1 or d∞i = 1.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Deterministic exact-model example for Section 6, eqs. (6.4)-(6.5).</span>
+<span class="tok-com"># One treated cohort g=4, T=6, plus never-treated. y is generated exactly from</span>
+<span class="tok-com"># the (6.4) span: NT trend slope pi_t = 0.3*t on x, moderating effect at s=5 is 0.8.</span>
+T, g = <span class="tok-num">6</span>, <span class="tok-num">4</span>
+treated = []
+<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">80</span>):
+    treated.append(<span class="tok-num">1</span> <span class="tok-kw">if</span> i &lt; <span class="tok-num">40</span> <span class="tok-kw">else</span> <span class="tok-num">0</span>)  <span class="tok-com"># first 40: cohort 4; rest: never-treated</span>
+treated = np.array(treated, dtype=<span class="tok-bi">float</span>)
+x = np.array([((i * <span class="tok-num">37</span>) % <span class="tok-num">11</span> - <span class="tok-num">5</span>) / <span class="tok-num">3.0</span> <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">80</span>)])
+xbar_g = x[treated == <span class="tok-num">1</span>].mean()
+xdot = x - xbar_g
+gamma = {t: <span class="tok-num">0.4</span> * t <span class="tok-kw">for</span> t <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, T + <span class="tok-num">1</span>)}
+pi = {t: <span class="tok-num">0.3</span> * t <span class="tok-kw">for</span> t <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, T + <span class="tok-num">1</span>)}          <span class="tok-com"># NT trend coefficients on x</span>
+theta = {<span class="tok-num">1</span>: <span class="tok-num">0.9</span>, <span class="tok-num">2</span>: -<span class="tok-num">0.4</span>}                            <span class="tok-com"># pre-trend effects (s&lt;g-1)</span>
+lam = {<span class="tok-num">1</span>: <span class="tok-num">0.2</span>, <span class="tok-num">2</span>: -<span class="tok-num">0.1</span>}                              <span class="tok-com"># pre-trend x-slopes</span>
+tau = {<span class="tok-num">4</span>: <span class="tok-num">1.1</span>, <span class="tok-num">5</span>: <span class="tok-num">1.2</span>, <span class="tok-num">6</span>: <span class="tok-num">1.3</span>}                       <span class="tok-com"># ATTs</span>
+delta = {<span class="tok-num">4</span>: <span class="tok-num">0.5</span>, <span class="tok-num">5</span>: <span class="tok-num">0.8</span>, <span class="tok-num">6</span>: <span class="tok-num">0.6</span>}                     <span class="tok-com"># moderating effects</span>
+
+y = np.zeros((<span class="tok-num">80</span>, T))
+<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">80</span>):
+    d = treated[i]
+    <span class="tok-kw">for</span> t <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, T + <span class="tok-num">1</span>):
+        v = <span class="tok-num">1.0</span> + <span class="tok-num">2.0</span> * d + pi[<span class="tok-num">1</span>] * x[i] + <span class="tok-num">0.3</span> * d * xdot[i]  <span class="tok-com"># intercept, cohort, x, dg.xdot</span>
+        v += gamma[t] + (pi[t] - pi[<span class="tok-num">1</span>]) * x[i]                <span class="tok-com"># time effects + f_t.xi (t&gt;=2)</span>
+        <span class="tok-kw">if</span> d == <span class="tok-num">1</span> <span class="tok-kw">and</span> t &lt; g - <span class="tok-num">1</span>:
+            v += theta[t] + lam[t] * xdot[i]
+        <span class="tok-kw">if</span> d == <span class="tok-num">1</span> <span class="tok-kw">and</span> t &gt;= g:
+            v += tau[t] + delta[t] * xdot[i]
+        y[i, t - <span class="tok-num">1</span>] = v
+
+<span class="tok-kw">def</span> ols(X, yy):
+    b, *_ = np.linalg.lstsq(X, yy, rcond=<span class="tok-kw">None</span>)
+    <span class="tok-kw">return</span> b
+
+<span class="tok-com"># Regression (6.4): leads (s=1,2), lags (s=4,5,6), interactions with xdot,</span>
+<span class="tok-com"># controls 1, dg, x, dg.xdot, f_2..f_6, f_t.x (t&gt;=2). Reference period s=3.</span>
+cells = [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>, <span class="tok-num">6</span>]
+rows = []
+<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">80</span>):
+    d = treated[i]
+    <span class="tok-kw">for</span> t <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, T + <span class="tok-num">1</span>):
+        r = [<span class="tok-num">1.0</span> <span class="tok-kw">if</span> (d == <span class="tok-num">1</span> <span class="tok-kw">and</span> t == s) <span class="tok-kw">else</span> <span class="tok-num">0.0</span> <span class="tok-kw">for</span> s <span class="tok-kw">in</span> cells]
+        <span class="tok-kw">for</span> s <span class="tok-kw">in</span> cells:
+            r.append(((<span class="tok-num">1.0</span> <span class="tok-kw">if</span> (d == <span class="tok-num">1</span> <span class="tok-kw">and</span> t == s) <span class="tok-kw">else</span> <span class="tok-num">0.0</span>) * xdot[i]))
+        r += [<span class="tok-num">1.0</span>, d, x[i], d * xdot[i]]
+        r += [<span class="tok-num">1.0</span> <span class="tok-kw">if</span> t == s <span class="tok-kw">else</span> <span class="tok-num">0.0</span> <span class="tok-kw">for</span> s <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>, T + <span class="tok-num">1</span>)]
+        r += [(<span class="tok-num">1.0</span> <span class="tok-kw">if</span> t == s <span class="tok-kw">else</span> <span class="tok-num">0.0</span>) * x[i] <span class="tok-kw">for</span> s <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>, T + <span class="tok-num">1</span>)]
+        rows.append(r)
+b64 = ols(np.array(rows), y.reshape(-<span class="tok-num">1</span>))
+delta_64_s5 = b64[cells.index(<span class="tok-num">5</span>) + <span class="tok-bi">len</span>(cells)]  <span class="tok-com"># coef on dg.f_5t.xdot_ig in (6.4)</span>
+
+<span class="tok-com"># Long-difference regression (6.5) for g=4, s=5: y_5 - y_3 on 1, dg, xdot, dg.xdot.</span>
+dy = y[:, <span class="tok-num">4</span>] - y[:, <span class="tok-num">2</span>]
+X65 = np.column_stack([np.ones(<span class="tok-num">80</span>), treated, xdot, treated * xdot])
+b65 = ols(X65, dy)
+main_xdot = b65[<span class="tok-num">2</span>]       <span class="tok-com"># coefficient on xdot_ig (main effect) in (6.5)</span>
+inter_xdot = b65[<span class="tok-num">3</span>]      <span class="tok-com"># coefficient on dg.xdot_ig (interaction) in (6.5)</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;(6.4) moderating effect delta_4,5 = {delta_64_s5:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;(6.5) main xdot coefficient = {main_xdot:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;(6.5) dg.xdot interaction coefficient = {inter_xdot:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;main minus (6.4) moderating = {main_xdot - delta_64_s5:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;interaction minus (6.4) moderating = {inter_xdot - delta_64_s5:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">(6.4) moderating effect delta_4,5 = 0.8000
+(6.5) main xdot coefficient = 0.6000
+(6.5) dg.xdot interaction coefficient = 0.8000
+main minus (6.4) moderating = -0.2000
+interaction minus (6.4) moderating = 0.0000</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Section 6, after presenting the long-difference regression (6.5), the paper states that the coefficients on the centered covariates in that regression are the same as the moderating effects in the long leads-and-lags regression (6.4). That is not correct for the main covariate coefficients as written. In (6.5) the main covariate coeffi…" data-full="In Section 6, after presenting the long-difference regression (6.5), the paper states that the coefficients on the centered covariates in that regression are the same as the moderating effects in the long leads-and-lags regression (6.4). That is not correct for the main covariate coefficients as written. In (6.5) the main covariate coefficient is the never-treated group&#x27;s trend slope between the reference period and period s, whereas the moderating effect in (6.4) equals the coefficient on the treated-group interaction with the centered covariates in (6.5). The equivalence of the treatment-effect and pre-trend coefficients themselves is correct, so this is a localized mislabeling of one secondary coefficient mapping rather than a failure of the main event-study equivalence." data-expanded="0">In Section 6, after presenting the long-difference regression (6.5), the paper states that the coefficients on the centered covariates in that regression are the same as the moderating effects in the long leads-and-lags regression (6.4). That is not correct for the main covariate coefficients as written. In (6.5) the main covariate coeffi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I independently verified this in the full Section 6 context and found no valid defence in the surrounding text, Section 6.1, or Appendix A. For fixed cohort g and period s, regression (6.5) on 1, dg, xdot_ig, dg*xdot_ig is saturated by group: the main xdot_ig coefficient is the never-treated slope change pi_s - pi_{g-1} between the refere…" data-full="I independently verified this in the full Section 6 context and found no valid defence in the surrounding text, Section 6.1, or Appendix A. For fixed cohort g and period s, regression (6.5) on 1, dg, xdot_ig, dg*xdot_ig is saturated by group: the main xdot_ig coefficient is the never-treated slope change pi_s - pi_{g-1} between the reference period and s, while the dg*xdot_ig interaction coefficient is the treated-minus-control slope difference, i.e. the (6.4) moderating effect delta_gs. The paper itself defines delta_gs as the coefficient on dgi*f_st*xdot_ig in (6.4), and Section 6.1 correctly links including dgi*f_st*xdot_ig in (6.4) to including dgi*xdot_ig in (6.5), which confirms the interaction (not the main effect) is the moderator mapping. Re-running the deterministic exact-model script independently gives (6.4) moderating effect 0.8000, (6.5) main xdot coefficient 0.6000 (= pi_5-pi_3 with pi_t=0.3t), and (6.5) interaction 0.8000. The main coefficient would equal the moderating effect only in the special case pi_s=pi_{g-1}. This is a minor localized mislabelling: the tau/theta equivalence between (6.4) and (6.5) is unaffected." data-expanded="0">I independently verified this in the full Section 6 context and found no valid defence in the surrounding text, Section 6.1, or Appendix A. For fixed cohort g and period s, regression (6.5) on 1, dg, xdot_ig, dg*xdot_ig is saturated by group: the main xdot_ig coefficient is the never-treated slope change pi_s - pi_{g-1} between the refere…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. The worked example for the one-year exposure effect uses a weight for the last cohort that contradicts the paper&#x27;s own weight definition, so the printed example weights do not sum to one.</h2>
+        <p class="prose-p j-prose">Section 7 defines exposure-time weights that are positive and sum to one, with the e=1 weight for cohort g given by N_g divided by the total number of units in cohorts q through T-1. In the worked example for the one-year exposure effect, however, the final term is printed with the e=0 weight for cohort T-1, whose denominator includes cohort T. The correct subscript is the e=1 weight. The general formulas (7.5)-(7.6) stated just above are correct, so the aggregation method itself is sound; only the literal worked example is misprinted.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 7, worked exposure-time weights after equation (7.6)</span>
+          “ˆτω,1 = ˆωq1 · ˆτq,q+1 + ˆωq+1,1 · ˆτq+1,q+2 + · · · + ˆωT −1,0 · ˆτT −1,T”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 7, definition of the e=1 weights</span>
+          “ˆωg1 = Ng/”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 7, definition of the e=1 weights</span>
+          “Nq + · · · + NT −1”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Section 7 exposure weights, eqs. (7.5)-(7.6) and the worked e=1 example.</span>
+<span class="tok-com"># Paper definition: omega_{g,1} = N_g / (N_q + ... + N_{T-1})  (denominator excludes N_T).</span>
+<span class="tok-com"># Worked example for tau_{omega,1} instead uses omega_{T-1,0} for the last cohort,</span>
+<span class="tok-com"># whose definition omega_{g,0} = N_g / (N_q + ... + N_T) includes N_T.</span>
+<span class="tok-com"># Illustrative counts: four cohorts q..T, each N_g = 10.</span>
+Ng = [<span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-num">10</span>]         <span class="tok-com"># N_q, N_{q+1}, N_{T-1}, N_T</span>
+omega_g1 = [n / <span class="tok-bi">sum</span>(Ng[:<span class="tok-num">3</span>]) <span class="tok-kw">for</span> n <span class="tok-kw">in</span> Ng[:<span class="tok-num">3</span>]]   <span class="tok-com"># correct e=1 weights (eq. 7.6)</span>
+omega_last_as_printed = Ng[<span class="tok-num">2</span>] / <span class="tok-bi">sum</span>(Ng)        <span class="tok-com"># omega_{T-1,0} as printed in the e=1 example</span>
+
+weights_correct = omega_g1
+weights_as_printed = omega_g1[:<span class="tok-num">2</span>] + [omega_last_as_printed]
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;correct omega_{{g,1}} weights: {[round(w, 4) for w in weights_correct]}, sum = {sum(weights_correct):.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;last-cohort weight as printed (omega_{{T-1,0}}): {omega_last_as_printed:.4f} vs correct = {omega_g1[2]:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;weight sum using printed example: {sum(weights_as_printed):.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;shortfall from 1: {1 - sum(weights_as_printed):.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">correct omega_{g,1} weights: [0.3333, 0.3333, 0.3333], sum = 1.0000
+last-cohort weight as printed (omega_{T-1,0}): 0.2500 vs correct = 0.3333
+weight sum using printed example: 0.9167
+shortfall from 1: 0.0833</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 7 defines exposure-time weights that are positive and sum to one, with the e=1 weight for cohort g given by N_g divided by the total number of units in cohorts q through T-1. In the worked example for the one-year exposure effect, however, the final term is printed with the e=0 weight for cohort T-1, whose denominator includes coh…" data-full="Section 7 defines exposure-time weights that are positive and sum to one, with the e=1 weight for cohort g given by N_g divided by the total number of units in cohorts q through T-1. In the worked example for the one-year exposure effect, however, the final term is printed with the e=0 weight for cohort T-1, whose denominator includes cohort T. The correct subscript is the e=1 weight. The general formulas (7.5)-(7.6) stated just above are correct, so the aggregation method itself is sound; only the literal worked example is misprinted." data-expanded="0">Section 7 defines exposure-time weights that are positive and sum to one, with the e=1 weight for cohort g given by N_g divided by the total number of units in cohorts q through T-1. In the worked example for the one-year exposure effect, however, the final term is printed with the e=0 weight for cohort T-1, whose denominator includes coh…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I independently verified this against the Section 7 weight definitions and found no defence elsewhere in the text or appendix. The e=0 weights have denominator Nq+...+NT, whereas the e=1 weights omega_g1 have denominator Nq+...+N_{T-1}. The worked one-year exposure example nevertheless prints the last term with omega_{T-1,0} instead of om…" data-full="I independently verified this against the Section 7 weight definitions and found no defence elsewhere in the text or appendix. The e=0 weights have denominator Nq+...+NT, whereas the e=1 weights omega_g1 have denominator Nq+...+N_{T-1}. The worked one-year exposure example nevertheless prints the last term with omega_{T-1,0} instead of omega_{T-1,1}. With cohort sizes Nq=N_{q+1}=N_{T-1}=NT=10, the correct e=1 weights are 1/3, 1/3, 1/3 (sum 1.0000), but substituting the printed e=0 weight 0.2500 for the last cohort gives a sum of 0.9167, contradicting the stated sum-to-one property; the shortfall is N_{T-1}*NT/((Nq+...+N_{T-1})*(Nq+...+NT)) &gt; 0 whenever both cohorts are nonempty. The general formulas (7.5)-(7.6) are correct, so this is a minor misprint confined to the literal worked example and does not undermine the aggregation method." data-expanded="0">I independently verified this against the Section 7 weight definitions and found no defence elsewhere in the text or appendix. The e=0 weights have denominator Nq+...+NT, whereas the e=1 weights omega_g1 have denominator Nq+...+N_{T-1}. The worked one-year exposure example nevertheless prints the last term with omega_{T-1,0} instead of om…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

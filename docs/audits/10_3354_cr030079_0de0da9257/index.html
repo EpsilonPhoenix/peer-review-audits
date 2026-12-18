@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advantages of the mean absolute error (MAE) over the root mean square error (RMSE) in assessing average model performance — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Advantages of the mean absolute error (MAE) over the root mean square error (RMSE) in assessing average model performance</h1>
+      <p class="article-submeta">Cort J. Willmott, Kenji Matsuura · Climate Research (2005) · DOI: <a href="https://doi.org/10.3354/cr030079" target="_blank" rel="noopener">10.3354/cr030079</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">8,546 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2005_10_3354_cr030079_0de0da9257/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2005_10_3354_cr030079_0de0da9257/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2005_10_3354_cr030079_0de0da9257/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Collecting more errors does not by itself increase the RMSE.</h2>
+        <p class="prose-p j-prose">The paper repeatedly presents the square root of the number of errors as a third driver that makes RMSE generally rise and vary across studies with different sample sizes, areas, or time spans. That overstates the proven bound. Repeating the Table 1 Case 5 errors (0, 0, 0, 8) 25 times raises the count from 4 to 100 and raises the upper bound from 4 to 20, but the average error magnitude stays at 2 and RMSE stays at 4. Only the largest possible RMSE for a given average magnitude grows with the count; the actual RMSE does not generally grow. The separate point that RMSE rises with spread when the average magnitude is held fixed, shown correctly in Table 1, is not affected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “the square root of the number of errors (n1/2), as well as with the average-error magnitude (MAE).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3</span>
+          “fixed at MAE, it also is true that RMSE generally”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3</span>
+          “increases with n1/2. It is interesting to note that, when”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-kw">def</span> summarize(errors):
+    n = <span class="tok-bi">len</span>(errors)
+    mae = <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(e) <span class="tok-kw">for</span> e <span class="tok-kw">in</span> errors) / n
+    var = <span class="tok-bi">sum</span>((<span class="tok-bi">abs</span>(e) - mae) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> e <span class="tok-kw">in</span> errors) / n
+    rmse = math.sqrt(<span class="tok-bi">sum</span>(e * e <span class="tok-kw">for</span> e <span class="tok-kw">in</span> errors) / n)
+    bound = math.sqrt(n) * mae
+    <span class="tok-kw">return</span> n, mae, var, rmse, bound
+
+<span class="tok-com"># Errors hardcoded from Table 1, Case 5 in the paper: 0, 0, 0, 8.</span>
+base = [<span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">8</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table 1 Case 5 (n, MAE, Var(|e|), RMSE, sqrt(n)*MAE):&quot;</span>, summarize(base))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Case 5 repeated 25 times, n=100:&quot;</span>, summarize(base * <span class="tok-num">25</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Equal errors, n=4:&quot;</span>, summarize([<span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>]))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Equal errors, n=100:&quot;</span>, summarize([<span class="tok-num">2</span>] * <span class="tok-num">100</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Same MAE and Var(|e|), n=2:&quot;</span>, summarize([<span class="tok-num">0</span>, <span class="tok-num">8</span>]))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Same MAE and Var(|e|), n=4:&quot;</span>, summarize([<span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">8</span>, <span class="tok-num">8</span>]))
+n, mae, var, rmse, bound = summarize(base * <span class="tok-num">25</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Identity check RMSE == sqrt(MAE^2 + Var(|e|)):&quot;</span>, rmse == math.sqrt(mae ** <span class="tok-num">2</span> + var))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;RMSE unchanged when n rises from 4 to 100:&quot;</span>, summarize(base)[<span class="tok-num">3</span>] == summarize(base * <span class="tok-num">25</span>)[<span class="tok-num">3</span>])</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 1 Case 5 (n, MAE, Var(|e|), RMSE, sqrt(n)*MAE): (4, 2.0, 12.0, 4.0, 4.0)
+Case 5 repeated 25 times, n=100: (100, 2.0, 12.0, 4.0, 20.0)
+Equal errors, n=4: (4, 2.0, 0.0, 2.0, 4.0)
+Equal errors, n=100: (100, 2.0, 0.0, 2.0, 20.0)
+Same MAE and Var(|e|), n=2: (2, 4.0, 16.0, 5.656854249492381, 5.656854249492381)
+Same MAE and Var(|e|), n=4: (4, 4.0, 16.0, 5.656854249492381, 8.0)
+Identity check RMSE == sqrt(MAE^2 + Var(|e|)): True
+RMSE unchanged when n rises from 4 to 100: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper repeatedly presents the square root of the number of errors as a third driver that makes RMSE generally rise and vary across studies with different sample sizes, areas, or time spans. That overstates the proven bound. Repeating the Table 1 Case 5 errors (0, 0, 0, 8) 25 times raises the count from 4 to 100 and raises the upper bo…" data-full="The paper repeatedly presents the square root of the number of errors as a third driver that makes RMSE generally rise and vary across studies with different sample sizes, areas, or time spans. That overstates the proven bound. Repeating the Table 1 Case 5 errors (0, 0, 0, 8) 25 times raises the count from 4 to 100 and raises the upper bound from 4 to 20, but the average error magnitude stays at 2 and RMSE stays at 4. Only the largest possible RMSE for a given average magnitude grows with the count; the actual RMSE does not generally grow. The separate point that RMSE rises with spread when the average magnitude is held fixed, shown correctly in Table 1, is not affected." data-expanded="0">The paper repeatedly presents the square root of the number of errors as a third driver that makes RMSE generally rise and vary across studies with different sample sizes, areas, or time spans. That overstates the proven bound. Repeating the Table 1 Case 5 errors (0, 0, 0, 8) 25 times raises the count from 4 to 100 and raises the upper bo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed after checking the full text, Table 1, the sole footnote, and the concluding remarks: no passage qualifies the claim. With a_i=|e_i|, MSE = MAE^2 + Var_pop(a), so RMSE is fixed by MAE and error-magnitude variance; n adds no independent term once those are fixed. The paper itself proves only that the upper bound sqrt(n)*MAE widen…" data-full="Confirmed after checking the full text, Table 1, the sole footnote, and the concluding remarks: no passage qualifies the claim. With a_i=|e_i|, MSE = MAE^2 + Var_pop(a), so RMSE is fixed by MAE and error-magnitude variance; n adds no independent term once those are fixed. The paper itself proves only that the upper bound sqrt(n)*MAE widens while the lower bound MAE is fixed, then infers that RMSE generally increases/tends to grow with sqrt(n) and will vary across different n, areas, or time spans. My independent recomputation hardcoding Table 1 Case 5 errors [0,0,0,8] gives (n,MAE,RMSE,sqrt(n)*MAE) = (4,2.0,4.0,4.0) and, on repeating the same errors 25 times, (100,2.0,4.0,20.0): n and the bound rise sharply while MAE and RMSE are unchanged. Equal errors [2]*100 also give RMSE 2.0. The hedged words generally/tends do not rescue the claim, since replicating or drawing from the same error distribution leaves expected MSE unchanged. Only the possible range widens with n. The reviewer correctly leaves the separate, correct Table 1 point (RMSE rises with error-magnitude variance at fixed MAE) intact, so the ticket is not overstated." data-expanded="0">Confirmed after checking the full text, Table 1, the sole footnote, and the concluding remarks: no passage qualifies the claim. With a_i=|e_i|, MSE = MAE^2 + Var_pop(a), so RMSE is fixed by MAE and error-magnitude variance; n adds no independent term once those are fixed. The paper itself proves only that the upper bound sqrt(n)*MAE widen…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Other measures are called into question without supporting evidence.</h2>
+        <p class="prose-p j-prose">In the concluding remarks the paper also calls unnamed correlation and skill measures questionable because they share a reliance on the sum of squares, but it gives no definition, derivation, or example for them. Sharing squared terms alone does not transfer the RMSE argument: correlation is centered and scaled, and in the script example it stays at 0.9827076298 when the pairs are repeated 50 times (count rising from 4 to 200) or when both variables are multiplied by 10, even though sums of squared values rise from 30 to 1500 or 3000. This does not prove those other measures are always appropriate; it shows that the reason stated in the paper does not establish that they have the same average-versus-spread and sample-size confounding.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4 (Concluding Remarks)</span>
+          “primarily on RMSE or related measures, are questionable and should be reconsidered. Other commonly”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4 (Concluding Remarks)</span>
+          “the sum of squares (e.g. certain correlation and skill”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4 (Concluding Remarks)</span>
+          “measures) also are questionable model-performance”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+
+<span class="tok-kw">def</span> correlation(x, y):
+    mx = <span class="tok-bi">sum</span>(x) / <span class="tok-bi">len</span>(x)
+    my = <span class="tok-bi">sum</span>(y) / <span class="tok-bi">len</span>(y)
+    numerator = <span class="tok-bi">sum</span>((a - mx) * (b - my) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(x, y))
+    denominator = math.sqrt(<span class="tok-bi">sum</span>((a - mx) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> a <span class="tok-kw">in</span> x) * <span class="tok-bi">sum</span>((b - my) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> b <span class="tok-kw">in</span> y))
+    <span class="tok-kw">return</span> numerator / denominator
+
+<span class="tok-com"># Hardcoded illustrative pairs; no values are taken from the precipitation figure.</span>
+observed = [<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>, <span class="tok-num">3.0</span>, <span class="tok-num">4.0</span>]
+predicted = [<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>, <span class="tok-num">3.0</span>, <span class="tok-num">5.0</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;n=4 correlation:&quot;</span>, <span class="tok-bi">round</span>(correlation(observed, predicted), <span class="tok-num">10</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;n=200, each pair repeated 50 times, correlation:&quot;</span>, <span class="tok-bi">round</span>(correlation(observed * <span class="tok-num">50</span>, predicted * <span class="tok-num">50</span>), <span class="tok-num">10</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Both variables multiplied by 10, correlation:&quot;</span>, <span class="tok-bi">round</span>(correlation([<span class="tok-num">10</span> * v <span class="tok-kw">for</span> v <span class="tok-kw">in</span> observed], [<span class="tok-num">10</span> * v <span class="tok-kw">for</span> v <span class="tok-kw">in</span> predicted]), <span class="tok-num">10</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Sum of squared observed values, base:&quot;</span>, <span class="tok-bi">sum</span>(v * v <span class="tok-kw">for</span> v <span class="tok-kw">in</span> observed))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Sum of squared observed values, repeated 50 times:&quot;</span>, <span class="tok-bi">sum</span>(v * v <span class="tok-kw">for</span> v <span class="tok-kw">in</span> observed * <span class="tok-num">50</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Sum of squared observed values, multiplied by 10:&quot;</span>, <span class="tok-bi">sum</span>((<span class="tok-num">10</span> * v) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> v <span class="tok-kw">in</span> observed))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">n=4 correlation: 0.9827076298
+n=200, each pair repeated 50 times, correlation: 0.9827076298
+Both variables multiplied by 10, correlation: 0.9827076298
+Sum of squared observed values, base: 30.0
+Sum of squared observed values, repeated 50 times: 1500.0
+Sum of squared observed values, multiplied by 10: 3000.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the concluding remarks the paper also calls unnamed correlation and skill measures questionable because they share a reliance on the sum of squares, but it gives no definition, derivation, or example for them. Sharing squared terms alone does not transfer the RMSE argument: correlation is centered and scaled, and in the script example…" data-full="In the concluding remarks the paper also calls unnamed correlation and skill measures questionable because they share a reliance on the sum of squares, but it gives no definition, derivation, or example for them. Sharing squared terms alone does not transfer the RMSE argument: correlation is centered and scaled, and in the script example it stays at 0.9827076298 when the pairs are repeated 50 times (count rising from 4 to 200) or when both variables are multiplied by 10, even though sums of squared values rise from 30 to 1500 or 3000. This does not prove those other measures are always appropriate; it shows that the reason stated in the paper does not establish that they have the same average-versus-spread and sample-size confounding." data-expanded="0">In the concluding remarks the paper also calls unnamed correlation and skill measures questionable because they share a reliance on the sum of squares, but it gives no definition, derivation, or example for them. Sharing squared terms alone does not transfer the RMSE argument: correlation is centered and scaled, and in the script example…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed after a full-text search: the concluding sentence is the only mention of correlation or skill measures in the paper. There is no definition, derivation, worked example, footnote, appendix, or table supporting the extension, and no qualifying discussion elsewhere. Sharing squared terms alone does not transfer the RMSE identity to…" data-full="Confirmed after a full-text search: the concluding sentence is the only mention of correlation or skill measures in the paper. There is no definition, derivation, worked example, footnote, appendix, or table supporting the extension, and no qualifying discussion elsewhere. Sharing squared terms alone does not transfer the RMSE identity to these statistics: Pearson correlation centers and scales each variable, so it is unchanged by repeating every pair or by rescaling. My independent recomputation with observed [1,2,3,4] and predicted [1,2,3,5] gives correlation 0.9827076298 at n=4, at n=200 after 50-fold repetition, and after multiplying both variables by 10, while the sum of squared observed values rises from 30.0 to 1500.0 or 3000.0. The word certain does not supply the missing argument. The reviewer is carefully scoped: this shows only that the stated reason does not establish the same confounding for correlation/skill measures, not that any such measure is always appropriate. Minor tier is appropriate for this unsupported closing extension." data-expanded="0">Confirmed after a full-text search: the concluding sentence is the only mention of correlation or skill measures in the paper. There is no definition, derivation, worked example, footnote, appendix, or table supporting the extension, and no qualifying discussion elsewhere. Sharing squared terms alone does not transfer the RMSE identity to…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

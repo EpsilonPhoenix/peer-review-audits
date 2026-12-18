@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Transferable Features with Deep Adaptation Networks — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Learning Transferable Features with Deep Adaptation Networks</h1>
+      <p class="article-submeta">Mingsheng Long, Cao, Yue, Jianmin Wang, Michael I. Jordan · International Conference on Machine Learning (2015) · DOI: <a href="https://doi.org/10.48550/arxiv.1502.02791" target="_blank" rel="noopener">10.48550/arxiv.1502.02791</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">5,388 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. identification flaw</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_10_48550_arxiv_1502_02791_f4e59480b2/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_10_48550_arxiv_1502_02791_f4e59480b2/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2015_10_48550_arxiv_1502_02791_f4e59480b2/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The proof behind the error guarantee does not work as written</h2>
+        <p class="prose-p j-prose">Section 3.3 presents Theorem 1 as a guarantee that lowering the multi-kernel distance lowers an upper bound on target error, and says minimizing that distance in several layers can decrease the bound. The proof sketch does not establish a useful version of that guarantee. Equation (10) defines the divergence using binary two-sample classifiers, but the last step of equation (11) replaces their optimum with 2(1+d_k)+C1. For two point masses with a wide Gaussian kernel (d_k=0.141069 in the verification script), the binary-classifier expression in equation (11) is 6.000000, not 2.282137 before the estimation term C1. If instead that last step is accepted as an inequality, the constant absorbed into Theorem 1 must be at least 2, so even with zero source risk and zero distance the right-hand side is at least 2, although an error probability cannot exceed 1. Either the equality step is false for the classifiers defined in equation (10), or the resulting bound is trivial; neither case shows that minimizing the distance lowers a meaningful target-risk bound. This removes the advertised theoretical guarantee for claim C5, while leaving the benchmark table arithmetic unchanged.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.3, Theorem 1 and equation (9) (p.5)</span>
+          “Theorem 1 Let θ ∈H be a hypothesis, ǫs(θ) and ǫt(θ) be the expected risks of source and target respectively, then ǫt(θ) ⩽ǫs(θ) + 2dk(p, q) + C,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.3, equation (11) (p.5)</span>
+          “= 2 (1 + dk(p, q)) + C1,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.3, proof sketch of Theorem 1 (p.5)</span>
+          “By explicitly minimizing MK-MMD in multiple layers, the features and classifier learned by the proposed DAN model can decrease the upper bound on target risk.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Counterexample to the last equality in Eq. (11) of Theorem 1, and a vacuity check.</span>
+<span class="tok-com"># Paper formulas used: Eq. (10) dH = 2*sup|Pr_p[eta=1]-Pr_q[eta=1]| (range 0..2);</span>
+<span class="tok-com"># Eq. (11) ends &quot;= 2 (1 + dk(p, q)) + C1&quot;; Gaussian kernel in Sec. 3.2 is</span>
+<span class="tok-com"># ku(xi,xj)=exp(-||xi-xj||^2/gammau). Take p=delta_0, q=delta_1, gamma=100.</span>
+gamma = <span class="tok-num">100.0</span>
+k01 = math.exp(-<span class="tok-num">1.0</span> / gamma)          <span class="tok-com"># k(0,1); k(0,0)=k(1,1)=1</span>
+dk_sq = <span class="tok-num">1.0</span> + <span class="tok-num">1.0</span> - <span class="tok-num">2.0</span> * k01         <span class="tok-com"># MMD^2 for the two point masses</span>
+dk = math.sqrt(dk_sq)
+rhs11_without_C1 = <span class="tok-num">2.0</span> * (<span class="tok-num">1.0</span> + dk)   <span class="tok-com"># Eq. (11), before the estimation term C1</span>
+<span class="tok-com"># Binary eta in Eq. (10): eta(0)=1, eta(1)=-1 separates perfectly.</span>
+<span class="tok-com"># Linear losses in Eq. (11): L[eta=1]=-eta=-1 on source, L[eta=-1]=eta=-1 on target.</span>
+inf_loss_sum = -<span class="tok-num">1.0</span> + -<span class="tok-num">1.0</span>            <span class="tok-com"># this eta attains the infimum [-2, 2] range minimum</span>
+binary_expr = <span class="tok-num">2.0</span> * (<span class="tok-num">1.0</span> - inf_loss_sum)  <span class="tok-com"># Eq. (11) middle expression for binary eta</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;dk={dk:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Eq11 RHS without C1 = 2*(1+dk) = {rhs11_without_C1:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Eq10 dH maximum = 2.000000&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;binary-eta Eq11 middle expression = {binary_expr:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference (binary expr - RHS without C1) = {binary_expr-rhs11_without_C1:.6f}&quot;</span>)
+<span class="tok-com"># If Eq. (11) held, combining with eps_t &lt;= eps_s + dH + C0 forces</span>
+<span class="tok-com"># eps_t &lt;= eps_s + 2*dk + (2 + C0 + C1): the constant in Theorem 1 is at least 2.</span>
+<span class="tok-com"># Risks are probabilities in [0,1], so the resulting bound always exceeds 1.</span>
+<span class="tok-kw">for</span> dk_val <span class="tok-kw">in</span> (<span class="tok-num">0.0</span>, dk, <span class="tok-num">0.5</span>, <span class="tok-num">1.0</span>):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;dk={dk_val:.6f} -&gt; min theorem RHS with eps_s=0 and forced constant&gt;=2: {2.0*dk_val+2.0:.6f} (&gt;1, trivial)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">dk=0.141069
+Eq11 RHS without C1 = 2*(1+dk) = 2.282137
+Eq10 dH maximum = 2.000000
+binary-eta Eq11 middle expression = 6.000000
+difference (binary expr - RHS without C1) = 3.717863
+dk=0.000000 -&gt; min theorem RHS with eps_s=0 and forced constant&gt;=2: 2.000000 (&gt;1, trivial)
+dk=0.141069 -&gt; min theorem RHS with eps_s=0 and forced constant&gt;=2: 2.282137 (&gt;1, trivial)
+dk=0.500000 -&gt; min theorem RHS with eps_s=0 and forced constant&gt;=2: 3.000000 (&gt;1, trivial)
+dk=1.000000 -&gt; min theorem RHS with eps_s=0 and forced constant&gt;=2: 4.000000 (&gt;1, trivial)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.3 presents Theorem 1 as a guarantee that lowering the multi-kernel distance lowers an upper bound on target error, and says minimizing that distance in several layers can decrease the bound. The proof sketch does not establish a useful version of that guarantee. Equation (10) defines the divergence using binary two-sample classi…" data-full="Section 3.3 presents Theorem 1 as a guarantee that lowering the multi-kernel distance lowers an upper bound on target error, and says minimizing that distance in several layers can decrease the bound. The proof sketch does not establish a useful version of that guarantee. Equation (10) defines the divergence using binary two-sample classifiers, but the last step of equation (11) replaces their optimum with 2(1+d_k)+C1. For two point masses with a wide Gaussian kernel (d_k=0.141069 in the verification script), the binary-classifier expression in equation (11) is 6.000000, not 2.282137 before the estimation term C1. If instead that last step is accepted as an inequality, the constant absorbed into Theorem 1 must be at least 2, so even with zero source risk and zero distance the right-hand side is at least 2, although an error probability cannot exceed 1. Either the equality step is false for the classifiers defined in equation (10), or the resulting bound is trivial; neither case shows that minimizing the distance lowers a meaningful target-risk bound. This removes the advertised theoretical guarantee for claim C5, while leaving the benchmark table arithmetic unchanged." data-expanded="0">Section 3.3 presents Theorem 1 as a guarantee that lowering the multi-kernel distance lowers an upper bound on target error, and says minimizing that distance in several layers can decrease the bound. The proof sketch does not establish a useful version of that guarantee. Equation (10) defines the divergence using binary two-sample classi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. I re-ran the counterexample and checked Section 3.3 in full; no appendix, footnote, limitations passage, or later discussion (Sections 4.2-4.3, Conclusion) qualifies Equations (10)-(11). Equation (10)&#x27;s eta is a binary two-sample classifier (Pr[eta=1], so dH is at most 2), but the last step of Equation (11) replace…" data-full="Independently verified. I re-ran the counterexample and checked Section 3.3 in full; no appendix, footnote, limitations passage, or later discussion (Sections 4.2-4.3, Conclusion) qualifies Equations (10)-(11). Equation (10)&#x27;s eta is a binary two-sample classifier (Pr[eta=1], so dH is at most 2), but the last step of Equation (11) replaces the infimum over that binary class with -dk(p,q), which is the optimum for a real-valued RKHS scorer over a unit ball - a different optimisation with no justification in the text. For p=delta_0, q=delta_1 with Gaussian gamma=100, dk=0.141069 and 2(1+dk)=2.282137, while the separating binary eta attains loss sum -2 and gives Equation (11)&#x27;s middle expression 6.000000 (difference 3.717863 before C1; C1 is already used as the empirical-estimation term in the first inequality, and with large samples cannot supply a distribution-dependent 3.718). If the last step is instead read as an inequality whose slack is absorbed into Theorem 1&#x27;s constant, that constant must absorb at least 2 (the C0 ideal-risk term and the C1 estimation term described in the text are nonnegative), so the bound is at least 2 even at zero source risk and zero distance, although a risk probability cannot exceed 1 - i.e. vacuous. Either way the sketch does not establish the advertised useful guarantee (claim C5) that minimising MK-MMD decreases an informative upper bound on target risk. Calling it a proof sketch does not rescue that guarantee; benchmark table arithmetic is not in dispute." data-expanded="0">Independently verified. I re-ran the counterexample and checked Section 3.3 in full; no appendix, footnote, limitations passage, or later discussion (Sections 4.2-4.3, Conclusion) qualifies Equations (10)-(11). Equation (10)&#x27;s eta is a binary two-sample classifier (Pr[eta=1], so dH is at most 2), but the last step of Equation (11) replace…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. Making feature distributions look similar cannot fix a flipped labeling rule</h2>
+        <p class="prose-p j-prose">Section 3.1 says that jointly adapting the representation layers and the classifier layer could essentially bridge the discrepancy in both the overall feature distribution and the labeling rule given the features. DAN&#x27;s penalty, however, only pushes the overall (unconditional) source and target representation distributions toward each other at fc6-fc8; it does not use target labels to align the labeling rule. Overall-distribution equality does not imply labeling-rule equality: in the verification script&#x27;s two-point example, the feature is uniform in both domains, so the population distance between the feature distributions is exactly 0 for every kernel and the prediction distribution is also uniform in both domains, yet P(y=1|h=0) is 0 in the source and 1 in the target (difference 1.0) and a source-perfect classifier scores 0 on the target. Bridging the conditional discrepancy would need an extra stated assumption, such as the same labeling rule given the representation in both domains. This is a localized overstatement of the method&#x27;s rationale and does not by itself contradict the reported benchmark accuracies.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1, discussion of multi-layer adaptation (p.4)</span>
+          “jointly adapting the representation layers and the classifier layer, we could essentially bridge the domain discrepancy underlying both the marginal distribution and the conditional distribution, which is crucial for domain adaptation (Zhang et al., 2013).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1, DAN objective description (p.3)</span>
+          “require the distributions of the source and target to become similar under the hidden representations of fully connected layers”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Toy example: identical marginal distributions of the representation (and of</span>
+<span class="tok-com"># classifier predictions) in source and target, but opposite label rules.</span>
+<span class="tok-com"># X/h takes values 0,1 with probability 1/2 each in BOTH domains.</span>
+<span class="tok-com"># Source label y=h; target label y=1-h. DAN&#x27;s Eq. (4) penalty matches only the</span>
+<span class="tok-com"># marginal distributions of each layer representation, D_s^l vs D_t^l.</span>
+<span class="tok-kw">import</span> math
+
+vals = [<span class="tok-num">0</span>, <span class="tok-num">1</span>]
+probs = [<span class="tok-num">0.5</span>, <span class="tok-num">0.5</span>]
+gamma = <span class="tok-num">1.0</span>
+<span class="tok-kw">def</span> kern(a, b):
+    <span class="tok-kw">return</span> math.exp(-((a - b) ** <span class="tok-num">2</span>) / gamma)
+
+<span class="tok-kw">def</span> expect_kernel(probs_a, probs_b):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(pa * pb * kern(a, b) <span class="tok-kw">for</span> a, pa <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(vals, probs_a) <span class="tok-kw">for</span> b, pb <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(vals, probs_b))
+
+ss = expect_kernel(probs, probs)   <span class="tok-com"># E_s E_s k(h,h&#x27;)</span>
+tt = expect_kernel(probs, probs)   <span class="tok-com"># E_t E_t k(h,h&#x27;)  (same marginal)</span>
+st = expect_kernel(probs, probs)   <span class="tok-com"># E_s E_t k(h,h&#x27;)  (same marginal)</span>
+mmd_sq = ss + tt - <span class="tok-num">2.0</span> * st
+<span class="tok-com"># Conditional difference at h=0: P_s(y=1|h=0)=0, P_t(y=1|h=0)=1.</span>
+cond_diff_h0 = <span class="tok-bi">abs</span>(<span class="tok-num">0.0</span> - <span class="tok-num">1.0</span>)
+<span class="tok-com"># Source-trained classifier predicts y=h: perfect on source, always wrong on target.</span>
+acc_source = <span class="tok-bi">sum</span>(p <span class="tok-kw">for</span> h, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(vals, probs) <span class="tok-kw">if</span> h == h)  <span class="tok-com"># predicted h, source label h</span>
+acc_target = <span class="tok-bi">sum</span>(p <span class="tok-kw">for</span> h, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(vals, probs) <span class="tok-kw">if</span> h == <span class="tok-num">1</span> - h)  <span class="tok-com"># predicted h, target label 1-h</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;E_ss k = {ss:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;E_tt k = {tt:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;E_st k = {st:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;population MMD^2 (any kernel, identical marginals) = {mmd_sq:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;|P_s(y=1|h=0) - P_t(y=1|h=0)| = {cond_diff_h0:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;source-trained classifier accuracy: source={acc_source:.1f} target={acc_target:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Prediction marginal is uniform in both domains, so fc8-score MMD is also 0.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">E_ss k = 0.683940
+E_tt k = 0.683940
+E_st k = 0.683940
+population MMD^2 (any kernel, identical marginals) = 0.000000
+|P_s(y=1|h=0) - P_t(y=1|h=0)| = 1.0
+source-trained classifier accuracy: source=1.0 target=0.0
+Prediction marginal is uniform in both domains, so fc8-score MMD is also 0.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.1 says that jointly adapting the representation layers and the classifier layer could essentially bridge the discrepancy in both the overall feature distribution and the labeling rule given the features. DAN&#x27;s penalty, however, only pushes the overall (unconditional) source and target representation distributions toward each oth…" data-full="Section 3.1 says that jointly adapting the representation layers and the classifier layer could essentially bridge the discrepancy in both the overall feature distribution and the labeling rule given the features. DAN&#x27;s penalty, however, only pushes the overall (unconditional) source and target representation distributions toward each other at fc6-fc8; it does not use target labels to align the labeling rule. Overall-distribution equality does not imply labeling-rule equality: in the verification script&#x27;s two-point example, the feature is uniform in both domains, so the population distance between the feature distributions is exactly 0 for every kernel and the prediction distribution is also uniform in both domains, yet P(y=1|h=0) is 0 in the source and 1 in the target (difference 1.0) and a source-perfect classifier scores 0 on the target. Bridging the conditional discrepancy would need an extra stated assumption, such as the same labeling rule given the representation in both domains. This is a localized overstatement of the method&#x27;s rationale and does not by itself contradict the reported benchmark accuracies." data-expanded="0">Section 3.1 says that jointly adapting the representation layers and the classifier layer could essentially bridge the discrepancy in both the overall feature distribution and the labeling rule given the features. DAN&#x27;s penalty, however, only pushes the overall (unconditional) source and target representation distributions toward each oth…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. DAN&#x27;s objective (Equation 4, Section 3.1) adds only unconditional MK-MMD terms between source and target representation distributions at fc6-fc8 to the source supervised risk; it never uses target labels. I searched the full text for any stated invariance assumption for the labelling rule given the representation (…" data-full="Independently verified. DAN&#x27;s objective (Equation 4, Section 3.1) adds only unconditional MK-MMD terms between source and target representation distributions at fc6-fc8 to the source supervised risk; it never uses target labels. I searched the full text for any stated invariance assumption for the labelling rule given the representation (and checked the discussion, tables and conclusion; there is no limitations section or appendix qualifying the sentence): none is stated. The two-point counterexample is realisable at a DAN optimum: the representation h is uniform on {0,1} in both domains, so every kernel expectation is 0.683940 (Gaussian, gamma=1), population MMD^2 = 0.000000 for every kernel, and the fc8 prediction marginal is also uniform in both domains, yet P_s(y=1|h=0)=0 versus P_t(y=1|h=0)=1 (difference 1.0) and the source-perfect classifier scores 0.0 on the target. Matching unconditional distributions at fc6-fc8 therefore cannot in general bridge the conditional discrepancy, contrary to the Section 3.1 motivation; an extra assumption such as an invariant labelling rule given the representation would be needed. This is a minor, localised overstatement of the rationale (claim C5) and does not by itself contradict the reported benchmark accuracies." data-expanded="0">Independently verified. DAN&#x27;s objective (Equation 4, Section 3.1) adds only unconditional MK-MMD terms between source and target representation distributions at fc6-fc8 to the source supervised risk; it never uses target labels. I searched the full text for any stated invariance assumption for the labelling rule given the representation (…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

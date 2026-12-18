@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Fooling LIME and SHAP: Adversarial Attacks on Post hoc Explanation Methods</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Fooling LIME and SHAP: Adversarial Attacks on Post hoc Explanation Methods</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1145_3375627_3375830_31efe77195</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Dylan Slack, Sophie Hilgard, Emily Jia, Sameer Singh, Himabindu Lakkaraju</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>Proceedings of the AAAI/ACM Conference on AI Ethics and Society</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1145/3375627.3375830</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1911.02508</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>No causal identification strategy; controlled computational experiment. The authors construct a perfectly discriminatory classifier f based only on a sensitive attribute, an unbiased classifier psi based on uncorrelated (or innocuous) features, and a scaffolded adversarial classifier e that uses f on in-distribution inputs and psi on perturbed/out-of-distribution inputs. They evaluate e against default LIME and Kernel SHAP using random 90% train / 10% test splits on COMPAS, Communities and Crime, and German Credit, measuring top-3 feature attribution shifts and prediction fidelity to f.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 02:18:52 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[EXPERIMENTAL RESULTS, Effectiveness of Adversarial Classifiers (Figures 2-4)]</span>: With a single uncorrelated feature, the scaffolded classifier shifts LIME feature importance away from the sensitive feature: 100% of held-out COMPAS and Communities &amp; Crime points and 91% of German Credit points, effectively fooling LIME on all three datasets.<blockquote>the uncorrelated feature in 100% of held-out points for COMPAS</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[EXPERIMENTAL RESULTS, Effectiveness of Adversarial Classifiers (Figures 2-3)]</span>: With a single uncorrelated feature, the scaffolded classifier shifts SHAP feature importance away from the sensitive feature in 100% of Communities &amp; Crime, 84% of COMPAS, and 85% of German Credit points; with two uncorrelated features it succeeds in only 67% (COMPAS) and 71% (Communities &amp; Crime) of instances.<blockquote>CC (Figure 3 - bottom and middle), 84% of data points in COMPAS</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[EXPERIMENTAL RESULTS, Effectiveness of Adversarial Classifiers]</span>: The scaffolded classifier preserves the biased classifier&#x27;s predictions on real input data: 100% fidelity for LIME attacks on all datasets, and 91% (COMPAS), 75% (Communities &amp; Crime), and 80% (German Credit) for SHAP attacks.<blockquote>75% for CC, 80% for German, and 91% for COMPAS. These results</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[EXPERIMENTAL RESULTS, Effect of Perturbation Detection Accuracy (Figure 5)]</span>: Attack success depends on out-of-distribution (perturbation) detection accuracy on COMPAS: LIME becomes very vulnerable once the OOD classifier F1 score is above 0.8, while SHAP begins responding at F1 around 0.45 but needs a very accurate OOD classifier to completely hide the bias.<blockquote>but is very vulnerable to these attacks once the F1 score is above 0.8.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Proposed Framework, Intuition (Figure 1)]</span>: LIME-style perturbations of COMPAS instances are distributed significantly differently from real input instances (PCA, Figure 1), making perturbed points detectable and enabling the scaffolding attack to behave differently on perturbed versus real inputs.<blockquote>from input perturbations are distributed significantly differently</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">SHAP success uses first-place displacement, but the sensitive feature mostly remains in the top three</h3></div><div class="ticket-meta">ID: <code>tkt_32b93f036fa2</code> &middot; Violation: <code>outcome_switching</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The paper says attack success is evaluated by whether features show up in the top three, but the SHAP percentages emphasised in the text are only first-place displacement rates (84% for COMPAS and 100% for Communities &amp; Crime with one stand-in feature; 67% and 71% with two). Adding the sensitive feature&#x27;s first-, second- and third-place shares in Figures 2 and 3 gives top-three presence of about 97% for COMPAS and 81% for Communities &amp; Crime in the one-feature SHAP attacks, and about 97% and 92% in the two-feature attacks. In other words, the sensitive feature is often demoted from first to second rather than hidden from the explanation. German Credit is a genuine exception (about 6% top-three presence), and LIME is much stronger on this measure, but the SHAP-on-COMPAS/CC evidence does not support the claim that the sensitive attribute is not flagged as important.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>compute the percentage of data points for which race, uncorrelated</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>case of German credit data) show up in top 3 when features are</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>CC (Figure 3 - bottom and middle), 84% of data points in COMPAS</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the bias feature from 1st place in the ranking, succeeding in only</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effect of Perturbation Detection Accuracy</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>as percentage of data points for which race is the most important</blockquote></div><div class="anchor-block"><div class="muted"><strong>Introduction</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the relevant sensitive attributes (e.g., race) as important features</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Stated evaluation: percentage of points for which each feature shows up in the top three. Reported SHAP success: displacement from 1st place (explicit for the two-feature case and in Figure 5&#x27;s &#x27;most important feature&#x27; measure). For any one instance the sensitive feature can occupy at most one rank, so P(in top three) = P(rank 1) + P(rank 2) + P(rank 3). Measuring the red sensitive-feature bar segments in Figures 2-3 against the 100% axis (~235 px): COMPAS SHAP one-feature ranks are about 16% + 81% + 1% = 97-98% in the top three, although only 16% remain first; Communities &amp; Crime is about 0% + 78% + 3% = 81%, although 0% remain first. Two-feature SHAP sums are about 97% (COMPAS) and 92% (Communities &amp; Crime). Blank remainder in some SHAP third-place bars (no feature at that rank) does not affect this identity for the sensitive feature&#x27;s own ranks. Hence first-place displacement greatly overstates top-three hiding for SHAP on COMPAS/CC.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper says attack success is evaluated by whether features show up in the top three, but the SHAP percentages emphasised in the text are only first-place displacement rates (84% for COMPAS and 100% for Communities &amp; Crime with one stand-in feature; 67% and 71% with two). Adding the sensitive feature&#x27;s first-, second- and third-place shares in Figures 2 and 3 gives top-three presence of about 97% for COMPAS and 81% for Communities &amp; Crime in the one-feature SHAP attacks, and about 97% and 92% in the two-feature attacks. In other words, the sensitive feature is often demoted from first to second rather than hidden from the explanation. German Credit is a genuine exception (about 6% top-three presence), and LIME is much stronger on this measure, but the SHAP-on-COMPAS/CC evidence does not support the claim that the sensitive attribute is not flagged as important.</p><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>compute the percentage of data points for which race, uncorrelated</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>case of German credit data) show up in top 3 when features are</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>CC (Figure 3 - bottom and middle), 84% of data points in COMPAS</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the bias feature from 1st place in the ranking, succeeding in only</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effect of Perturbation Detection Accuracy</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>as percentage of data points for which race is the most important</blockquote></div><div class="anchor-block"><div class="muted"><strong>Introduction</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the relevant sensitive attributes (e.g., race) as important features</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed after independent inspection of the SHAP panels in Figures 2 and 3 and the full Effectiveness text. The stated evaluation metric is top-3 presence, but the headline SHAP rates are rank-1 displacement: 84% for COMPAS and 100% for Communities &amp; Crime with one stand-in feature, and explicitly displacement &#x27;from 1st place&#x27; at 67% and 71% with two stand-in features. Measuring the red sensitive-feature segments by rank gives top-3 presence of roughly 97-98% for COMPAS (about 16% + 81% + 1%) and 81% for Communities &amp; Crime (about 0% + 78% + 3%) in the one-feature SHAP attacks, and roughly 97% and 92% in the two-feature attacks. The sensitive feature is therefore mostly demoted to second place rather than removed from the top three, which contradicts the Introduction claim that the explanations do not flag the sensitive attribute as important for any test instances. German Credit SHAP (about 6% top-3 presence) and the LIME results are genuine exceptions, and the figures transparently show ranks 1-3, so this is a metric-switch / overstatement in the text rather than concealment of the figures. No footnote, discussion passage, or example caveat retracts the universal top-3 claim.</p><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>compute the percentage of data points for which race, uncorrelated</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>case of German credit data) show up in top 3 when features are</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>CC (Figure 3 - bottom and middle), 84% of data points in COMPAS</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the bias feature from 1st place in the ranking, succeeding in only</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effect of Perturbation Detection Accuracy</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>as percentage of data points for which race is the most important</blockquote></div><div class="anchor-block"><div class="muted"><strong>Introduction</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>do not flag any of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Introduction</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the relevant sensitive attributes (e.g., race) as important features</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">SHAP scaffold changes many real-input predictions, contradicting the exact-preservation claim</h3></div><div class="ticket-meta">ID: <code>tkt_7816656bb879</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The framework defines the scaffolded classifier as behaving exactly like the original biased classifier on real input data, and the conclusion repeats that the scaffold behaves like the original on input data. The paper&#x27;s own fidelity results for SHAP are 91% on COMPAS, 75% on Communities &amp; Crime and 80% on German Credit, meaning 9%, 25% and 20% of held-out real inputs receive a different prediction from the original classifier (roughly 56 of 617 COMPAS, 50 of 199 Communities &amp; Crime and 20 of 100 German test points under the stated 90%/10% split). Describing 75% agreement as only slightly less effective understates the change: for the SHAP attacks the deployed classifier is a mixture that departs from the biased original on a large minority of real cases, so &#x27;hides the bias while preserving the biased predictions&#x27; is not demonstrated for SHAP. The LIME fidelity of 100% is not affected.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Proposed Framework</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(referred to as adversarial classifier henceforth) that behaves exactly</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>case of SHAP, our adversarial classifiers are slightly less effective:</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>75% for CC, 80% for German, and 91% for COMPAS. These results</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>e that successfully fool LIME and SHAP, making them look like</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>classifiers f on input data.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Output specification: scaffold behaves exactly like f on instances from the real input distribution. Fidelity is defined in the paper as the percentage of held-out instances on which scaffold and original predictions agree. Mismatch = 100% - fidelity: COMPAS 9%, Communities &amp; Crime 25%, German Credit 20% for SHAP. With Table 1 sizes (6172, 1994, 1000) and the stated random 90%/10% split, test sizes are approximately 617, 199 and 100, giving approximately 56, 50 and 20 changed predictions. Exact preservation would require 100% fidelity (0% mismatch), as reported for LIME but not SHAP. The unconditional conclusion that the scaffold behaves like the original on input data therefore overstates the SHAP results.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The framework defines the scaffolded classifier as behaving exactly like the original biased classifier on real input data, and the conclusion repeats that the scaffold behaves like the original on input data. The paper&#x27;s own fidelity results for SHAP are 91% on COMPAS, 75% on Communities &amp; Crime and 80% on German Credit, meaning 9%, 25% and 20% of held-out real inputs receive a different prediction from the original classifier (roughly 56 of 617 COMPAS, 50 of 199 Communities &amp; Crime and 20 of 100 German test points under the stated 90%/10% split). Describing 75% agreement as only slightly less effective understates the change: for the SHAP attacks the deployed classifier is a mixture that departs from the biased original on a large minority of real cases, so &#x27;hides the bias while preserving the biased predictions&#x27; is not demonstrated for SHAP. The LIME fidelity of 100% is not affected.</p><div class="anchor-block"><div class="muted"><strong>Proposed Framework</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(referred to as adversarial classifier henceforth) that behaves exactly</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>case of SHAP, our adversarial classifiers are slightly less effective:</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>75% for CC, 80% for German, and 91% for COMPAS. These results</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>e that successfully fool LIME and SHAP, making them look like</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>classifiers f on input data.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed as an overstatement (the underlying numbers are disclosed, not concealed). The framework Output specification requires the scaffolded classifier to behave exactly like f on instances from the real input distribution. The paper defines fidelity as the percentage of held-out instances on which predictions agree, then reports SHAP fidelity of 91% for COMPAS, 80% for German Credit, and 75% for Communities &amp; Crime - i.e., 9%, 20%, and 25% of held-out real inputs receive a different prediction from f, not 0% as exact preservation requires. Calling this only &#x27;slightly less effective&#x27; understates a 25% mismatch on Communities &amp; Crime, and the following unconditional conclusion that the classifiers fool SHAP &#x27;while behaving like the original biased classifiers f on input data&#x27; is not demonstrated for the SHAP implementations. Exact preservation is demonstrated only for LIME (100% fidelity), which the ticket correctly leaves unaffected.</p><div class="anchor-block"><div class="muted"><strong>Proposed Framework</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(referred to as adversarial classifier henceforth) that behaves exactly</blockquote></div><div class="anchor-block"><div class="muted"><strong>Proposed Framework</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>like f when making predictions on instances sampled from Xdist ,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>percentage of held-out instances on which their predictions agree</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>case of SHAP, our adversarial classifiers are slightly less effective:</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>75% for CC, 80% for German, and 91% for COMPAS. These results</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>e that successfully fool LIME and SHAP, making them look like</blockquote></div><div class="anchor-block"><div class="muted"><strong>Effectiveness of Adversarial Classifiers</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>classifiers f on input data.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Communities &amp; Crime rule and German stand-in rule cannot be rebuilt from the article as written</h3></div><div class="ticket-meta">ID: <code>tkt_7970d1472d5a</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> For Communities &amp; Crime the paper defines the biased classifier with the rule &#x27;if race = African American, then predict 1&#x27;, but the same paper describes that dataset&#x27;s sensitive attribute as the percentage of Caucasian population in a community, ranging from 2.68% to 99.63%. That continuous percentage is never converted into the stated African-American category, and no cutoff or direction (for example, predicting 1 below a stated percentage of White population) is given, so the Communities &amp; Crime biased classifier is not defined as written. Similarly, the stand-in classifier rule is stated only for a binary feature (&#x27;if uncorrelated feature = 1&#x27;), yet for German Credit the stand-in uses the continuous Loan Rate % Income feature with no cutoff or binarisation stated. Readers would need the external code to reconstruct these two experimental rules.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Experimental Results - Datasets</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Caucasian population. This percentage varies widely across communities and ranges from 2.68% to 99.63%. Each community is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>purely based on race in the case of COMPAS and Communities and</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Crime datasets (if race = African American, then predict 1, otherwise</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>predictions (if uncorrelated feature = 1, then predict 1, else predict</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Loan Rate % Income feature on the German credit dataset.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Domain check: the Communities &amp; Crime sensitive attribute takes percentage values in [2.68, 99.63], not the categorical value &#x27;African American&#x27;, so the stated equality rule has no defined truth value on that domain without an unstated threshold and direction. No threshold for the percentage-of-White feature appears in the article. For German Credit, Loan Rate % Income is continuous, so the binary predicate &#x27;feature = 1&#x27; does not define the stand-in classifier without an unstated cutoff or units; the article gives the binary rule and then applies the stand-in to this continuous feature. Both rules are therefore underspecified/misstated in the article itself, independently of any external code.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>For Communities &amp; Crime the paper defines the biased classifier with the rule &#x27;if race = African American, then predict 1&#x27;, but the same paper describes that dataset&#x27;s sensitive attribute as the percentage of Caucasian population in a community, ranging from 2.68% to 99.63%. That continuous percentage is never converted into the stated African-American category, and no cutoff or direction (for example, predicting 1 below a stated percentage of White population) is given, so the Communities &amp; Crime biased classifier is not defined as written. Similarly, the stand-in classifier rule is stated only for a binary feature (&#x27;if uncorrelated feature = 1&#x27;), yet for German Credit the stand-in uses the continuous Loan Rate % Income feature with no cutoff or binarisation stated. Readers would need the external code to reconstruct these two experimental rules.</p><div class="anchor-block"><div class="muted"><strong>Experimental Results - Datasets</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Caucasian population. This percentage varies widely across communities and ranges from 2.68% to 99.63%. Each community is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>purely based on race in the case of COMPAS and Communities and</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Crime datasets (if race = African American, then predict 1, otherwise</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>predictions (if uncorrelated feature = 1, then predict 1, else predict</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Loan Rate % Income feature on the German credit dataset.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed at minor tier. The Communities &amp; Crime leg is decisive on the article&#x27;s own text: the sensitive attribute is defined as the percentage of Caucasian population ranging from 2.68% to 99.63% (Table 1: &#x27;White Population (continuous)&#x27;), yet the biased classifier rule stated for both COMPAS and Communities &amp; Crime is the categorical predicate &#x27;race = African American&#x27;. No cutoff or direction converting the continuous percentage into that category appears anywhere in the article, footnotes, or tables - the only median mentioned defines the violent-crime label, not the sensitive feature - so the Communities &amp; Crime rule for f is misstated/undefined as written. The German leg is also underspecified in the text: a binary &#x27;if uncorrelated feature = 1&#x27; rule is stated for the synthetic stand-in classifier, after which the article says the German stand-in instead uses the existing Loan Rate % Income feature, without explicitly stating the predicate, cutoff, or encoding applied to that feature. The linked public code helps external replication but does not cure the misstated or unstated rules in the article itself, so the minor reproducibility flaw stands.</p><div class="anchor-block"><div class="muted"><strong>Experimental Results - Datasets</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Caucasian population. This percentage varies widely across communities and ranges from 2.68% to 99.63%. Each community is</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1: Summary of Datasets</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>White Population (continuous)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>purely based on race in the case of COMPAS and Communities and</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Crime datasets (if race = African American, then predict 1, otherwise</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>predictions (if uncorrelated feature = 1, then predict 1, else predict</blockquote></div><div class="anchor-block"><div class="muted"><strong>Experimental Results - Experimental Setup</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Loan Rate % Income feature on the German credit dataset.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

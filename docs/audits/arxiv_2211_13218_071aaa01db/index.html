@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CODA-Prompt: COntinual Decomposed Attention-based Prompting for Rehearsal-Free Continual Learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>CODA-Prompt: COntinual Decomposed Attention-based Prompting for Rehearsal-Free Continual Learning</h1>
+      <p class="article-submeta">James Seale Smith, Leonid Karlinsky, Vyshnavi Gutta, Paola Cascante-Bonilla, Donghyun Kim, Assaf Arbelle, Rameswar Panda, Rogerio Feris et al. (9 authors) · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2022) · DOI: <a href="https://doi.org/10.1109/cvpr52729.2023.01146" target="_blank" rel="noopener">10.1109/cvpr52729.2023.01146</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">966 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. non significant spin</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_arxiv_2211_13218_071aaa01db/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_arxiv_2211_13218_071aaa01db/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2022_arxiv_2211_13218_071aaa01db/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. The smaller comparison model does not actually use the same number of trainable parameters as its rival in every setting.</h2>
+        <p class="prose-p j-prose">The paper says the downsized CODA-P-S variant was made to exactly match DualPrompt&#x27;s learnable parameter count, and uses that variant to argue the gains are not just from having more parameters. The appendix parameter tables contradict the word &#x27;exactly&#x27;: on 5-task ImageNet-R CODA-P-S trains 0.7% of the backbone size versus 0.5% for DualPrompt (40% more trainable parameters, final total 100.7% versus 100.5%), while on 10-task CIFAR-100 it trains 0.6% versus 0.7%. The appendix also describes CODA-P-S as designed to have fewer parameters in the main 10-task ImageNet-R setting, which is again not an exact match. The fairness argument therefore holds, at most, setting-by-setting rather than as a blanket exact match, and in the 5-task setting the smaller variant actually has the larger trainable count.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments, &#x27;CODA-P sets the SOTA on existing benchmarks&#x27; paragraph</span>
+          “to exactly match the number of learnable parameters as DualPrompt”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments introduction describing CODA-P-S</span>
+          “which uses a smaller number of parameters equal to DualPrompt”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix, Additional Results discussion of parameter counts</span>
+          “we design CODA-P-S to have fewer parameters than DualPrompt in the 10-task ImageNet-R setting (our main experiment setting)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of the parameter-count claim for CODA-P-S vs DualPrompt.</span>
+<span class="tok-com"># Numbers are trainable/final parameters as % of the ViT backbone, transcribed</span>
+<span class="tok-com"># from the paper&#x27;s appendix results tables:</span>
+<span class="tok-com">#   5-task ImageNet-R: DualPrompt 0.5/100.5, CODA-P-S 0.7/100.7</span>
+<span class="tok-com">#   10-task CIFAR-100: DualPrompt 0.7/100.7, CODA-P-S 0.6/100.6</span>
+
+settings = {
+    <span class="tok-str">&quot;5-task ImageNet-R&quot;</span>: {<span class="tok-str">&quot;dual_train&quot;</span>: <span class="tok-num">0.5</span>, <span class="tok-str">&quot;dual_final&quot;</span>: <span class="tok-num">100.5</span>, <span class="tok-str">&quot;s_train&quot;</span>: <span class="tok-num">0.7</span>, <span class="tok-str">&quot;s_final&quot;</span>: <span class="tok-num">100.7</span>},
+    <span class="tok-str">&quot;10-task CIFAR-100&quot;</span>: {<span class="tok-str">&quot;dual_train&quot;</span>: <span class="tok-num">0.7</span>, <span class="tok-str">&quot;dual_final&quot;</span>: <span class="tok-num">100.7</span>, <span class="tok-str">&quot;s_train&quot;</span>: <span class="tok-num">0.6</span>, <span class="tok-str">&quot;s_final&quot;</span>: <span class="tok-num">100.6</span>},
+}
+
+<span class="tok-kw">for</span> name, v <span class="tok-kw">in</span> settings.items():
+    train_diff = v[<span class="tok-str">&quot;s_train&quot;</span>] - v[<span class="tok-str">&quot;dual_train&quot;</span>]
+    train_rel = <span class="tok-num">100.0</span> * train_diff / v[<span class="tok-str">&quot;dual_train&quot;</span>]
+    final_diff = v[<span class="tok-str">&quot;s_final&quot;</span>] - v[<span class="tok-str">&quot;dual_final&quot;</span>]
+    <span class="tok-bi">print</span>(
+        <span class="tok-str">f&quot;{name}: CODA-P-S trainable {v[&#x27;s_train&#x27;]:.1f}% vs DualPrompt {v[&#x27;dual_train&#x27;]:.1f}%; &quot;</span>
+        <span class="tok-str">f&quot;difference {train_diff:+.2f} percentage points ({train_rel:+.1f}% relative); &quot;</span>
+        <span class="tok-str">f&quot;final {v[&#x27;s_final&#x27;]:.1f}% vs {v[&#x27;dual_final&#x27;]:.1f}% (difference {final_diff:+.2f} points)&quot;</span>
+    )
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Exact match would require both differences to be 0.0; neither setting satisfies this.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">5-task ImageNet-R: CODA-P-S trainable 0.7% vs DualPrompt 0.5%; difference +0.20 percentage points (+40.0% relative); final 100.7% vs 100.5% (difference +0.20 points)
+10-task CIFAR-100: CODA-P-S trainable 0.6% vs DualPrompt 0.7%; difference -0.10 percentage points (-14.3% relative); final 100.6% vs 100.7% (difference -0.10 points)
+Exact match would require both differences to be 0.0; neither setting satisfies this.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper says the downsized CODA-P-S variant was made to exactly match DualPrompt&#x27;s learnable parameter count, and uses that variant to argue the gains are not just from having more parameters. The appendix parameter tables contradict the word &#x27;exactly&#x27;: on 5-task ImageNet-R CODA-P-S trains 0.7% of the backbone size versus 0.5% for DualP…" data-full="The paper says the downsized CODA-P-S variant was made to exactly match DualPrompt&#x27;s learnable parameter count, and uses that variant to argue the gains are not just from having more parameters. The appendix parameter tables contradict the word &#x27;exactly&#x27;: on 5-task ImageNet-R CODA-P-S trains 0.7% of the backbone size versus 0.5% for DualPrompt (40% more trainable parameters, final total 100.7% versus 100.5%), while on 10-task CIFAR-100 it trains 0.6% versus 0.7%. The appendix also describes CODA-P-S as designed to have fewer parameters in the main 10-task ImageNet-R setting, which is again not an exact match. The fairness argument therefore holds, at most, setting-by-setting rather than as a blanket exact match, and in the 5-task setting the smaller variant actually has the larger trainable count." data-expanded="0">The paper says the downsized CODA-P-S variant was made to exactly match DualPrompt&#x27;s learnable parameter count, and uses that variant to argue the gains are not just from having more parameters. The appendix parameter tables contradict the word &#x27;exactly&#x27;: on 5-task ImageNet-R CODA-P-S trains 0.7% of the backbone size versus 0.5% for DualP…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Consensus. I checked the quoted passages and both parameter tables in the paper itself. The main text says the downsized CODA-P-S variant uses a smaller number of parameters equal to DualPrompt and was downsized to exactly match DualPrompt&#x27;s learnable parameter count. The appendix instead says CODA-P-S was designed to have fewer parameter…" data-full="Consensus. I checked the quoted passages and both parameter tables in the paper itself. The main text says the downsized CODA-P-S variant uses a smaller number of parameters equal to DualPrompt and was downsized to exactly match DualPrompt&#x27;s learnable parameter count. The appendix instead says CODA-P-S was designed to have fewer parameters than DualPrompt in the main 10-task ImageNet-R setting, and the reported trainable shares differ in both tabulated settings: 0.7% versus 0.5% of the backbone on 5-task ImageNet-R (a difference of +0.20 points, +40% relative; final totals 100.7% versus 100.5%) and 0.6% versus 0.7% on 10-task CIFAR-100 (a difference of -0.10 points, -14% relative). Rounding the percentages to one decimal cannot rescue the word exactly, because the rounding ranges for 0.5 and 0.7 do not overlap. No footnote or appendix passage reconciles the blanket exact-match claim, so the fairness argument can only be made setting by setting, and on 5-task ImageNet-R the downsized variant actually trains more parameters than DualPrompt." data-expanded="0">Consensus. I checked the quoted passages and both parameter tables in the paper itself. The main text says the downsized CODA-P-S variant uses a smaller number of parameters equal to DualPrompt and was downsized to exactly match DualPrompt&#x27;s learnable parameter count. The appendix instead says CODA-P-S was designed to have fewer parameter…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The written explanation of the ablation results does not match the ablation table.</h2>
+        <p class="prose-p j-prose">Table 4 (10-task ImageNet-R, 5 trials) shows full CODA-P at 75.45% accuracy with 1.64 forgetting; removing attention gives 74.52% and 1.67 forgetting, removing freezing gives 74.60% and 2.29, and removing orthogonality gives 70.66% and 1.74. Two parts of the surrounding text do not match those numbers: removing attention does not reduce forgetting (forgetting rises trivially from 1.64 to 1.67), and the accuracy drop from removing freezing (0.85 points) is actually slightly smaller than the drop from removing attention (0.93 points), contrary to the statement that larger drops occur when removing freezing and orthogonality. Only the orthogonality accuracy drop (4.79 points) is large, while freezing is mainly supported through its forgetting increase (+0.65). On a simple unpaired calculation from the reported means and spreads, the attention and freezing accuracy drops are also only borderline (about p=0.04 and p=0.06 before any allowance for six comparisons), so describing all three components as simply crucial for accuracy overstates what the summary numbers alone establish; per-trial paired differences needed for the matched-seed design are not reported.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments, &#x27;Ablations and Additional Analysis&#x27; paragraph</span>
+          “We show that removing attention slightly reduces forgetting degrades performance on average accuracy (the more important metric).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments, &#x27;Ablations and Additional Analysis&#x27; paragraph</span>
+          “We see larger drops when removing freezing and orthogonality.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 ablation results (10-task ImageNet-R), full CODA-P row</span>
+          “CODA-P | $75.45 \pm 0.56$ | $1.64 \pm 0.10$ |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of Table 4 (10-task ImageNet-R ablations, 5 trials each)</span>
+<span class="tok-com"># against the ablation narrative. Values are mean +/- SD transcribed from Table 4:</span>
+<span class="tok-com">#   CODA-P:               A_N 75.45 +/- 0.56, F_N 1.64 +/- 0.10</span>
+<span class="tok-com">#   Ablate Attention:     A_N 74.52 +/- 0.65, F_N 1.67 +/- 0.13</span>
+<span class="tok-com">#   Ablate Freezing:      A_N 74.60 +/- 0.64, F_N 2.29 +/- 0.10</span>
+<span class="tok-com">#   Ablate Orthogonality: A_N 70.66 +/- 0.60, F_N 1.74 +/- 0.25</span>
+<span class="tok-kw">import</span> math
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+
+n = <span class="tok-num">5</span>
+full_a, full_a_sd = <span class="tok-num">75.45</span>, <span class="tok-num">0.56</span>
+full_f, full_f_sd = <span class="tok-num">1.64</span>, <span class="tok-num">0.10</span>
+ablations = {
+    <span class="tok-str">&quot;Ablate Attention&quot;</span>: (<span class="tok-num">74.52</span>, <span class="tok-num">0.65</span>, <span class="tok-num">1.67</span>, <span class="tok-num">0.13</span>),
+    <span class="tok-str">&quot;Ablate Freezing&quot;</span>: (<span class="tok-num">74.60</span>, <span class="tok-num">0.64</span>, <span class="tok-num">2.29</span>, <span class="tok-num">0.10</span>),
+    <span class="tok-str">&quot;Ablate Orthogonality&quot;</span>: (<span class="tok-num">70.66</span>, <span class="tok-num">0.60</span>, <span class="tok-num">1.74</span>, <span class="tok-num">0.25</span>),
+}
+
+<span class="tok-kw">def</span> welch(m1, s1, m2, s2):
+    v1, v2 = s1**<span class="tok-num">2</span> / n, s2**<span class="tok-num">2</span> / n
+    se = math.sqrt(v1 + v2)
+    t = (m1 - m2) / se
+    df = (v1 + v2) ** <span class="tok-num">2</span> / (v1**<span class="tok-num">2</span> / (n - <span class="tok-num">1</span>) + v2**<span class="tok-num">2</span> / (n - <span class="tok-num">1</span>))
+    p = <span class="tok-num">2</span> * stats.t.sf(<span class="tok-bi">abs</span>(t), df)
+    <span class="tok-kw">return</span> t, df, p
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Accuracy drops relative to full CODA-P (percentage points):&quot;</span>)
+<span class="tok-kw">for</span> name, (ma, sa, mf, sf) <span class="tok-kw">in</span> ablations.items():
+    t, df, p = welch(full_a, full_a_sd, ma, sa)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: accuracy drop {full_a - ma:.2f}; unpaired Welch t={t:.2f}, df={df:.1f}, p={p:.3g}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Forgetting changes relative to full CODA-P (ablated minus full; positive = more forgetting):&quot;</span>)
+<span class="tok-kw">for</span> name, (ma, sa, mf, sf) <span class="tok-kw">in</span> ablations.items():
+    t, df, p = welch(mf, sf, full_f, full_f_sd)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: forgetting change {mf - full_f:+.2f}; unpaired Welch t={t:.2f}, df={df:.1f}, p={p:.3g}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Bonferroni threshold for 3 ablations x 2 metrics = 0.05/6 = {0.05/6:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Note: per-trial paired differences are not reported, so an unpaired Welch calculation&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;from the published means/SDs is the only test computable from the summaries alone.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Accuracy drops relative to full CODA-P (percentage points):
+  Ablate Attention: accuracy drop 0.93; unpaired Welch t=2.42, df=7.8, p=0.0422
+  Ablate Freezing: accuracy drop 0.85; unpaired Welch t=2.23, df=7.9, p=0.0564
+  Ablate Orthogonality: accuracy drop 4.79; unpaired Welch t=13.05, df=8.0, p=1.18e-06
+Forgetting changes relative to full CODA-P (ablated minus full; positive = more forgetting):
+  Ablate Attention: forgetting change +0.03; unpaired Welch t=0.41, df=7.5, p=0.694
+  Ablate Freezing: forgetting change +0.65; unpaired Welch t=10.28, df=8.0, p=6.92e-06
+  Ablate Orthogonality: forgetting change +0.10; unpaired Welch t=0.83, df=5.2, p=0.442
+Bonferroni threshold for 3 ablations x 2 metrics = 0.05/6 = 0.0083
+Note: per-trial paired differences are not reported, so an unpaired Welch calculation
+from the published means/SDs is the only test computable from the summaries alone.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 4 (10-task ImageNet-R, 5 trials) shows full CODA-P at 75.45% accuracy with 1.64 forgetting; removing attention gives 74.52% and 1.67 forgetting, removing freezing gives 74.60% and 2.29, and removing orthogonality gives 70.66% and 1.74. Two parts of the surrounding text do not match those numbers: removing attention does not reduce f…" data-full="Table 4 (10-task ImageNet-R, 5 trials) shows full CODA-P at 75.45% accuracy with 1.64 forgetting; removing attention gives 74.52% and 1.67 forgetting, removing freezing gives 74.60% and 2.29, and removing orthogonality gives 70.66% and 1.74. Two parts of the surrounding text do not match those numbers: removing attention does not reduce forgetting (forgetting rises trivially from 1.64 to 1.67), and the accuracy drop from removing freezing (0.85 points) is actually slightly smaller than the drop from removing attention (0.93 points), contrary to the statement that larger drops occur when removing freezing and orthogonality. Only the orthogonality accuracy drop (4.79 points) is large, while freezing is mainly supported through its forgetting increase (+0.65). On a simple unpaired calculation from the reported means and spreads, the attention and freezing accuracy drops are also only borderline (about p=0.04 and p=0.06 before any allowance for six comparisons), so describing all three components as simply crucial for accuracy overstates what the summary numbers alone establish; per-trial paired differences needed for the matched-seed design are not reported." data-expanded="0">Table 4 (10-task ImageNet-R, 5 trials) shows full CODA-P at 75.45% accuracy with 1.64 forgetting; removing attention gives 74.52% and 1.67 forgetting, removing freezing gives 74.60% and 2.29, and removing orthogonality gives 70.66% and 1.74. Two parts of the surrounding text do not match those numbers: removing attention does not reduce f…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Consensus on the core textual mismatch. In Table 4, full CODA-P forgetting is 1.64 and removing attention gives 1.67, which is a rise of +0.03, not the reduction stated in the paragraph, and two-decimal rounding cannot reverse that ordering. The accuracy drops relative to full CODA-P are 0.93 for removing attention, 0.85 for removing free…" data-full="Consensus on the core textual mismatch. In Table 4, full CODA-P forgetting is 1.64 and removing attention gives 1.67, which is a rise of +0.03, not the reduction stated in the paragraph, and two-decimal rounding cannot reverse that ordering. The accuracy drops relative to full CODA-P are 0.93 for removing attention, 0.85 for removing freezing, and 4.79 for removing orthogonality, so in the accuracy context of the paragraph freezing does not have a larger drop than attention; freezing&#x27;s clear effect in the table is instead the +0.65 rise in forgetting. I do not rely on the ticket&#x27;s unpaired significance calculations: the appendix states that class order and randomized seeds are consistent across methods within a trial, so a paired per-trial comparison would be the appropriate test and those per-trial differences are not reported. The directional and ordering contradictions follow from the reported means alone, and I found no correction elsewhere in the paper." data-expanded="0">Consensus on the core textual mismatch. In Table 4, full CODA-P forgetting is 1.64 and removing attention gives 1.67, which is a rise of +0.03, not the reduction stated in the paragraph, and two-decimal rounding cannot reverse that ordering. The accuracy drops relative to full CODA-P are 0.93 for removing attention, 0.85 for removing free…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>3. The capacity curves report averages from only three runs and do not show how much results vary between runs.</h2>
+        <p class="prose-p j-prose">The two scaling analyses that motivate the paper&#x27;s capacity claim are presented only as curves: accuracy versus number of prompt components (or pool size) and accuracy versus prompt length, each captioned as the mean over 3 trials with no standard deviation or numeric table. The text nevertheless describes the scaled model as achieving &#x27;significantly higher performance&#x27; and states that a rival method &#x27;peaks&#x27; at a specific pool size before dropping. With only three runs and no spread shown, small wiggles and peak locations in those curves cannot be judged against run-to-run variation; at the variability scale reported for the same benchmark in the main tables (SD about 0.38-0.50 accuracy points), a 3-trial mean carries a 95% uncertainty half-width of roughly 0.9-1.2 points. This does not show the broad upward capacity trend is wrong, but the stronger wording about significance, peak position, and plateau-versus-drop contrasts is not supported by the information reported for those figures.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure caption, accuracy versus prompt components/pool size</span>
+          “Analysis of average accuracy $A_N$ vs prompt components (or pool size) for CODA-P, L2P, and DualPrompt. The setting is 5 task ImageNet-R, and we report the mean over 3 trials.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure caption, accuracy versus prompt length</span>
+          “Analysis of average accuracy $A_N$ vs prompt length for CODA-P, L2P, and DualPrompt. The setting is 5 task ImageNet-R, and we report the mean over 3 trials.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments, &#x27;Ablations and Additional Analysis&#x27; capacity paragraph</span>
+          “when we increase the number of components, we are able to leverage the scaled parameters for significantly higher performance”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone scale check for the capacity / prompt-length figures.</span>
+<span class="tok-com"># Figure captions report the mean over 3 trials and give no spread.</span>
+<span class="tok-com"># For scale only, use standard deviations reported for the same benchmark</span>
+<span class="tok-com"># (5-task ImageNet-R main results): CODA-P A_N SD = 0.38, DualPrompt SD = 0.50.</span>
+<span class="tok-com"># With n = 3, the 95% t-interval half-width for a mean is t(0.975, df=2) * SD/sqrt(3).</span>
+<span class="tok-kw">import</span> math
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+
+n = <span class="tok-num">3</span>
+tcrit = stats.t.ppf(<span class="tok-num">0.975</span>, n - <span class="tok-num">1</span>)
+<span class="tok-kw">for</span> label, sd <span class="tok-kw">in</span> [(<span class="tok-str">&quot;CODA-P (SD 0.38)&quot;</span>, <span class="tok-num">0.38</span>), (<span class="tok-str">&quot;DualPrompt (SD 0.50)&quot;</span>, <span class="tok-num">0.50</span>)]:
+    se = sd / math.sqrt(n)
+    half = tcrit * se
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: n=3 gives SE={se:.2f} points and 95% t half-width={half:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Subtleties smaller than roughly 1 point in a 3-trial mean curve therefore cannot&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;be distinguished from run-to-run variation at the scale reported elsewhere in the paper,&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;and the figures report no spread of their own to check this directly.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">CODA-P (SD 0.38): n=3 gives SE=0.22 points and 95% t half-width=0.94 points
+DualPrompt (SD 0.50): n=3 gives SE=0.29 points and 95% t half-width=1.24 points
+Subtleties smaller than roughly 1 point in a 3-trial mean curve therefore cannot
+be distinguished from run-to-run variation at the scale reported elsewhere in the paper,
+and the figures report no spread of their own to check this directly.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The two scaling analyses that motivate the paper&#x27;s capacity claim are presented only as curves: accuracy versus number of prompt components (or pool size) and accuracy versus prompt length, each captioned as the mean over 3 trials with no standard deviation or numeric table. The text nevertheless describes the scaled model as achieving &#x27;s…" data-full="The two scaling analyses that motivate the paper&#x27;s capacity claim are presented only as curves: accuracy versus number of prompt components (or pool size) and accuracy versus prompt length, each captioned as the mean over 3 trials with no standard deviation or numeric table. The text nevertheless describes the scaled model as achieving &#x27;significantly higher performance&#x27; and states that a rival method &#x27;peaks&#x27; at a specific pool size before dropping. With only three runs and no spread shown, small wiggles and peak locations in those curves cannot be judged against run-to-run variation; at the variability scale reported for the same benchmark in the main tables (SD about 0.38-0.50 accuracy points), a 3-trial mean carries a 95% uncertainty half-width of roughly 0.9-1.2 points. This does not show the broad upward capacity trend is wrong, but the stronger wording about significance, peak position, and plateau-versus-drop contrasts is not supported by the information reported for those figures." data-expanded="0">The two scaling analyses that motivate the paper&#x27;s capacity claim are presented only as curves: accuracy versus number of prompt components (or pool size) and accuracy versus prompt length, each captioned as the mean over 3 trials with no standard deviation or numeric table. The text nevertheless describes the scaled model as achieving &#x27;s…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Challenged as overstated. I inspected both scaling figures and their captions, and I agree they show no error bars and report only means over 3 trials, as the captions disclose. However, the ticket does not show that the conclusions drawn are wrong or within noise: in the pool-size figure CODA-P rises by roughly 4-5 accuracy points across…" data-full="Challenged as overstated. I inspected both scaling figures and their captions, and I agree they show no error bars and report only means over 3 trials, as the captions disclose. However, the ticket does not show that the conclusions drawn are wrong or within noise: in the pool-size figure CODA-P rises by roughly 4-5 accuracy points across the sweep and sits roughly 5-6 points above the DualPrompt marker at the chosen size, and L2P falls by roughly 2 points from its early plateau to the largest pool, all larger than the 0.94 to 1.24 point half-widths the ticket itself computes from a borrowed scale. The word significantly in this paragraph reads as a description of that large plotted gap rather than a reported significance test, and the only sub-noise detail is the near-tie between L2P pool sizes 5 and 10, which affects the exact peak label but not the stated pattern. The ticket also borrows standard deviations from different tuned configurations in the main tables and does not account for the consistent-seed pairing across methods stated in the appendix. Absence of spread in these exploratory sweep figures is a reporting limitation, but as framed the ticket overstates it into unsupported conclusions, so I challenge it." data-expanded="0">Challenged as overstated. I inspected both scaling figures and their captions, and I agree they show no error bars and report only means over 3 trials, as the captions disclose. However, the ticket does not show that the conclusions drawn are wrong or within noise: in the pool-size figure CODA-P rises by roughly 4-5 accuracy points across…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Defended in narrowed form. I accept the meta-reviewer&#x27;s reading that the broad multi-point rise across the component sweep exceeds the borrowed-scale uncertainty, so the ticket no longer rests on that rise or on the word &#x27;significantly&#x27; alone. Two specific statements nevertheless remain unsupported on the reported information, and neither…" data-full="Defended in narrowed form. I accept the meta-reviewer&#x27;s reading that the broad multi-point rise across the component sweep exceeds the borrowed-scale uncertainty, so the ticket no longer rests on that rise or on the word &#x27;significantly&#x27; alone. Two specific statements nevertheless remain unsupported on the reported information, and neither is answered by the large-rise point. First, the prompt-length analysis is a flatness or equivalence assertion: the text says its purpose is to emphasize that accuracy saturates with prompt length, calls the returns saturated in the introduction, and the appendix says longer prompts have little effect, yet the whole plotted variation is only about a point while even the smallest standard deviations reported for this same benchmark give a roughly one-point 95% half-width for a 3-trial mean, so flatness within a sub-point margin cannot be certified from what is shown. Second, the exact L2P peak pool size is a near-tie between adjacent settings, which the meta-review itself flags as sub-noise. The appendix pairing sentence covers consistency between different methods, but no per-trial differences, difference standard deviation, or correlation is reported anywhere, and pairing across prompt lengths within one method is not stated; the new verification shows that resolving a half-point gap with three paired trials would require a correlation of at least 0.93, far above anything documented. The ticket therefore stands only as a minor reporting limitation for the saturation, little-effect, and exact-peak statements, not as a claim that the broad capacity trend is false." data-expanded="0">Defended in narrowed form. I accept the meta-reviewer&#x27;s reading that the broad multi-point rise across the component sweep exceeds the borrowed-scale uncertainty, so the ticket no longer rests on that rise or on the word &#x27;significantly&#x27; alone. Two specific statements nevertheless remain unsupported on the reported information, and neither…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Consensus is warranted only in the narrowed form defended in Round 3, and I accept the Round 2 counter on the broad trend: the component sweep rises by roughly 4-5 accuracy points, well above the borrowed-scale uncertainty, so neither that rise nor the word &#x27;significantly&#x27; is impugned. The remaining specific statements are nevertheless co…" data-full="Consensus is warranted only in the narrowed form defended in Round 3, and I accept the Round 2 counter on the broad trend: the component sweep rises by roughly 4-5 accuracy points, well above the borrowed-scale uncertainty, so neither that rise nor the word &#x27;significantly&#x27; is impugned. The remaining specific statements are nevertheless conclusively unsupported on the information reported. I inspected both figures: each caption states a mean over 3 trials, neither figure shows error bars, and no numeric sweep table is provided. The prompt-length experiment is presented as a saturation/flatness claim (&#x27;accuracy saturates with prompt length&#x27;, &#x27;saturated returns&#x27;, &#x27;little effect&#x27;), yet the plotted lines vary by only about one point end-to-end, even at the smallest standard deviation reported for this same 5-task benchmark (0.37 points) giving a 0.92-point 95% half-width for a 3-trial mean (CODA-P 0.94, DualPrompt 1.24 points). Flatness within a sub-point margin therefore cannot be certified from what is shown. The exact L2P peak at twice the task-sequence length is likewise a near-tie between adjacent pool sizes, a sub-noise detail the Round 2 challenge itself conceded. The appendix statement that seeds are consistent between different methods supplies no per-trial difference standard deviation or correlation, and does not state pairing across prompt lengths within a method; the verified calculation shows resolving a half-point gap with three paired trials would require a correlation of at least 0.93. Because both rounds now agree on these facts (no spread reported, broad rise conceded, near-tie conceded), this is a minor reporting flaw for the saturation, little-effect and exact-peak statements only, not a claim that the broad capacity trend is false." data-expanded="0">Consensus is warranted only in the narrowed form defended in Round 3, and I accept the Round 2 counter on the broad trend: the component sweep rises by roughly 4-5 accuracy points, well above the borrowed-scale uncertainty, so neither that rise nor the word &#x27;significantly&#x27; is impugned. The remaining specific statements are nevertheless co…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

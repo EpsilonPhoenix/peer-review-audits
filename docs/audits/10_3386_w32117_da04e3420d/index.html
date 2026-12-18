@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difference-in-differences with a Continuous Treatment — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Difference-in-differences with a Continuous Treatment</h1>
+      <p class="article-submeta">Brantly Callaway, Andrew Goodman-Bacon, Pedro H. C. Sant’Anna · National Bureau of Economic Research (2024) · DOI: <a href="https://doi.org/10.3386/w32117" target="_blank" rel="noopener">10.3386/w32117</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">569 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2024_10_3386_w32117_da04e3420d/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2024_10_3386_w32117_da04e3420d/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/econometrics/2024_10_3386_w32117_da04e3420d/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. A continuous-dose decomposition can fail because the separate marginal effects it names may not exist, even when the observed slope does.</h2>
+        <p class="prose-p j-prose">Theorem 3.2(b) splits the slope of observed outcome changes with dose into two parts: a causal-response part and a selection-bias part. The paper&#x27;s continuous-dose assumption only states that the observed conditional mean is differentiable, so only the combined slope is guaranteed to exist. The two parts need not exist separately. In the counterexample in the verification script, parallel trends holds, the observed mean equals the dose so its slope is 1 everywhere, yet the causal-response difference quotient equals 1 plus sin(1/h), which approaches 1 along one sequence of tiny dose increments and 2 along another, so that marginal effect has no limit and the right-hand side of Theorem 3.2(b) is undefined. Adding an assumption that the average effect function is differentiable in both the dose and the dose-group arguments (equivalently, that both marginal-effect limits exist) fixes the statement. This does not affect the paper&#x27;s main identification conclusions: the discrete-dose selection-bias decomposition, Theorem 3.1, and the strong-parallel-trends results in Theorem 3.3 all hold without this extra smoothness.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2.1, Assumption 4(a)</span>
+          “+, and E[∆Y |D = d] is differentiable on Dc”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2.1, Theorem 3.2(b)</span>
+          “= ACRT(d|d) + ∂ATT(d|l)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1, footnote on causal-response notation</span>
+          “we do not require Yt(d) to be differentiable (or even continuous), but rather”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Counterexample to Theorem 3.2(b) as stated under Assumption 4(a) alone.</span>
+<span class="tok-com"># Potential-outcome mean for dose group g under dose l:</span>
+<span class="tok-com">#   mu(l|g) = l + (l-g)*sin(1/(l-g)) if l != g, and mu(g|g) = g.</span>
+<span class="tok-com"># Untreated trend is 0 for every group, so parallel trends (PT) holds.</span>
+<span class="tok-com"># Observed mean m(d) = E[change in Y | D=d] = mu(d|d) = d, which is differentiable with slope 1.</span>
+<span class="tok-kw">def</span> mu(l, g):
+    <span class="tok-kw">if</span> l == g:
+        <span class="tok-kw">return</span> l
+    <span class="tok-kw">return</span> l + (l - g) * math.sin(<span class="tok-num">1.0</span> / (l - g))
+
+<span class="tok-kw">def</span> att(l, g):
+    <span class="tok-com"># ATT(l|g) = E[Y2(l)-Y2(0)|D=g]; mu(0|g) cancels in the difference below.</span>
+    <span class="tok-kw">return</span> mu(l, g) - mu(<span class="tok-num">0.0</span>, g)
+
+<span class="tok-kw">def</span> m(d):
+    <span class="tok-kw">return</span> mu(d, d)
+
+d = <span class="tok-num">1.0</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;m(d)=d on (0,2); [m(d+h)-m(d)]/h = {(m(d + 0.001) - m(d)) / 0.001:.10f}&quot;</span>)
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> (<span class="tok-num">10</span>, <span class="tok-num">100</span>, <span class="tok-num">1000</span>, <span class="tok-num">10000</span>):
+    h1 = <span class="tok-num">1.0</span> / (<span class="tok-num">2.0</span> * math.pi * k)
+    h2 = <span class="tok-num">1.0</span> / (<span class="tok-num">2.0</span> * math.pi * k + math.pi / <span class="tok-num">2.0</span>)
+    q1 = (att(d + h1, d) - att(d, d)) / h1
+    q2 = (att(d + h2, d) - att(d, d)) / h2
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;k={k} h1 quotient={q1:.10f} h2 quotient={q2:.10f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Two sequences h-&gt;0+ give limits 1 and 2, so the ACRT(d|d) limit does not exist.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Observed slope m&#x27;(d)=1 exists, but the Theorem 3.2(b) causal-response derivative does not exist under Assumption 4(a) alone.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">m(d)=d on (0,2); [m(d+h)-m(d)]/h = 1.0000000000
+k=10 h1 quotient=1.0000000000 h2 quotient=2.0000000000
+k=100 h1 quotient=1.0000000000 h2 quotient=2.0000000000
+k=1000 h1 quotient=0.9999999985 h2 quotient=2.0000000000
+k=10000 h1 quotient=1.0000002483 h2 quotient=2.0000000000
+Two sequences h-&gt;0+ give limits 1 and 2, so the ACRT(d|d) limit does not exist.
+Observed slope m&#x27;(d)=1 exists, but the Theorem 3.2(b) causal-response derivative does not exist under Assumption 4(a) alone.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Theorem 3.2(b) splits the slope of observed outcome changes with dose into two parts: a causal-response part and a selection-bias part. The paper&#x27;s continuous-dose assumption only states that the observed conditional mean is differentiable, so only the combined slope is guaranteed to exist. The two parts need not exist separately. In the…" data-full="Theorem 3.2(b) splits the slope of observed outcome changes with dose into two parts: a causal-response part and a selection-bias part. The paper&#x27;s continuous-dose assumption only states that the observed conditional mean is differentiable, so only the combined slope is guaranteed to exist. The two parts need not exist separately. In the counterexample in the verification script, parallel trends holds, the observed mean equals the dose so its slope is 1 everywhere, yet the causal-response difference quotient equals 1 plus sin(1/h), which approaches 1 along one sequence of tiny dose increments and 2 along another, so that marginal effect has no limit and the right-hand side of Theorem 3.2(b) is undefined. Adding an assumption that the average effect function is differentiable in both the dose and the dose-group arguments (equivalently, that both marginal-effect limits exist) fixes the statement. This does not affect the paper&#x27;s main identification conclusions: the discrete-dose selection-bias decomposition, Theorem 3.1, and the strong-parallel-trends results in Theorem 3.3 all hold without this extra smoothness." data-expanded="0">Theorem 3.2(b) splits the slope of observed outcome changes with dose into two parts: a causal-response part and a selection-bias part. The paper&#x27;s continuous-dose assumption only states that the observed conditional mean is differentiable, so only the combined slope is guaranteed to exist. The two parts need not exist separately. In the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed independently. Assumption 4(a) only requires the observed conditional mean E[change in Y | D=d] to be differentiable, so only its total slope is guaranteed to exist. I re-ran a corrected counterexample (setting the untreated mean mu(0|g)=0 for every group g, with pre-period mean 0, so parallel trends holds with trend 0; for l&gt;0,…" data-full="Confirmed independently. Assumption 4(a) only requires the observed conditional mean E[change in Y | D=d] to be differentiable, so only its total slope is guaranteed to exist. I re-ran a corrected counterexample (setting the untreated mean mu(0|g)=0 for every group g, with pre-period mean 0, so parallel trends holds with trend 0; for l&gt;0, mu(l|g)=l+(l-g)sin(1/(l-g)) when l!=g and mu(g|g)=g): the observed mean is m(d)=d with slope 1, satisfying Assumption 4(a), yet the difference quotient defining ACRT(1|1) equals 1+sin(1/h), which tends to 1 along h=1/(2*pi*k) and to 2 along h=1/(2*pi*k+pi/2), so that marginal effect has no limit and the right-hand side of Theorem 3.2(b) is undefined. The appendix proof takes the limit of a sum of two difference quotients; convergence of the sum (the observed slope) does not imply convergence of each part. I found no defense in the text, footnotes, or appendix: the footnote explicitly allows the potential-outcome function not to be differentiable, and no separate differentiability of ATT(l|d&#x27;) in its dose and group arguments is assumed in Section 3. This is a minor regularity gap only: the discrete-dose decomposition in Theorem 3.2(a)/(c), Theorem 3.1, and Theorem 3.3(c) under strong parallel trends (where ACRT(d) is the derivative of ATT(d)=observed mean minus a constant) are unaffected. Adding an assumption that both marginal-effect limits exist fixes the statement." data-expanded="0">Confirmed independently. Assumption 4(a) only requires the observed conditional mean E[change in Y | D=d] to be differentiable, so only its total slope is guaranteed to exist. I re-ran a corrected counterexample (setting the untreated mean mu(0|g)=0 for every group g, with pre-period mean 0, so parallel trends holds with trend 0; for l&gt;0,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. A blanket warning about negative weights misses a case where every treated weight is positive</h2>
+        <p class="prose-p j-prose">The paper presents the scaled-by-dose decomposition as one that displays negative weights while its weights still add up to one. That blanket statement needs an extra condition: some treated doses must lie below the overall mean dose. In an allowed case where 90 percent of units are untreated and treated doses lie between 10 and 11, the overall mean dose is only 1.05, so every treated dose is above the mean. The scaled weight for a treated dose is then positive, the weight at dose zero is zero, and the weights sum to one, so this decomposition is a positive weighted average in that case. The decomposition formulas and their zero and one totals are correct; only the universal negative-weight interpretation is missing the support condition, so the main formulas and the Medicare application are not overturned.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction, discussion of the TWFE decompositions in Theorem 3.4</span>
+          “their dose, also displays negative weights, though their weights integrate up to one and not zero.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.3, discussion of Theorem 3.4 part (c) on scaled levels</span>
+          “includes negative weights under the same conditions as in part (b), though the weights integrate”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.3, Theorem 3.4 part (c)</span>
+          “where ws(l) ≶0 for l ≶E[D], and”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">from</span> fractions <span class="tok-kw">import</span> Fraction
+
+<span class="tok-com"># Counterexample distribution satisfying the paper&#x27;s continuous-dose support</span>
+<span class="tok-com"># assumption: 90% untreated (D=0), and treated doses uniform on (10, 11).</span>
+<span class="tok-com"># Paper definitions used: E[D] is the overall mean dose, f_D is the</span>
+<span class="tok-com"># unconditional density of a positive dose, and</span>
+<span class="tok-com">#   scaled-level weight ws(l) = l*(l-E[D])*f_D(l)/Var(D)</span>
+<span class="tok-com">#   levels weight      wlev(l) = (l-E[D])*f_D(l)/Var(D)</span>
+<span class="tok-com">#   levels zero-dose weight wlev0 = -E[D]*P(D=0)/Var(D)</span>
+p_treated = Fraction(<span class="tok-num">1</span>, <span class="tok-num">10</span>)          <span class="tok-com"># P(D&gt;0)</span>
+p_zero = Fraction(<span class="tok-num">9</span>, <span class="tok-num">10</span>)             <span class="tok-com"># P(D=0)</span>
+dL = Fraction(<span class="tok-num">10</span>)                    <span class="tok-com"># smallest treated dose (support begins at 10)</span>
+<span class="tok-com"># E[D|D&gt;0] for Uniform(10,11) is 21/2; E[D^2|D&gt;0] = (10^2+10*11+11^2)/3 = 331/3</span>
+mean_treated = Fraction(<span class="tok-num">21</span>, <span class="tok-num">2</span>)
+second_treated = Fraction(<span class="tok-num">331</span>, <span class="tok-num">3</span>)
+mu = p_treated * mean_treated                  <span class="tok-com"># E[D] = 1.05</span>
+second = p_treated * second_treated            <span class="tok-com"># E[D^2] (zero dose contributes 0)</span>
+var = second - mu * mu                         <span class="tok-com"># Var(D)</span>
+f_density = p_treated                          <span class="tok-com"># f_D(l)=0.1 on (10,11)</span>
+
+<span class="tok-kw">def</span> ws(l):
+    <span class="tok-kw">return</span> l * (l - mu) * f_density / var
+
+<span class="tok-kw">def</span> wlev(l):
+    <span class="tok-kw">return</span> (l - mu) * f_density / var
+
+<span class="tok-com"># Integrals over the treated support (10,11), evaluated analytically:</span>
+<span class="tok-com"># int l dl = 21/2, int l^2 dl = 331/3 over an interval of length 1.</span>
+int_l = Fraction(<span class="tok-num">21</span>, <span class="tok-num">2</span>)
+int_l2 = Fraction(<span class="tok-num">331</span>, <span class="tok-num">3</span>)
+int_ws = f_density * (int_l2 - mu * int_l) / var
+int_wlev_treated = f_density * (int_l - mu) / var
+wlev0 = -mu * p_zero / var
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;P(D=0)={float(p_zero):.4f}, treated doses in (10, 11), so dL=10&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;E[D]={float(mu):.4f} &lt; dL=10&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Var(D)={float(var):.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ws(10)={float(ws(Fraction(10))):.6f} &gt; 0; ws is increasing here, so ws(l)&gt;0 for every treated dose l&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ws(0)=0 (the l factor), so the scaled-levels weights have no negative value&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;integral of ws over treated doses = {float(int_ws):.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;integral of wlev over treated doses = {float(int_wlev_treated):.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;wlev0={float(wlev0):.6f}; wlev treated integral + wlev0 = {float(int_wlev_treated + wlev0):.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: all treated-dose weights are positive in this allowed case; the only negative levels weight sits at dose 0, where the level effect is zero.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">P(D=0)=0.9000, treated doses in (10, 11), so dL=10
+E[D]=1.0500 &lt; dL=10
+Var(D)=9.930833
+ws(10)=0.901234 &gt; 0; ws is increasing here, so ws(l)&gt;0 for every treated dose l
+ws(0)=0 (the l factor), so the scaled-levels weights have no negative value
+integral of ws over treated doses = 1.000000
+integral of wlev over treated doses = 0.095158
+wlev0=-0.095158; wlev treated integral + wlev0 = 0.000000
+Conclusion: all treated-dose weights are positive in this allowed case; the only negative levels weight sits at dose 0, where the level effect is zero.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper presents the scaled-by-dose decomposition as one that displays negative weights while its weights still add up to one. That blanket statement needs an extra condition: some treated doses must lie below the overall mean dose. In an allowed case where 90 percent of units are untreated and treated doses lie between 10 and 11, the o…" data-full="The paper presents the scaled-by-dose decomposition as one that displays negative weights while its weights still add up to one. That blanket statement needs an extra condition: some treated doses must lie below the overall mean dose. In an allowed case where 90 percent of units are untreated and treated doses lie between 10 and 11, the overall mean dose is only 1.05, so every treated dose is above the mean. The scaled weight for a treated dose is then positive, the weight at dose zero is zero, and the weights sum to one, so this decomposition is a positive weighted average in that case. The decomposition formulas and their zero and one totals are correct; only the universal negative-weight interpretation is missing the support condition, so the main formulas and the Medicare application are not overturned." data-expanded="0">The paper presents the scaled-by-dose decomposition as one that displays negative weights while its weights still add up to one. That blanket statement needs an extra condition: some treated doses must lie below the overall mean dose. In an allowed case where 90 percent of units are untreated and treated doses lie between 10 and 11, the o…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed as a localized, minor overstatement in the interpretation of Theorem 3.4, not in the decomposition formulas themselves. I independently checked Theorem 3.4, Table 1, the surrounding Section 3.3 discussion, footnote 6, Remark 3.2, and the appendix discussion, and found no condition requiring treated doses below the overall mean d…" data-full="Confirmed as a localized, minor overstatement in the interpretation of Theorem 3.4, not in the decomposition formulas themselves. I independently checked Theorem 3.4, Table 1, the surrounding Section 3.3 discussion, footnote 6, Remark 3.2, and the appendix discussion, and found no condition requiring treated doses below the overall mean dose E[D]. The sign rule in Theorem 3.4(c) is correct conditionally (the scaled weight has the sign of l-E[D] where the density is positive), but it does not guarantee that any treated dose lies below E[D]. A distribution allowed by the paper&#x27;s assumptions makes this concrete: 90% untreated (P(D=0)=0.9, allowed since Assumption 2 only requires P(D=0)&gt;0) and treated doses uniform on (10,11) (allowed since Assumption 4(a) explicitly allows the smallest treated dose to be strictly larger than zero). Then E[D]=0.1*10.5=1.05, which is below the smallest treated dose 10, and Var(D)=9.930833. The scaled-level weight l(l-E[D])f_D(l)/Var(D) with f_D(l)=0.1 is therefore positive for every treated dose (limiting value 0.901234 at l=10, increasing on (10,11)), equals 0 at l=0, and still integrates to 1. So in this allowed case the scaled decomposition has no negative weights at all, contrary to the unconditional Introduction and part (c) discussion sentences. The same case shows treated levels weights are all positive (integrating to 0.095158 over treated doses, exactly offset by the zero-dose weight -0.095158 attached to ATT(0|0)=0). The four decomposition identities and their zero/one weight totals in Theorem 3.4 and Table 1 were re-derived and are correct, so this flaw is minor and does not overturn the main formulas or the Medicare application; it only means the negative-weight interpretation needs the missing support condition that some treated mass lies below E[D]." data-expanded="0">Confirmed as a localized, minor overstatement in the interpretation of Theorem 3.4, not in the decomposition formulas themselves. I independently checked Theorem 3.4, Table 1, the surrounding Section 3.3 discussion, footnote 6, Remark 3.2, and the appendix discussion, and found no condition requiring treated doses below the overall mean d…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

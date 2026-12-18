@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Difference-in-differences with a Continuous Treatment</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Difference-in-differences with a Continuous Treatment</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_3386_w32117_da04e3420d</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Brantly Callaway, Andrew Goodman-Bacon, Pedro H. C. Sant’Anna</div><div class="meta-item"><span class="meta-label">Year</span>2024</div><div class="meta-item"><span class="meta-label">Venue</span>National Bureau of Economic Research</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.3386/w32117</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2107.02637v8</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>theoretical_formal</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Continuous-treatment difference-in-differences: level effects ATT(d|d) identified under parallel trends (PT) on untreated potential outcomes; dose-group causal responses ACRT(d)/ATT(d) identified only under stronger strong parallel trends (SPT); TWFE coefficient decomposed (Theorem 3.4) versus forward-engineered binary, parametric and sieve-nonparametric DiD estimators</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 02:35:26 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">In Progress</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 3.2.1 Identification under parallel trends, Theorem 3.1; Introduction]</span>: Under standard parallel trends for untreated potential outcomes (Assumption PT, with Assumptions 1-3), the dose-specific level effect ATT(d|d) is identified as the change in outcomes for dose group d minus the change for the untreated group, and the average level effect for treated units ATTloc is identified by the treated-vs-untreated change in outcomes (Theorem 3.1).<blockquote>Theorem 3.1. Under Assumptions 1, 2, 3, and PT, ATT(d|d) is identified for all d ∈D+, and it is
+given by
+ATT(d|d) = E[∆Y |D = d] −E[∆Y |D = 0].
+Furthermore, ATT loc = E[∆Y |D &gt; 0] −E[∆Y |D = 0].</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Introduction; Section 3.2.2 Identification under strong parallel trends, Theorems 3.2-3.3 and Corollary 3.1]</span>: Comparing different dose groups does not identify average causal responses under PT alone: such comparisons mix the causal response with selection bias arising from different average effects of the same dose across dose groups (Theorem 3.2). Identifying ATT(d) and ACRT(d) requires the stronger strong parallel trends assumption SPT (Theorem 3.3 and Corollary 3.1).<blockquote>Comparisons between adjacent dose groups, however, do not identify average causal response
+parameters under the “standard” parallel trends assumption.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Introduction; Section 3.3, Theorem 3.4 and Table 1: TWFE Decomposition Weights]</span>: The popular linear TWFE coefficient βtwfe admits multiple decompositions (Theorem 3.4, Table 1), none of which is a clear policy-relevant average treatment effect: as a levels decomposition its weights integrate to zero, with negative weights below the mean dose and positive weights above; the causal-response decomposition integrates to one but includes selection bias, uses weights unlike the treated dose distribution, and is sensitive to the untreated share—dropping the untreated group shrinks βtwfe by 78% in the application without changing the underlying average causal responses.<blockquote>For instance, we show that βtwfe can be expressed as a weighted integral of average level treatment effect parameters but where the weights integrate to zero, indicating that βtwfe should not
+be interpreted as an average (level) treatment effect.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Introduction (application summary); Section 6 Continuous DiD in Practice: Causal Effects of Medicare PPS, Sections 6.1-6.2, Figures 1, 5 and 6]</span>: In the Medicare PPS application (balanced panel of 5,881 hospitals, average pre-period 1980-1983 vs average post-period 1984-1986), the reform raised capital-labor ratios on average by about 18 percent—ATTloc estimate 0.80 (s.e. = 0.05), about 18% of the 1983 mean depreciation share of 4.5—which is 50 percent larger than the comparable TWFE estimate, supporting the conclusion that PPS favored capital over labor (Sections 6.1-6.2, Figures 1 and 5-6).<blockquote>We find that the reform raised capital-labor ratios
+by about 18 percent (on average), which is 50 percent larger than the comparable TWFE estimate
+because of the weighting issues highlighted by our decompositions.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Introduction (application summary); Section 6.3 Average Causal Responses to PPS, Figures 9-10]</span>: Estimated average causal responses to Medicare PPS are quite large at low subsidy levels (implying elasticities of substitution greater than 2) yet slightly/strongly negative for most positive doses—negative for doses above m = 0.41 covering 71 percent of treated hospitals. The dose-weighted average causal response ACRTglob is -0.08 (s.e. = 0.19), not significantly different from zero and far from TWFE βtwfe = 1.14, and pre-trend estimates reject in 1981, casting doubt on strong parallel trends and/or the simple two-factor homothetic production model (Sections 6.3-6.4, Figures 9-10).<blockquote>We estimate negative ACRT(m) parameters for doses above m = 0.41, a range that includes 71 percent of treated hospitals.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Theorem 3.2(b) needs the two marginal effects to exist separately, which Assumption 4(a) does not guarantee</h3></div><div class="ticket-meta">ID: <code>tkt_2728c3c67b42</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Theorem 3.2(b) splits the slope of observed outcome changes with dose into two parts: a causal-response part and a selection-bias part. The paper&#x27;s continuous-dose assumption only states that the observed conditional mean is differentiable, so only the combined slope is guaranteed to exist. The two parts need not exist separately. In the counterexample in the verification script, parallel trends holds, the observed mean equals the dose so its slope is 1 everywhere, yet the causal-response difference quotient equals 1 plus sin(1/h), which approaches 1 along one sequence of tiny dose increments and 2 along another, so that marginal effect has no limit and the right-hand side of Theorem 3.2(b) is undefined. Adding an assumption that the average effect function is differentiable in both the dose and the dose-group arguments (equivalently, that both marginal-effect limits exist) fixes the statement. This does not affect the paper&#x27;s main identification conclusions: the discrete-dose selection-bias decomposition, Theorem 3.1, and the strong-parallel-trends results in Theorem 3.3 all hold without this extra smoothness.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 3.2.1, Assumption 4(a)</strong> (<code>text</code>)</div><blockquote>+, and E[∆Y |D = d] is differentiable on Dc</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2.1, Theorem 3.2(b)</strong> (<code>text</code>)</div><blockquote>= ACRT(d|d) + ∂ATT(d|l)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1, footnote on causal-response notation</strong> (<code>text</code>)</div><blockquote>we do not require Yt(d) to be differentiable (or even continuous), but rather</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A.1, proof of Theorem 3.2</strong> (<code>text</code>)</div><blockquote>holds by using the arguments in Equations (A.3) and (A.4). The result holds by taking the limit as</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Let doses lie in (0,2), set the untreated trend to 0 for every group (so PT holds), and define the mean potential outcome for group g at dose l by mu(l|g)=l+(l-g)sin(1/(l-g)) for l!=g and mu(g|g)=g. Then the observed mean m(d)=E[delta Y|D=d]=mu(d|d)=d is differentiable with m&#x27;(d)=1, satisfying Assumption 4(a)&#x27;s differentiability requirement on E[delta Y|D=d]. With ATT(l|g)=mu(l|g)-mu(0|g), the right-hand difference quotient defining ACRT(d|d) is [ATT(d+h|d)-ATT(d|d)]/h = 1+sin(1/h) for h&gt;0 (the mu(0|d) and diagonal terms cancel). Taking h_k=1/(2 pi k) gives quotient 1 for all k, while h_k&#x27;=1/(2 pi k+pi/2) gives quotient 2 for all k; both sequences tend to 0, so the limit defining ACRT(d|d) does not exist. Hence the decomposition in Theorem 3.2(b), m&#x27;(d)=ACRT(d|d)+selection-bias derivative, has an undefined right-hand side under Assumptions 1-4(a) and PT alone, even though m&#x27;(d)=1. The appendix proof obtains part (b) by taking h-&gt;0 in a sum of two difference quotients, which requires each quotient to converge separately; Assumption 4(a) only gives convergence of their sum (the total derivative of ATT(d|d)=m(d)-constant). The needed extra regularity is joint differentiability of ATT(l|d&#x27;) in (l,d&#x27;) at the diagonal, or direct assumption that both marginal limits exist. Theorem 3.3(c) is unaffected because under SPT ACRT(d) is the derivative of ATT(d)=m(d)-constant, which Assumption 4(a) does guarantee.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Theorem 3.2(b) splits the slope of observed outcome changes with dose into two parts: a causal-response part and a selection-bias part. The paper&#x27;s continuous-dose assumption only states that the observed conditional mean is differentiable, so only the combined slope is guaranteed to exist. The two parts need not exist separately. In the counterexample in the verification script, parallel trends holds, the observed mean equals the dose so its slope is 1 everywhere, yet the causal-response difference quotient equals 1 plus sin(1/h), which approaches 1 along one sequence of tiny dose increments and 2 along another, so that marginal effect has no limit and the right-hand side of Theorem 3.2(b) is undefined. Adding an assumption that the average effect function is differentiable in both the dose and the dose-group arguments (equivalently, that both marginal-effect limits exist) fixes the statement. This does not affect the paper&#x27;s main identification conclusions: the discrete-dose selection-bias decomposition, Theorem 3.1, and the strong-parallel-trends results in Theorem 3.3 all hold without this extra smoothness.</p><div class="anchor-block"><div class="muted"><strong>Section 3.2.1, Assumption 4(a)</strong> (<code>text</code>)</div><blockquote>+, and E[∆Y |D = d] is differentiable on Dc</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2.1, Theorem 3.2(b)</strong> (<code>text</code>)</div><blockquote>= ACRT(d|d) + ∂ATT(d|l)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1, footnote on causal-response notation</strong> (<code>text</code>)</div><blockquote>we do not require Yt(d) to be differentiable (or even continuous), but rather</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A.1, proof of Theorem 3.2</strong> (<code>text</code>)</div><blockquote>holds by using the arguments in Equations (A.3) and (A.4). The result holds by taking the limit as</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed independently. Assumption 4(a) only requires the observed conditional mean E[change in Y | D=d] to be differentiable, so only its total slope is guaranteed to exist. I re-ran a corrected counterexample (setting the untreated mean mu(0|g)=0 for every group g, with pre-period mean 0, so parallel trends holds with trend 0; for l&gt;0, mu(l|g)=l+(l-g)sin(1/(l-g)) when l!=g and mu(g|g)=g): the observed mean is m(d)=d with slope 1, satisfying Assumption 4(a), yet the difference quotient defining ACRT(1|1) equals 1+sin(1/h), which tends to 1 along h=1/(2*pi*k) and to 2 along h=1/(2*pi*k+pi/2), so that marginal effect has no limit and the right-hand side of Theorem 3.2(b) is undefined. The appendix proof takes the limit of a sum of two difference quotients; convergence of the sum (the observed slope) does not imply convergence of each part. I found no defense in the text, footnotes, or appendix: the footnote explicitly allows the potential-outcome function not to be differentiable, and no separate differentiability of ATT(l|d&#x27;) in its dose and group arguments is assumed in Section 3. This is a minor regularity gap only: the discrete-dose decomposition in Theorem 3.2(a)/(c), Theorem 3.1, and Theorem 3.3(c) under strong parallel trends (where ACRT(d) is the derivative of ATT(d)=observed mean minus a constant) are unaffected. Adding an assumption that both marginal-effect limits exist fixes the statement.</p><div class="anchor-block"><div class="muted"><strong>Section 3.2.1, Assumption 4(a)</strong> (<code>text</code>)</div><blockquote>+, and E[∆Y |D = d] is differentiable on Dc</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2.1, Theorem 3.2(b)</strong> (<code>text</code>)</div><blockquote>= ACRT(d|d) + ∂ATT(d|l)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1, footnote on causal-response notation</strong> (<code>footnote</code>)</div><blockquote>we do not require Yt(d) to be differentiable (or even continuous), but rather</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix A.1, proof of Theorem 3.2</strong> (<code>appendix</code>)</div><blockquote>holds by using the arguments in Equations (A.3) and (A.4). The result holds by taking the limit as</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2.2, Theorem 3.3(c)</strong> (<code>text</code>)</div><blockquote>ACRT(d) = ∂E[∆Y |D = d]</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;import math; mu=lambda l,g: 0.0 if l==0 else (l if l==g else l+(l-g)*math.sin(1/(l-g))); att=lambda l,g: mu(l,g)-mu(0.0,g); d=1.0; [print(k, round((att(d+1/(2*math.pi*k),d)-att(d,d))*(2*math.pi*k),6), round((att(d+1/(2*math.pi*k+math.pi/2),d)-att(d,d))*(2*math.pi*k+math.pi/2),6)) for k in (10,100,1000,10000)]&quot;</code></pre><p><strong>Observed summary:</strong> Prints 1.0 and 2.0 for k=10,100,1000,10000: the ACRT(1|1) difference quotient has two different limit points (1 and 2) as h-&gt;0+, so the limit does not exist, while the observed mean m(d)=d has slope 1.</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Scaled-level weights need not be negative when every treated dose exceeds the overall mean dose</h3></div><div class="ticket-meta">ID: <code>tkt_be17eab6dcb6</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The paper presents the scaled-by-dose decomposition as one that displays negative weights while its weights still add up to one. That blanket statement needs an extra condition: some treated doses must lie below the overall mean dose. In an allowed case where 90 percent of units are untreated and treated doses lie between 10 and 11, the overall mean dose is only 1.05, so every treated dose is above the mean. The scaled weight for a treated dose is then positive, the weight at dose zero is zero, and the weights sum to one, so this decomposition is a positive weighted average in that case. The decomposition formulas and their zero and one totals are correct; only the universal negative-weight interpretation is missing the support condition, so the main formulas and the Medicare application are not overturned.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Introduction, discussion of the TWFE decompositions in Theorem 3.4</strong> (<code>text</code>)</div><blockquote>their dose, also displays negative weights, though their weights integrate up to one and not zero.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, discussion of Theorem 3.4 part (c) on scaled levels</strong> (<code>text</code>)</div><blockquote>includes negative weights under the same conditions as in part (b), though the weights integrate</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, Theorem 3.4 part (c)</strong> (<code>text</code>)</div><blockquote>where ws(l) ≶0 for l ≶E[D], and</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, discussion of Assumption 4(a) on treatment support</strong> (<code>text</code>)</div><blockquote>Assumption 4(a) allows for the smallest value of the treatment to be arbitrarily close to zero or</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, discussion of Assumption 4(a) on treatment support</strong> (<code>text</code>)</div><blockquote>strictly larger than zero, both of which are common in applications.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Take a dose distribution satisfying Assumptions 2 and 4(a): P(D=0)=0.9 and D given D&gt;0 is uniform on (10,11), so the treated density is positive throughout (dL,dU)=(10,11) and the smallest treated dose is strictly above zero, which the paper explicitly allows. The overall mean is E[D]=0.1*10.5=1.05, which is below dL=10, and Var(D)=0.1*(331/3)-1.05^2=9.930833. For every treated dose l in (10,11), l&gt;0, l-E[D]&gt;0 and f_D(l)=0.1&gt;0, so the Table 1 scaled-level weight ws(l)=l(l-E[D])f_D(l)/Var(D) is strictly positive; its smallest limiting value at l=10 is 0.901234. At l=0 the factor l makes ws(0)=0. Hence there are no negative scaled-level weights at all, while the integral of ws over treated doses is E[D(D-E[D])]/Var(D)=1, so the scaled decomposition is a convex (positive, summing-to-one) weighted average of ATT(l|l)/l in this case. The same support point applies to the levels discussion: treated levels weights (l-E[D])f_D(l)/Var(D) are all positive here and integrate over treated doses to E[D]P(D=0)/Var(D)=0.095158, exactly offset by the zero-dose weight wlev0=-0.095158 attached to ATT(0|0)=0, so a negative weight on a treated level effect does not arise. Negative treated weights in parts (b) and (c) therefore require the missing condition that the treated support extends below E[D] with positive density (dL&lt;E[D] with mass below the mean), not merely the sign rule ws(l) has the sign of l-E[D] where the density is positive. This is localized: the four decomposition identities in Theorem 3.4 and Table 1, their combined zero/one integrals, and the causal-response weights were re-derived and numerically verified, and the levels decomposition still is not a summing-to-one average in this case (its treated weights total 0.095158).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper presents the scaled-by-dose decomposition as one that displays negative weights while its weights still add up to one. That blanket statement needs an extra condition: some treated doses must lie below the overall mean dose. In an allowed case where 90 percent of units are untreated and treated doses lie between 10 and 11, the overall mean dose is only 1.05, so every treated dose is above the mean. The scaled weight for a treated dose is then positive, the weight at dose zero is zero, and the weights sum to one, so this decomposition is a positive weighted average in that case. The decomposition formulas and their zero and one totals are correct; only the universal negative-weight interpretation is missing the support condition, so the main formulas and the Medicare application are not overturned.</p><div class="anchor-block"><div class="muted"><strong>Introduction, discussion of the TWFE decompositions in Theorem 3.4</strong> (<code>text</code>)</div><blockquote>their dose, also displays negative weights, though their weights integrate up to one and not zero.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, discussion of Theorem 3.4 part (c) on scaled levels</strong> (<code>text</code>)</div><blockquote>includes negative weights under the same conditions as in part (b), though the weights integrate</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, Theorem 3.4 part (c)</strong> (<code>text</code>)</div><blockquote>where ws(l) ≶0 for l ≶E[D], and</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, discussion of Assumption 4(a) on treatment support</strong> (<code>text</code>)</div><blockquote>Assumption 4(a) allows for the smallest value of the treatment to be arbitrarily close to zero or</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, discussion of Assumption 4(a) on treatment support</strong> (<code>text</code>)</div><blockquote>strictly larger than zero, both of which are common in applications.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed as a localized, minor overstatement in the interpretation of Theorem 3.4, not in the decomposition formulas themselves. I independently checked Theorem 3.4, Table 1, the surrounding Section 3.3 discussion, footnote 6, Remark 3.2, and the appendix discussion, and found no condition requiring treated doses below the overall mean dose E[D]. The sign rule in Theorem 3.4(c) is correct conditionally (the scaled weight has the sign of l-E[D] where the density is positive), but it does not guarantee that any treated dose lies below E[D]. A distribution allowed by the paper&#x27;s assumptions makes this concrete: 90% untreated (P(D=0)=0.9, allowed since Assumption 2 only requires P(D=0)&gt;0) and treated doses uniform on (10,11) (allowed since Assumption 4(a) explicitly allows the smallest treated dose to be strictly larger than zero). Then E[D]=0.1*10.5=1.05, which is below the smallest treated dose 10, and Var(D)=9.930833. The scaled-level weight l(l-E[D])f_D(l)/Var(D) with f_D(l)=0.1 is therefore positive for every treated dose (limiting value 0.901234 at l=10, increasing on (10,11)), equals 0 at l=0, and still integrates to 1. So in this allowed case the scaled decomposition has no negative weights at all, contrary to the unconditional Introduction and part (c) discussion sentences. The same case shows treated levels weights are all positive (integrating to 0.095158 over treated doses, exactly offset by the zero-dose weight -0.095158 attached to ATT(0|0)=0). The four decomposition identities and their zero/one weight totals in Theorem 3.4 and Table 1 were re-derived and are correct, so this flaw is minor and does not overturn the main formulas or the Medicare application; it only means the negative-weight interpretation needs the missing support condition that some treated mass lies below E[D].</p><div class="anchor-block"><div class="muted"><strong>Introduction, discussion of the TWFE decompositions in Theorem 3.4</strong> (<code>text</code>)</div><blockquote>their dose, also displays negative weights, though their weights integrate up to one and not zero.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, discussion of Theorem 3.4 part (c) on scaled levels</strong> (<code>text</code>)</div><blockquote>includes negative weights under the same conditions as in part (b), though the weights integrate</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, Theorem 3.4 part (c)</strong> (<code>text</code>)</div><blockquote>where ws(l) ≶0 for l ≶E[D], and</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, discussion of Assumption 4(a) on treatment support</strong> (<code>text</code>)</div><blockquote>Assumption 4(a) allows for the smallest value of the treatment to be arbitrarily close to zero or</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, discussion of Assumption 4(a) on treatment support</strong> (<code>text</code>)</div><blockquote>strictly larger than zero, both of which are common in applications.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.2, Assumption 2 (Treatment)</strong> (<code>text</code>)</div><blockquote>In addition, P(D = 0) &gt; 0.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+<section><h2>In-Progress Tickets (2)</h2><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">Comparison-group weight on treated hospitals is about a third, not more than half</h3></div><div class="ticket-meta">ID: <code>tkt_f5b8822c9212</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In Section 6.2 the paper explains why the TWFE coefficient is pulled down by saying that slightly more than half of the weight on the comparison group&#x27;s outcome paths falls on hospitals with a positive dose. In the weighted comparison of Equation (3.1), each hospital is weighted by how far its dose is from the overall mean dose (about 0.39). Integrating the dose density plotted in Figure 7, positive-dose hospitals below that mean contribute a weight integral of 0.0269, while untreated hospitals contribute 0.0588, so the weighted share on positive-dose hospitals is 31 percent, not more than half. The more-than-half figure matches the unweighted headcount share (57 percent of below-mean hospitals have a positive dose), which is not the weight used in Equation (3.1). The direction of the bias is unchanged, since any positive weighted share pulls the comparison group&#x27;s average up, and the reported numerator (0.60) and denominator (0.53) themselves check out, so the main estimates are unaffected.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 6.2, paragraph discussing Equation (3.1) and the TWFE numerator and denominator</strong> (<code>text</code>)</div><blockquote>more than half of the weight on paths of outcomes in the effective comparison group falls on hospitals</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.2, paragraph discussing Equation (3.1) and the TWFE numerator and denominator</strong> (<code>text</code>)</div><blockquote>with a positive dose. This biases βtwfe downward relative to ATT loc—our estimate of the numerator</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.2, Figure 7 caption</strong> (<code>text</code>)</div><blockquote>Figure 7: Weighting Schemes for TWFE and Dose Distribution Among Treated</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Of the 5,881 hospitals, 4,987 have a positive dose (Section 6.2), so the untreated share is 894/5881 = 0.1520 and the treated share is 0.8480. The treated-dose density plotted in Figure 7 integrates to a treated mean dose of 0.4564 (the paper reports 0.45), giving an overall mean dose E[D] = 0.8480 x 0.4564 = 0.3870. Equation (3.1) weights below-mean hospitals in proportion to their distance below E[D]. Integrating the Figure 7 density, the positive-dose contribution is integral from 0 to E[D] of (E[D]-m) f(m) dm = 0.02694 over all hospitals, while untreated hospitals (dose 0, distance E[D]) contribute E[D] x 0.1520 = 0.05883. The weighted share on positive-dose hospitals is therefore 0.02694 / (0.02694 + 0.05883) = 0.314, not more than one half. The same extracted density reproduces the paper&#x27;s Equation (3.1) denominator (upper component 0.5818 minus lower component 0.0531 = 0.5287, reported as 0.53) and, combined with the Figure 5 effect curve, the reported numerator of 0.60, which validates the extraction. By contrast, the unweighted headcount share P(0&lt;D&lt;E[D]) / P(D&lt;=E[D]) = 0.203/(0.203+0.152) = 0.572 is indeed slightly more than half, but that is a count share, not the distance weight in Equation (3.1).</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Section 6.2 the paper explains why the TWFE coefficient is pulled down by saying that slightly more than half of the weight on the comparison group&#x27;s outcome paths falls on hospitals with a positive dose. In the weighted comparison of Equation (3.1), each hospital is weighted by how far its dose is from the overall mean dose (about 0.39). Integrating the dose density plotted in Figure 7, positive-dose hospitals below that mean contribute a weight integral of 0.0269, while untreated hospitals contribute 0.0588, so the weighted share on positive-dose hospitals is 31 percent, not more than half. The more-than-half figure matches the unweighted headcount share (57 percent of below-mean hospitals have a positive dose), which is not the weight used in Equation (3.1). The direction of the bias is unchanged, since any positive weighted share pulls the comparison group&#x27;s average up, and the reported numerator (0.60) and denominator (0.53) themselves check out, so the main estimates are unaffected.</p><div class="anchor-block"><div class="muted"><strong>Section 6.2, paragraph discussing Equation (3.1) and the TWFE numerator and denominator</strong> (<code>text</code>)</div><blockquote>more than half of the weight on paths of outcomes in the effective comparison group falls on hospitals</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.2, paragraph discussing Equation (3.1) and the TWFE numerator and denominator</strong> (<code>text</code>)</div><blockquote>with a positive dose. This biases βtwfe downward relative to ATT loc—our estimate of the numerator</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.2, Figure 7 caption</strong> (<code>text</code>)</div><blockquote>Figure 7: Weighting Schemes for TWFE and Dose Distribution Among Treated</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">Stated significance range mixes the point-wise and uniform bands in Figure 5</h3></div><div class="ticket-meta">ID: <code>tkt_b0faf67116ef</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Section 6.2 states that the effect is rejected as zero for doses between 0.05 and 0.78, a range said to contain 96 percent of treated hospitals. Reading the two plotted bands in Figure 5, the dark point-wise band excludes zero from about 0.048 to 0.882, while the wider uniform band excludes zero from about 0.101 to 0.782. The quoted range therefore takes its lower endpoint from the point-wise band and its upper endpoint from the uniform band, and its 96 percent figure matches the uniform band&#x27;s range (about 96.5 percent of treated hospitals), not the stated range, which contains about 98.3 percent of treated hospitals. Under either band on its own the effect is still rejected over most of the dose support, so the average level effect and the paper&#x27;s conclusions are unaffected.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 6.2, discussion of the Figure 5 estimates of ATT(m|m)</strong> (<code>text</code>)</div><blockquote>for values of m below 5 percent, but we reject zero for doses between 0.05 and 0.78, which contains</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.2, discussion of the Figure 5 estimates of ATT(m|m)</strong> (<code>text</code>)</div><blockquote>96 percent of treated hospitals.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.2, Figure 5 notes</strong> (<code>text</code>)</div><blockquote>confidence interval, and the lighter-shaded region is the 95-percent honest and sup-norm rate-adaptive uniform confidence band.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Figure 5&#x27;s notes define the dark band as the 95-percent point-wise interval and the lighter band as the uniform band. Reading the plotted band edges in Figure 5, the dark band&#x27;s lower edge crosses zero at doses 0.048 and 0.882, while the light band&#x27;s lower edge crosses zero at doses 0.101 and 0.782. So no single band gives the quoted 0.05 to 0.78 range: 0.05 matches the point-wise lower crossing and 0.78 matches the uniform upper crossing. Cumulative treated-hospital shares at these thresholds, from the dose histogram plotted in Figure 5 (the Figure 7 density gives the same values within 0.002), are F(0.05)=0.0109 and F(0.78)=0.9940, so the stated range contains 0.9940-0.0109 = 0.9831, about 98.3 percent, not 96 percent. The uniform band&#x27;s own range contains F(0.782)-F(0.101) = 0.9942-0.0287 = 0.9655, about 96.5 percent, matching the quoted percent; the point-wise range contains 0.9990-0.0105 = 0.9885. The sentence thus combines three numbers from two different bands.</code></pre><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 6.2 states that the effect is rejected as zero for doses between 0.05 and 0.78, a range said to contain 96 percent of treated hospitals. Reading the two plotted bands in Figure 5, the dark point-wise band excludes zero from about 0.048 to 0.882, while the wider uniform band excludes zero from about 0.101 to 0.782. The quoted range therefore takes its lower endpoint from the point-wise band and its upper endpoint from the uniform band, and its 96 percent figure matches the uniform band&#x27;s range (about 96.5 percent of treated hospitals), not the stated range, which contains about 98.3 percent of treated hospitals. Under either band on its own the effect is still rejected over most of the dose support, so the average level effect and the paper&#x27;s conclusions are unaffected.</p><div class="anchor-block"><div class="muted"><strong>Section 6.2, discussion of the Figure 5 estimates of ATT(m|m)</strong> (<code>text</code>)</div><blockquote>for values of m below 5 percent, but we reject zero for doses between 0.05 and 0.78, which contains</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.2, discussion of the Figure 5 estimates of ATT(m|m)</strong> (<code>text</code>)</div><blockquote>96 percent of treated hospitals.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.2, Figure 5 notes</strong> (<code>text</code>)</div><blockquote>confidence interval, and the lighter-shaded region is the 95-percent honest and sup-norm rate-adaptive uniform confidence band.</blockquote></div></div></details></article></section>
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

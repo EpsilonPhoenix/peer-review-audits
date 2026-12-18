@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robust fine-tuning of zero-shot models — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Robust fine-tuning of zero-shot models</h1>
+      <p class="article-submeta">Mitchell Wortsman, Gabriel Ilharco, Jong Wook Kim, Mike Li, Simon Kornblith, Rebecca Roelofs, Raphael Gontijo-Lopes, Hannaneh Hajishirzi et al. (11 authors) · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2021) · DOI: <a href="https://doi.org/10.1109/cvpr52688.2022.00780" target="_blank" rel="noopener">10.1109/cvpr52688.2022.00780</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">1,316 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2109_01903_4889b69cbb/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2109_01903_4889b69cbb/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2021_arxiv_2109_01903_4889b69cbb/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. The recommended half-and-half setting loses ImageNet accuracy on ALIGN and JFT models.</h2>
+        <p class="prose-p j-prose">The paper recommends a 50/50 mix of the zero-shot and fine-tuned weights when no domain knowledge is available, and concludes that the method improves shifted-distribution accuracy with minimal or no loss on the target distribution. That fixed setting does raise the five-shift average for the non-CLIP models, but for ALIGN ImageNet accuracy falls from 88.2% under standard fine-tuning to 86.3% at a 50/50 mix, and for the JFT-pretrained ViT-H it falls from 85.4% to 82.9%, so the JFT combined reference-plus-shifts average slightly falls too (77.6% to 77.5%) despite a 2.3-point shift gain. BASIC-M also loses 0.6 points on ImageNet at the fixed setting. A larger fine-tuned weight recovers most of the ImageNet loss while keeping most of the shift gain (the paper itself reports JFT at an 80/20 mix as within 0.2 points on ImageNet and +2.2 on shifts), while BASIC-L needs a smaller fine-tuned weight to beat its zero-shot shift average (84.1% zero-shot vs 83.4% at 50/50). The fixed-setting recommendation therefore needs a model-dependent qualification outside CLIP; a good setting exists for each model, but it is not always the recommended half-and-half setting.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results, main ImageNet results paragraph</span>
+          “Hence, we recommend $\alpha{=}0.5$ when no domain knowledge is available.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Limitations, impact, and conclusion</span>
+          “WiSE-FT can substantially improve performance under distribution shift with minimal or no loss in accuracy on the target distribution compared to standard fine-tuning.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix summary table for additional models, ALIGN block, standard fine-tuning row</span>
+          “| \quad Standard fine-tuning | 88.2 | 80.1 | 88.5 | 69.1 | 61.0 | 76.3 | 75.0 | 81.6 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Ticket 1 verification: fixed alpha=0.5 vs standard fine-tuning for non-CLIP models.</span>
+<span class="tok-com"># Numbers hardcoded from the across-models summary table (FINETUNED and WiSE-FT alpha=0.5 rows)</span>
+<span class="tok-com"># and from the alpha-sweep tables for ALIGN (alpha=0.65), JFT (alpha=0.80), BASIC-M (alpha=0.75),</span>
+<span class="tok-com"># BASIC-L (alpha=0.20), as printed in the paper. Each tuple is (ImageNet, Avg shifts, Avg ref+shifts).</span>
+finetuned = {
+    <span class="tok-str">&quot;ALIGN&quot;</span>:    (<span class="tok-num">88.2</span>, <span class="tok-num">75.0</span>, <span class="tok-num">81.6</span>),
+    <span class="tok-str">&quot;JFT ViT-H&quot;</span>: (<span class="tok-num">85.4</span>, <span class="tok-num">69.8</span>, <span class="tok-num">77.6</span>),
+    <span class="tok-str">&quot;BASIC-M&quot;</span>:  (<span class="tok-num">86.2</span>, <span class="tok-num">73.2</span>, <span class="tok-num">79.7</span>),
+    <span class="tok-str">&quot;BASIC-L&quot;</span>:  (<span class="tok-num">87.5</span>, <span class="tok-num">76.3</span>, <span class="tok-num">81.9</span>),
+}
+wise05 = {
+    <span class="tok-str">&quot;ALIGN&quot;</span>:    (<span class="tok-num">86.3</span>, <span class="tok-num">78.4</span>, <span class="tok-num">82.3</span>),
+    <span class="tok-str">&quot;JFT ViT-H&quot;</span>: (<span class="tok-num">82.9</span>, <span class="tok-num">72.1</span>, <span class="tok-num">77.5</span>),
+    <span class="tok-str">&quot;BASIC-M&quot;</span>:  (<span class="tok-num">85.6</span>, <span class="tok-num">77.3</span>, <span class="tok-num">81.4</span>),
+    <span class="tok-str">&quot;BASIC-L&quot;</span>:  (<span class="tok-num">87.9</span>, <span class="tok-num">83.4</span>, <span class="tok-num">85.7</span>),
+}
+<span class="tok-com"># Zero-shot BASIC-L average on the five shifts (summary table), for comparison.</span>
+basicl_zeroshot_shifts = <span class="tok-num">84.1</span>
+<span class="tok-com"># Single-alpha rows from the sweeps that recover ImageNet (ALIGN, JFT, BASIC-M)</span>
+<span class="tok-com"># or raise BASIC-L shifts above the zero-shot value (BASIC-L at alpha=0.20).</span>
+tuned = {
+    <span class="tok-str">&quot;ALIGN alpha=0.65&quot;</span>:     (<span class="tok-num">87.5</span>, <span class="tok-num">78.0</span>, <span class="tok-num">82.8</span>),
+    <span class="tok-str">&quot;JFT alpha=0.80&quot;</span>:       (<span class="tok-num">85.2</span>, <span class="tok-num">72.0</span>, <span class="tok-num">78.6</span>),
+    <span class="tok-str">&quot;BASIC-M alpha=0.75&quot;</span>:   (<span class="tok-num">86.2</span>, <span class="tok-num">76.1</span>, <span class="tok-num">81.2</span>),
+    <span class="tok-str">&quot;BASIC-L alpha=0.20&quot;</span>:   (<span class="tok-num">87.5</span>, <span class="tok-num">85.0</span>, <span class="tok-num">86.2</span>),
+}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Fixed alpha=0.5 minus standard fine-tuning (ImageNet, Avg shifts, Avg ref+shifts):&quot;</span>)
+<span class="tok-kw">for</span> name <span class="tok-kw">in</span> finetuned:
+    d = <span class="tok-bi">tuple</span>(<span class="tok-bi">round</span>(w - f, <span class="tok-num">1</span>) <span class="tok-kw">for</span> w, f <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(wise05[name], finetuned[name]))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: ImageNet {d[0]:+.1f}, shifts {d[1]:+.1f}, combined {d[2]:+.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;BASIC-L alpha=0.5 shifts minus zero-shot shifts: {wise05[&#x27;BASIC-L&#x27;][1] - basicl_zeroshot_shifts:+.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Tuned single-alpha rows minus fine-tuning (or minus zero-shot for BASIC-L shifts):&quot;</span>)
+tuned_base = {<span class="tok-str">&quot;ALIGN alpha=0.65&quot;</span>: <span class="tok-str">&quot;ALIGN&quot;</span>, <span class="tok-str">&quot;JFT alpha=0.80&quot;</span>: <span class="tok-str">&quot;JFT ViT-H&quot;</span>, <span class="tok-str">&quot;BASIC-M alpha=0.75&quot;</span>: <span class="tok-str">&quot;BASIC-M&quot;</span>, <span class="tok-str">&quot;BASIC-L alpha=0.20&quot;</span>: <span class="tok-str">&quot;BASIC-L&quot;</span>}
+<span class="tok-kw">for</span> name, v <span class="tok-kw">in</span> tuned.items():
+    base = finetuned[tuned_base[name]]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: ImageNet {v[0]-base[0]:+.1f}, shifts {v[1]-base[1]:+.1f}, combined {v[2]-base[2]:+.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;BASIC-L alpha=0.20 shifts minus zero-shot shifts: {tuned[&#x27;BASIC-L alpha=0.20&#x27;][1] - basicl_zeroshot_shifts:+.1f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Fixed alpha=0.5 minus standard fine-tuning (ImageNet, Avg shifts, Avg ref+shifts):
+  ALIGN: ImageNet -1.9, shifts +3.4, combined +0.7
+  JFT ViT-H: ImageNet -2.5, shifts +2.3, combined -0.1
+  BASIC-M: ImageNet -0.6, shifts +4.1, combined +1.7
+  BASIC-L: ImageNet +0.4, shifts +7.1, combined +3.8
+BASIC-L alpha=0.5 shifts minus zero-shot shifts: -0.7
+Tuned single-alpha rows minus fine-tuning (or minus zero-shot for BASIC-L shifts):
+  ALIGN alpha=0.65: ImageNet -0.7, shifts +3.0, combined +1.2
+  JFT alpha=0.80: ImageNet -0.2, shifts +2.2, combined +1.0
+  BASIC-M alpha=0.75: ImageNet +0.0, shifts +2.9, combined +1.5
+  BASIC-L alpha=0.20: ImageNet +0.0, shifts +8.7, combined +4.3
+BASIC-L alpha=0.20 shifts minus zero-shot shifts: +0.9</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper recommends a 50/50 mix of the zero-shot and fine-tuned weights when no domain knowledge is available, and concludes that the method improves shifted-distribution accuracy with minimal or no loss on the target distribution. That fixed setting does raise the five-shift average for the non-CLIP models, but for ALIGN ImageNet accura…" data-full="The paper recommends a 50/50 mix of the zero-shot and fine-tuned weights when no domain knowledge is available, and concludes that the method improves shifted-distribution accuracy with minimal or no loss on the target distribution. That fixed setting does raise the five-shift average for the non-CLIP models, but for ALIGN ImageNet accuracy falls from 88.2% under standard fine-tuning to 86.3% at a 50/50 mix, and for the JFT-pretrained ViT-H it falls from 85.4% to 82.9%, so the JFT combined reference-plus-shifts average slightly falls too (77.6% to 77.5%) despite a 2.3-point shift gain. BASIC-M also loses 0.6 points on ImageNet at the fixed setting. A larger fine-tuned weight recovers most of the ImageNet loss while keeping most of the shift gain (the paper itself reports JFT at an 80/20 mix as within 0.2 points on ImageNet and +2.2 on shifts), while BASIC-L needs a smaller fine-tuned weight to beat its zero-shot shift average (84.1% zero-shot vs 83.4% at 50/50). The fixed-setting recommendation therefore needs a model-dependent qualification outside CLIP; a good setting exists for each model, but it is not always the recommended half-and-half setting." data-expanded="0">The paper recommends a 50/50 mix of the zero-shot and fine-tuned weights when no domain knowledge is available, and concludes that the method improves shifted-distribution accuracy with minimal or no loss on the target distribution. That fixed setting does raise the five-shift average for the non-CLIP models, but for ALIGN ImageNet accura…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from Table 8 and reproduced the reviewer&#x27;s standalone script with hardcoded numbers: at alpha=0.5 versus standard fine-tuning, ALIGN ImageNet -1.9 (86.3 vs 88.2) with shifts +3.4, JFT ViT-H ImageNet -2.5 (82.9 vs 85.4) with combined -0.1, and BASIC-M ImageNet -0.6; tuned single settings recover most of the ImageNe…" data-full="Independently recomputed from Table 8 and reproduced the reviewer&#x27;s standalone script with hardcoded numbers: at alpha=0.5 versus standard fine-tuning, ALIGN ImageNet -1.9 (86.3 vs 88.2) with shifts +3.4, JFT ViT-H ImageNet -2.5 (82.9 vs 85.4) with combined -0.1, and BASIC-M ImageNet -0.6; tuned single settings recover most of the ImageNet loss (ALIGN alpha=0.65 -0.7, JFT alpha=0.80 -0.2 as the paper itself notes, BASIC-M alpha=0.75 0.0), and BASIC-L at alpha=0.5 is 0.7 below its zero-shot shift average. I checked the Beyond CLIP text, Limitations and the appendix sweeps (Tables 9-12): the JFT alpha=0.8 sentence and the Limitations note leaving optimal-alpha search to future work show a model-specific setting can help, but neither retracts or qualifies the general recommendation of alpha=0.5 when no domain knowledge is available or the conclusion of minimal/no target loss, and neither warns that the fixed setting loses 1.9-2.5 points on ImageNet for ALIGN/JFT. The flaw therefore stands as a needed model-dependent qualification outside CLIP, not as a claim that no good alpha exists." data-expanded="0">Independently recomputed from Table 8 and reproduced the reviewer&#x27;s standalone script with hardcoded numbers: at alpha=0.5 versus standard fine-tuning, ALIGN ImageNet -1.9 (86.3 vs 88.2) with shifts +3.4, JFT ViT-H ImageNet -2.5 (82.9 vs 85.4) with combined -0.1, and BASIC-M ImageNet -0.6; tuned single settings recover most of the ImageNe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. The best-setting rows are stitched together from different settings and do not add up.</h2>
+        <p class="prose-p j-prose">In the across-models summary table, each entry in an &#x27;optimal setting&#x27; row is the best value over the mixing sweep for that column, attained at a different setting for different columns, and the two average columns are themselves best-over-sweep values rather than the averages of the entries shown. For ALIGN the five shift entries in the optimal row average to 78.9%, yet the row reports a shift average of 78.4%, and averaging the row&#x27;s ImageNet entry with its reported shift average gives 83.4%, not the reported combined average of 82.8% (gaps of 0.2 to 0.8 points occur for every model). The same CLIP optimal row is printed in the independent-model ensembling table with identical component entries but shift and combined averages of 77.6% and 82.3% instead of 77.4% and 81.9%; those ensembling-table averages are the mean of the stitched-together entries and exceed the best averages attainable at any single setting in the CLIP sweep. No single mixed model produces a whole optimal row, so these rows should not be read as the result of one model, and the two tables use inconsistent definitions of the same row&#x27;s averages.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix summary table for additional models, caption</span>
+          “WiSE-FT accuracy on ImageNet and derived distribution shifts for various models fine-tuned end-to-end. Avg shifts displays the mean performance among the five distribution shifts, while Avg reference, shifts shows the average of ImageNet (reference) and Avg shifts. For optimal $\alpha$, we choose the single mixing coefficient that maximizes the column.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix summary table for additional models, CLIP ViT-L block, optimal-setting row</span>
+          “| \quad WiSE-FT (opt. $\alpha$) | 87.1 | 79.5 | 90.3 | 65.0 | 72.1 | 81.0 | 77.4 | 81.9 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix summary table for additional models, ALIGN block, optimal-setting row</span>
+          “| \quad WiSE-FT (opt. $\alpha$) | 88.3 | 80.4 | 93.3 | 71.1 | 68.6 | 81.0 | 78.4 | 82.8 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Ticket 2 verification: &quot;optimal alpha&quot; rows in the across-models summary table.</span>
+<span class="tok-com"># Row = (IN, IN-V2, IN-R, IN-Sketch, ObjectNet, IN-A, reported Avg shifts, reported Avg ref+shifts),</span>
+<span class="tok-com"># hardcoded exactly as printed for the WiSE-FT (opt. alpha) row of each model.</span>
+opt_rows = {
+    <span class="tok-str">&quot;CLIP ViT-B/16&quot;</span>:       (<span class="tok-num">82.6</span>, <span class="tok-num">73.2</span>, <span class="tok-num">80.1</span>, <span class="tok-num">54.1</span>, <span class="tok-num">57.7</span>, <span class="tok-num">54.6</span>, <span class="tok-num">63.5</span>, <span class="tok-num">72.3</span>),
+    <span class="tok-str">&quot;CLIP ViT-L/14@336px&quot;</span>: (<span class="tok-num">87.1</span>, <span class="tok-num">79.5</span>, <span class="tok-num">90.3</span>, <span class="tok-num">65.0</span>, <span class="tok-num">72.1</span>, <span class="tok-num">81.0</span>, <span class="tok-num">77.4</span>, <span class="tok-num">81.9</span>),
+    <span class="tok-str">&quot;ALIGN&quot;</span>:               (<span class="tok-num">88.3</span>, <span class="tok-num">80.4</span>, <span class="tok-num">93.3</span>, <span class="tok-num">71.1</span>, <span class="tok-num">68.6</span>, <span class="tok-num">81.0</span>, <span class="tok-num">78.4</span>, <span class="tok-num">82.8</span>),
+    <span class="tok-str">&quot;JFT ViT-H&quot;</span>:           (<span class="tok-num">85.4</span>, <span class="tok-num">77.8</span>, <span class="tok-num">89.3</span>, <span class="tok-num">64.5</span>, <span class="tok-num">66.0</span>, <span class="tok-num">66.6</span>, <span class="tok-num">72.5</span>, <span class="tok-num">78.6</span>),
+    <span class="tok-str">&quot;BASIC-M&quot;</span>:             (<span class="tok-num">86.2</span>, <span class="tok-num">78.6</span>, <span class="tok-num">91.1</span>, <span class="tok-num">68.8</span>, <span class="tok-num">78.0</span>, <span class="tok-num">71.4</span>, <span class="tok-num">77.4</span>, <span class="tok-num">81.4</span>),
+    <span class="tok-str">&quot;BASIC-L&quot;</span>:             (<span class="tok-num">87.9</span>, <span class="tok-num">82.1</span>, <span class="tok-num">96.0</span>, <span class="tok-num">76.5</span>, <span class="tok-num">84.9</span>, <span class="tok-num">86.5</span>, <span class="tok-num">85.0</span>, <span class="tok-num">86.2</span>),
+}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Recomputed from the five shift columns vs reported averages:&quot;</span>)
+<span class="tok-kw">for</span> name, r <span class="tok-kw">in</span> opt_rows.items():
+    mean_shifts = <span class="tok-bi">sum</span>(r[<span class="tok-num">1</span>:<span class="tok-num">6</span>]) / <span class="tok-num">5</span>
+    combined_from_reported = (r[<span class="tok-num">0</span>] + r[<span class="tok-num">6</span>]) / <span class="tok-num">2</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: mean of 5 shifts {mean_shifts:.2f} vs reported {r[6]:.1f} (diff {mean_shifts-r[6]:+.2f}); &quot;</span>
+          <span class="tok-str">f&quot;(IN+reported Avg shifts)/2 {combined_from_reported:.2f} vs reported {r[7]:.1f} (diff {combined_from_reported-r[7]:+.2f})&quot;</span>)
+<span class="tok-com"># The same CLIP ViT-L optimal row is printed in the ensembling-with-independent-models table</span>
+<span class="tok-com"># with identical component columns but different averages:</span>
+clip_opt_components = (<span class="tok-num">87.1</span>, <span class="tok-num">79.5</span>, <span class="tok-num">90.3</span>, <span class="tok-num">65.0</span>, <span class="tok-num">72.1</span>, <span class="tok-num">81.0</span>)
+summary_table_avgs = (<span class="tok-num">77.4</span>, <span class="tok-num">81.9</span>)   <span class="tok-com"># across-models summary table</span>
+ensembling_table_avgs = (<span class="tok-num">77.6</span>, <span class="tok-num">82.3</span>)  <span class="tok-com"># ensembling table</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;CLIP optimal row mean of components: {sum(clip_opt_components[1:])/5:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Summary-table averages {summary_table_avgs} vs ensembling-table averages {ensembling_table_avgs}: &quot;</span>
+      <span class="tok-str">f&quot;shifts differ by {ensembling_table_avgs[0]-summary_table_avgs[0]:+.1f}, combined by {ensembling_table_avgs[1]-summary_table_avgs[1]:+.1f}&quot;</span>)
+<span class="tok-com"># Best attainable single-alpha averages for CLIP ViT-L end-to-end from its alpha sweep</span>
+<span class="tok-com"># (alpha = 0.00, 0.05, ..., 1.00): Avg shifts column and Avg ref+shifts column, hardcoded.</span>
+avg_shifts_sweep = [<span class="tok-num">73.3</span>,<span class="tok-num">74.6</span>,<span class="tok-num">75.5</span>,<span class="tok-num">76.2</span>,<span class="tok-num">76.7</span>,<span class="tok-num">77.1</span>,<span class="tok-num">77.3</span>,<span class="tok-num">77.4</span>,<span class="tok-num">77.3</span>,<span class="tok-num">77.2</span>,<span class="tok-num">76.9</span>,<span class="tok-num">76.5</span>,<span class="tok-num">76.0</span>,<span class="tok-num">75.5</span>,<span class="tok-num">74.9</span>,<span class="tok-num">74.1</span>,<span class="tok-num">73.3</span>,<span class="tok-num">72.3</span>,<span class="tok-num">71.2</span>,<span class="tok-num">69.9</span>,<span class="tok-num">68.6</span>]
+avg_combined_sweep = [<span class="tok-num">74.9</span>,<span class="tok-num">76.7</span>,<span class="tok-num">78.0</span>,<span class="tok-num">79.1</span>,<span class="tok-num">80.0</span>,<span class="tok-num">80.7</span>,<span class="tok-num">81.2</span>,<span class="tok-num">81.6</span>,<span class="tok-num">81.8</span>,<span class="tok-num">81.9</span>,<span class="tok-num">81.8</span>,<span class="tok-num">81.8</span>,<span class="tok-num">81.5</span>,<span class="tok-num">81.3</span>,<span class="tok-num">81.0</span>,<span class="tok-num">80.5</span>,<span class="tok-num">80.1</span>,<span class="tok-num">79.5</span>,<span class="tok-num">79.0</span>,<span class="tok-num">78.2</span>,<span class="tok-num">77.4</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Max attainable Avg shifts over the sweep: {max(avg_shifts_sweep):.1f} at alpha={max(range(21), key=lambda i: avg_shifts_sweep[i])*0.05:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Max attainable Avg ref+shifts over the sweep: {max(avg_combined_sweep):.1f} at alpha={max(range(21), key=lambda i: avg_combined_sweep[i])*0.05:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ensembling-table optimal averages (77.6, 82.3) exceed both single-alpha maxima.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Recomputed from the five shift columns vs reported averages:
+  CLIP ViT-B/16: mean of 5 shifts 63.94 vs reported 63.5 (diff +0.44); (IN+reported Avg shifts)/2 73.05 vs reported 72.3 (diff +0.75)
+  CLIP ViT-L/14@336px: mean of 5 shifts 77.58 vs reported 77.4 (diff +0.18); (IN+reported Avg shifts)/2 82.25 vs reported 81.9 (diff +0.35)
+  ALIGN: mean of 5 shifts 78.88 vs reported 78.4 (diff +0.48); (IN+reported Avg shifts)/2 83.35 vs reported 82.8 (diff +0.55)
+  JFT ViT-H: mean of 5 shifts 72.84 vs reported 72.5 (diff +0.34); (IN+reported Avg shifts)/2 78.95 vs reported 78.6 (diff +0.35)
+  BASIC-M: mean of 5 shifts 77.58 vs reported 77.4 (diff +0.18); (IN+reported Avg shifts)/2 81.80 vs reported 81.4 (diff +0.40)
+  BASIC-L: mean of 5 shifts 85.20 vs reported 85.0 (diff +0.20); (IN+reported Avg shifts)/2 86.45 vs reported 86.2 (diff +0.25)
+CLIP optimal row mean of components: 77.58
+Summary-table averages (77.4, 81.9) vs ensembling-table averages (77.6, 82.3): shifts differ by +0.2, combined by +0.4
+Max attainable Avg shifts over the sweep: 77.4 at alpha=0.35
+Max attainable Avg ref+shifts over the sweep: 81.9 at alpha=0.45
+Ensembling-table optimal averages (77.6, 82.3) exceed both single-alpha maxima.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the across-models summary table, each entry in an &#x27;optimal setting&#x27; row is the best value over the mixing sweep for that column, attained at a different setting for different columns, and the two average columns are themselves best-over-sweep values rather than the averages of the entries shown. For ALIGN the five shift entries in the…" data-full="In the across-models summary table, each entry in an &#x27;optimal setting&#x27; row is the best value over the mixing sweep for that column, attained at a different setting for different columns, and the two average columns are themselves best-over-sweep values rather than the averages of the entries shown. For ALIGN the five shift entries in the optimal row average to 78.9%, yet the row reports a shift average of 78.4%, and averaging the row&#x27;s ImageNet entry with its reported shift average gives 83.4%, not the reported combined average of 82.8% (gaps of 0.2 to 0.8 points occur for every model). The same CLIP optimal row is printed in the independent-model ensembling table with identical component entries but shift and combined averages of 77.6% and 82.3% instead of 77.4% and 81.9%; those ensembling-table averages are the mean of the stitched-together entries and exceed the best averages attainable at any single setting in the CLIP sweep. No single mixed model produces a whole optimal row, so these rows should not be read as the result of one model, and the two tables use inconsistent definitions of the same row&#x27;s averages." data-expanded="0">In the across-models summary table, each entry in an &#x27;optimal setting&#x27; row is the best value over the mixing sweep for that column, attained at a different setting for different columns, and the two average columns are themselves best-over-sweep values rather than the averages of the entries shown. For ALIGN the five shift entries in the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed and reproduced the reviewer&#x27;s standalone script: every Table 8 optimal row&#x27;s five shift entries average 0.18-0.48 points above its reported Avg shifts, and (IN+reported Avg shifts)/2 is 0.25-0.75 above the reported combined value, because each column (including the average columns) is maximised at a different alph…" data-full="Independently recomputed and reproduced the reviewer&#x27;s standalone script: every Table 8 optimal row&#x27;s five shift entries average 0.18-0.48 points above its reported Avg shifts, and (IN+reported Avg shifts)/2 is 0.25-0.75 above the reported combined value, because each column (including the average columns) is maximised at a different alpha. The Table 8 caption does disclose that per-column convention for that table, so that table&#x27;s gaps alone follow its caption. The remaining undisclosed flaw is the cross-table switch: Table 13 repeats identical CLIP optimal components (87.1, 79.5, 90.3, 65.0, 72.1, 81.0) but reports Avg shifts 77.6 and combined 82.3 instead of 77.4 and 81.9; those Table 13 values are the mean of the stitched components and exceed the best single-alpha averages in the CLIP sweep (max Avg shifts 77.4 at alpha=0.35, max combined 81.9 at alpha=0.45). Table 13&#x27;s caption gives no per-column-optimal definition and states that Avg shifts displays the mean among the shifts, with no explanation of the different definition. Hence the inconsistent-definition arithmetic flaw stands in this narrowed form." data-expanded="0">Independently recomputed and reproduced the reviewer&#x27;s standalone script: every Table 8 optimal row&#x27;s five shift entries average 0.18-0.48 points above its reported Avg shifts, and (IN+reported Avg shifts)/2 is 0.25-0.75 above the reported combined value, because each column (including the average columns) is maximised at a different alph…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. One WiSE-FT version slightly trails CoOp on ImageNet-A.</h2>
+        <p class="prose-p j-prose">The Appendix text says WiSE-FT beats CoOp on ImageNet and four derived shifts, and the accompanying comparison table lists two WiSE-FT versions trained on 16 examples per class. The end-to-end version does beat CoOp on all five columns. The linear-classifier version beats CoOp on ImageNet, ImageNet-V2, ImageNet-R and ImageNet Sketch, but on ImageNet-A it scores 49.81 against CoOp&#x27;s 49.93, a shortfall of 0.12 points. The blanket sentence therefore needs to name the end-to-end version (or note the one small exception). This is a localized wording problem in a secondary comparison: the end-to-end result and the paper&#x27;s main conclusions are unaffected, and the underlying numbers are printed in the table itself.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix, Comparison with alternative methods, CoOp paragraph</span>
+          “Finally, Figure \ref{fig:coop} and Table \ref{tab:coop} demonstrate that WiSE-FT achieves better accuracy than the recently proposed CoOp method \cite{coop} on ImageNet and four derived distribution shifts.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix CoOp comparison table, header row</span>
+          “| {} | ImageNet (IN) | INV2 | IN-R | IN-A | IN Sketch |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix CoOp comparison table, CoOp row</span>
+          “| CoOp \cite{coop} | 71.73 | 64.56 | 75.28 | 49.93 | 47.89 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone check of the CoOp comparison in the Appendix.</span>
+<span class="tok-com"># Numbers are hardcoded exactly as printed in the CoOp comparison table</span>
+<span class="tok-com"># (16 examples per class, ViT-B/16). Columns, in order:</span>
+<span class="tok-com"># ImageNet, ImageNet-V2, ImageNet-R, ImageNet-A, ImageNet Sketch.</span>
+coop = [<span class="tok-num">71.73</span>, <span class="tok-num">64.56</span>, <span class="tok-num">75.28</span>, <span class="tok-num">49.93</span>, <span class="tok-num">47.89</span>]
+wise_linear = [<span class="tok-num">73.02</span>, <span class="tok-num">65.19</span>, <span class="tok-num">77.63</span>, <span class="tok-num">49.81</span>, <span class="tok-num">49.09</span>]
+wise_e2e = [<span class="tok-num">72.38</span>, <span class="tok-num">65.29</span>, <span class="tok-num">78.47</span>, <span class="tok-num">51.07</span>, <span class="tok-num">49.72</span>]
+labels = [<span class="tok-str">&quot;ImageNet&quot;</span>, <span class="tok-str">&quot;ImageNet-V2&quot;</span>, <span class="tok-str">&quot;ImageNet-R&quot;</span>, <span class="tok-str">&quot;ImageNet-A&quot;</span>, <span class="tok-str">&quot;ImageNet Sketch&quot;</span>]
+
+<span class="tok-kw">for</span> name, vals <span class="tok-kw">in</span> [(<span class="tok-str">&quot;WiSE-FT linear classifier&quot;</span>, wise_linear), (<span class="tok-str">&quot;WiSE-FT end-to-end&quot;</span>, wise_e2e)]:
+    diffs = [<span class="tok-bi">round</span>(v - c, <span class="tok-num">2</span>) <span class="tok-kw">for</span> v, c <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(vals, coop)]
+    wins = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> d <span class="tok-kw">in</span> diffs <span class="tok-kw">if</span> d &gt; <span class="tok-num">0</span>)
+    <span class="tok-bi">print</span>(name + <span class="tok-str">&quot; minus CoOp by column:&quot;</span>)
+    <span class="tok-kw">for</span> lab, d <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(labels, diffs):
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {lab}: {d:+.2f}&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  columns ahead of CoOp: {wins} of 5&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Linear-classifier WiSE-FT minus CoOp on ImageNet-A: {wise_linear[3] - coop[3]:+.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;End-to-end WiSE-FT minus CoOp on ImageNet-A: {wise_e2e[3] - coop[3]:+.2f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">WiSE-FT linear classifier minus CoOp by column:
+  ImageNet: +1.29
+  ImageNet-V2: +0.63
+  ImageNet-R: +2.35
+  ImageNet-A: -0.12
+  ImageNet Sketch: +1.20
+  columns ahead of CoOp: 4 of 5
+WiSE-FT end-to-end minus CoOp by column:
+  ImageNet: +0.65
+  ImageNet-V2: +0.73
+  ImageNet-R: +3.19
+  ImageNet-A: +1.14
+  ImageNet Sketch: +1.83
+  columns ahead of CoOp: 5 of 5
+Linear-classifier WiSE-FT minus CoOp on ImageNet-A: -0.12
+End-to-end WiSE-FT minus CoOp on ImageNet-A: +1.14</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Appendix text says WiSE-FT beats CoOp on ImageNet and four derived shifts, and the accompanying comparison table lists two WiSE-FT versions trained on 16 examples per class. The end-to-end version does beat CoOp on all five columns. The linear-classifier version beats CoOp on ImageNet, ImageNet-V2, ImageNet-R and ImageNet Sketch, but…" data-full="The Appendix text says WiSE-FT beats CoOp on ImageNet and four derived shifts, and the accompanying comparison table lists two WiSE-FT versions trained on 16 examples per class. The end-to-end version does beat CoOp on all five columns. The linear-classifier version beats CoOp on ImageNet, ImageNet-V2, ImageNet-R and ImageNet Sketch, but on ImageNet-A it scores 49.81 against CoOp&#x27;s 49.93, a shortfall of 0.12 points. The blanket sentence therefore needs to name the end-to-end version (or note the one small exception). This is a localized wording problem in a secondary comparison: the end-to-end result and the paper&#x27;s main conclusions are unaffected, and the underlying numbers are printed in the table itself." data-expanded="0">The Appendix text says WiSE-FT beats CoOp on ImageNet and four derived shifts, and the accompanying comparison table lists two WiSE-FT versions trained on 16 examples per class. The end-to-end version does beat CoOp on all five columns. The linear-classifier version beats CoOp on ImageNet, ImageNet-V2, ImageNet-R and ImageNet Sketch, but…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the Appendix CoOp table and surrounding text. The sentence claims without qualification that WiSE-FT achieves better accuracy than CoOp on ImageNet and four derived shifts, but the accompanying table presents two WiSE-FT variants. The end-to-end variant beats CoOp on all five columns (+0.65, +0.73, +3.19, +1…" data-full="Independently verified against the Appendix CoOp table and surrounding text. The sentence claims without qualification that WiSE-FT achieves better accuracy than CoOp on ImageNet and four derived shifts, but the accompanying table presents two WiSE-FT variants. The end-to-end variant beats CoOp on all five columns (+0.65, +0.73, +3.19, +1.14, +1.83), whereas the linear-classifier variant beats CoOp on ImageNet (+1.29), ImageNet-V2 (+0.63), ImageNet-R (+2.35) and ImageNet Sketch (+1.20) but trails CoOp on ImageNet-A (49.81 versus 49.93, -0.12). Rounding to two decimal places cannot reverse that gap (it remains roughly -0.13 to -0.11). I checked the surrounding Appendix subsection, its figure and table captions, and all other CoOp mentions in the paper; none limits the sentence to the end-to-end variant or notes the linear-classifier exception. This is therefore a genuine but minor, localized wording flaw: the sentence needs to name the end-to-end variant (or note the one small exception). The underlying numbers are printed in the table, so the main conclusions are unaffected." data-expanded="0">Independently verified against the Appendix CoOp table and surrounding text. The sentence claims without qualification that WiSE-FT achieves better accuracy than CoOp on ImageNet and four derived shifts, but the accompanying table presents two WiSE-FT variants. The end-to-end variant beats CoOp on all five columns (+0.65, +0.73, +3.19, +1…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

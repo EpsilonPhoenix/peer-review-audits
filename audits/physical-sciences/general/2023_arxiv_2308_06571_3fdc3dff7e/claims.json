@@ -1,0 +1,114 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer Vision / Machine Learning - Text-to-Video Generation",
+  "identification_strategy": "No causal identification strategy; methodological model paper with zero-shot benchmark evaluation on MSR-VTT. ModelScopeT2V is initialized from Stable Diffusion 2.1, trained on LAION-5B (LAION2B-en subset) image-text pairs and WebVid video-text pairs, and evaluated zero-shot on MSR-VTT against published baselines using FID-vid and FVD on 2,048 randomly selected test clips and CLIPSIM on nearly 60k test captions, as summarized in Table 1.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "ModelScopeT2V demonstrates superior performance over state-of-the-art methods across three evaluation metrics (FID-vid, FVD, and CLIPSIM) on MSR-VTT.",
+      "location": "Abstract",
+      "supporting_tables": [
+        "table_1"
+      ],
+      "supporting_stats": [
+        "ModelScopeT2V FID-vid 11.09, FVD 550, CLIPSIM 0.2930 in Table 1",
+        "Make-A-Video CLIPSIM 0.3049 in Table 1, higher than ModelScopeT2V CLIPSIM 0.2930"
+      ],
+      "exact_quote": "The model demonstrates superior performance over state-of-the-art methods across three evaluation metrics."
+    },
+    {
+      "claim_id": "C2",
+      "text": "ModelScopeT2V comprises 1.7 billion parameters in total (VQGAN, text encoder, and denoising UNet), with about 0.5 billion parameters dedicated to temporal capabilities; the body states temporal blocks are 552 million of 1,345 million UNet parameters, described as 39% of UNet parameters.",
+      "location": "Abstract; Methodology / Training details",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "1.7 billion total parameters",
+        "0.5 billion parameters dedicated to temporal capabilities (abstract)",
+        "552 million temporal parameters out of 1,345 million UNet parameters, stated as 39% (Training details)"
+      ],
+      "exact_quote": "totally comprising 1.7 billion parameters, in which 0.5 billion parameters are dedicated to temporal capabilities."
+    },
+    {
+      "claim_id": "C3",
+      "text": "Employing both temporal convolution and temporal attention in the spatio-temporal block achieves superior temporal modeling over using either temporal component alone.",
+      "location": "Methodology / Spatio-temporal block; Experiments / Training details",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "N2 = 4 temporal convolution blocks and N4 = 2 temporal attention blocks per spatio-temporal block",
+        "Temporal convolution kernel size 3; N1, N2, N3, N4 set to (2, 4, 2, 2) by default"
+      ],
+      "exact_quote": "We take a step further by employing both the temporal convolution and the temporal attention, which facilitates the ModelScopeT2V to achieve superior temporal modeling."
+    },
+    {
+      "claim_id": "C4",
+      "text": "A multi-frame training strategy that jointly uses image-text and video-text paired datasets enhances semantic richness, avoids catastrophic forgetting of image-domain expertise from Stable Diffusion initialization, and improves video generation.",
+      "location": "Introduction; Methodology / Multi-frame training",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "One eighth of GPUs train on image-text paired datasets, remaining GPUs on video-text paired datasets",
+        "Training on LAION-5B LAION2B-en subset and WebVid (almost 10 million video-text pairs)"
+      ],
+      "exact_quote": "we propose a multi-frame training strategy that utilizes both the image-text and video-text paired datasets, thereby enhancing the model's semantic richness."
+    },
+    {
+      "claim_id": "C5",
+      "text": "On MSR-VTT zero-shot evaluation, ModelScopeT2V achieves the best reported FID-vid (11.09) and FVD (550) among compared methods, and a competitive CLIPSIM score of 0.2930, only marginally below Make-A-Video at 0.3049.",
+      "location": "Experiments / Main results (Quantitative results); Table 1",
+      "supporting_tables": [
+        "table_1"
+      ],
+      "supporting_stats": [
+        "FID-vid 11.09 (lower is better), best in Table 1 vs Make-A-Video 13.17",
+        "FVD 550 (lower is better), vs CogVideo (English) 1294 and MagicVideo 1290 in Table 1",
+        "CLIPSIM 0.2930 (higher is better), vs Make-A-Video 0.3049 and Video LDM 0.2929"
+      ],
+      "exact_quote": "Our model also obtains a competitive score of 0.2930 on CLIPSIM, suggesting that our generated videos are semantically similar to the text prompts."
+    }
+  ],
+  "tables_summary": "Only one extracted table (table_1): Quantitative comparison with state-of-the-art models on MSR-VTT using FID-vid (down), FVD (down), and CLIPSIM (up). Rows: NUWA (47.68, -, 0.2439); CogVideo Chinese (24.78, -, 0.2614); CogVideo English (23.59, 1294, 0.2631); MagicVideo (-, 1290, -); Video LDM (-, -, 0.2929); Make-A-Video (13.17, -, 0.3049); ModelScopeT2V ours (11.09, 550, 0.2930). Many baseline cells are missing (-), so head-to-head coverage differs by metric. No other tables were extracted.",
+  "replication_notes": "No replication files are present in the workspace (replication_files is empty and no replication/ directory was listed in the packet); forensics.json reports 0 flags across statcheck, grim, table_math, sample_drift, p_density, retractions, prompt_injection, seeded_rng, and matrix_sem. The paper states code and demos are publicly available via ModelScope, GitHub (modelscope/modelscope video_synthesis), and Hugging Face Diffusers/Spaces links given in the Abstract and Community development section, but these external artifacts are not included locally. Training details reported in the paper: AdamW learning rate 5e-5, 267k iterations, DDPM T=1000 for training, DDIM with classifier-free guidance 50 steps for inference, 80G NVIDIA A100 GPUs, batch sizes stated as 1,400 for images and 3,200 for videos, VQGAN compression factor 8 and frozen, text encoder CLIP ViT-H/14 / OpenCLIP with max length 77 and embedding dim 768, generated resolution 256x256, 16 frames at 3 FPS for training/evaluation clips.",
+  "recommended_subpackets": [
+    {
+      "scope_label": "architecture_and_training",
+      "description": "Audit the spatio-temporal block design, parameter counts, multi-frame training rationale, and training hyperparameters for internal consistency and whether ablations support the temporal-modeling and semantic-richness claims.",
+      "target_sections": [
+        "Methodology",
+        "Experiments / Implementation details"
+      ],
+      "target_tables": [],
+      "target_claims": [
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "quantitative_benchmark",
+      "description": "Audit the MSR-VTT zero-shot quantitative comparison in Table 1, including metric protocols, missing baseline values, comparability of baseline numbers, and the abstract superiority claim versus the CLIPSIM values reported.",
+      "target_sections": [
+        "Experiments / Main results"
+      ],
+      "target_tables": [
+        "table_1"
+      ],
+      "target_claims": [
+        "C1",
+        "C5"
+      ],
+      "priority": 2
+    },
+    {
+      "scope_label": "qualitative_comparison",
+      "description": "Audit the qualitative comparisons with Make-A-Video and Imagen Video, including example selection, differing aspect ratios, and whether the narrative conclusions are supported by the displayed frames.",
+      "target_sections": [
+        "Experiments / Qualitative results"
+      ],
+      "target_tables": [],
+      "target_claims": [
+        "C5"
+      ],
+      "priority": 3
+    }
+  ]
+}

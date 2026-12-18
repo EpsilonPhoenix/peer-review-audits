@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global threat of arsenic in groundwater — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Global threat of arsenic in groundwater</h1>
+      <p class="article-submeta">Joel E. Podgorski, Michael D. Vanden Berg · Science (2020) · DOI: <a href="https://doi.org/10.1126/science.aba1510" target="_blank" rel="noopener">10.1126/science.aba1510</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">1,723 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1126_science_aba1510_be5d0a48bc/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1126_science_aba1510_be5d0a48bc/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_10_1126_science_aba1510_be5d0a48bc/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The two risk thresholds were chosen using the same measurements used to train the model, not on unseen test measurements.</h2>
+        <p class="prose-p j-prose">The paper chooses probability cut-offs of 0.57 and 0.72 from the full combined training-and-test data, and Figure 4 describes 0.57 as the point where sensitivity and specificity are equal on that full data. On the held-out test data in Table 1, however, sensitivity at a 0.50 cut-off is 0.786 while specificity is 0.847. Raising a cut-off can only lower sensitivity and raise specificity, so at 0.57 on held-out data sensitivity must be at most 0.786 and specificity at least 0.847: the two cannot be equal there. Thresholds fitted to measurements the model has already seen therefore do not describe held-out performance, and the 94-220 million population figures built on those thresholds inherit that problem.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results: Regions and populations at risk</span>
+          “Probability threshold values of 0.57 from the sensitivity-specificity comparison and 0.72 from”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results: Regions and populations at risk</span>
+          “the PPV-NPV comparison were found using the full dataset (combined training and test”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 4 caption</span>
+          “&gt;10 μg/L using probability cutoffs of (a) 0.57, at which sensitivity and specificity are equal”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers from Table 1 of Podgorski &amp; Berg (2020), held-out test set at cutoff 0.50:</span>
+<span class="tok-com"># TN=7710, FP=1394, FN=555, TP=2037.</span>
+<span class="tok-com"># Raising a cutoff can only shrink the predicted-positive set, so sensitivity</span>
+<span class="tok-com"># cannot rise and specificity cannot fall when the cutoff increases.</span>
+TN, FP, FN, TP = <span class="tok-num">7710</span>, <span class="tok-num">1394</span>, <span class="tok-num">555</span>, <span class="tok-num">2037</span>
+sensitivity_050 = TP / (TP + FN)
+specificity_050 = TN / (TN + FP)
+gap_050 = specificity_050 - sensitivity_050
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;sensitivity at cutoff 0.50 = {sensitivity_050:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;specificity at cutoff 0.50 = {specificity_050:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;specificity - sensitivity at cutoff 0.50 = {gap_050:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;At any cutoff above 0.50 (including 0.57): sensitivity &lt;= 0.785880 and specificity &gt;= 0.846880&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Therefore specificity - sensitivity &gt;= 0.061001, so they cannot be equal above 0.50 on the held-out test set.&quot;</span>)
+<span class="tok-kw">assert</span> sensitivity_050 &lt; specificity_050</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">sensitivity at cutoff 0.50 = 0.785880
+specificity at cutoff 0.50 = 0.846880
+specificity - sensitivity at cutoff 0.50 = 0.061001
+At any cutoff above 0.50 (including 0.57): sensitivity &lt;= 0.785880 and specificity &gt;= 0.846880
+Therefore specificity - sensitivity &gt;= 0.061001, so they cannot be equal above 0.50 on the held-out test set.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper chooses probability cut-offs of 0.57 and 0.72 from the full combined training-and-test data, and Figure 4 describes 0.57 as the point where sensitivity and specificity are equal on that full data. On the held-out test data in Table 1, however, sensitivity at a 0.50 cut-off is 0.786 while specificity is 0.847. Raising a cut-off c…" data-full="The paper chooses probability cut-offs of 0.57 and 0.72 from the full combined training-and-test data, and Figure 4 describes 0.57 as the point where sensitivity and specificity are equal on that full data. On the held-out test data in Table 1, however, sensitivity at a 0.50 cut-off is 0.786 while specificity is 0.847. Raising a cut-off can only lower sensitivity and raise specificity, so at 0.57 on held-out data sensitivity must be at most 0.786 and specificity at least 0.847: the two cannot be equal there. Thresholds fitted to measurements the model has already seen therefore do not describe held-out performance, and the 94-220 million population figures built on those thresholds inherit that problem." data-expanded="0">The paper chooses probability cut-offs of 0.57 and 0.72 from the full combined training-and-test data, and Figure 4 describes 0.57 as the point where sensitivity and specificity are equal on that full data. On the held-out test data in Table 1, however, sensitivity at a 0.50 cut-off is 0.786 while specificity is 0.847. Raising a cut-off c…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Table 1 held-out counts give sensitivity 2037/2592=0.785880 and specificity 7710/9104=0.846880 at cutoff 0.50. Raising any cutoff can only shrink the predicted-positive set, so sensitivity cannot rise above 0.785880 and specificity cannot fall below 0.846880; equality at 0.57 is therefore impossible on held-out dat…" data-full="Independently verified. Table 1 held-out counts give sensitivity 2037/2592=0.785880 and specificity 7710/9104=0.846880 at cutoff 0.50. Raising any cutoff can only shrink the predicted-positive set, so sensitivity cannot rise above 0.785880 and specificity cannot fall below 0.846880; equality at 0.57 is therefore impossible on held-out data, with a gap of at least 0.061001. The paper itself states both thresholds were found using the full combined training and test dataset and Figure 4 scopes the equality to that full dataset. That disclosure is an admission of in-sample tuning, not a defense: the global map applies these cutoffs to cells the model did not train on, and no Discussion, footnote, appendix or table text re-derives the cutoffs out of sample. Both endpoints of the 94-220 million range are defined by these in-sample cutoffs." data-expanded="0">Independently verified. Table 1 held-out counts give sensitivity 2037/2592=0.785880 and specificity 7710/9104=0.846880 at cutoff 0.50. Raising any cutoff can only shrink the predicted-positive set, so sensitivity cannot rise above 0.785880 and specificity cannot fall below 0.846880; equality at 0.57 is therefore impossible on held-out dat…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. People are discounted twice: cells below a threshold count as zero, and cells above it are only partly counted.</h2>
+        <p class="prose-p j-prose">For each 1-square-kilometre cell the authors first discard every cell at or below the 0.57 or 0.72 cut-off, then multiply the population of each remaining cell by that cell&#x27;s modelled probability (and by the household groundwater-use share). The result is neither the number of groundwater-using people living in cells above the cut-off, which would count those cells in full, nor the expected exposed population summed over all cells, which would keep the probability weighting but drop the cut-off. From the paper&#x27;s own endpoints, the unweighted population in the kept cells could be as high as 94/0.72 = 130.6 million at the strict cut-off and 220/0.57 = 386.0 million at the looser cut-off, even before adding discarded cells just below a cut-off. The procedure also equates the share of trees voting &#x27;high&#x27; for a cell with the fraction of the aquifer inside that cell that is contaminated, two different quantities.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results: Random forest modeling</span>
+          “the probability of the concentration of arsenic in groundwater in a given 1 km2 cell exceeding”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results: Random forest modeling</span>
+          “are simply the average of the votes or predictions of high or low values of each of the 10,001”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results: Regions and populations at risk</span>
+          “probability as a first-order approximation of the proportion of an aquifer in that cell”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Reported endpoints from the Results text: 94 million (strict cutoff 0.72)</span>
+<span class="tok-com"># and 220 million (looser cutoff 0.57). Figure 4 likewise shows less affected</span>
+<span class="tok-com"># land at 0.72 (0.8%) than at 0.57 (3.7%).</span>
+<span class="tok-com"># Estimator described in the text: keep only cells with probability p above the</span>
+<span class="tok-com"># cutoff, then multiply each kept cell&#x27;s groundwater-using population by p.</span>
+<span class="tok-com"># The unweighted population in kept cells equals reported / (average p among</span>
+<span class="tok-com"># kept cells), and that average p lies between the cutoff and 1.</span>
+<span class="tok-kw">for</span> reported_million, cutoff <span class="tok-kw">in</span> [(<span class="tok-num">94</span>, <span class="tok-num">0.72</span>), (<span class="tok-num">220</span>, <span class="tok-num">0.57</span>)]:
+    upper = reported_million / cutoff
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported={reported_million} million at cutoff {cutoff}: unweighted risk-area population is between {reported_million} and {upper:.2f} million&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Illustrative single cell with 100 groundwater-using residents:&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;  p=0.56 (below 0.57 cutoff): counted=0, p-weighted amount=56.00&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;  p=0.57 (at 0.57 cutoff): counted=57.00, unweighted risk-area residents=100&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Ratio of reported endpoints 220/94 = {220/94:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">reported=94 million at cutoff 0.72: unweighted risk-area population is between 94 and 130.56 million
+reported=220 million at cutoff 0.57: unweighted risk-area population is between 220 and 385.96 million
+Illustrative single cell with 100 groundwater-using residents:
+  p=0.56 (below 0.57 cutoff): counted=0, p-weighted amount=56.00
+  p=0.57 (at 0.57 cutoff): counted=57.00, unweighted risk-area residents=100
+Ratio of reported endpoints 220/94 = 2.3404</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For each 1-square-kilometre cell the authors first discard every cell at or below the 0.57 or 0.72 cut-off, then multiply the population of each remaining cell by that cell&#x27;s modelled probability (and by the household groundwater-use share). The result is neither the number of groundwater-using people living in cells above the cut-off, wh…" data-full="For each 1-square-kilometre cell the authors first discard every cell at or below the 0.57 or 0.72 cut-off, then multiply the population of each remaining cell by that cell&#x27;s modelled probability (and by the household groundwater-use share). The result is neither the number of groundwater-using people living in cells above the cut-off, which would count those cells in full, nor the expected exposed population summed over all cells, which would keep the probability weighting but drop the cut-off. From the paper&#x27;s own endpoints, the unweighted population in the kept cells could be as high as 94/0.72 = 130.6 million at the strict cut-off and 220/0.57 = 386.0 million at the looser cut-off, even before adding discarded cells just below a cut-off. The procedure also equates the share of trees voting &#x27;high&#x27; for a cell with the fraction of the aquifer inside that cell that is contaminated, two different quantities." data-expanded="0">For each 1-square-kilometre cell the authors first discard every cell at or below the 0.57 or 0.72 cut-off, then multiply the population of each remaining cell by that cell&#x27;s modelled probability (and by the household groundwater-use share). The result is neither the number of groundwater-using people living in cells above the cut-off, wh…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The ticket overstates a disclosed, intentional definition as a derivation error and omits the authors&#x27; estimand. The authors state the cell population was reduced because arsenic heterogeneity is finer than the 1-km2 cells, explicitly take modelled probability as a first-order approximation of the proportion of the aquifer in the cell con…" data-full="The ticket overstates a disclosed, intentional definition as a derivation error and omits the authors&#x27; estimand. The authors state the cell population was reduced because arsenic heterogeneity is finer than the 1-km2 cells, explicitly take modelled probability as a first-order approximation of the proportion of the aquifer in the cell containing high arsenic, consider only cells exceeding the threshold, and warn in the Discussion that the approach is relatively discerning and/or conservative so estimates may be lower than earlier studies. Probability-weighted population within threshold-defined risk areas, sum over p&gt;threshold of G*p, is therefore the authors&#x27; defined quantity (expected/proportion-weighted exposed population inside the risk areas), not a mistaken attempt at either of the reviewer&#x27;s two estimands. The reviewer&#x27;s 130.6 and 386.0 million figures are only extreme bounds obtained by assuming the population-weighted mean probability among kept cells equals the threshold; they do not show an arithmetic error, and the aquifer-proportion step is presented openly as a first-order approximation, not hidden as a measured fraction. Truncation conservatism is likewise already addressed by the authors." data-expanded="0">The ticket overstates a disclosed, intentional definition as a derivation error and omits the authors&#x27; estimand. The authors state the cell population was reduced because arsenic heterogeneity is finer than the 1-km2 cells, explicitly take modelled probability as a first-order approximation of the proportion of the aquifer in the cell con…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Defended on narrower grounds than the R1 arithmetic bounds. The R2 point goes to disclosure of a formula, but three statements in the paper itself show the formula was then mislabelled and mis-identified. First, the text calls the score model uncertainty inherent in the vote probabilities, says each tree votes yes/no for the whole cell fr…" data-full="Defended on narrower grounds than the R1 arithmetic bounds. The R2 point goes to disclosure of a formula, but three statements in the paper itself show the formula was then mislabelled and mis-identified. First, the text calls the score model uncertainty inherent in the vote probabilities, says each tree votes yes/no for the whole cell from that cell&#x27;s predictors, and says the cell population was reduced by that uncertainty; the only bridge to a within-cell contaminated share is finer-scale heterogeneity and the words &#x27;we can take&#x27;, with no calibration of tree-vote share against sub-cell sampling. Disclosure of an uncalibrated bridge does not make vote share a measured aquifer fraction, and it conflicts with the plain labels &#x27;potentially exposed&#x27; people and population in risk areas. Second, the 0.57/0.72 gates are not aquifer-share criteria at all: the paper places them where sensitivity equals specificity, or PPV equals NPV, on the full point dataset, so a classification-balancing rule for sampled points is reused as an eligibility rule for residents. Third, the USA illustration in the Discussion gives the gate&#x27;s paper-internal scale: retaining 0.2-2% of national area gives at most 0.21 million versus a 2.1 million whole-country predecessor. The new script likewise shows a material weighted/unweighted gap for every mean kept probability below 1, not only at the endpoint bound. The flaw is therefore the estimand/identification mismatch, not a multiplication slip." data-expanded="0">Defended on narrower grounds than the R1 arithmetic bounds. The R2 point goes to disclosure of a formula, but three statements in the paper itself show the formula was then mislabelled and mis-identified. First, the text calls the score model uncertainty inherent in the vote probabilities, says each tree votes yes/no for the whole cell fr…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Terminal decision: CONSENSUS_FLAW on the narrowed, defended grounds, not on a simple multiplication slip. The Round 2 challenge correctly notes that the authors disclose a probability-weighted, threshold-gated formula and call it conservative, but disclosure does not cure the identification and labelling mismatch documented in the paper i…" data-full="Terminal decision: CONSENSUS_FLAW on the narrowed, defended grounds, not on a simple multiplication slip. The Round 2 challenge correctly notes that the authors disclose a probability-weighted, threshold-gated formula and call it conservative, but disclosure does not cure the identification and labelling mismatch documented in the paper itself. (1) The score is defined as model uncertainty: the average of 0/1 votes from 10,001 trees for the whole cell given its predictors, and the cell population was &#x27;reduced by the uncertainty of the cell&#x27;s prediction&#x27;. The only bridge to treating that vote share as the proportion of the aquifer inside the cell containing high arsenic is finer-scale heterogeneity plus &#x27;we can take&#x27; modelled probability as a first-order approximation, with no calibration of vote share against sub-cell sampling. Vote share across trees and within-cell contaminated aquifer fraction are different quantities. (2) The 0.57 and 0.72 gates are not aquifer-share or exposure criteria: they are placed where sensitivity equals specificity, or PPV equals NPV, on the full sampled-point dataset, then reused as eligibility rules for residents, creating a discontinuity at the gate and discarding all just-below-threshold cells. (3) The resulting quantity sum over p&gt;threshold of G*p is therefore neither the number of groundwater-using people in risk-area cells (which would count kept cells in full) nor the expected exposed population summed over all cells (which would keep weighting but drop the gate), yet it is labelled as people potentially exposed / population in risk areas and as the most accurate global estimate. The standalone script confirms materiality for every mean kept probability below 1 (unweighted equivalents exceed reported by 11.1% at mean p=0.9 up to 66.7% at p=0.6; endpoint bounds 130.56m at 0.72 and 385.96m at 0.57), and the paper&#x27;s own USA illustration shows the gate&#x27;s scale (at most 0.21m on 0.2-2% of area versus 2.1m whole-country predecessor). A disclosed, conservative intention explains the direction the authors expected; it does not establish that the gated, uncertainty-weighted count measures the labelled exposed population. Hence the flaw is conclusively established; neither WITHDRAWN nor DEADLOCKED is warranted." data-expanded="0">Terminal decision: CONSENSUS_FLAW on the narrowed, defended grounds, not on a simple multiplication slip. The Round 2 challenge correctly notes that the authors disclose a probability-weighted, threshold-gated formula and call it conservative, but disclosure does not cure the identification and labelling mismatch documented in the paper i…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. One threshold depends on how common high arsenic was in the compiled study sample, which is not the same as its frequency across all land.</h2>
+        <p class="prose-p j-prose">The 0.72 cut-off was selected as the point where the positive predictive value (of cells predicted high, the share truly high) equals the negative predictive value (of cells predicted low, the share truly low) in the compiled dataset. Both quantities depend strongly on prevalence, the share of truly high cells: at the dataset prevalence of about 22% and the Table 1 sensitivity and specificity, the values are 0.59 and 0.93 at a 0.50 cut-off, but if prevalence were 10% they would be about 0.36 and 0.97, and at 5% about 0.21 and 0.99, even with the model&#x27;s sensitivity and specificity unchanged. The compiled measurements come from studies of known and suspected areas rather than a representative sample of global land cells, so an equality tuned to that sample prevalence gives no reason to expect equality, or a meaningful risk boundary, when the cut-off is applied to every 1-square-kilometre cell on Earth. The lower endpoint of the headline range, 94 million, is defined by this cut-off.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results: Random forest modeling</span>
+          “of only 22% in the dataset, the model performs well in predicting both high values (sensitivity:”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results: Regions and populations at risk</span>
+          “Probability threshold values of 0.57 from the sensitivity-specificity comparison and 0.72 from”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results: Regions and populations at risk</span>
+          “the PPV-NPV comparison were found using the full dataset (combined training and test”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Table 1 held-out counts at cutoff 0.50: TN=7710, FP=1394, FN=555, TP=2037.</span>
+<span class="tok-com"># PPV = share of predicted-high cells that are truly high.</span>
+<span class="tok-com"># NPV = share of predicted-low cells that are truly low.</span>
+<span class="tok-com"># Both depend on prevalence (the share truly high) through Bayes&#x27; rule.</span>
+TN, FP, FN, TP = <span class="tok-num">7710</span>, <span class="tok-num">1394</span>, <span class="tok-num">555</span>, <span class="tok-num">2037</span>
+sensitivity = TP / (TP + FN)
+specificity = TN / (TN + FP)
+exact_sample_prevalence = (TP + FN) / (TN + FP + FN + TP)
+
+<span class="tok-kw">def</span> ppv_npv(prevalence):
+    ppv = sensitivity * prevalence / (sensitivity * prevalence + (<span class="tok-num">1</span> - specificity) * (<span class="tok-num">1</span> - prevalence))
+    npv = specificity * (<span class="tok-num">1</span> - prevalence) / (specificity * (<span class="tok-num">1</span> - prevalence) + (<span class="tok-num">1</span> - sensitivity) * prevalence)
+    <span class="tok-kw">return</span> ppv, npv
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;sensitivity={sensitivity:.6f} specificity={specificity:.6f}&quot;</span>)
+ppv, npv = ppv_npv(exact_sample_prevalence)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;exact sample prevalence={exact_sample_prevalence:.6f}: PPV={ppv:.4f}, NPV={npv:.4f}&quot;</span>)
+<span class="tok-kw">for</span> prevalence <span class="tok-kw">in</span> [<span class="tok-num">0.22</span>, <span class="tok-num">0.10</span>, <span class="tok-num">0.05</span>, <span class="tok-num">0.037</span>, <span class="tok-num">0.01</span>]:
+    ppv, npv = ppv_npv(prevalence)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;prevalence={prevalence:.3f}: PPV={ppv:.4f}, NPV={npv:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;PPV and NPV move far apart as prevalence falls, so an equality found at the sample prevalence does not transfer to other prevalences.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">sensitivity=0.785880 specificity=0.846880
+exact sample prevalence=0.221614: PPV=0.5937, NPV=0.9328
+prevalence=0.220: PPV=0.5914, NPV=0.9334
+prevalence=0.100: PPV=0.3632, NPV=0.9727
+prevalence=0.050: PPV=0.2127, NPV=0.9869
+prevalence=0.037: PPV=0.1647, NPV=0.9904
+prevalence=0.010: PPV=0.0493, NPV=0.9975
+PPV and NPV move far apart as prevalence falls, so an equality found at the sample prevalence does not transfer to other prevalences.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The 0.72 cut-off was selected as the point where the positive predictive value (of cells predicted high, the share truly high) equals the negative predictive value (of cells predicted low, the share truly low) in the compiled dataset. Both quantities depend strongly on prevalence, the share of truly high cells: at the dataset prevalence o…" data-full="The 0.72 cut-off was selected as the point where the positive predictive value (of cells predicted high, the share truly high) equals the negative predictive value (of cells predicted low, the share truly low) in the compiled dataset. Both quantities depend strongly on prevalence, the share of truly high cells: at the dataset prevalence of about 22% and the Table 1 sensitivity and specificity, the values are 0.59 and 0.93 at a 0.50 cut-off, but if prevalence were 10% they would be about 0.36 and 0.97, and at 5% about 0.21 and 0.99, even with the model&#x27;s sensitivity and specificity unchanged. The compiled measurements come from studies of known and suspected areas rather than a representative sample of global land cells, so an equality tuned to that sample prevalence gives no reason to expect equality, or a meaningful risk boundary, when the cut-off is applied to every 1-square-kilometre cell on Earth. The lower endpoint of the headline range, 94 million, is defined by this cut-off." data-expanded="0">The 0.72 cut-off was selected as the point where the positive predictive value (of cells predicted high, the share truly high) equals the negative predictive value (of cells predicted low, the share truly low) in the compiled dataset. Both quantities depend strongly on prevalence, the share of truly high cells: at the dataset prevalence o…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. With Table 1 sensitivity 0.785880 and specificity 0.846880, Bayes&#x27; rule reproduces PPV 0.5937 and NPV 0.9328 at the exact sample prevalence 2592/11696=0.221614, but holding sensitivity and specificity fixed gives PPV 0.3632 and NPV 0.9727 at prevalence 0.10 and PPV 0.2127 and NPV 0.9869 at prevalence 0.05. The PPV-…" data-full="Independently verified. With Table 1 sensitivity 0.785880 and specificity 0.846880, Bayes&#x27; rule reproduces PPV 0.5937 and NPV 0.9328 at the exact sample prevalence 2592/11696=0.221614, but holding sensitivity and specificity fixed gives PPV 0.3632 and NPV 0.9727 at prevalence 0.10 and PPV 0.2127 and NPV 0.9869 at prevalence 0.05. The PPV-NPV equality defining the 0.72 cutoff is therefore a prevalence-specific property of the compiled full dataset (about 22% high), not a transferable global boundary. The paper scopes the equality to the full dataset yet applies 0.72 to every global 1-km2 cell as a statistically determined cutoff defining the 94 million lower endpoint, and neither the Discussion nor any footnote or table addresses prevalence transfer or establishes that the study-compiled sample prevalence represents global land cells. No valid defense was found." data-expanded="0">Independently verified. With Table 1 sensitivity 0.785880 and specificity 0.846880, Bayes&#x27; rule reproduces PPV 0.5937 and NPV 0.9328 at the exact sample prevalence 2592/11696=0.221614, but holding sensitivity and specificity fixed gives PPV 0.3632 and NPV 0.9727 at prevalence 0.10 and PPV 0.2127 and NPV 0.9869 at prevalence 0.05. The PPV-…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

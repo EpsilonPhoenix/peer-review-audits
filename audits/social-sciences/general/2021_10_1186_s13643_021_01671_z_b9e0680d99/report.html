@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: How to properly use the PRISMA Statement</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: How to properly use the PRISMA Statement</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1186_s13643_021_01671_z_b9e0680d99</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Rafael Sarkis‐Onofre, Ferrán Catalá-López, Edoardo Aromataris, Craig S. Lockwood</div><div class="meta-item"><span class="meta-label">Year</span>2021</div><div class="meta-item"><span class="meta-label">Venue</span>Systematic Reviews</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1186/s13643-021-01671-z</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC8056687</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>other</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>None applicable - non-empirical editorial guidance article with no sampling, intervention, comparison group, or causal identification strategy; arguments rest on cited reporting guidelines and illustrative examples</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 02:21:23 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Main Text (Editorial), p.1, paragraph defining the purpose of the PRISMA Statement and its extensions]</span>: The PRISMA Statement and its extensions are a minimum set of recommendations primarily designed to encourage transparent and complete reporting of systematic reviews, i.e. a reporting road map, not a guideline for how to conduct a review.<blockquote>The PRISMA Statement and its extensions are an
+evidence-based, minimum set of recommendations designed primarily to encourage transparent and complete
+reporting of SRs.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Main Text (Editorial), p.1, paragraph beginning &#x27;Despite this clear and well-articulated intention&#x27; and the three following example quotations]</span>: Inappropriate use of PRISMA is common in manuscripts received by Systematic Reviews, most frequently by using PRISMA as a methodological guideline for designing/conducting reviews and as a tool to assess methodological quality; three improper-use example phrases for PRISMA-ScR, PRISMA-P and quality assessment are given.<blockquote>Despite this clear and well-articulated intention [2–5],
+it is common for Systematic Reviews to receive manuscripts detailing the inappropriate use of the PRISMA
+Statement and its extensions. Most frequently, improper
+use appears with authors attempting to use the PRISMA
+statement as a methodological guideline for the design</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Main Text (Editorial), p.1-2, paragraph beginning &#x27;Differences between the role of the PRISMA Statement to guide reporting versus guidelines detailing methodological conduct&#x27;]</span>: Reporting is distinguished from methodological conduct by example: PRISMA recommends reporting complete search strategies for all sources including filters and limits, but does not include recommendations for designing and conducting literature searches, for which Cochrane/JBI methodological guidelines should be used.<blockquote>PRISMA Statement to guide reporting versus guidelines
+detailing methodological conduct is readily illustrated
+with the following example: the PRISMA Statement recommends that authors report their complete search
+strategies for all databases, registers, and websites (including any filters and limits used), but it does not include recommendations for designing and conducting
+literature searches [8].</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Main Text (Editorial), p.2, paragraph beginning &#x27;Systematic Reviews supports the complete and transparent reporting of research&#x27;]</span>: Systematic Reviews editors require submission of a populated checklist from the relevant reporting guideline (PRISMA or the most appropriate extension), and using PRISMA/checklists for protocols and completed reports is likely to show readers/reviewers what was done and found, optimize reporting quality and make peer review more efficient.<blockquote>Systematic Reviews supports the complete and transparent reporting of research. The Editors require the
+submission of a populated checklist from the relevant
+reporting guidelines, including the PRISMA checklist or
+the most appropriate PRISMA extension. Using the
+PRISMA statement and its extensions to write protocols
+or the completed review report, and completing the
+PRISMA checklists are likely to let reviewers and readers
+know what authors did and found, but also to optimize
+the quality of reporting and make the peer review
+process more efficient.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Main Text (Editorial), p.2, closing paragraph beginning &#x27;With the release of a major update to PRISMA in 2021&#x27;]</span>: With the major PRISMA update released in 2021 (PRISMA 2020 and extensions as updated), appropriate use of the updated statement will be an essential requirement for review-based submissions to the journal.<blockquote>With the release of a major update to PRISMA in
+2021, the appropriate use of the updated PRISMA Statement (and its extensions as those updates progress) will
+be an essential requirement for review based submissions, and we encourage authors, peer reviewers, and
+readers of Systematic Reviews to use and disseminate
+that initiative.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Search-guidance sentence cites the wrong references</h3></div><div class="ticket-meta">ID: <code>tkt_d11c02efdbcb</code> &middot; Violation: <code>citation_misrepresentation</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In the search-strategy example, the editorial tells readers who want to learn how to create search strategies to consult the methodological guidelines, but cites references 12 and 13. Reference 12 is a study of publication trends for systematic reviews and randomized trials, and reference 13 is a study of inappropriate use of reporting guidelines; neither is a methodological guideline for designing searches. The methodological guidelines named just above are the Cochrane Handbook (reference 14) and the JBI Manual (reference 15). Readers following this pointer are therefore sent to the wrong sources, although the editorial&#x27;s main distinction between reporting and conduct is still correctly supported by references 14 and 15 earlier in the same section.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Main Text, search-strategy example distinguishing reporting from methodological conduct</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>they should refer to the methodological</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, search-strategy example distinguishing reporting from methodological conduct</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>guidelines [12, 13].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, paragraph introducing Cochrane and JBI methodological guidelines</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>developed methodological guidelines that can help authors to design or conduct diverse types of knowledge</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, paragraph introducing Cochrane and JBI methodological guidelines</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>synthesis rigorously [14, 15].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 12</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>12. Niforatos JD, Weaver M, Johansen ME. Assessment of Publication Trends of Systematic Reviews and Randomized Clinical Trials, 1995 to 2017.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 13</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>13. Caulley L, Catala-Lopez F, Whelan J, Khoury M, Ferraro J, Cheng W, et al. Reporting guidelines of health research studies are frequently used inappropriately.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 14</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>14. Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (editors). Cochrane Handbook for Systematic Reviews of Interventions.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 15</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>15. Aromataris E, Munn Z (Editors). JBI Manual for Evidence Synthesis.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>The search-strategy sentence cites [12, 13] for &#x27;the methodological guidelines&#x27; on creating search strategies. The reference list identifies 12 as &#x27;Assessment of Publication Trends of Systematic Reviews and Randomized Clinical Trials, 1995 to 2017&#x27; and 13 as &#x27;Reporting guidelines of health research studies are frequently used inappropriately&#x27;. Neither title is a methodological guideline for conduct. In the preceding paragraph the same editorial cites [14, 15] for Cochrane and JBI methodological guidelines, and the reference list identifies 14 as the Cochrane Handbook and 15 as the JBI Manual. Hence the numbers cited for search-conduct guidance do not match the methodological guidelines described, which the standalone verification script confirms from hardcoded reference titles.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the search-strategy example, the editorial tells readers who want to learn how to create search strategies to consult the methodological guidelines, but cites references 12 and 13. Reference 12 is a study of publication trends for systematic reviews and randomized trials, and reference 13 is a study of inappropriate use of reporting guidelines; neither is a methodological guideline for designing searches. The methodological guidelines named just above are the Cochrane Handbook (reference 14) and the JBI Manual (reference 15). Readers following this pointer are therefore sent to the wrong sources, although the editorial&#x27;s main distinction between reporting and conduct is still correctly supported by references 14 and 15 earlier in the same section.</p><div class="anchor-block"><div class="muted"><strong>Main Text, search-strategy example distinguishing reporting from methodological conduct</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>they should refer to the methodological</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, search-strategy example distinguishing reporting from methodological conduct</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>guidelines [12, 13].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, paragraph introducing Cochrane and JBI methodological guidelines</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>developed methodological guidelines that can help authors to design or conduct diverse types of knowledge</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, paragraph introducing Cochrane and JBI methodological guidelines</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>synthesis rigorously [14, 15].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 12</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>12. Niforatos JD, Weaver M, Johansen ME. Assessment of Publication Trends of Systematic Reviews and Randomized Clinical Trials, 1995 to 2017.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 13</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>13. Caulley L, Catala-Lopez F, Whelan J, Khoury M, Ferraro J, Cheng W, et al. Reporting guidelines of health research studies are frequently used inappropriately.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 14</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>14. Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (editors). Cochrane Handbook for Systematic Reviews of Interventions.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 15</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>15. Aromataris E, Munn Z (Editors). JBI Manual for Evidence Synthesis.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in the full text. The search-strategy example tells readers interested in how to create search strategies or which databases to include that they should refer to the methodological guidelines, citing [12, 13]. The reference list identifies 12 as a publication-trends study and 13 as a study of inappropriate use of reporting guidelines, neither of which is a methodological guideline for designing searches. In the preceding paragraph the editorial correctly cites the Cochrane and JBI methodological guidelines as [14, 15], which the reference list identifies as the Cochrane Handbook and the JBI Manual. I checked the complete paper including declarations, acknowledgements and references in parsed/paper.md and parsed/document.json; there is no footnote, appendix, table or later passage redefining references 12 and 13 as methodological guidelines or correcting this pointer. The flaw is therefore confirmed, although it is minor because the correct methodological guidelines are cited correctly earlier in the same discussion.</p><div class="anchor-block"><div class="muted"><strong>Main Text, search-strategy example distinguishing reporting from methodological conduct</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>they should refer to the methodological</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, search-strategy example distinguishing reporting from methodological conduct</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>guidelines [12, 13].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, paragraph introducing Cochrane and JBI methodological guidelines</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>developed methodological guidelines that can help authors to design or conduct diverse types of knowledge</blockquote></div><div class="anchor-block"><div class="muted"><strong>Main Text, paragraph introducing Cochrane and JBI methodological guidelines</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>synthesis rigorously [14, 15].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 12</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>12. Niforatos JD, Weaver M, Johansen ME. Assessment of Publication Trends of Systematic Reviews and Randomized Clinical Trials, 1995 to 2017.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 13</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>13. Caulley L, Catala-Lopez F, Whelan J, Khoury M, Ferraro J, Cheng W, et al. Reporting guidelines of health research studies are frequently used inappropriately.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 14</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>14. Higgins JPT, Thomas J, Chandler J, Cumpston M, Li T, Page MJ, Welch VA (editors). Cochrane Handbook for Systematic Reviews of Interventions.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, reference 15</strong> (<code>text</code> &middot; <code>parsed/document.json</code>)</div><blockquote>15. Aromataris E, Munn Z (Editors). JBI Manual for Evidence Synthesis.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

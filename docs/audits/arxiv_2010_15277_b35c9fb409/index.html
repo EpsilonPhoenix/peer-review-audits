@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class-incremental learning: survey and performance evaluation on image classification — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Class-incremental learning: survey and performance evaluation on image classification</h1>
+      <p class="article-submeta">Marc Masana, Xialei Liu, Bartlomiej Twardowski, Mikel Menta, Andrew D. Bagdanov, Joost van de Weijer · IEEE Transactions on Pattern Analysis and Machine Intelligence (2020) · DOI: <a href="https://doi.org/10.1109/tpami.2022.3213473" target="_blank" rel="noopener">10.1109/tpami.2022.3213473</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">5 flaws</span><span class="meta-chip">1,258 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 5</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 2</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2010_15277_b35c9fb409/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2010_15277_b35c9fb409/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_arxiv_2010_15277_b35c9fb409/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. The headline VGGFace2 comparison rests on mismatched experiment labels</h2>
+        <p class="prose-p j-prose">The paper concludes that, in several scenarios, the weight-regularization method EWC-E (EWC with stored examples) significantly outperforms the data-regularization method LwF-E (LwF with stored examples). The displays cited for that conclusion do not show it as presented: the CIFAR-100 (10/10) panel shows the opposite at the final task (EWC-E 28.1% versus LwF-E 30.8%), while the VGGFace2 and ImageNet figures do not include LwF-E at all. For VGGFace2 the appendix text compares EWC-E at 70.0% with LwF-E at 43.5%, but the cited appendix table contains no EWC-E result, is captioned for a different split (40 tasks of 25 classes rather than the main text&#x27;s 25 tasks of 40 classes), and reports accuracy at a nonexistent &#x27;task 40&#x27; for a 25-task run. The reversal does hold in the CIFAR-100 (11/50-5) numbers in the More-on-CIFAR table, so the flaw is the broken evidence trail and the unsupported word &#x27;significantly&#x27; for VGGFace2/ImageNet, where no spread or test is reported, rather than proof that the reversal never occurs.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Conclusions, EWC-E versus LwF-E bullet</span>
+          “We found that, in several scenarios, weight regularization method EWC-E outperforms data regularization method LwF-E significantly”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental results, smaller domain shift (VGGFace2)</span>
+          “We divide the 1,000 classes equally into 25 tasks of 40 classes, store 5,000 exemplars in a fixed memory, and train ResNet-18 from scratch.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix, More on small domain shifts</span>
+          “For the experiment in Sec. \ref{sec:domain-shift} on smaller domain shifts, we extend the results shown in Fig. \ref{fig:vggface2} in Table \ref{tab:smalldomain}. Interestingly, in this setting, weight regularization method EWC-E (70.0%) outperforms data regularization method LwF-E (43.5%) by a very large margin.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers transcribed from the paper itself:</span>
+<span class="tok-com"># - CIFAR-100 final-task means (10 runs) from the &quot;More on CIFAR-100&quot; table.</span>
+<span class="tok-com"># - VGGFace2 task counts from the main text (25 tasks of 40 classes) and the</span>
+<span class="tok-com">#   appendix small-domain table caption (40/25) and its &quot;task 40&quot; row.</span>
+<span class="tok-com"># - Method lists transcribed from the VGGFace2 and ImageNet figure legends.</span>
+cifar = {  <span class="tok-com"># label: (EWC-E, LwF-E)</span>
+    <span class="tok-str">&quot;10/10 fixed&quot;</span>: (<span class="tok-num">28.1</span>, <span class="tok-num">30.8</span>),
+    <span class="tok-str">&quot;10/10 growing&quot;</span>: (<span class="tok-num">25.4</span>, <span class="tok-num">27.2</span>),
+    <span class="tok-str">&quot;11/50-5 fixed&quot;</span>: (<span class="tok-num">42.9</span>, <span class="tok-num">36.9</span>),
+    <span class="tok-str">&quot;11/50-5 growing&quot;</span>: (<span class="tok-num">41.7</span>, <span class="tok-num">34.0</span>),
+}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CIFAR-100 final EWC-E minus LwF-E (percentage points):&quot;</span>)
+<span class="tok-kw">for</span> label, (ewc, lwf) <span class="tok-kw">in</span> cifar.items():
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot; {label}: {ewc:.1f} - {lwf:.1f} = {ewc-lwf:.1f}&quot;</span>)
+text_tasks, text_classes = <span class="tok-num">25</span>, <span class="tok-num">40</span>
+caption_tasks, caption_classes = <span class="tok-num">40</span>, <span class="tok-num">25</span>
+table_row_task = <span class="tok-num">40</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;VGGFace2 main text: {text_tasks} tasks x {text_classes} classes = {text_tasks*text_classes}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;VGGFace2 appendix caption: {caption_tasks} tasks x {caption_classes} classes = {caption_tasks*caption_classes}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Appendix table row is &#x27;task {table_row_task}&#x27;; task {table_row_task} exists in main-text split: {table_row_task &lt;= text_tasks}&quot;</span>)
+table_methods = [<span class="tok-str">&quot;FZ-E&quot;</span>, <span class="tok-str">&quot;LwF-E&quot;</span>, <span class="tok-str">&quot;LwM-E&quot;</span>, <span class="tok-str">&quot;iCaRL&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Appendix small-domain table methods: {table_methods}; EWC-E present: {&#x27;EWC-E&#x27; in table_methods}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Appendix text comparison EWC-E 70.0 vs LwF-E 43.5: diff = {70.0-43.5:.1f} points&quot;</span>)
+vgg_fig = [<span class="tok-str">&quot;FT-E&quot;</span>, <span class="tok-str">&quot;GD&quot;</span>, <span class="tok-str">&quot;EEIL&quot;</span>, <span class="tok-str">&quot;LUCIR&quot;</span>, <span class="tok-str">&quot;Joint&quot;</span>, <span class="tok-str">&quot;EWC-E&quot;</span>, <span class="tok-str">&quot;BiC&quot;</span>, <span class="tok-str">&quot;IL2M&quot;</span>]
+img_fig = [<span class="tok-str">&quot;FT-E&quot;</span>, <span class="tok-str">&quot;iCaRL&quot;</span>, <span class="tok-str">&quot;EEIL&quot;</span>, <span class="tok-str">&quot;LUCIR&quot;</span>, <span class="tok-str">&quot;EWC-E&quot;</span>, <span class="tok-str">&quot;GD&quot;</span>, <span class="tok-str">&quot;BiC&quot;</span>, <span class="tok-str">&quot;IL2M&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;VGGFace2 figure legend contains LwF-E: {&#x27;LwF-E&#x27; in vgg_fig}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ImageNet figure legend contains LwF-E: {&#x27;LwF-E&#x27; in img_fig}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ImageNet figure EWC-E=28.4 vs text-only LwF-E=19.8: diff = {28.4-19.8:.1f} points&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">CIFAR-100 final EWC-E minus LwF-E (percentage points):
+ 10/10 fixed: 28.1 - 30.8 = -2.7
+ 10/10 growing: 25.4 - 27.2 = -1.8
+ 11/50-5 fixed: 42.9 - 36.9 = 6.0
+ 11/50-5 growing: 41.7 - 34.0 = 7.7
+VGGFace2 main text: 25 tasks x 40 classes = 1000
+VGGFace2 appendix caption: 40 tasks x 25 classes = 1000
+Appendix table row is &#x27;task 40&#x27;; task 40 exists in main-text split: False
+Appendix small-domain table methods: [&#x27;FZ-E&#x27;, &#x27;LwF-E&#x27;, &#x27;LwM-E&#x27;, &#x27;iCaRL&#x27;]; EWC-E present: False
+Appendix text comparison EWC-E 70.0 vs LwF-E 43.5: diff = 26.5 points
+VGGFace2 figure legend contains LwF-E: False
+ImageNet figure legend contains LwF-E: False
+ImageNet figure EWC-E=28.4 vs text-only LwF-E=19.8: diff = 8.6 points</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper concludes that, in several scenarios, the weight-regularization method EWC-E (EWC with stored examples) significantly outperforms the data-regularization method LwF-E (LwF with stored examples). The displays cited for that conclusion do not show it as presented: the CIFAR-100 (10/10) panel shows the opposite at the final task (E…" data-full="The paper concludes that, in several scenarios, the weight-regularization method EWC-E (EWC with stored examples) significantly outperforms the data-regularization method LwF-E (LwF with stored examples). The displays cited for that conclusion do not show it as presented: the CIFAR-100 (10/10) panel shows the opposite at the final task (EWC-E 28.1% versus LwF-E 30.8%), while the VGGFace2 and ImageNet figures do not include LwF-E at all. For VGGFace2 the appendix text compares EWC-E at 70.0% with LwF-E at 43.5%, but the cited appendix table contains no EWC-E result, is captioned for a different split (40 tasks of 25 classes rather than the main text&#x27;s 25 tasks of 40 classes), and reports accuracy at a nonexistent &#x27;task 40&#x27; for a 25-task run. The reversal does hold in the CIFAR-100 (11/50-5) numbers in the More-on-CIFAR table, so the flaw is the broken evidence trail and the unsupported word &#x27;significantly&#x27; for VGGFace2/ImageNet, where no spread or test is reported, rather than proof that the reversal never occurs." data-expanded="0">The paper concludes that, in several scenarios, the weight-regularization method EWC-E (EWC with stored examples) significantly outperforms the data-regularization method LwF-E (LwF with stored examples). The displays cited for that conclusion do not show it as presented: the CIFAR-100 (10/10) panel shows the opposite at the final task (E…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently checked the (A/B) definition (A tasks of B classes), the main VGGFace2 text and caption (25 tasks of 40 classes; accuracy after 25 tasks), the appendix small-domain text and table, the More-on-CIFAR table, and the VGGFace2/ImageNet/CIFAR figure PDF legends. The authors&#x27; note that they mainly include regularisation methods in…" data-full="Independently checked the (A/B) definition (A tasks of B classes), the main VGGFace2 text and caption (25 tasks of 40 classes; accuracy after 25 tasks), the appendix small-domain text and table, the More-on-CIFAR table, and the VGGFace2/ImageNet/CIFAR figure PDF legends. The authors&#x27; note that they mainly include regularisation methods in later figures when they improve over FT-E explains why LwF-E can be absent from the VGGFace2 and ImageNet figures, but it does not cure the stated VGGFace2 comparison: the appendix table said to extend the figure is captioned (40/25), reports a row labelled &#x27;Accuracy at task 40&#x27;, and lists only FZ-E, LwF-E, LwM-E and iCaRL with no EWC-E value, so EWC-E 70.0% versus LwF-E 43.5% (recomputed gap 26.5 points) cannot be read as a same-split final-task comparison as presented. Recomputed CIFAR-100 final EWC-E minus LwF-E: (10/10) fixed -2.7 and growing -1.8 points (opposite direction), versus (11/50-5) fixed +6.0 and growing +7.7 points. The ImageNet text gives LwF-E 19.8% against figure EWC-E 28.4% (gap 8.6 points) but no spread or test is reported for these figure settings. The narrow ticket therefore stands: the reversal is supported by the (11/50-5) table numbers, but not established by the VGGFace2/figure evidence trail as cited, and &#x27;significantly&#x27; is unsupported for VGGFace2/ImageNet as presented." data-expanded="0">Independently checked the (A/B) definition (A tasks of B classes), the main VGGFace2 text and caption (25 tasks of 40 classes; accuracy after 25 tasks), the appendix small-domain text and table, the More-on-CIFAR table, and the VGGFace2/ImageNet/CIFAR figure PDF legends. The authors&#x27; note that they mainly include regularisation methods in…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The claimed ImageNet leader falls behind by the final task in two appendix tests</h2>
+        <p class="prose-p j-prose">The Conclusions say BiC obtains state-of-the-art results on several experiments, notably on ImageNet. The main text supports this with ImageNet (25/40), where BiC ends at 32.4%. But the paper&#x27;s own appendix ImageNet tables tell a different final-task story: on ImageNet (10/100), BiC ends at 17.3 at the last task, behind IL2M (20.0), GD and EEIL (18.4 each) and LUCIR (18.0) — fifth of seven — after leading until the eighth task. On ImageNet (11/500-50), GD ends at 35.9 and BiC at 35.5, so BiC is second rather than first after leading through the tenth task. Both appendix tables report point values only, with no spread, so these are reversals in the reported final rankings, not significance claims — but the unqualified &#x27;notably on ImageNet&#x27; wording needs to be restricted to the (25/40) setting.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Conclusions, bias-correction bullet</span>
+          “\item Methods that explicitly address the task-recency bias obtain better performance for \mbox{class-IL} (see Figs. \ref{fig:cifar100_fixd_plot_cifar100_fixd_lft_plot}, \ref{fig:vggface2}, \ref{fig:multi_plot}, \ref{fig:imagenet_plot}): we found that BiC obtains state-of-the-art on several experiments (notably on ImageNet).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental results, On large-scale scenarios</span>
+          “Fig. \ref{fig:imagenet_plot} shows that BiC and iCaRL achieve the best performance with 32.4% and 30.2% average accuracy after 25 tasks, respectively.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix, More on large-scale scenarios</span>
+          “Some works \cite{hou2019learning, wu2019large} prefer to report in shorter sequences such as ImageNet (10/100) or ImageNet (11/500-50), thus we include the results on these scenarios in Tables \ref{tab:more-imagenet} and \ref{tab:more-imagenet-large} respectively.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Hardcoded from Appendix Tables tab:more-imagenet (ImageNet 10/100) and</span>
+<span class="tok-com"># tab:more-imagenet-large (ImageNet 11/500-50): average accuracy by task.</span>
+t10 = {  <span class="tok-com"># final column T10</span>
+    <span class="tok-str">&quot;FT-E&quot;</span>: <span class="tok-num">15.6</span>, <span class="tok-str">&quot;EWC-E&quot;</span>: <span class="tok-num">14.6</span>, <span class="tok-str">&quot;GD&quot;</span>: <span class="tok-num">18.4</span>, <span class="tok-str">&quot;EEIL&quot;</span>: <span class="tok-num">18.4</span>,
+    <span class="tok-str">&quot;BiC&quot;</span>: <span class="tok-num">17.3</span>, <span class="tok-str">&quot;LUCIR&quot;</span>: <span class="tok-num">18.0</span>, <span class="tok-str">&quot;IL2M&quot;</span>: <span class="tok-num">20.0</span>,
+}
+t11 = {  <span class="tok-com"># final column T11</span>
+    <span class="tok-str">&quot;FT-E&quot;</span>: <span class="tok-num">31.3</span>, <span class="tok-str">&quot;EWC-E&quot;</span>: <span class="tok-num">34.6</span>, <span class="tok-str">&quot;GD&quot;</span>: <span class="tok-num">35.9</span>, <span class="tok-str">&quot;LwF-E&quot;</span>: <span class="tok-num">29.3</span>,
+    <span class="tok-str">&quot;EEIL&quot;</span>: <span class="tok-num">34.9</span>, <span class="tok-str">&quot;BiC&quot;</span>: <span class="tok-num">35.5</span>, <span class="tok-str">&quot;IL2M&quot;</span>: <span class="tok-num">34.1</span>,
+}
+bic_10100 = [<span class="tok-num">78.9</span>, <span class="tok-num">35.2</span>, <span class="tok-num">32.3</span>, <span class="tok-num">29.3</span>, <span class="tok-num">26.8</span>, <span class="tok-num">24.3</span>, <span class="tok-num">21.8</span>, <span class="tok-num">20.2</span>, <span class="tok-num">19.3</span>, <span class="tok-num">17.3</span>]
+il2m_10100 = [<span class="tok-num">78.1</span>, <span class="tok-num">30.3</span>, <span class="tok-num">25.3</span>, <span class="tok-num">23.5</span>, <span class="tok-num">22.9</span>, <span class="tok-num">21.0</span>, <span class="tok-num">20.6</span>, <span class="tok-num">20.1</span>, <span class="tok-num">20.0</span>, <span class="tok-num">20.0</span>]
+bic_11500 = [<span class="tok-num">71.6</span>, <span class="tok-num">66.9</span>, <span class="tok-num">62.9</span>, <span class="tok-num">59.5</span>, <span class="tok-num">55.9</span>, <span class="tok-num">51.8</span>, <span class="tok-num">48.7</span>, <span class="tok-num">45.7</span>, <span class="tok-num">42.7</span>, <span class="tok-num">39.3</span>, <span class="tok-num">35.5</span>]
+gd_11500 = [<span class="tok-num">71.6</span>, <span class="tok-num">55.0</span>, <span class="tok-num">49.3</span>, <span class="tok-num">46.7</span>, <span class="tok-num">45.1</span>, <span class="tok-num">43.2</span>, <span class="tok-num">39.7</span>, <span class="tok-num">39.0</span>, <span class="tok-num">39.4</span>, <span class="tok-num">38.8</span>, <span class="tok-num">35.9</span>]
+
+<span class="tok-kw">def</span> ranked(d):
+    <span class="tok-kw">return</span> <span class="tok-bi">sorted</span>(d.items(), key=<span class="tok-kw">lambda</span> kv: -kv[<span class="tok-num">1</span>])
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;ImageNet (10/100) final T10 ranking (best first):&quot;</span>)
+<span class="tok-kw">for</span> i, (k, v) <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(ranked(t10), <span class="tok-num">1</span>):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot; {i}. {k}: {v}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;IL2M minus BiC at T10 = {t10[&#x27;IL2M&#x27;] - t10[&#x27;BiC&#x27;]:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;BiC minus IL2M by task T1..T10:&quot;</span>, [<span class="tok-bi">round</span>(a - b, <span class="tok-num">1</span>) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(bic_10100, il2m_10100)])
+<span class="tok-bi">print</span>()
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;ImageNet (11/500-50) final T11 ranking (best first):&quot;</span>)
+<span class="tok-kw">for</span> i, (k, v) <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(ranked(t11), <span class="tok-num">1</span>):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot; {i}. {k}: {v}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;GD minus BiC at T11 = {t11[&#x27;GD&#x27;] - t11[&#x27;BiC&#x27;]:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;BiC minus GD by task T1..T11:&quot;</span>, [<span class="tok-bi">round</span>(a - b, <span class="tok-num">1</span>) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(bic_11500, gd_11500)])</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ImageNet (10/100) final T10 ranking (best first):
+ 1. IL2M: 20.0
+ 2. GD: 18.4
+ 3. EEIL: 18.4
+ 4. LUCIR: 18.0
+ 5. BiC: 17.3
+ 6. FT-E: 15.6
+ 7. EWC-E: 14.6
+IL2M minus BiC at T10 = 2.7 points
+BiC minus IL2M by task T1..T10: [0.8, 4.9, 7.0, 5.8, 3.9, 3.3, 1.2, 0.1, -0.7, -2.7]
+
+ImageNet (11/500-50) final T11 ranking (best first):
+ 1. GD: 35.9
+ 2. BiC: 35.5
+ 3. EEIL: 34.9
+ 4. EWC-E: 34.6
+ 5. IL2M: 34.1
+ 6. FT-E: 31.3
+ 7. LwF-E: 29.3
+GD minus BiC at T11 = 0.4 points
+BiC minus GD by task T1..T11: [0.0, 11.9, 13.6, 12.8, 10.8, 8.6, 9.0, 6.7, 3.3, 0.5, -0.4]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Conclusions say BiC obtains state-of-the-art results on several experiments, notably on ImageNet. The main text supports this with ImageNet (25/40), where BiC ends at 32.4%. But the paper&#x27;s own appendix ImageNet tables tell a different final-task story: on ImageNet (10/100), BiC ends at 17.3 at the last task, behind IL2M (20.0), GD an…" data-full="The Conclusions say BiC obtains state-of-the-art results on several experiments, notably on ImageNet. The main text supports this with ImageNet (25/40), where BiC ends at 32.4%. But the paper&#x27;s own appendix ImageNet tables tell a different final-task story: on ImageNet (10/100), BiC ends at 17.3 at the last task, behind IL2M (20.0), GD and EEIL (18.4 each) and LUCIR (18.0) — fifth of seven — after leading until the eighth task. On ImageNet (11/500-50), GD ends at 35.9 and BiC at 35.5, so BiC is second rather than first after leading through the tenth task. Both appendix tables report point values only, with no spread, so these are reversals in the reported final rankings, not significance claims — but the unqualified &#x27;notably on ImageNet&#x27; wording needs to be restricted to the (25/40) setting." data-expanded="0">The Conclusions say BiC obtains state-of-the-art results on several experiments, notably on ImageNet. The main text supports this with ImageNet (25/40), where BiC ends at 32.4%. But the paper&#x27;s own appendix ImageNet tables tell a different final-task story: on ImageNet (10/100), BiC ends at 17.3 at the last task, behind IL2M (20.0), GD an…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified against the appendix tables. The Conclusions state BiC &#x27;obtains state-of-the-art on several experiments (notably on ImageNet)&#x27;, supported in the main text only by ImageNet (25/40) where BiC ends at 32.4%. In the paper&#x27;s two other ImageNet protocols BiC is not the final-task leader: ImageNet (10/100) ends IL2M 20.0 &gt; GD 18.4 = EEI…" data-full="Verified against the appendix tables. The Conclusions state BiC &#x27;obtains state-of-the-art on several experiments (notably on ImageNet)&#x27;, supported in the main text only by ImageNet (25/40) where BiC ends at 32.4%. In the paper&#x27;s two other ImageNet protocols BiC is not the final-task leader: ImageNet (10/100) ends IL2M 20.0 &gt; GD 18.4 = EEIL 18.4 &gt; LUCIR 18.0 &gt; BiC 17.3 (BiC 5th of 7 after leading through T8), and ImageNet (11/500-50) ends GD 35.9 &gt; BiC 35.5 (BiC 2nd after leading through T10). The appendix text merely says the tables are included because some works prefer shorter sequences; nowhere does the paper restrict &#x27;notably on ImageNet&#x27; to the (25/40) setting or discuss these final-task reversals. The appendix tables give point values only (no spread/run count), so this is a reported-ranking reversal rather than a significance claim, exactly as the ticket states, but the unqualified dataset-level superlative still overgeneralizes." data-expanded="0">Verified against the appendix tables. The Conclusions state BiC &#x27;obtains state-of-the-art on several experiments (notably on ImageNet)&#x27;, supported in the main text only by ImageNet (25/40) where BiC ends at 32.4%. In the paper&#x27;s two other ImageNet protocols BiC is not the final-task leader: ImageNet (10/100) ends IL2M 20.0 &gt; GD 18.4 = EEI…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. External data helps one method a lot, despite being called a small gain</h2>
+        <p class="prose-p j-prose">The paper says the gain from distilling with an external dataset is rather small, and repeats that conclusion after comparing the starred (external-data) and unstarred versions. That is correct for GD, where adding external data to stored examples changes accuracy by only 0.2 to 1.1 points. It is not correct for DMC, where external data replaces stored examples: DMC improves from 20.6% to 25.9% with a fixed memory (5.3 points, about 26% relative) and from 15.4% to 25.9% with growing memory (10.5 points, about 68% relative). Those DMC differences are many times the reported run-to-run spread. Lumping an addition (GD: external data on top of exemplars) together with a substitution (DMC: external data instead of exemplars) under one &#x27;rather small&#x27; verdict misstates how much external data matters for DMC.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental results, On external data</span>
+          “DMC uses external data instead of exemplars and GD uses both external data and exemplars. We found that the gain obtained by distillation from an external dataset to be rather small.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix, More on external data (DMC results)</span>
+          “$DMC^*$ obtains an average accuracy of 25.9% on CIFAR-100 (10/10). However, if the auxiliary data is not used, and it uses exemplars instead, performance drops to 20.6%.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix, More on external data (closing sentence)</span>
+          “In conclusion, we found that the gain obtained by distillation from an additional dataset is rather small.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+<span class="tok-com"># Table &quot;More on CIFAR-100&quot;: mean +/- SD over n=10 runs, CIFAR-100.</span>
+<span class="tok-com"># GD* / DMC* = with external data; GD / DMC = external data replaced by exemplars.</span>
+gd = [
+    (<span class="tok-str">&quot;10/10 fixed&quot;</span>, <span class="tok-num">44.6</span>, <span class="tok-num">1.0</span>, <span class="tok-num">43.7</span>, <span class="tok-num">1.6</span>),
+    (<span class="tok-str">&quot;10/10 growing&quot;</span>, <span class="tok-num">41.3</span>, <span class="tok-num">0.7</span>, <span class="tok-num">40.5</span>, <span class="tok-num">2.0</span>),
+    (<span class="tok-str">&quot;11/50-5 fixed&quot;</span>, <span class="tok-num">44.7</span>, <span class="tok-num">0.6</span>, <span class="tok-num">44.5</span>, <span class="tok-num">1.4</span>),
+    (<span class="tok-str">&quot;11/50-5 growing&quot;</span>, <span class="tok-num">43.5</span>, <span class="tok-num">1.4</span>, <span class="tok-num">42.4</span>, <span class="tok-num">1.5</span>),
+]
+dmc = [
+    (<span class="tok-str">&quot;10/10 fixed&quot;</span>, <span class="tok-num">25.9</span>, <span class="tok-num">1.3</span>, <span class="tok-num">20.6</span>, <span class="tok-num">2.8</span>),
+    (<span class="tok-str">&quot;10/10 growing&quot;</span>, <span class="tok-num">25.9</span>, <span class="tok-num">1.3</span>, <span class="tok-num">15.4</span>, <span class="tok-num">1.5</span>),
+]
+<span class="tok-kw">def</span> welch(m1, s1, m2, s2, n=<span class="tok-num">10</span>):
+    se = math.sqrt(s1*s1/n + s2*s2/n)
+    t = (m1-m2)/se
+    df = (s1*s1/n + s2*s2/n)**<span class="tok-num">2</span> / ((s1*s1/n)**<span class="tok-num">2</span>/(n-<span class="tok-num">1</span>) + (s2*s2/n)**<span class="tok-num">2</span>/(n-<span class="tok-num">1</span>))
+    <span class="tok-kw">return</span> t, <span class="tok-num">2</span>*stats.t.sf(<span class="tok-bi">abs</span>(t), df)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;GD with external data minus GD with exemplars instead (percentage points):&quot;</span>)
+<span class="tok-kw">for</span> label, m1, s1, m2, s2 <span class="tok-kw">in</span> gd:
+    t, p = welch(m1, s1, m2, s2)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot; {label}: diff = {m1-m2:.1f}, Welch t = {t:.2f}, p = {p:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;DMC with external data instead of exemplars minus DMC with exemplars instead of external data:&quot;</span>)
+<span class="tok-kw">for</span> label, m1, s1, m2, s2 <span class="tok-kw">in</span> dmc:
+    t, p = welch(m1, s1, m2, s2)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot; {label}: diff = {m1-m2:.1f} ({100*(m1-m2)/m2:.1f}% relative), Welch t = {t:.2f}, p = {p:.2g}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">GD with external data minus GD with exemplars instead (percentage points):
+ 10/10 fixed: diff = 0.9, Welch t = 1.51, p = 0.152
+ 10/10 growing: diff = 0.8, Welch t = 1.19, p = 0.257
+ 11/50-5 fixed: diff = 0.2, Welch t = 0.42, p = 0.685
+ 11/50-5 growing: diff = 1.1, Welch t = 1.70, p = 0.107
+DMC with external data instead of exemplars minus DMC with exemplars instead of external data:
+ 10/10 fixed: diff = 5.3 (25.7% relative), Welch t = 5.43, p = 0.00012
+ 10/10 growing: diff = 10.5 (68.2% relative), Welch t = 16.73, p = 2.9e-12</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper says the gain from distilling with an external dataset is rather small, and repeats that conclusion after comparing the starred (external-data) and unstarred versions. That is correct for GD, where adding external data to stored examples changes accuracy by only 0.2 to 1.1 points. It is not correct for DMC, where external data r…" data-full="The paper says the gain from distilling with an external dataset is rather small, and repeats that conclusion after comparing the starred (external-data) and unstarred versions. That is correct for GD, where adding external data to stored examples changes accuracy by only 0.2 to 1.1 points. It is not correct for DMC, where external data replaces stored examples: DMC improves from 20.6% to 25.9% with a fixed memory (5.3 points, about 26% relative) and from 15.4% to 25.9% with growing memory (10.5 points, about 68% relative). Those DMC differences are many times the reported run-to-run spread. Lumping an addition (GD: external data on top of exemplars) together with a substitution (DMC: external data instead of exemplars) under one &#x27;rather small&#x27; verdict misstates how much external data matters for DMC." data-expanded="0">The paper says the gain from distilling with an external dataset is rather small, and repeats that conclusion after comparing the starred (external-data) and unstarred versions. That is correct for GD, where adding external data to stored examples changes accuracy by only 0.2 to 1.1 points. It is not correct for DMC, where external data r…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Recomputed the starred versus unstarred differences from the More-on-CIFAR table (mean +/- SD, n=10 runs). For GD, where external data is added on top of exemplars, GD* minus GD is only +0.9, +0.8, +0.2 and +1.1 points across the four CIFAR-100 columns (Welch |t| &lt;= 1.70, none significant), so &#x27;rather small&#x27; is correct for GD-as-addition.…" data-full="Recomputed the starred versus unstarred differences from the More-on-CIFAR table (mean +/- SD, n=10 runs). For GD, where external data is added on top of exemplars, GD* minus GD is only +0.9, +0.8, +0.2 and +1.1 points across the four CIFAR-100 columns (Welch |t| &lt;= 1.70, none significant), so &#x27;rather small&#x27; is correct for GD-as-addition. For DMC, where the paper itself says external data is used instead of exemplars, DMC* minus DMC is +5.3 points fixed memory (25.9 +/- 1.3 versus 20.6 +/- 2.8; Welch t=5.43, p about 1.2e-4) and +10.5 points growing memory (25.9 +/- 1.3 versus 15.4 +/- 1.5; t=16.7). The authors do disclose the fixed-memory DMC drop in the appendix text, so the flaw is not concealment; it is the blanket main-text and closing-appendix conclusion that the gain from an external/additional dataset is &#x27;rather small&#x27;, which lumps the DMC substitution together with the GD addition and never mentions the growing-memory DMC value of 15.4%. No appendix or footnote defence limits the blanket wording to GD. The narrow minor ticket stands." data-expanded="0">Recomputed the starred versus unstarred differences from the More-on-CIFAR table (mean +/- SD, n=10 runs). For GD, where external data is added on top of exemplars, GD* minus GD is only +0.9, +0.8, +0.2 and +1.1 points across the four CIFAR-100 columns (Welch |t| &lt;= 1.70, none significant), so &#x27;rather small&#x27; is correct for GD-as-addition.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. Plain finetuning is not always better than adding LwF in short runs</h2>
+        <p class="prose-p j-prose">Discussing the regularization-methods table, the paper says plain finetuning with stored examples (FT-E) obtains the best results and that the only exception is LwM-E beating FT-E in some short sequences. The table itself contains another short-sequence exception of the same size: with growing memory after task 2, LwF-E scores 51.0% against FT-E at 49.9% (a 1.1-point win), comparable to the acknowledged LwM-E fixed-memory win after task 5 (52.7% versus 51.7%, a 1.0-point win). The main final-task conclusion is unaffected: after task 10 FT-E beats LwF-E in both memory settings (37.9% versus 30.8% fixed; 34.6% versus 27.2% growing). The flaw is the unqualified &#x27;only exception&#x27; wording across task horizons.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental results, On regularization methods</span>
+          “The baseline method FT-E obtains the best results, even better than LwF-E”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental results, On regularization methods (exception sentence)</span>
+          “The only exception is LwM-E (originally not proposed with exemplars) that outperforms FT-E in some short sequence cases.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Regularization-methods table, exemplar-method header</span>
+          “&amp; avg. acc. after &amp; FT-E &amp; LwF-E &amp; EWC-E &amp; PathInt-E &amp; MAS-E &amp; RWalk &amp; LwM-E \\”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Regularization-methods table, CIFAR-100 (10/10), average accuracy.</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Growing memory after task 2: FT-E=49.9, LwF-E=51.0, LwM-E=53.7&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot; LwF-E minus FT-E = {51.0-49.9:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot; LwM-E minus FT-E = {53.7-49.9:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Fixed memory after task 5 (the acknowledged LwM-E exception): FT-E=51.7, LwM-E=52.7&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot; LwM-E minus FT-E = {52.7-51.7:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Final task 10: fixed FT-E=37.9, LwF-E=30.8; growing FT-E=34.6, LwF-E=27.2&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot; fixed FT-E minus LwF-E = {37.9-30.8:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot; growing FT-E minus LwF-E = {34.6-27.2:.1f} points&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Growing memory after task 2: FT-E=49.9, LwF-E=51.0, LwM-E=53.7
+ LwF-E minus FT-E = 1.1 points
+ LwM-E minus FT-E = 3.8 points
+Fixed memory after task 5 (the acknowledged LwM-E exception): FT-E=51.7, LwM-E=52.7
+ LwM-E minus FT-E = 1.0 points
+Final task 10: fixed FT-E=37.9, LwF-E=30.8; growing FT-E=34.6, LwF-E=27.2
+ fixed FT-E minus LwF-E = 7.1 points
+ growing FT-E minus LwF-E = 7.4 points</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Discussing the regularization-methods table, the paper says plain finetuning with stored examples (FT-E) obtains the best results and that the only exception is LwM-E beating FT-E in some short sequences. The table itself contains another short-sequence exception of the same size: with growing memory after task 2, LwF-E scores 51.0% again…" data-full="Discussing the regularization-methods table, the paper says plain finetuning with stored examples (FT-E) obtains the best results and that the only exception is LwM-E beating FT-E in some short sequences. The table itself contains another short-sequence exception of the same size: with growing memory after task 2, LwF-E scores 51.0% against FT-E at 49.9% (a 1.1-point win), comparable to the acknowledged LwM-E fixed-memory win after task 5 (52.7% versus 51.7%, a 1.0-point win). The main final-task conclusion is unaffected: after task 10 FT-E beats LwF-E in both memory settings (37.9% versus 30.8% fixed; 34.6% versus 27.2% growing). The flaw is the unqualified &#x27;only exception&#x27; wording across task horizons." data-expanded="0">Discussing the regularization-methods table, the paper says plain finetuning with stored examples (FT-E) obtains the best results and that the only exception is LwM-E beating FT-E in some short sequences. The table itself contains another short-sequence exception of the same size: with growing memory after task 2, LwF-E scores 51.0% again…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Checked the exemplar-block column order (FT-E, LwF-E, EWC-E, PathInt-E, MAS-E, RWalk, LwM-E) and the full regularisation-methods table, whose stated purpose is to show accuracy after tasks 2, 5 and the final task to illustrate different sequence lengths. With growing memory after task 2, FT-E is 49.9, LwF-E is 51.0 and LwM-E is 53.7, so L…" data-full="Checked the exemplar-block column order (FT-E, LwF-E, EWC-E, PathInt-E, MAS-E, RWalk, LwM-E) and the full regularisation-methods table, whose stated purpose is to show accuracy after tasks 2, 5 and the final task to illustrate different sequence lengths. With growing memory after task 2, FT-E is 49.9, LwF-E is 51.0 and LwM-E is 53.7, so LwF-E minus FT-E recomputes to +1.1 points: adding LwF to exemplars beats plain finetuning with exemplars at that horizon, contradicting the unqualified &#x27;only exception is LwM-E&#x27;. The magnitude matches the acknowledged exception (fixed memory after task 5, LwM-E 52.7 minus FT-E 51.7 = +1.0), and LwM-E being the bold row-best does not cure the sentence, which is about outperforming FT-E. At the final task FT-E still leads LwF-E by +7.1 points (fixed) and +7.4 points (growing), so the main after-task-10 conclusion is unaffected. This is a genuine minor horizon-wording flaw." data-expanded="0">Checked the exemplar-block column order (FT-E, LwF-E, EWC-E, PathInt-E, MAS-E, RWalk, LwM-E) and the full regularisation-methods table, whose stated purpose is to show accuracy after tasks 2, 5 and the final task to illustrate different sequence lengths. With growing memory after task 2, FT-E is 49.9, LwF-E is 51.0 and LwM-E is 53.7, so L…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. The best memory-free method depends on how many tasks are learned</h2>
+        <p class="prose-p j-prose">The conclusions state that among methods that store no examples, LwF obtains the best results. In the regularization-methods table that is true after tasks 5 and 10, but not after task 2, where LwM leads in both settings: 57.8% versus 55.4% in class-incremental learning and 74.2% versus 72.0% when the task identity is known. The broader conclusion that data-based regularization (LwF and LwM) beats weight-based regularization (EWC, PathInt, MAS, RWalk) holds at every horizon shown, by at least 7.9 points at the final task. The flaw is only the missing horizon qualifier on &#x27;best&#x27;: for a two-task sequence the table&#x27;s own winner is LwM, not LwF.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Conclusions, first bullet (exemplar-free methods)</span>
+          “When comparing exemplar-free methods, LwF obtains the best results (see Table \ref{tab:regul-methods}).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental results, On regularization methods (horizon description)</span>
+          “each method and setting shows average accuracy at the second, fifth and final tasks to illustrate different sequence lengths”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Regularization-methods table, exemplar-free header</span>
+          “&amp; avg. acc. after &amp; FT+ &amp; LwF &amp; EWC &amp; PathInt &amp; MAS &amp; RWalk &amp; LwM \\”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Regularization-methods table, CIFAR-100 (10/10), exemplar-free (class-IL), average accuracy.</span>
+rows = {
+    <span class="tok-str">&quot;after task 2&quot;</span>: {<span class="tok-str">&quot;LwF&quot;</span>: <span class="tok-num">55.4</span>, <span class="tok-str">&quot;LwM&quot;</span>: <span class="tok-num">57.8</span>, <span class="tok-str">&quot;EWC&quot;</span>: <span class="tok-num">39.8</span>, <span class="tok-str">&quot;PathInt&quot;</span>: <span class="tok-num">41.2</span>, <span class="tok-str">&quot;MAS&quot;</span>: <span class="tok-num">39.9</span>, <span class="tok-str">&quot;RWalk&quot;</span>: <span class="tok-num">40.3</span>},
+    <span class="tok-str">&quot;after task 5&quot;</span>: {<span class="tok-str">&quot;LwF&quot;</span>: <span class="tok-num">41.6</span>, <span class="tok-str">&quot;LwM&quot;</span>: <span class="tok-num">37.4</span>, <span class="tok-str">&quot;EWC&quot;</span>: <span class="tok-num">21.9</span>, <span class="tok-str">&quot;PathInt&quot;</span>: <span class="tok-num">23.5</span>, <span class="tok-str">&quot;MAS&quot;</span>: <span class="tok-num">22.1</span>, <span class="tok-str">&quot;RWalk&quot;</span>: <span class="tok-num">22.9</span>},
+    <span class="tok-str">&quot;after task 10&quot;</span>: {<span class="tok-str">&quot;LwF&quot;</span>: <span class="tok-num">30.2</span>, <span class="tok-str">&quot;LwM&quot;</span>: <span class="tok-num">21.9</span>, <span class="tok-str">&quot;EWC&quot;</span>: <span class="tok-num">13.1</span>, <span class="tok-str">&quot;PathInt&quot;</span>: <span class="tok-num">13.6</span>, <span class="tok-str">&quot;MAS&quot;</span>: <span class="tok-num">13.9</span>, <span class="tok-str">&quot;RWalk&quot;</span>: <span class="tok-num">14.0</span>},
+}
+weight = [<span class="tok-str">&quot;EWC&quot;</span>, <span class="tok-str">&quot;PathInt&quot;</span>, <span class="tok-str">&quot;MAS&quot;</span>, <span class="tok-str">&quot;RWalk&quot;</span>]
+<span class="tok-kw">for</span> label, vals <span class="tok-kw">in</span> rows.items():
+    best = <span class="tok-bi">max</span>(vals, key=vals.get)
+    data_min = <span class="tok-bi">min</span>(vals[<span class="tok-str">&quot;LwF&quot;</span>], vals[<span class="tok-str">&quot;LwM&quot;</span>])
+    weight_max = <span class="tok-bi">max</span>(vals[k] <span class="tok-kw">for</span> k <span class="tok-kw">in</span> weight)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: best = {best} ({vals[best]:.1f}); LwM minus LwF = {vals[&#x27;LwM&#x27;]-vals[&#x27;LwF&#x27;]:.1f}; &quot;</span>
+          <span class="tok-str">f&quot;lowest data-regularization minus highest weight-regularization = {data_min-weight_max:.1f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">after task 2: best = LwM (57.8); LwM minus LwF = 2.4; lowest data-regularization minus highest weight-regularization = 14.2
+after task 5: best = LwF (41.6); LwM minus LwF = -4.2; lowest data-regularization minus highest weight-regularization = 13.9
+after task 10: best = LwF (30.2); LwM minus LwF = -8.3; lowest data-regularization minus highest weight-regularization = 7.9</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The conclusions state that among methods that store no examples, LwF obtains the best results. In the regularization-methods table that is true after tasks 5 and 10, but not after task 2, where LwM leads in both settings: 57.8% versus 55.4% in class-incremental learning and 74.2% versus 72.0% when the task identity is known. The broader c…" data-full="The conclusions state that among methods that store no examples, LwF obtains the best results. In the regularization-methods table that is true after tasks 5 and 10, but not after task 2, where LwM leads in both settings: 57.8% versus 55.4% in class-incremental learning and 74.2% versus 72.0% when the task identity is known. The broader conclusion that data-based regularization (LwF and LwM) beats weight-based regularization (EWC, PathInt, MAS, RWalk) holds at every horizon shown, by at least 7.9 points at the final task. The flaw is only the missing horizon qualifier on &#x27;best&#x27;: for a two-task sequence the table&#x27;s own winner is LwM, not LwF." data-expanded="0">The conclusions state that among methods that store no examples, LwF obtains the best results. In the regularization-methods table that is true after tasks 5 and 10, but not after task 2, where LwM leads in both settings: 57.8% versus 55.4% in class-incremental learning and 74.2% versus 72.0% when the task identity is known. The broader c…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Checked the exemplar-free blocks of the regularisation-methods table and the authors&#x27; stated horizon purpose (tasks 2, 5 and final illustrate different sequence lengths). In class-incremental learning without exemplars, after task 2 LwM (57.8, bold best) beats LwF (55.4) by +2.4 points, and in the task-identity-known block LwM 74.2 also b…" data-full="Checked the exemplar-free blocks of the regularisation-methods table and the authors&#x27; stated horizon purpose (tasks 2, 5 and final illustrate different sequence lengths). In class-incremental learning without exemplars, after task 2 LwM (57.8, bold best) beats LwF (55.4) by +2.4 points, and in the task-identity-known block LwM 74.2 also beats LwF 72.0 at task 2; only after task 5 (LwF 41.6 versus LwM 37.4) and task 10 (30.2 versus 21.9) does LwF lead. No footnote, appendix or conclusion qualifier limits &#x27;LwF obtains the best results&#x27; to longer/final sequences. The broader data-versus-weight conclusion does survive at every horizon shown (lowest of LwF/LwM minus highest of EWC/PathInt/MAS/RWalk recomputes to +14.2, +13.9 and +7.9 points at tasks 2, 5 and 10), so this remains the narrow minor flaw the ticket describes: the missing horizon qualifier on &#x27;best&#x27;." data-expanded="0">Checked the exemplar-free blocks of the regularisation-methods table and the authors&#x27; stated horizon purpose (tasks 2, 5 and final illustrate different sequence lengths). In class-incremental learning without exemplars, after task 2 LwM (57.8, bold best) beats LwF (55.4) by +2.4 points, and in the task-identity-known block LwM 74.2 also b…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

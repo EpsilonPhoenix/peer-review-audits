@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continual Test-Time Domain Adaptation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Continual Test-Time Domain Adaptation</h1>
+      <p class="article-submeta">Qin Wang, Olga Fink, Luc Van Gool, Dengxin Dai · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2022) · DOI: <a href="https://doi.org/10.1109/cvpr52688.2022.00706" target="_blank" rel="noopener">10.1109/cvpr52688.2022.00706</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">1,274 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. identification flaw</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_10_1109_cvpr52688_2022_00706_a9208fe0e9/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_10_1109_cvpr52688_2022_00706_a9208fe0e9/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2022_10_1109_cvpr52688_2022_00706_a9208fe0e9/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. One baseline is flat in every round, despite the text saying it gets worse over time</h2>
+        <p class="prose-p j-prose">Section 4.5 says BN Stats Adapt and TENT-continual do not perform well and that their performance deteriorates significantly over time. Table 5 shows a different pattern for BN Stats Adapt: its Fog/Night/Rain/Snow scores are 62.3/38.0/54.6/53.0 in rounds 1, 4, 7 and 10, a mean of 51.975 in every shown round. TENT-continual does fall, from a round mean of 56.65 to 47.825, but BN Stats Adapt is already below the Source mean in round 1 and does not get worse over the shown rounds. Grouping the two baselines together misstates the BN failure pattern. This does not change the reported CoTTA and Source scores, so it distorts the baseline explanation rather than overturning the headline segmentation result.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.5, paragraph discussing Table 5</span>
+          “baseline, and achieves 58.6% mIoU. It is worth mentioning that BN Stats Adapt and TENT do not perform well in”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.5, paragraph discussing Table 5 (continuation)</span>
+          “this task and the performance deteriorates significantly over”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, BN Stats Adapt row, rounds 1, 4, 7 and 10 (Fog/Night/Rain/Snow)</span>
+          “62.3 38.0 54.6 53.0”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Values hardcoded from Table 5 in Section 4.5 (rounds 1, 4, 7, 10; Fog/Night/Rain/Snow order).</span>
+bn_rounds = [
+    [<span class="tok-num">62.3</span>, <span class="tok-num">38.0</span>, <span class="tok-num">54.6</span>, <span class="tok-num">53.0</span>],
+    [<span class="tok-num">62.3</span>, <span class="tok-num">38.0</span>, <span class="tok-num">54.6</span>, <span class="tok-num">53.0</span>],
+    [<span class="tok-num">62.3</span>, <span class="tok-num">38.0</span>, <span class="tok-num">54.6</span>, <span class="tok-num">53.0</span>],
+    [<span class="tok-num">62.3</span>, <span class="tok-num">38.0</span>, <span class="tok-num">54.6</span>, <span class="tok-num">53.0</span>],
+]
+tent_rounds = [
+    [<span class="tok-num">69.0</span>, <span class="tok-num">40.2</span>, <span class="tok-num">60.1</span>, <span class="tok-num">57.3</span>],
+    [<span class="tok-num">66.5</span>, <span class="tok-num">36.3</span>, <span class="tok-num">58.7</span>, <span class="tok-num">54.0</span>],
+    [<span class="tok-num">64.2</span>, <span class="tok-num">32.8</span>, <span class="tok-num">55.3</span>, <span class="tok-num">50.9</span>],
+    [<span class="tok-num">61.8</span>, <span class="tok-num">29.8</span>, <span class="tok-num">51.9</span>, <span class="tok-num">47.8</span>],
+]
+
+<span class="tok-kw">def</span> row_mean(values):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(values) / <span class="tok-bi">len</span>(values)
+
+bn_means = [row_mean(row) <span class="tok-kw">for</span> row <span class="tok-kw">in</span> bn_rounds]
+tent_means = [row_mean(row) <span class="tok-kw">for</span> row <span class="tok-kw">in</span> tent_rounds]
+bn_condition_changes = [bn_rounds[-<span class="tok-num">1</span>][i] - bn_rounds[<span class="tok-num">0</span>][i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">4</span>)]
+tent_condition_changes = [tent_rounds[-<span class="tok-num">1</span>][i] - tent_rounds[<span class="tok-num">0</span>][i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">4</span>)]
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;BN Stats Adapt per-round means:&quot;</span>, [<span class="tok-bi">round</span>(x, <span class="tok-num">3</span>) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> bn_means])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;BN Stats Adapt round 10 minus round 1, by condition:&quot;</span>, [<span class="tok-bi">round</span>(x, <span class="tok-num">3</span>) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> bn_condition_changes])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;BN Stats Adapt mean change round 10 minus round 1:&quot;</span>, <span class="tok-bi">round</span>(bn_means[-<span class="tok-num">1</span>] - bn_means[<span class="tok-num">0</span>], <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;TENT-continual per-round means:&quot;</span>, [<span class="tok-bi">round</span>(x, <span class="tok-num">3</span>) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> tent_means])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;TENT-continual round 10 minus round 1, by condition:&quot;</span>, [<span class="tok-bi">round</span>(x, <span class="tok-num">3</span>) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> tent_condition_changes])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;TENT-continual mean change round 10 minus round 1:&quot;</span>, <span class="tok-bi">round</span>(tent_means[-<span class="tok-num">1</span>] - tent_means[<span class="tok-num">0</span>], <span class="tok-num">3</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">BN Stats Adapt per-round means: [51.975, 51.975, 51.975, 51.975]
+BN Stats Adapt round 10 minus round 1, by condition: [0.0, 0.0, 0.0, 0.0]
+BN Stats Adapt mean change round 10 minus round 1: 0.0
+TENT-continual per-round means: [56.65, 53.875, 50.8, 47.825]
+TENT-continual round 10 minus round 1, by condition: [-7.2, -10.4, -8.2, -9.5]
+TENT-continual mean change round 10 minus round 1: -8.825</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 4.5 says BN Stats Adapt and TENT-continual do not perform well and that their performance deteriorates significantly over time. Table 5 shows a different pattern for BN Stats Adapt: its Fog/Night/Rain/Snow scores are 62.3/38.0/54.6/53.0 in rounds 1, 4, 7 and 10, a mean of 51.975 in every shown round. TENT-continual does fall, from…" data-full="Section 4.5 says BN Stats Adapt and TENT-continual do not perform well and that their performance deteriorates significantly over time. Table 5 shows a different pattern for BN Stats Adapt: its Fog/Night/Rain/Snow scores are 62.3/38.0/54.6/53.0 in rounds 1, 4, 7 and 10, a mean of 51.975 in every shown round. TENT-continual does fall, from a round mean of 56.65 to 47.825, but BN Stats Adapt is already below the Source mean in round 1 and does not get worse over the shown rounds. Grouping the two baselines together misstates the BN failure pattern. This does not change the reported CoTTA and Source scores, so it distorts the baseline explanation rather than overturning the headline segmentation result." data-expanded="0">Section 4.5 says BN Stats Adapt and TENT-continual do not perform well and that their performance deteriorates significantly over time. Table 5 shows a different pattern for BN Stats Adapt: its Fog/Night/Rain/Snow scores are 62.3/38.0/54.6/53.0 in rounds 1, 4, 7 and 10, a mean of 51.975 in every shown round. TENT-continual does fall, from…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from Table 5: BN Stats Adapt is 62.3/38.0/54.6/53.0 in every shown round (1, 4, 7, 10), a mean of 51.975 each time, so round 10 minus round 1 is 0.0 for every condition and for the mean. TENT-continual does fall, from a round mean of 56.65 to 47.825 (-8.825). Section 4.5 applies the &#x27;deteriorates significantly ove…" data-full="Independently recomputed from Table 5: BN Stats Adapt is 62.3/38.0/54.6/53.0 in every shown round (1, 4, 7, 10), a mean of 51.975 each time, so round 10 minus round 1 is 0.0 for every condition and for the mean. TENT-continual does fall, from a round mean of 56.65 to 47.825 (-8.825). Section 4.5 applies the &#x27;deteriorates significantly over time&#x27; wording to BN Stats Adapt and TENT jointly, and the following BatchNorm-vs-LayerNorm explanation accounts for a poor level of performance, not a decline for BN Stats Adapt. No footnote, table note, discussion, or conclusion text in the workspace qualifies BN Stats Adapt as deteriorating. The core factual mismatch is therefore verified. Scope note: this corrects the baseline-pattern narrative only; it does not change the reported headline gap (CoTTA 58.6 vs Source 56.7)." data-expanded="0">Independently recomputed from Table 5: BN Stats Adapt is 62.3/38.0/54.6/53.0 in every shown round (1, 4, 7, 10), a mean of 51.975 each time, so round 10 minus round 1 is 0.0 for every condition and for the mean. TENT-continual does fall, from a round mean of 56.65 to 47.825 (-8.825). Section 4.5 applies the &#x27;deteriorates significantly ove…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. Later rounds reuse the exact same images, so flat later scores do not prove gains last on new images</h2>
+        <p class="prose-p j-prose">Section 4.1 says 400 unlabeled images from each adverse condition are used for adaptation and the same four-condition sequence is repeated 10 times. Section 4.5 then says the improved performance is largely maintained after long-term continual adaptation. Because the same images are reused, 90% of exposures over 10 rounds are repeat exposures after the first pass, so flat scores in rounds 4, 7 and 10 do not by themselves show maintained performance on previously unseen images. This limitation does not create the headline gain: in round 1 CoTTA already leads Source by 1.825 points using the Table 5 cells (58.55 versus 56.725), close to the round 10 gap of 1.85 points. It therefore limits the long-term interpretation, not the reported mean itself.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1, Cityscapes-to-ACDC setup</span>
+          “We use 400 unlabeled”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1, Cityscapes-to-ACDC setup</span>
+          “images from each adverse condition for the adaptation.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1, Cityscapes-to-ACDC setup, repeated sequence</span>
+          “group (of the four conditions) 10 times (i.e. in total 40:”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Protocol counts hardcoded from Section 4.1: 400 images per condition, 4 conditions, sequence repeated 10 times.</span>
+<span class="tok-com"># Table 5 round 1 and round 10 cells hardcoded in Fog/Night/Rain/Snow order.</span>
+images_per_condition = <span class="tok-num">400</span>
+conditions = <span class="tok-num">4</span>
+rounds = <span class="tok-num">10</span>
+unique_images = images_per_condition * conditions
+total_exposures = images_per_condition * conditions * rounds
+first_exposures = unique_images
+repeat_exposures = total_exposures - first_exposures
+repeat_share = repeat_exposures / total_exposures
+
+source_round = [<span class="tok-num">69.1</span>, <span class="tok-num">40.3</span>, <span class="tok-num">59.7</span>, <span class="tok-num">57.8</span>]
+cotta_round_1 = [<span class="tok-num">70.9</span>, <span class="tok-num">41.2</span>, <span class="tok-num">62.4</span>, <span class="tok-num">59.7</span>]
+cotta_round_10 = [<span class="tok-num">70.8</span>, <span class="tok-num">41.0</span>, <span class="tok-num">62.8</span>, <span class="tok-num">59.7</span>]
+
+<span class="tok-kw">def</span> mean(values):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(values) / <span class="tok-bi">len</span>(values)
+
+source_mean = mean(source_round)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;unique images:&quot;</span>, unique_images)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;total image exposures over 10 rounds:&quot;</span>, total_exposures)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;repeat exposures:&quot;</span>, repeat_exposures)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;repeat share:&quot;</span>, <span class="tok-bi">round</span>(repeat_share, <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Source mean:&quot;</span>, <span class="tok-bi">round</span>(source_mean, <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CoTTA round 1 mean:&quot;</span>, <span class="tok-bi">round</span>(mean(cotta_round_1), <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CoTTA round 1 minus Source:&quot;</span>, <span class="tok-bi">round</span>(mean(cotta_round_1) - source_mean, <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CoTTA round 10 mean:&quot;</span>, <span class="tok-bi">round</span>(mean(cotta_round_10), <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CoTTA round 10 minus Source:&quot;</span>, <span class="tok-bi">round</span>(mean(cotta_round_10) - source_mean, <span class="tok-num">3</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">unique images: 1600
+total image exposures over 10 rounds: 16000
+repeat exposures: 14400
+repeat share: 0.9
+Source mean: 56.725
+CoTTA round 1 mean: 58.55
+CoTTA round 1 minus Source: 1.825
+CoTTA round 10 mean: 58.575
+CoTTA round 10 minus Source: 1.85</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 4.1 says 400 unlabeled images from each adverse condition are used for adaptation and the same four-condition sequence is repeated 10 times. Section 4.5 then says the improved performance is largely maintained after long-term continual adaptation. Because the same images are reused, 90% of exposures over 10 rounds are repeat expos…" data-full="Section 4.1 says 400 unlabeled images from each adverse condition are used for adaptation and the same four-condition sequence is repeated 10 times. Section 4.5 then says the improved performance is largely maintained after long-term continual adaptation. Because the same images are reused, 90% of exposures over 10 rounds are repeat exposures after the first pass, so flat scores in rounds 4, 7 and 10 do not by themselves show maintained performance on previously unseen images. This limitation does not create the headline gain: in round 1 CoTTA already leads Source by 1.825 points using the Table 5 cells (58.55 versus 56.725), close to the round 10 gap of 1.85 points. It therefore limits the long-term interpretation, not the reported mean itself." data-expanded="0">Section 4.1 says 400 unlabeled images from each adverse condition are used for adaptation and the same four-condition sequence is repeated 10 times. Section 4.5 then says the improved performance is largely maintained after long-term continual adaptation. Because the same images are reused, 90% of exposures over 10 rounds are repeat expos…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The repeat arithmetic is correct (400 images x 4 conditions = 1600 unique images; 16000 exposures over 10 rounds; 90% are repeat exposures; and CoTTA&#x27;s round-1 gap over Source is 1.825 points vs 1.85 in round 10), but the ticket converts a disclosed protocol into a flaw. Section 4.1 explicitly states the same four-condition sequence is re…" data-full="The repeat arithmetic is correct (400 images x 4 conditions = 1600 unique images; 16000 exposures over 10 rounds; 90% are repeat exposures; and CoTTA&#x27;s round-1 gap over Source is 1.825 points vs 1.85 in round 10), but the ticket converts a disclosed protocol into a flaw. Section 4.1 explicitly states the same four-condition sequence is repeated 10 times to mimic revisited similar environments, evaluate forgetting, and evaluate long-term adaptation, and Table 5&#x27;s caption states the same ten-times design. The Section 4.5 sentence that performance is &#x27;largely maintained&#x27; is made for that defined repeated-stream estimand, not as a claim about previously unseen images, and all compared methods face the same stream. At most, exact-image reuse limits extrapolation beyond the authors&#x27; stated protocol; it does not undermine the internally defined long-term/forgetting comparison the paper actually reports. The ticket is therefore overstated as a flaw." data-expanded="0">The repeat arithmetic is correct (400 images x 4 conditions = 1600 unique images; 16000 exposures over 10 rounds; 90% are repeat exposures; and CoTTA&#x27;s round-1 gap over Source is 1.825 points vs 1.85 in round 10), but the ticket converts a disclosed protocol into a flaw. Section 4.1 explicitly states the same four-condition sequence is re…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="DEFENDED as a narrow, minor limitation. I accept the meta-reviewer&#x27;s points that revisiting conditions was deliberate and that every contender traversed the same stream; the new check even confirms the repeated-stream contrast is discriminating, with TENT-continual falling from 56.65 (round 1 mean) to 47.825 (round 10) while CoTTA moves o…" data-full="DEFENDED as a narrow, minor limitation. I accept the meta-reviewer&#x27;s points that revisiting conditions was deliberate and that every contender traversed the same stream; the new check even confirms the repeated-stream contrast is discriminating, with TENT-continual falling from 56.65 (round 1 mean) to 47.825 (round 10) while CoTTA moves only 58.55 to 58.575. What the challenge does not answer is the distinction inside its own quoted rationale: the authors say similar environments might be revisited, yet Table 5 carries a deterministic fingerprint of exact re-scoring — the frozen Source row repeats 69.1/40.3/59.7/57.8 and the BN Stats Adapt row repeats 62.3/38.0/54.6/53.0 at rounds 1, 4, 7 and 10, with zero differing cells among those 32 entries. Fresh frames drawn merely from similar weather would not leave a non-learning model&#x27;s four condition scores untouched at one-decimal resolution in every displayed round. The authors then describe this exact-repeat trajectory as long-term adaptation performance and conclude the gain is largely maintained over a relatively long term, language nested in a general framing of long-term adaptation on continually changing environments. By round 10 each frame has already steered nine earlier updates, an exact-familiarity channel that novel frames lack. Flatness therefore evidences retention on revisited frames, not durability on unseen frames — precisely the extrapolation boundary the meta-review concedes. Keeping the minor ticket records that boundary; it neither disputes the 58.6 mean nor the ranking on the authors&#x27; repeated stream." data-expanded="0">DEFENDED as a narrow, minor limitation. I accept the meta-reviewer&#x27;s points that revisiting conditions was deliberate and that every contender traversed the same stream; the new check even confirms the repeated-stream contrast is discriminating, with TENT-continual falling from 56.65 (round 1 mean) to 47.825 (round 10) while CoTTA moves o…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Upheld only as the narrow, minor limitation defended in round 3. The underlying facts are undisputed and were effectively conceded on both sides: 400 images per condition are used, the same sequence is repeated 10 times, and 90% of the 16000 exposures (1600 unique images) are repeats. Table 5&#x27;s fixed Source and BN Stats Adapt rows are ide…" data-full="Upheld only as the narrow, minor limitation defended in round 3. The underlying facts are undisputed and were effectively conceded on both sides: 400 images per condition are used, the same sequence is repeated 10 times, and 90% of the 16000 exposures (1600 unique images) are repeats. Table 5&#x27;s fixed Source and BN Stats Adapt rows are identical in rounds 1, 4, 7 and 10 (0 differing cells among those 32 entries), confirming exact re-scoring of the same stream rather than merely fresh frames from similar environments. The paper nevertheless frames this exact-repeat trajectory as long-term adaptation performance and concludes that performance is largely maintained after continual adaptation for a relatively long term. A flat CoTTA trajectory on frames already seen nine times by round 10 therefore shows retention on revisited frames, not durability on previously unseen frames - precisely the extrapolation boundary the round-2 challenge conceded. Scope is limited: revisiting was deliberate, every method faced the same stream, and CoTTA&#x27;s round-1 gap over Source is already 1.825 points (58.55 versus 56.725), so this flaw does not overturn the reported 58.6 mean or the ranking on the repeated stream; it limits only the general long-term interpretation." data-expanded="0">Upheld only as the narrow, minor limitation defended in round 3. The underlying facts are undisputed and were effectively conceded on both sides: 400 images per condition are used, the same sequence is repeated 10 times, and 90% of the 16000 exposures (1600 unique images) are repeats. Table 5&#x27;s fixed Source and BN Stats Adapt rows are ide…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

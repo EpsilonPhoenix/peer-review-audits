@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning to Prompt for Continual Learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Learning to Prompt for Continual Learning</h1>
+      <p class="article-submeta">Zifeng Wang, Zizhao Zhang, Chen-Yu Lee, Han Zhang, Ruoxi Sun, Xiaoqi Ren, Guolong Su, Vincent Perot et al. (10 authors) · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2021) · DOI: <a href="https://doi.org/10.1109/cvpr52688.2022.00024" target="_blank" rel="noopener">10.1109/cvpr52688.2022.00024</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">1,957 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. non significant spin</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2112_08654_00bb4f1bcb/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2112_08654_00bb4f1bcb/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2021_arxiv_2112_08654_00bb4f1bcb/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The comparison credits the method for wins that may come from its stronger starting model.</h2>
+        <p class="prose-p j-prose">Table 2 compares SupSup and DualNet on a ResNet18 (best possible score 80.41) with L2P on a pre-trained ViT-B/16 (best possible score 90.85), and the text says using the gap to each model&#x27;s own best score makes the comparison fair. It does not: no method is run on the other starting model, so the effect of the method cannot be separated from the effect of the much stronger starting model. L2P&#x27;s score of 83.83 already beats the ResNet18 ceiling of 80.41. The size of the win also depends on the ruler used: as gaps to the ceiling it looks 5.7 to 7.4 times better, but measured against the small room left at the top of each scale it is only 1.7 to 2.1 times better. The ranking itself stays the same, so this does not overturn who scored highest, but Table 2 alone cannot show that the method, rather than the starting model, caused the large margin. The compared methods also differ in rehearsal-buffer use, with no buffer size listed in Table 2.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main results, Comparing methods</span>
+          “We compare the relative performance to the corresponding upper-bound performance for fairness.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main results, architecture-based comparison</span>
+          “Instead of absolute performance in average accuracy, we use difference to upper-bound (Diff) to measure the performance of each method given a specific architecture.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main results, Comparing methods</span>
+          “SupSup \cite{wortsman2020supermasks} and DualNet \cite{pham2021dualnet} are both based on ResNet18, recommended by their original authors.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of Table 2 (Split CIFAR-100), architecture-based comparison.</span>
+<span class="tok-com"># Numbers hardcoded from Table 2 of the paper:</span>
+<span class="tok-com"># ResNet18 upper bound 80.41; SupSup 28.34 (Diff 52.07); DualNet 40.14 (Diff 40.27);</span>
+<span class="tok-com"># ViT-B/16 upper bound 90.85; L2P 83.83 (Diff 7.02).</span>
+resnet_ub = <span class="tok-num">80.41</span>
+supsup = <span class="tok-num">28.34</span>
+dualnet = <span class="tok-num">40.14</span>
+vit_ub = <span class="tok-num">90.85</span>
+l2p = <span class="tok-num">83.83</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Diff arithmetic: SupSup={resnet_ub - supsup:.2f} (table 52.07), &quot;</span>
+      <span class="tok-str">f&quot;DualNet={resnet_ub - dualnet:.2f} (table 40.27), L2P={vit_ub - l2p:.2f} (table 7.02)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Ceiling gap between backbones (ViT UB - ResNet UB) = {vit_ub - resnet_ub:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;L2P absolute accuracy minus ResNet18 ceiling = {l2p - resnet_ub:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Absolute accuracy gaps: L2P-SupSup={l2p - supsup:.2f}, L2P-DualNet={l2p - dualnet:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Diff gaps: SupSup Diff - L2P Diff={52.07 - 7.02:.2f}, DualNet Diff - L2P Diff={40.27 - 7.02:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Diff as multiple of L2P Diff: SupSup={52.07 / 7.02:.2f}x, DualNet={40.27 / 7.02:.2f}x&quot;</span>)
+sup_err_mult = (<span class="tok-num">100</span> - supsup) / (<span class="tok-num">100</span> - resnet_ub)
+dual_err_mult = (<span class="tok-num">100</span> - dualnet) / (<span class="tok-num">100</span> - resnet_ub)
+l2p_err_mult = (<span class="tok-num">100</span> - l2p) / (<span class="tok-num">100</span> - vit_ub)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Error as multiple of own ceiling error: SupSup={sup_err_mult:.2f}x, &quot;</span>
+      <span class="tok-str">f&quot;DualNet={dual_err_mult:.2f}x, L2P={l2p_err_mult:.2f}x&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Same multiples relative to L2P: SupSup={sup_err_mult / l2p_err_mult:.2f}x, &quot;</span>
+      <span class="tok-str">f&quot;DualNet={dual_err_mult / l2p_err_mult:.2f}x&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: Diff arithmetic is correct and the ordering does not change, &quot;</span>
+      <span class="tok-str">&quot;but the margin shrinks from 5.7-7.4x (Diff) to 1.7-2.1x (ceiling-error multiple), &quot;</span>
+      <span class="tok-str">&quot;and no method is run on the other backbone, so method and backbone effects are confounded.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Diff arithmetic: SupSup=52.07 (table 52.07), DualNet=40.27 (table 40.27), L2P=7.02 (table 7.02)
+Ceiling gap between backbones (ViT UB - ResNet UB) = 10.44 points
+L2P absolute accuracy minus ResNet18 ceiling = 3.42 points
+Absolute accuracy gaps: L2P-SupSup=55.49, L2P-DualNet=43.69
+Diff gaps: SupSup Diff - L2P Diff=45.05, DualNet Diff - L2P Diff=33.25
+Diff as multiple of L2P Diff: SupSup=7.42x, DualNet=5.74x
+Error as multiple of own ceiling error: SupSup=3.66x, DualNet=3.06x, L2P=1.77x
+Same multiples relative to L2P: SupSup=2.07x, DualNet=1.73x
+Conclusion: Diff arithmetic is correct and the ordering does not change, but the margin shrinks from 5.7-7.4x (Diff) to 1.7-2.1x (ceiling-error multiple), and no method is run on the other backbone, so method and backbone effects are confounded.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 2 compares SupSup and DualNet on a ResNet18 (best possible score 80.41) with L2P on a pre-trained ViT-B/16 (best possible score 90.85), and the text says using the gap to each model&#x27;s own best score makes the comparison fair. It does not: no method is run on the other starting model, so the effect of the method cannot be separated f…" data-full="Table 2 compares SupSup and DualNet on a ResNet18 (best possible score 80.41) with L2P on a pre-trained ViT-B/16 (best possible score 90.85), and the text says using the gap to each model&#x27;s own best score makes the comparison fair. It does not: no method is run on the other starting model, so the effect of the method cannot be separated from the effect of the much stronger starting model. L2P&#x27;s score of 83.83 already beats the ResNet18 ceiling of 80.41. The size of the win also depends on the ruler used: as gaps to the ceiling it looks 5.7 to 7.4 times better, but measured against the small room left at the top of each scale it is only 1.7 to 2.1 times better. The ranking itself stays the same, so this does not overturn who scored highest, but Table 2 alone cannot show that the method, rather than the starting model, caused the large margin. The compared methods also differ in rehearsal-buffer use, with no buffer size listed in Table 2." data-expanded="0">Table 2 compares SupSup and DualNet on a ResNet18 (best possible score 80.41) with L2P on a pre-trained ViT-B/16 (best possible score 90.85), and the text says using the gap to each model&#x27;s own best score makes the comparison fair. It does not: no method is run on the other starting model, so the effect of the method cannot be separated f…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the main text, Table 2, Limitations and the appendix: Table 2 is a diagonal comparison - SupSup and DualNet on ResNet18 (upper bound 80.41) versus L2P on a pre-trained ViT-B/16 (upper bound 90.85) - with no method run on the other backbone anywhere in the paper and no argument that ceiling-minus-score is a compar…" data-full="Independently verified in the main text, Table 2, Limitations and the appendix: Table 2 is a diagonal comparison - SupSup and DualNet on ResNet18 (upper bound 80.41) versus L2P on a pre-trained ViT-B/16 (upper bound 90.85) - with no method run on the other backbone anywhere in the paper and no argument that ceiling-minus-score is a comparable unit across different backbones and pretraining regimes. The subtraction arithmetic is correct (52.07, 40.27 and 7.02) and the ranking survives (absolute gaps 55.49 and 43.69 points; L2P&#x27;s 83.83 already exceeds the whole ResNet18 ceiling by 3.42), so this weakens the attribution of the &#x27;large margin&#x27; and the &#x27;for fairness&#x27; claim rather than reversing who scored highest. The Limitations section only says generalizing beyond pre-trained sequence models to other architectures such as ConvNet is future work; it offers no crossed-backbone defense. Buffer use also differs (DualNet with a buffer, SupSup without) with no buffer size shown in Table 2." data-expanded="0">Independently verified in the main text, Table 2, Limitations and the appendix: Table 2 is a diagonal comparison - SupSup and DualNet on ResNet18 (upper bound 80.41) versus L2P on a pre-trained ViT-B/16 (upper bound 90.85) - with no method run on the other backbone anywhere in the paper and no argument that ceiling-minus-score is a compar…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>2. The top CORe50 score is within run-to-run noise of its two closest rivals</h2>
+        <p class="prose-p j-prose">Table 3 (CORe50) bolds the buffer-equipped variant at 81.07% ahead of ER at 80.10% and Co2L at 79.75%, and the text says it &quot;remains the best performance compared with other methods&quot;. Those top margins rest on only three runs each. In an unequal-variance (Welch) comparison using the reported means and standard deviations, the 95% confidence interval for the lead over ER is about -0.33 to 2.27 points and over Co2L about -0.70 to 3.34 points, so both intervals include zero: on the reported summaries alone the best-overall ranking over the two closest rehearsal rivals is not established. This does not overturn the separate no-buffer claim, whose 2.88-point lead over LwF is well separated; it only weakens the best-overall part.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Main results, Results on domain-incremental learning (Table 3 text)</span>
+          “\methodabbr remains the best performance compared with other methods.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, L2P-R row, 50/class buffer</span>
+          “81.07\scriptsize{$\pm$0.13}”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, ER row, 50/class buffer</span>
+          “80.10\scriptsize{$\pm$0.56}”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+
+<span class="tok-com"># Numbers hardcoded from Table 3 (domain-incremental CORe50) in the paper.</span>
+<span class="tok-com"># The paper states main results are averaged over 3 runs with standard</span>
+<span class="tok-com"># deviation reported, so n1 = n2 = 3 for every comparison below.</span>
+<span class="tok-com"># Each tuple: (label, mean1, sd1, mean2, sd2)</span>
+comparisons = [
+    (<span class="tok-str">&quot;L2P-R vs ER (Table 3, 50/class buffer)&quot;</span>, <span class="tok-num">81.07</span>, <span class="tok-num">0.13</span>, <span class="tok-num">80.10</span>, <span class="tok-num">0.56</span>),
+    (<span class="tok-str">&quot;L2P-R vs Co2L (Table 3, 50/class buffer)&quot;</span>, <span class="tok-num">81.07</span>, <span class="tok-num">0.13</span>, <span class="tok-num">79.75</span>, <span class="tok-num">0.84</span>),
+    (<span class="tok-str">&quot;L2P (no buffer) vs LwF (Table 3, no buffer)&quot;</span>, <span class="tok-num">78.33</span>, <span class="tok-num">0.06</span>, <span class="tok-num">75.45</span>, <span class="tok-num">0.40</span>),
+]
+n1 = <span class="tok-num">3</span>
+n2 = <span class="tok-num">3</span>
+<span class="tok-kw">for</span> label, m1, s1, m2, s2 <span class="tok-kw">in</span> comparisons:
+    a = s1**<span class="tok-num">2</span> / n1
+    b = s2**<span class="tok-num">2</span> / n2
+    se = math.sqrt(a + b)
+    diff = m1 - m2
+    t_stat = diff / se
+    df = (a + b) ** <span class="tok-num">2</span> / (a**<span class="tok-num">2</span> / (n1 - <span class="tok-num">1</span>) + b**<span class="tok-num">2</span> / (n2 - <span class="tok-num">1</span>))
+    p_value = <span class="tok-num">2</span> * stats.t.sf(<span class="tok-bi">abs</span>(t_stat), df)
+    crit = stats.t.ppf(<span class="tok-num">0.975</span>, df)
+    lo = diff - crit * se
+    hi = diff + crit * se
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: diff={diff:.2f} SE={se:.4f} t={t_stat:.3f} df={df:.2f} p={p_value:.4f} 95%CI=[{lo:.2f}, {hi:.2f}]&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">L2P-R vs ER (Table 3, 50/class buffer): diff=0.97 SE=0.3319 t=2.922 df=2.21 p=0.0885 95%CI=[-0.33, 2.27]
+L2P-R vs Co2L (Table 3, 50/class buffer): diff=1.32 SE=0.4907 t=2.690 df=2.10 p=0.1094 95%CI=[-0.70, 3.34]
+L2P (no buffer) vs LwF (Table 3, no buffer): diff=2.88 SE=0.2335 t=12.333 df=2.09 p=0.0055 95%CI=[1.92, 3.84]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 3 (CORe50) bolds the buffer-equipped variant at 81.07% ahead of ER at 80.10% and Co2L at 79.75%, and the text says it &quot;remains the best performance compared with other methods&quot;. Those top margins rest on only three runs each. In an unequal-variance (Welch) comparison using the reported means and standard deviations, the 95% confiden…" data-full="Table 3 (CORe50) bolds the buffer-equipped variant at 81.07% ahead of ER at 80.10% and Co2L at 79.75%, and the text says it &quot;remains the best performance compared with other methods&quot;. Those top margins rest on only three runs each. In an unequal-variance (Welch) comparison using the reported means and standard deviations, the 95% confidence interval for the lead over ER is about -0.33 to 2.27 points and over Co2L about -0.70 to 3.34 points, so both intervals include zero: on the reported summaries alone the best-overall ranking over the two closest rehearsal rivals is not established. This does not overturn the separate no-buffer claim, whose 2.88-point lead over LwF is well separated; it only weakens the best-overall part." data-expanded="0">Table 3 (CORe50) bolds the buffer-equipped variant at 81.07% ahead of ER at 80.10% and Co2L at 79.75%, and the text says it &quot;remains the best performance compared with other methods&quot;. Those top margins rest on only three runs each. In an unequal-variance (Welch) comparison using the reported means and standard deviations, the 95% confiden…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from the reported Table 3 means, standard deviations, and n=3 runs per method: the buffer-equipped variant leads ER by 0.97 points (Welch 95% CI -0.33 to 2.27, p=0.089) and Co2L by 1.32 points (Welch 95% CI -0.70 to 3.34, p=0.109), so both closest-rival intervals include zero and the best-overall ranking is not es…" data-full="Independently recomputed from the reported Table 3 means, standard deviations, and n=3 runs per method: the buffer-equipped variant leads ER by 0.97 points (Welch 95% CI -0.33 to 2.27, p=0.089) and Co2L by 1.32 points (Welch 95% CI -0.70 to 3.34, p=0.109), so both closest-rival intervals include zero and the best-overall ranking is not established on the reported summaries. The result is not merely an artifact of choosing Welch: even under a pooled equal-variance sensitivity check the Co2L interval still includes zero (-0.04 to 2.68, p=0.055), and the paper reports no run-level or paired data that would permit a stronger test. Full-text check found no defense: the Discussion/Limitations/Appendix contain no extra runs or significance test, while the text itself calls the gap significant and the conclusion says the method significantly outperforms prior work including on domain-incremental learning. The descriptive mean ordering and the separate no-buffer lead over LwF (Welch 95% CI 1.92 to 3.84) stand; only the best-overall/significant-gap inference for the 50/class buffer group is weakened, exactly as the ticket states." data-expanded="0">Independently recomputed from the reported Table 3 means, standard deviations, and n=3 runs per method: the buffer-equipped variant leads ER by 0.97 points (Welch 95% CI -0.33 to 2.27, p=0.089) and Co2L by 1.32 points (Welch 95% CI -0.70 to 3.34, p=0.109), so both closest-rival intervals include zero and the best-overall ranking is not es…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. Each ablation changes more than the one part it claims to test, and only on one dataset.</h2>
+        <p class="prose-p j-prose">The three ablation rows are presented as removing one design at a time, but each row actually changes more than its label. Removing the prompt pool means using a single prompt trained in sequence, which also removes choosing among prompts and the keys used for choosing. Removing the key-value pair does not just switch keys off: keys become the average of the prompts, which changes how matching works and where the matching loss pushes gradients. Removing diversified selection also removes a training-time prior that uses knowledge of task boundaries, a prior used only in the 5-datasets experiments. All three ablations are shown only on 5-datasets, even though the prompt pool and learnable-key designs are central to the method in every setting. So Table 5 shows that each bundle matters on this one dataset, but it cannot pinpoint which single part deserves the credit, and it does not by itself support the broader claim that each individual design is essential everywhere.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Effectiveness of core designs</span>
+          “Table \ref{table:ablation_5_datasets} (row 1) removes the prompt pool design and uses a single prompt to train sequentially.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Effectiveness of core designs</span>
+          “removes the learnable key associated with prompts and directly uses mean of prompts as keys.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Effectiveness of core designs</span>
+          “removes the diversified prompt selection (only used in 5-dataset experiments)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone encoding of what each Table 5 ablation actually changes,</span>
+<span class="tok-com"># based on the definitions in the &quot;Effectiveness of core designs&quot; text.</span>
+<span class="tok-com"># Component changes hardcoded from the paper text (see quotes in the ticket):</span>
+<span class="tok-com"># row 1: prompt pool removed AND &quot;uses a single prompt to train sequentially&quot;</span>
+<span class="tok-com">#        -&gt; with one prompt there is no pool to select from, so instance-wise</span>
+<span class="tok-com">#           prompt selection and learnable keys are also gone.</span>
+<span class="tok-com"># row 2: learnable key removed AND &quot;directly uses mean of prompts as keys&quot;</span>
+<span class="tok-com">#        -&gt; keys become a derived function of the prompts, so gradients from</span>
+<span class="tok-com">#           the key-matching loss flow into prompts instead of separate keys.</span>
+<span class="tok-com"># row 3: diversified selection removed; that selection is the training-time</span>
+<span class="tok-com">#        task-boundary prior (prompt-frequency table from previous tasks),</span>
+<span class="tok-com">#        applied only in the 5-datasets experiments.</span>
+<span class="tok-com"># Table 5 accuracies hardcoded: full 81.14; w/o pool 51.96; w/o KV 58.33; w/o diversified 62.26.</span>
+full_acc = <span class="tok-num">81.14</span>
+variants = [
+    (<span class="tok-str">&quot;w/o prompt pool&quot;</span>, <span class="tok-num">51.96</span>, [<span class="tok-str">&quot;prompt pool&quot;</span>, <span class="tok-str">&quot;selection among prompts&quot;</span>, <span class="tok-str">&quot;learnable keys&quot;</span>]),
+    (<span class="tok-str">&quot;w/o key-value pair&quot;</span>, <span class="tok-num">58.33</span>, [<span class="tok-str">&quot;learnable keys&quot;</span>, <span class="tok-str">&quot;key source (now mean of prompts; loss gradient rerouted to prompts)&quot;</span>]),
+    (<span class="tok-str">&quot;w/o diversified selection&quot;</span>, <span class="tok-num">62.26</span>, [<span class="tok-str">&quot;diversified selection&quot;</span>, <span class="tok-str">&quot;training-time task-boundary prior (only used on 5-datasets)&quot;</span>]),
+]
+datasets_ablated = [<span class="tok-str">&quot;5-datasets&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Datasets with component ablations in Table 5: {datasets_ablated} (1 dataset)&quot;</span>)
+<span class="tok-kw">for</span> name, acc, changed <span class="tok-kw">in</span> variants:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: acc={acc:.2f}, drop vs full={full_acc - acc:.2f} points; &quot;</span>
+          <span class="tok-str">f&quot;components changed together ({len(changed)}): {&#x27;; &#x27;.join(changed)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: each row switches off more than its label names, and the prompt-pool &quot;</span>
+      <span class="tok-str">&quot;and key-value designs (used in every setting) are ablated on 5-datasets only, &quot;</span>
+      <span class="tok-str">&quot;so Table 5 cannot isolate single-component effects or support a general claim.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Datasets with component ablations in Table 5: [&#x27;5-datasets&#x27;] (1 dataset)
+w/o prompt pool: acc=51.96, drop vs full=29.18 points; components changed together (3): prompt pool; selection among prompts; learnable keys
+w/o key-value pair: acc=58.33, drop vs full=22.81 points; components changed together (2): learnable keys; key source (now mean of prompts; loss gradient rerouted to prompts)
+w/o diversified selection: acc=62.26, drop vs full=18.88 points; components changed together (2): diversified selection; training-time task-boundary prior (only used on 5-datasets)
+Conclusion: each row switches off more than its label names, and the prompt-pool and key-value designs (used in every setting) are ablated on 5-datasets only, so Table 5 cannot isolate single-component effects or support a general claim.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The three ablation rows are presented as removing one design at a time, but each row actually changes more than its label. Removing the prompt pool means using a single prompt trained in sequence, which also removes choosing among prompts and the keys used for choosing. Removing the key-value pair does not just switch keys off: keys becom…" data-full="The three ablation rows are presented as removing one design at a time, but each row actually changes more than its label. Removing the prompt pool means using a single prompt trained in sequence, which also removes choosing among prompts and the keys used for choosing. Removing the key-value pair does not just switch keys off: keys become the average of the prompts, which changes how matching works and where the matching loss pushes gradients. Removing diversified selection also removes a training-time prior that uses knowledge of task boundaries, a prior used only in the 5-datasets experiments. All three ablations are shown only on 5-datasets, even though the prompt pool and learnable-key designs are central to the method in every setting. So Table 5 shows that each bundle matters on this one dataset, but it cannot pinpoint which single part deserves the credit, and it does not by itself support the broader claim that each individual design is essential everywhere." data-expanded="0">The three ablation rows are presented as removing one design at a time, but each row actually changes more than its label. Removing the prompt pool means using a single prompt trained in sequence, which also removes choosing among prompts and the keys used for choosing. Removing the key-value pair does not just switch keys off: keys becom…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified against the paper&#x27;s own definitions. Row 1 replaces the pool with a single sequentially trained prompt, which simultaneously removes choosing among prompts and the learnable keys used for choosing (and reduces the prompts used). Row 2 does not merely switch keys off: keys become the mean of the prompts, tying keys to the prompts…" data-full="Verified against the paper&#x27;s own definitions. Row 1 replaces the pool with a single sequentially trained prompt, which simultaneously removes choosing among prompts and the learnable keys used for choosing (and reduces the prompts used). Row 2 does not merely switch keys off: keys become the mean of the prompts, tying keys to the prompts so the key-matching loss pushes gradients into the prompts rather than into separate keys, yet the text concludes that learnable keys decouple query and prompt learning. Row 3 removes diversified selection, which is implemented as a training-only, per-task prompt-frequency prior (the diversified equation applies only during training; plain lookup is used at test time) and is used only in the 5-datasets experiments, so removing it also removes that training-time task-boundary information. Table 5 and these component ablations cover only 5-datasets; the hyperparameter figure for pool size, prompt length and selection size is not a component ablation on other datasets. So each bundle matters on 5-datasets, but single parts are not isolated and are not shown to be essential everywhere, even though the text elsewhere calls the key-value design experimentally critical by pointing to this section." data-expanded="0">Verified against the paper&#x27;s own definitions. Row 1 replaces the pool with a single sequentially trained prompt, which simultaneously removes choosing among prompts and the learnable keys used for choosing (and reduces the prompts used). Row 2 does not merely switch keys off: keys become the mean of the prompts, tying keys to the prompts…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. The ablation table hides how much the results bounced around between runs.</h2>
+        <p class="prose-p j-prose">Table 5, the 5-datasets ablation table, reports plain numbers with no plus-or-minus spread and no statement of how many runs were averaged, even though the paper says its main results average 3 runs with the spread reported, and Table 1 does report the spread for the full model on the same dataset (81.14 plus or minus 0.93 accuracy, 4.64 plus or minus 0.52 forgetting). Because the ablated variants&#x27; spreads are missing, the text&#x27;s description of the drop as &#x27;significant&#x27; cannot be checked statistically from Table 5 alone: the ablated variants could bounce around more than the full model does. The drops themselves are very large (accuracy falls by about 19 to 29 points), so this reporting gap is unlikely to reverse the direction of the findings; it mainly hides precision and prevents any reader from verifying significance.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Effectiveness of core designs</span>
+          “The performance has a significant drop”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Datasets and experimental details</span>
+          “Main experimental results are averaged over 3 runs, and corresponding standard deviation is reported as well.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1</span>
+          “81.14 \scriptsize{$\pm$0.93}”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Standalone check of Table 5 (5-datasets ablations) and its missing variability.</span>
+<span class="tok-com"># Table 5 numbers hardcoded: full (&quot;none&quot;) 81.14 acc / 4.64 forgetting;</span>
+<span class="tok-com"># w/o prompt pool 51.96 / 26.60; w/o key-value pair 58.33 / 20.45;</span>
+<span class="tok-com"># w/o diversified selection 62.26 / 17.84. Table 5 reports no SDs and no run count.</span>
+<span class="tok-com"># For reference, Table 1 reports the same full model on 5-datasets as</span>
+<span class="tok-com"># 81.14 +/- 0.93 accuracy and 4.64 +/- 0.52 forgetting.</span>
+full_acc, full_forg = <span class="tok-num">81.14</span>, <span class="tok-num">4.64</span>
+full_acc_sd, full_forg_sd = <span class="tok-num">0.93</span>, <span class="tok-num">0.52</span>  <span class="tok-com"># Table 1, same full model; not carried into Table 5</span>
+rows = [
+    (<span class="tok-str">&quot;w/o prompt pool&quot;</span>, <span class="tok-num">51.96</span>, <span class="tok-num">26.60</span>),
+    (<span class="tok-str">&quot;w/o key-value pair&quot;</span>, <span class="tok-num">58.33</span>, <span class="tok-num">20.45</span>),
+    (<span class="tok-str">&quot;w/o diversified selection&quot;</span>, <span class="tok-num">62.26</span>, <span class="tok-num">17.84</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Full model (Table 5 &#x27;none&#x27;): acc={full_acc:.2f}, forgetting={full_forg:.2f}; &quot;</span>
+      <span class="tok-str">f&quot;Table 1 SDs for same model: acc_sd={full_acc_sd:.2f}, forg_sd={full_forg_sd:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ablated-row SDs in Table 5: None (no +/- values and no run count reported)&quot;</span>)
+<span class="tok-kw">for</span> name, acc, forg <span class="tok-kw">in</span> rows:
+    drop = full_acc - acc
+    rise = forg - full_forg
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: acc drop={drop:.2f} points ({drop / full_acc_sd:.1f}x the full-model acc SD), &quot;</span>
+          <span class="tok-str">f&quot;forgetting rise={rise:.2f} points ({rise / full_forg_sd:.1f}x the full-model forgetting SD)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: drops are 18.88-29.18 points, large next to the full model&#x27;s SD, &quot;</span>
+      <span class="tok-str">&quot;but Table 5 itself gives no SD or run count for the ablated variants, &quot;</span>
+      <span class="tok-str">&quot;so the text&#x27;s word &#x27;significant&#x27; cannot be statistically checked from Table 5 alone.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Full model (Table 5 &#x27;none&#x27;): acc=81.14, forgetting=4.64; Table 1 SDs for same model: acc_sd=0.93, forg_sd=0.52
+Ablated-row SDs in Table 5: None (no +/- values and no run count reported)
+w/o prompt pool: acc drop=29.18 points (31.4x the full-model acc SD), forgetting rise=21.96 points (42.2x the full-model forgetting SD)
+w/o key-value pair: acc drop=22.81 points (24.5x the full-model acc SD), forgetting rise=15.81 points (30.4x the full-model forgetting SD)
+w/o diversified selection: acc drop=18.88 points (20.3x the full-model acc SD), forgetting rise=13.20 points (25.4x the full-model forgetting SD)
+Conclusion: drops are 18.88-29.18 points, large next to the full model&#x27;s SD, but Table 5 itself gives no SD or run count for the ablated variants, so the text&#x27;s word &#x27;significant&#x27; cannot be statistically checked from Table 5 alone.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 5, the 5-datasets ablation table, reports plain numbers with no plus-or-minus spread and no statement of how many runs were averaged, even though the paper says its main results average 3 runs with the spread reported, and Table 1 does report the spread for the full model on the same dataset (81.14 plus or minus 0.93 accuracy, 4.64…" data-full="Table 5, the 5-datasets ablation table, reports plain numbers with no plus-or-minus spread and no statement of how many runs were averaged, even though the paper says its main results average 3 runs with the spread reported, and Table 1 does report the spread for the full model on the same dataset (81.14 plus or minus 0.93 accuracy, 4.64 plus or minus 0.52 forgetting). Because the ablated variants&#x27; spreads are missing, the text&#x27;s description of the drop as &#x27;significant&#x27; cannot be checked statistically from Table 5 alone: the ablated variants could bounce around more than the full model does. The drops themselves are very large (accuracy falls by about 19 to 29 points), so this reporting gap is unlikely to reverse the direction of the findings; it mainly hides precision and prevents any reader from verifying significance." data-expanded="0">Table 5, the 5-datasets ablation table, reports plain numbers with no plus-or-minus spread and no statement of how many runs were averaged, even though the paper says its main results average 3 runs with the spread reported, and Table 1 does report the spread for the full model on the same dataset (81.14 plus or minus 0.93 accuracy, 4.64…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified: Table 5 reports plain numbers for every row with no plus-or-minus spread and no run count for the ablated variants in the table, the surrounding text, or the appendix/algorithm details. The paper states main results are averaged over 3 runs with standard deviation reported, and Table 1 does report that spread for the full model…" data-full="Verified: Table 5 reports plain numbers for every row with no plus-or-minus spread and no run count for the ablated variants in the table, the surrounding text, or the appendix/algorithm details. The paper states main results are averaged over 3 runs with standard deviation reported, and Table 1 does report that spread for the full model on the same dataset (81.14 +/- 0.93 accuracy, 4.64 +/- 0.52 forgetting), but those are not the ablated variants&#x27; spreads. The text calls the row-1 drop &#x27;significant&#x27;. The drops themselves are very large (accuracy falls 18.88 to 29.18 points; forgetting rises 13.20 to 21.96), so the direction of the findings is unlikely to reverse and the impact is minor, but precision and any statistical significance cannot be checked from Table 5 alone. No footnote or appendix defense supplying the missing variability was found." data-expanded="0">Verified: Table 5 reports plain numbers for every row with no plus-or-minus spread and no run count for the ablated variants in the table, the surrounding text, or the appendix/algorithm details. The paper states main results are averaged over 3 runs with standard deviation reported, and Table 1 does report that spread for the full model…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

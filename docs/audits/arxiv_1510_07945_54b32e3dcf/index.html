@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Multi-Domain Convolutional Neural Networks for Visual Tracking — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Learning Multi-Domain Convolutional Neural Networks for Visual Tracking</h1>
+      <p class="article-submeta">Hyeonseob Nam, Bohyung Han · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2015) · DOI: <a href="https://doi.org/10.1109/cvpr.2016.465" target="_blank" rel="noopener">10.1109/cvpr.2016.465</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">6 flaws</span><span class="meta-chip">3,055 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li><li><a href="#flaw-6">6. non significant spin</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_arxiv_1510_07945_54b32e3dcf/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_arxiv_1510_07945_54b32e3dcf/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2015_arxiv_1510_07945_54b32e3dcf/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The test for hard-example selection was done only after another part was removed, not in the full tracker</h2>
+        <p class="prose-p j-prose">The full tracker uses both box tightening (bounding-box regression) and choosing the background examples it finds most confusing (hard negative mining). The tested versions are the full tracker, a version with box tightening removed, and a version with both removed. There is no version with box tightening kept and hard-example choice removed, so the paper does not show that hard-example choice helps in the full tracker, only that it helps after box tightening has been removed. The two parts could interact, so one result need not carry over to the other setting.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, internal comparisons paragraph</span>
+          “We also investigate two additional versions of our tracking algorithm---MDNet without bounding box regression (MDNet--BB) and MDNet without bounding box regression and hard negative mining (MDNet--BB--HM).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Online Tracking using MDNet, Hard Minibatch Mining</span>
+          “The hard negative examples are identified by testing $M^- (\gg M_h^-)$ negative samples and selecting the ones with top $M_h^-$ positive scores.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, internal comparisons paragraph</span>
+          “The performances of all the variations are not as good as our full algorithm (MDNet) and each component in our tracking algorithm is helpful to improve performance.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Hardcoded variant names from the Evaluation on OTB passage in the paper.</span>
+<span class="tok-com"># MDNet has bounding-box regression (BB) and hard negative mining (HM).</span>
+<span class="tok-com"># MDNet--BB has no BB but retains HM; MDNet--BB--HM has neither.</span>
+variants = {
+    <span class="tok-str">&#x27;MDNet&#x27;</span>: (<span class="tok-num">1</span>, <span class="tok-num">1</span>),
+    <span class="tok-str">&#x27;MDNet--BB&#x27;</span>: (<span class="tok-num">0</span>, <span class="tok-num">1</span>),
+    <span class="tok-str">&#x27;MDNet--BB--HM&#x27;</span>: (<span class="tok-num">0</span>, <span class="tok-num">0</span>),
+}
+all_cells = [(bb, hm) <span class="tok-kw">for</span> bb <span class="tok-kw">in</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>) <span class="tok-kw">for</span> hm <span class="tok-kw">in</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>)]
+present = <span class="tok-bi">set</span>(variants.values())
+missing = [c <span class="tok-kw">for</span> c <span class="tok-kw">in</span> all_cells <span class="tok-kw">if</span> c <span class="tok-kw">not</span> <span class="tok-kw">in</span> present]
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;present (BB,HM) cells:&#x27;</span>, <span class="tok-bi">sorted</span>(present))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;missing (BB,HM) cells:&#x27;</span>, missing)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;HM effect with BB on requires cell (1,0) present:&#x27;</span>, (<span class="tok-num">1</span>, <span class="tok-num">0</span>) <span class="tok-kw">in</span> present)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;HM effect with BB off requires (0,1) and (0,0) present:&#x27;</span>, (<span class="tok-num">0</span>, <span class="tok-num">1</span>) <span class="tok-kw">in</span> present <span class="tok-kw">and</span> (<span class="tok-num">0</span>, <span class="tok-num">0</span>) <span class="tok-kw">in</span> present)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;BB effect with HM on requires (1,1) and (0,1) present:&#x27;</span>, (<span class="tok-num">1</span>, <span class="tok-num">1</span>) <span class="tok-kw">in</span> present <span class="tok-kw">and</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>) <span class="tok-kw">in</span> present)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">present (BB,HM) cells: [(0, 0), (0, 1), (1, 1)]
+missing (BB,HM) cells: [(1, 0)]
+HM effect with BB on requires cell (1,0) present: False
+HM effect with BB off requires (0,1) and (0,0) present: True
+BB effect with HM on requires (1,1) and (0,1) present: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The full tracker uses both box tightening (bounding-box regression) and choosing the background examples it finds most confusing (hard negative mining). The tested versions are the full tracker, a version with box tightening removed, and a version with both removed. There is no version with box tightening kept and hard-example choice remo…" data-full="The full tracker uses both box tightening (bounding-box regression) and choosing the background examples it finds most confusing (hard negative mining). The tested versions are the full tracker, a version with box tightening removed, and a version with both removed. There is no version with box tightening kept and hard-example choice removed, so the paper does not show that hard-example choice helps in the full tracker, only that it helps after box tightening has been removed. The two parts could interact, so one result need not carry over to the other setting." data-expanded="0">The full tracker uses both box tightening (bounding-box regression) and choosing the background examples it finds most confusing (hard negative mining). The tested versions are the full tracker, a version with box tightening removed, and a version with both removed. There is no version with box tightening kept and hard-example choice remo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed after a full-text check. The only online-component variants named are the full MDNet, MDNet--BB (bounding-box regression removed, hard negative mining retained), and MDNet--BB--HM (both removed). The cell with bounding-box regression kept and hard negative mining removed is absent everywhere in the paper, including the implement…" data-full="Confirmed after a full-text check. The only online-component variants named are the full MDNet, MDNet--BB (bounding-box regression removed, hard negative mining retained), and MDNet--BB--HM (both removed). The cell with bounding-box regression kept and hard negative mining removed is absent everywhere in the paper, including the implementation details and conclusion, and no no-interaction assumption is stated. The bounding-box effect with hard negative mining on and the hard-negative effect with bounding-box regression off are therefore estimable, but the hard-negative effect in the full tracker is not. The sentence claiming each component is helpful overstates what this nested comparison shows for hard negative mining in the full algorithm." data-expanded="0">Confirmed after a full-text check. The only online-component variants named are the full MDNet, MDNet--BB (bounding-box regression removed, hard negative mining retained), and MDNet--BB--HM (both removed). The cell with bounding-box regression kept and hard negative mining removed is absent everywhere in the paper, including the implement…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. One key test version is missing, so the benefit of hard-example mining in the full tracker is unproven.</h2>
+        <p class="prose-p j-prose">The internal OTB100 comparisons show the full tracker ahead of the three listed variants, and the legend gaps are positive: removing bounding-box adjustment lowers precision at 20 pixels by 0.018 and success AUC by 0.028, while also removing hard-example mining lowers them further by 0.075 and 0.048. However, hard-example mining is only removed in a version that already lacks bounding-box adjustment. The version with bounding-box adjustment but without hard-example mining is never reported, so the paper does not measure the mining step&#x27;s effect inside the full tracker and cannot rule out an interaction between the two steps. The broad conclusion that each component helps therefore goes beyond the tested combinations, even though the full tracker&#x27;s overall lead is not in question.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, internal comparisons paragraph</span>
+          “We also investigate two additional versions of our tracking algorithm---MDNet without bounding box regression (MDNet--BB) and MDNet without bounding box regression and hard negative mining (MDNet--BB--HM).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, internal comparisons paragraph</span>
+          “The performances of all the variations are not as good as our full algorithm (MDNet) and each component in our tracking algorithm is helpful to improve performance.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, internal comparisons paragraph</span>
+          “The effectiveness of our multi-domain pretraining technique is tested by comparison with the single-domain learning method (SDNet), where the network is trained with a single branch using the data from multiple sequences.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Legend values hardcoded from the OTB100 internal-comparison precision</span>
+<span class="tok-com"># and success figures in &quot;Evaluation on OTB&quot;.</span>
+precision_at_20px = {<span class="tok-str">&quot;MDNet&quot;</span>: <span class="tok-num">0.909</span>, <span class="tok-str">&quot;MDNet-BB&quot;</span>: <span class="tok-num">0.891</span>, <span class="tok-str">&quot;SDNet&quot;</span>: <span class="tok-num">0.865</span>, <span class="tok-str">&quot;MDNet-BB-HM&quot;</span>: <span class="tok-num">0.816</span>}
+success_auc = {<span class="tok-str">&quot;MDNet&quot;</span>: <span class="tok-num">0.678</span>, <span class="tok-str">&quot;MDNet-BB&quot;</span>: <span class="tok-num">0.650</span>, <span class="tok-str">&quot;SDNet&quot;</span>: <span class="tok-num">0.645</span>, <span class="tok-str">&quot;MDNet-BB-HM&quot;</span>: <span class="tok-num">0.602</span>}
+
+<span class="tok-com"># Two-factor layout for bounding-box regression (BB) and hard negative mining (HM).</span>
+cells = {
+    (<span class="tok-kw">True</span>, <span class="tok-kw">True</span>): <span class="tok-str">&quot;MDNet (reported)&quot;</span>,
+    (<span class="tok-kw">False</span>, <span class="tok-kw">True</span>): <span class="tok-str">&quot;MDNet-BB (reported)&quot;</span>,
+    (<span class="tok-kw">False</span>, <span class="tok-kw">False</span>): <span class="tok-str">&quot;MDNet-BB-HM (reported)&quot;</span>,
+    (<span class="tok-kw">True</span>, <span class="tok-kw">False</span>): <span class="tok-str">&quot;MDNet without hard negative mining but with bounding-box regression (NOT reported)&quot;</span>,
+}
+<span class="tok-kw">for</span> (bb, hm), label <span class="tok-kw">in</span> cells.items():
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;BB={&#x27;on&#x27; if bb else &#x27;off&#x27;}, HM={&#x27;on&#x27; if hm else &#x27;off&#x27;}: {label}&quot;</span>)
+
+<span class="tok-kw">for</span> name, values <span class="tok-kw">in</span> [(<span class="tok-str">&quot;precision at 20 pixels&quot;</span>, precision_at_20px), (<span class="tok-str">&quot;success AUC&quot;</span>, success_auc)]:
+    bb_effect_with_hm = values[<span class="tok-str">&quot;MDNet&quot;</span>] - values[<span class="tok-str">&quot;MDNet-BB&quot;</span>]
+    hm_effect_without_bb = values[<span class="tok-str">&quot;MDNet-BB&quot;</span>] - values[<span class="tok-str">&quot;MDNet-BB-HM&quot;</span>]
+    multi_domain_effect = values[<span class="tok-str">&quot;MDNet&quot;</span>] - values[<span class="tok-str">&quot;SDNet&quot;</span>]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: bounding-box effect with HM on = {bb_effect_with_hm:.3f}; HM effect with BB off = {hm_effect_without_bb:.3f}; full MDNet minus SDNet = {multi_domain_effect:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;HM effect with BB on cannot be calculated because the BB-on/HM-off version is missing, so any BB-by-HM interaction is also unidentified.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">BB=on, HM=on: MDNet (reported)
+BB=off, HM=on: MDNet-BB (reported)
+BB=off, HM=off: MDNet-BB-HM (reported)
+BB=on, HM=off: MDNet without hard negative mining but with bounding-box regression (NOT reported)
+precision at 20 pixels: bounding-box effect with HM on = 0.018; HM effect with BB off = 0.075; full MDNet minus SDNet = 0.044
+success AUC: bounding-box effect with HM on = 0.028; HM effect with BB off = 0.048; full MDNet minus SDNet = 0.033
+HM effect with BB on cannot be calculated because the BB-on/HM-off version is missing, so any BB-by-HM interaction is also unidentified.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The internal OTB100 comparisons show the full tracker ahead of the three listed variants, and the legend gaps are positive: removing bounding-box adjustment lowers precision at 20 pixels by 0.018 and success AUC by 0.028, while also removing hard-example mining lowers them further by 0.075 and 0.048. However, hard-example mining is only r…" data-full="The internal OTB100 comparisons show the full tracker ahead of the three listed variants, and the legend gaps are positive: removing bounding-box adjustment lowers precision at 20 pixels by 0.018 and success AUC by 0.028, while also removing hard-example mining lowers them further by 0.075 and 0.048. However, hard-example mining is only removed in a version that already lacks bounding-box adjustment. The version with bounding-box adjustment but without hard-example mining is never reported, so the paper does not measure the mining step&#x27;s effect inside the full tracker and cannot rule out an interaction between the two steps. The broad conclusion that each component helps therefore goes beyond the tested combinations, even though the full tracker&#x27;s overall lead is not in question." data-expanded="0">The internal OTB100 comparisons show the full tracker ahead of the three listed variants, and the legend gaps are positive: removing bounding-box adjustment lowers precision at 20 pixels by 0.018 and success AUC by 0.028, while also removing hard-example mining lowers them further by 0.075 and 0.048. However, hard-example mining is only r…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the full text. The paper reports only three internal variants besides the full tracker: SDNet, MDNet without bounding-box regression, and MDNet without bounding-box regression and hard negative mining. That nested set identifies the bounding-box effect when hard-example mining is on and the mining effect onl…" data-full="Independently verified against the full text. The paper reports only three internal variants besides the full tracker: SDNet, MDNet without bounding-box regression, and MDNet without bounding-box regression and hard negative mining. That nested set identifies the bounding-box effect when hard-example mining is on and the mining effect only when bounding-box regression is already off; the bounding-box-on/mining-off version needed to measure mining inside the full tracker is never reported, and no other section, footnote, table or conclusion statement fills that missing cell. The claim that each component helps therefore assumes away a possible interaction between the two steps. This confirms the ticket narrowly: it does not dispute that the full tracker leads the reported variants, only that the mining benefit in the full configuration is unproven." data-expanded="0">Independently verified against the full text. The paper reports only three internal variants besides the full tracker: SDNet, MDNet without bounding-box regression, and MDNet without bounding-box regression and hard negative mining. That nested set identifies the bounding-box effect when hard-example mining is on and the mining effect onl…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. The single-branch comparison does not say whether the rest of the tracker stayed the same</h2>
+        <p class="prose-p j-prose">The comparison meant to show the benefit of learning separately from many training videos is described only as a one-branch network trained on data from many videos. The paper does not say whether that version kept the same box-tightening and hard-example steps, how long it was trained, or whether it used the same training examples. Without those details, a reader cannot tell from the paper that only the many-video learning method changed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, internal comparisons paragraph</span>
+          “The effectiveness of our multi-domain pretraining technique is tested by comparison with the single-domain learning method (SDNet), where the network is trained with a single branch using the data from multiple sequences.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Implementation Details, Network learning paragraph</span>
+          “For multi-domain learning with $K$ training sequences, we train the network for $100K$ iterations with learning rates 0.0001 for convolutional layers”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, internal comparisons paragraph</span>
+          “The performances of all the variations are not as good as our full algorithm (MDNet) and each component in our tracking algorithm is helpful to improve performance.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># SDNet is described in the paper only by its pretraining branch structure.</span>
+<span class="tok-com"># Fields below encode what that description states versus does not state.</span>
+sdnet_as_described = {
+    <span class="tok-str">&#x27;single_branch_pretraining&#x27;</span>: <span class="tok-kw">True</span>,
+    <span class="tok-str">&#x27;data_from_multiple_sequences&#x27;</span>: <span class="tok-kw">True</span>,
+    <span class="tok-str">&#x27;online_bounding_box_regression_stated&#x27;</span>: <span class="tok-kw">False</span>,
+    <span class="tok-str">&#x27;online_hard_negative_mining_stated&#x27;</span>: <span class="tok-kw">False</span>,
+    <span class="tok-str">&#x27;pretraining_iteration_budget_for_SDNet_stated&#x27;</span>: <span class="tok-kw">False</span>,
+    <span class="tok-str">&#x27;matching_training_samples_for_SDNet_stated&#x27;</span>: <span class="tok-kw">False</span>,
+}
+stated = [k <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> sdnet_as_described.items() <span class="tok-kw">if</span> v]
+not_stated = [k <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> sdnet_as_described.items() <span class="tok-kw">if</span> <span class="tok-kw">not</span> v]
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;stated for SDNet:&#x27;</span>, stated)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;not stated for SDNet:&#x27;</span>, not_stated)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;number of control details not stated:&#x27;</span>, <span class="tok-bi">len</span>(not_stated))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">stated for SDNet: [&#x27;single_branch_pretraining&#x27;, &#x27;data_from_multiple_sequences&#x27;]
+not stated for SDNet: [&#x27;online_bounding_box_regression_stated&#x27;, &#x27;online_hard_negative_mining_stated&#x27;, &#x27;pretraining_iteration_budget_for_SDNet_stated&#x27;, &#x27;matching_training_samples_for_SDNet_stated&#x27;]
+number of control details not stated: 4</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The comparison meant to show the benefit of learning separately from many training videos is described only as a one-branch network trained on data from many videos. The paper does not say whether that version kept the same box-tightening and hard-example steps, how long it was trained, or whether it used the same training examples. Witho…" data-full="The comparison meant to show the benefit of learning separately from many training videos is described only as a one-branch network trained on data from many videos. The paper does not say whether that version kept the same box-tightening and hard-example steps, how long it was trained, or whether it used the same training examples. Without those details, a reader cannot tell from the paper that only the many-video learning method changed." data-expanded="0">The comparison meant to show the benefit of learning separately from many training videos is described only as a one-branch network trained on data from many videos. The paper does not say whether that version kept the same box-tightening and hard-example steps, how long it was trained, or whether it used the same training examples. Witho…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed as a documentation flaw, scoped exactly as the ticket states it (minor). SDNet is mentioned in only one sentence in the full paper, defining only its single-branch pretraining on data from multiple sequences. That sentence, the general tracking algorithm, and the implementation details never state for SDNet whether bounding-box…" data-full="Confirmed as a documentation flaw, scoped exactly as the ticket states it (minor). SDNet is mentioned in only one sentence in the full paper, defining only its single-branch pretraining on data from multiple sequences. That sentence, the general tracking algorithm, and the implementation details never state for SDNet whether bounding-box regression and hard negative mining were retained online, what pretraining iteration budget SDNet used, or whether its training samples matched MDNet; the only stated budget rule is explicitly for multi-domain learning. Retained components may be inferable from the variant naming, but inference is not documentation, and the budget and sample-matching details are not stated at all. The ticket does not assert a confound actually occurred, and on that hedged basis it stands." data-expanded="0">Confirmed as a documentation flaw, scoped exactly as the ticket states it (minor). SDNet is mentioned in only one sentence in the full paper, defining only its single-branch pretraining on data from multiple sequences. That sentence, the general tracking algorithm, and the implementation details never state for SDNet whether bounding-box…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. The part-by-part results come from single runs of a random tracker, with no repeat runs or spread reported</h2>
+        <p class="prose-p j-prose">Each version was run once, shown only as two plots on the 100-video test set. Yet the tracker draws its candidate boxes at random in every frame and starts the new final layer from random values for each video. With no repeat runs, stated random seed, per-video results, or measure of spread, a reader cannot tell whether the gaps between versions are larger than ordinary run-to-run wobble.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “Online tracking is performed by evaluating the candidate windows randomly sampled around the previous target state.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Implementation Details, Algorithm 1: Online tracking algorithm</span>
+          “\State Randomly initialize the last layer $\mathbf{w}_6$.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Implementation Details, Target candidate generation paragraph</span>
+          “To generate target candidates in each frame, we draw $N (=256)$ samples”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Stochastic elements explicitly described in the paper:</span>
+<span class="tok-com"># candidate windows are randomly sampled, and the new last layer is randomly initialized.</span>
+stochastic_steps = [
+    <span class="tok-str">&#x27;256 candidate windows drawn from a Gaussian around the previous state each frame&#x27;</span>,
+    <span class="tok-str">&#x27;new classification layer randomly initialized for a test sequence&#x27;</span>,
+]
+<span class="tok-com"># Audit of the reported ablation: one OPE run per variant, with no repeat runs,</span>
+<span class="tok-com"># seed, dispersion estimate, or per-sequence ablation outcomes reported.</span>
+runs_per_variant = <span class="tok-num">1</span>
+variants = <span class="tok-num">4</span>
+repeat_runs_beyond_first = runs_per_variant - <span class="tok-num">1</span>
+df_for_run_variance_per_variant = runs_per_variant - <span class="tok-num">1</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;explicit stochastic steps described:&#x27;</span>, <span class="tok-bi">len</span>(stochastic_steps))
+<span class="tok-kw">for</span> s <span class="tok-kw">in</span> stochastic_steps:
+    <span class="tok-bi">print</span>(<span class="tok-str">&#x27;-&#x27;</span>, s)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;runs per variant reported:&#x27;</span>, runs_per_variant)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;repeat runs beyond the first per variant:&#x27;</span>, repeat_runs_beyond_first)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;degrees of freedom for run-to-run variance per variant:&#x27;</span>, df_for_run_variance_per_variant)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;variants compared:&#x27;</span>, variants)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">explicit stochastic steps described: 2
+- 256 candidate windows drawn from a Gaussian around the previous state each frame
+- new classification layer randomly initialized for a test sequence
+runs per variant reported: 1
+repeat runs beyond the first per variant: 0
+degrees of freedom for run-to-run variance per variant: 0
+variants compared: 4</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Each version was run once, shown only as two plots on the 100-video test set. Yet the tracker draws its candidate boxes at random in every frame and starts the new final layer from random values for each video. With no repeat runs, stated random seed, per-video results, or measure of spread, a reader cannot tell whether the gaps between v…" data-full="Each version was run once, shown only as two plots on the 100-video test set. Yet the tracker draws its candidate boxes at random in every frame and starts the new final layer from random values for each video. With no repeat runs, stated random seed, per-video results, or measure of spread, a reader cannot tell whether the gaps between versions are larger than ordinary run-to-run wobble." data-expanded="0">Each version was run once, shown only as two plots on the 100-video test set. Yet the tracker draws its candidate boxes at random in every frame and starts the new final layer from random values for each video. With no repeat runs, stated random seed, per-video results, or measure of spread, a reader cannot tell whether the gaps between v…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed as scoped. The tracker explicitly draws candidate windows at random around the previous state each frame and randomly initializes the new last layer for each test sequence, yet the ablation evidence is a single one-pass set of precision and success curves on OTB100 with one curve per variant. A full-text check finds no repeat ru…" data-full="Confirmed as scoped. The tracker explicitly draws candidate windows at random around the previous state each frame and randomly initializes the new last layer for each test sequence, yet the ablation evidence is a single one-pass set of precision and success curves on OTB100 with one curve per variant. A full-text check finds no repeat runs, random seed, dispersion estimate, or per-sequence ablation outcomes anywhere in the paper, and there is no appendix or replication code supplying them. Averaging over 100 sequences may reduce run-to-run variation, but with no paired per-sequence results or repeat runs its size cannot be estimated from the paper, so the curve ordering cannot be separated from stochastic run variation on the reported evidence alone. The ticket claims only that epistemic limitation, not that the ordering is wrong, and it stands." data-expanded="0">Confirmed as scoped. The tracker explicitly draws candidate windows at random around the previous state each frame and randomly initializes the new last layer for each test sequence, yet the ablation evidence is a single one-pass set of precision and success curves on OTB100 with one curve per variant. A full-text check finds no repeat ru…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. The text mentions motion blur results, but the eight attribute charts do not include motion blur.</h2>
+        <p class="prose-p j-prose">The attribute figure does support the narrower ranking claim: in the paper&#x27;s own per-attribute success legends MDNet has the highest AUC in all eight shown attributes, with margins over the best other tracker ranging from 0.090 to 0.167. The problem is breadth. The text says results are also reported for attributes such as motion blur, and then describes the figure as showing the tracker handles all kinds of challenging situations, yet the figure caption lists exactly eight attributes and motion blur is not one of them; no motion-blur plot or AUC is presented. So the all-situations wording extends beyond the evidence actually shown, without affecting MDNet&#x27;s first-place AUC in the eight displayed subsets.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, attribute analysis paragraph</span>
+          “For detailed performance analysis, we also report the results on various challenge attributes in OTB100, such as occlusion, rotation, motion blur, etc.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, caption of the eight-attribute success-plot figure</span>
+          “The success plots for eight challenge attributes: fast motion, background clutter, illumination variation, in-plain rotation, low resolution, occlusion, out of view, and scale variation.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, attribute analysis paragraph</span>
+          “Figure \ref{fig:otb_attributes} demonstrates that our tracker effectively handles all kinds of challenging situations that often require high-level semantic understanding.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Attribute names hardcoded from the caption of the eight-attribute</span>
+<span class="tok-com"># success-plot figure in &quot;Evaluation on OTB&quot; (caption spelling retained).</span>
+shown_attributes = [
+    <span class="tok-str">&quot;fast motion&quot;</span>,
+    <span class="tok-str">&quot;background clutter&quot;</span>,
+    <span class="tok-str">&quot;illumination variation&quot;</span>,
+    <span class="tok-str">&quot;in-plain rotation&quot;</span>,
+    <span class="tok-str">&quot;low resolution&quot;</span>,
+    <span class="tok-str">&quot;occlusion&quot;</span>,
+    <span class="tok-str">&quot;out of view&quot;</span>,
+    <span class="tok-str">&quot;scale variation&quot;</span>,
+]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Number of attributes shown: {len(shown_attributes)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Motion blur in the shown list: {&#x27;motion blur&#x27; in shown_attributes}&quot;</span>)
+
+<span class="tok-com"># AUC values hardcoded from the eight per-attribute success-plot legends:</span>
+<span class="tok-com"># (attribute, number of sequences, MDNet AUC, best other tracker AUC).</span>
+rows = [
+    (<span class="tok-str">&quot;fast motion&quot;</span>, <span class="tok-num">39</span>, <span class="tok-num">0.675</span>, <span class="tok-num">0.546</span>),
+    (<span class="tok-str">&quot;background clutter&quot;</span>, <span class="tok-num">31</span>, <span class="tok-num">0.676</span>, <span class="tok-num">0.581</span>),
+    (<span class="tok-str">&quot;illumination variation&quot;</span>, <span class="tok-num">38</span>, <span class="tok-num">0.689</span>, <span class="tok-num">0.599</span>),
+    (<span class="tok-str">&quot;in-plane rotation&quot;</span>, <span class="tok-num">51</span>, <span class="tok-num">0.655</span>, <span class="tok-num">0.551</span>),
+    (<span class="tok-str">&quot;low resolution&quot;</span>, <span class="tok-num">9</span>, <span class="tok-num">0.621</span>, <span class="tok-num">0.454</span>),
+    (<span class="tok-str">&quot;occlusion&quot;</span>, <span class="tok-num">49</span>, <span class="tok-num">0.646</span>, <span class="tok-num">0.552</span>),
+    (<span class="tok-str">&quot;out of view&quot;</span>, <span class="tok-num">14</span>, <span class="tok-num">0.627</span>, <span class="tok-num">0.494</span>),
+    (<span class="tok-str">&quot;scale variation&quot;</span>, <span class="tok-num">64</span>, <span class="tok-num">0.658</span>, <span class="tok-num">0.510</span>),
+]
+margins = []
+<span class="tok-kw">for</span> name, n, mdnet, best_other <span class="tok-kw">in</span> rows:
+    margin = mdnet - best_other
+    margins.append(margin)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name} (n={n}): MDNet={mdnet:.3f}, best other={best_other:.3f}, margin={margin:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;MDNet is ahead in all {len(rows)} shown attributes; smallest margin={min(margins):.3f}, largest margin={max(margins):.3f}.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;No motion-blur plot or AUC is among the eight shown, so the figure does not itself support handling of motion blur.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Number of attributes shown: 8
+Motion blur in the shown list: False
+fast motion (n=39): MDNet=0.675, best other=0.546, margin=0.129
+background clutter (n=31): MDNet=0.676, best other=0.581, margin=0.095
+illumination variation (n=38): MDNet=0.689, best other=0.599, margin=0.090
+in-plane rotation (n=51): MDNet=0.655, best other=0.551, margin=0.104
+low resolution (n=9): MDNet=0.621, best other=0.454, margin=0.167
+occlusion (n=49): MDNet=0.646, best other=0.552, margin=0.094
+out of view (n=14): MDNet=0.627, best other=0.494, margin=0.133
+scale variation (n=64): MDNet=0.658, best other=0.510, margin=0.148
+MDNet is ahead in all 8 shown attributes; smallest margin=0.090, largest margin=0.167.
+No motion-blur plot or AUC is among the eight shown, so the figure does not itself support handling of motion blur.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The attribute figure does support the narrower ranking claim: in the paper&#x27;s own per-attribute success legends MDNet has the highest AUC in all eight shown attributes, with margins over the best other tracker ranging from 0.090 to 0.167. The problem is breadth. The text says results are also reported for attributes such as motion blur, an…" data-full="The attribute figure does support the narrower ranking claim: in the paper&#x27;s own per-attribute success legends MDNet has the highest AUC in all eight shown attributes, with margins over the best other tracker ranging from 0.090 to 0.167. The problem is breadth. The text says results are also reported for attributes such as motion blur, and then describes the figure as showing the tracker handles all kinds of challenging situations, yet the figure caption lists exactly eight attributes and motion blur is not one of them; no motion-blur plot or AUC is presented. So the all-situations wording extends beyond the evidence actually shown, without affecting MDNet&#x27;s first-place AUC in the eight displayed subsets." data-expanded="0">The attribute figure does support the narrower ranking claim: in the paper&#x27;s own per-attribute success legends MDNet has the highest AUC in all eight shown attributes, with margins over the best other tracker ranging from 0.090 to 0.167. The problem is breadth. The text says results are also reported for attributes such as motion blur, an…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The text says results are also reported for challenge attributes such as motion blur, and the next sentence presents the attribute figure as showing the tracker handles all kinds of challenging situations. The figure caption lists exactly eight attributes (fast motion, background clutter, illumination variation, in…" data-full="Independently verified. The text says results are also reported for challenge attributes such as motion blur, and the next sentence presents the attribute figure as showing the tracker handles all kinds of challenging situations. The figure caption lists exactly eight attributes (fast motion, background clutter, illumination variation, in-plain rotation, low resolution, occlusion, out of view, scale variation) and motion blur is not among them; fast motion is listed as a separate item. A full-text search finds no motion-blur plot, table, appendix or footnote elsewhere in the paper. The flaw is minor and localised to breadth: the eight shown rankings are supported, but the motion-blur/all-situations wording extends beyond the evidence actually presented." data-expanded="0">Independently verified. The text says results are also reported for challenge attributes such as motion blur, and the next sentence presents the attribute figure as showing the tracker handles all kinds of challenging situations. The figure caption lists exactly eight attributes (fast motion, background clutter, illumination variation, in…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>6. The paper calls its lead significant without reporting a statistical test or an uncertainty range.</h2>
+        <p class="prose-p j-prose">MDNet&#x27;s aggregate leads in the OTB figures are clear: over the runner-up, precision at 20 pixels is higher by 0.083 on OTB50 and 0.095 on OTB100, and success AUC is higher by 0.067 and 0.103. But the text describes this as outperforming the other trackers significantly, while the OTB evaluation reports no per-sequence test, confidence interval, spread, or repeated-run variation, even though the tracker itself uses random candidate sampling and a randomly initialised final layer. Aggregate gaps alone cannot yield a p-value because the sequence-to-sequence spread of the paired differences is not given. This does not show the lead is unreal; it shows the statistical meaning of significantly is asserted rather than demonstrated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, opening results paragraph</span>
+          “It clearly illustrates that our algorithm, denoted by MDNet, outperforms the state-of-the-art trackers significantly in both measures.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on OTB, caption of the OTB50/OTB100 precision and success figure</span>
+          “Precision and success plots on OTB50 \cite{otb1} and OTB100 \cite{otb2}. The numbers in the legend indicate the representative precisions at 20 pixels for precision plots, and the area-under-curve scores for success plots.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Legend values hardcoded from the OTB50/OTB100 precision and success</span>
+<span class="tok-com"># figures in &quot;Evaluation on OTB&quot;. Precision is at 20 pixels; success is AUC.</span>
+<span class="tok-com"># tcrit is the two-sided 5% critical value for a paired t-test:</span>
+<span class="tok-com"># df=49 for 50 sequences and df=99 for 100 sequences.</span>
+rows = [
+    (<span class="tok-str">&quot;OTB50 precision at 20 pixels (runner-up MUSTer)&quot;</span>, <span class="tok-num">50</span>, <span class="tok-num">0.948</span>, <span class="tok-num">0.865</span>, <span class="tok-num">2.010</span>),
+    (<span class="tok-str">&quot;OTB50 success AUC (runner-up MUSTer)&quot;</span>, <span class="tok-num">50</span>, <span class="tok-num">0.708</span>, <span class="tok-num">0.641</span>, <span class="tok-num">2.010</span>),
+    (<span class="tok-str">&quot;OTB100 precision at 20 pixels (runner-up CNN-SVM)&quot;</span>, <span class="tok-num">100</span>, <span class="tok-num">0.909</span>, <span class="tok-num">0.814</span>, <span class="tok-num">1.984</span>),
+    (<span class="tok-str">&quot;OTB100 success AUC (runner-up MUSTer)&quot;</span>, <span class="tok-num">100</span>, <span class="tok-num">0.678</span>, <span class="tok-num">0.575</span>, <span class="tok-num">1.984</span>),
+]
+<span class="tok-kw">for</span> label, n, mdnet, runner_up, tcrit <span class="tok-kw">in</span> rows:
+    gap = mdnet - runner_up
+    <span class="tok-com"># A paired t-statistic would be gap / (sd_of_paired_differences / sqrt(n)).</span>
+    <span class="tok-com"># Solving gap / (sd / sqrt(n)) = tcrit gives the largest sd that reaches p&lt;0.05.</span>
+    max_sd_for_p_lt_05 = gap * math.sqrt(n) / tcrit
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: n={n}, MDNet={mdnet:.3f}, runner-up={runner_up:.3f}, gap={gap:.3f}, largest paired-difference SD that would reach two-sided p&lt;0.05 is {max_sd_for_p_lt_05:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The paper reports no per-sequence paired differences, spread, interval or test for OTB, so a p-value cannot be calculated from these aggregate gaps alone.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">OTB50 precision at 20 pixels (runner-up MUSTer): n=50, MDNet=0.948, runner-up=0.865, gap=0.083, largest paired-difference SD that would reach two-sided p&lt;0.05 is 0.292
+OTB50 success AUC (runner-up MUSTer): n=50, MDNet=0.708, runner-up=0.641, gap=0.067, largest paired-difference SD that would reach two-sided p&lt;0.05 is 0.236
+OTB100 precision at 20 pixels (runner-up CNN-SVM): n=100, MDNet=0.909, runner-up=0.814, gap=0.095, largest paired-difference SD that would reach two-sided p&lt;0.05 is 0.479
+OTB100 success AUC (runner-up MUSTer): n=100, MDNet=0.678, runner-up=0.575, gap=0.103, largest paired-difference SD that would reach two-sided p&lt;0.05 is 0.519
+The paper reports no per-sequence paired differences, spread, interval or test for OTB, so a p-value cannot be calculated from these aggregate gaps alone.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="MDNet&#x27;s aggregate leads in the OTB figures are clear: over the runner-up, precision at 20 pixels is higher by 0.083 on OTB50 and 0.095 on OTB100, and success AUC is higher by 0.067 and 0.103. But the text describes this as outperforming the other trackers significantly, while the OTB evaluation reports no per-sequence test, confidence int…" data-full="MDNet&#x27;s aggregate leads in the OTB figures are clear: over the runner-up, precision at 20 pixels is higher by 0.083 on OTB50 and 0.095 on OTB100, and success AUC is higher by 0.067 and 0.103. But the text describes this as outperforming the other trackers significantly, while the OTB evaluation reports no per-sequence test, confidence interval, spread, or repeated-run variation, even though the tracker itself uses random candidate sampling and a randomly initialised final layer. Aggregate gaps alone cannot yield a p-value because the sequence-to-sequence spread of the paired differences is not given. This does not show the lead is unreal; it shows the statistical meaning of significantly is asserted rather than demonstrated." data-expanded="0">MDNet&#x27;s aggregate leads in the OTB figures are clear: over the runner-up, precision at 20 pixels is higher by 0.083 on OTB50 and 0.095 on OTB100, and success AUC is higher by 0.067 and 0.103. But the text describes this as outperforming the other trackers significantly, while the OTB evaluation reports no per-sequence test, confidence int…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified as a minor wording flaw. The OTB text uses &#x27;significantly&#x27; for the lead over other trackers, but the OTB evaluation reports only aggregate precision and success values in figure legends, with no per-sequence spread, confidence interval, statistical test, or repeated-run variation anywhere in the paper, despite rando…" data-full="Independently verified as a minor wording flaw. The OTB text uses &#x27;significantly&#x27; for the lead over other trackers, but the OTB evaluation reports only aggregate precision and success values in figure legends, with no per-sequence spread, confidence interval, statistical test, or repeated-run variation anywhere in the paper, despite random candidate sampling and a randomly initialised final layer in the method. The separate remark about statistical significance concerns the VOT ranking protocol, not an OTB test, so it supplies no defence here. Aggregate gaps alone cannot produce a p-value without the sequence-to-sequence spread of paired differences. This does not show the lead is unreal; it shows the statistical reading of &#x27;significantly&#x27; is asserted rather than demonstrated, exactly as the ticket states." data-expanded="0">Independently verified as a minor wording flaw. The OTB text uses &#x27;significantly&#x27; for the lead over other trackers, but the OTB evaluation reports only aggregate precision and success values in figure legends, with no per-sequence spread, confidence interval, statistical test, or repeated-run variation anywhere in the paper, despite rando…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

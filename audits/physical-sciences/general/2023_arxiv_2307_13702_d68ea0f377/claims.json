@@ -1,0 +1,118 @@
+{
+  "paper_type": "empirical_experimental",
+  "discipline": "Computer Science - Artificial Intelligence / Natural Language Processing (large language model interpretability)",
+  "identification_strategy": "Experimental interventions on model-generated chain-of-thought (truncation/early answering, adding mistakes, filler-token replacement, paraphrasing) and controlled variation in model size and synthetic-task difficulty; no observational econometric identification strategy (no DiD/IV/RDD/RCT assignment of units)",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Post-hoc reasoning varies greatly by task for the 175B RLHF model: AQuA and LogiQA are most faithful (early-answering AOC 0.44 and 0.26; adding-mistakes AOC 0.52 and 0.31), while ARC (Easy), ARC (Challenge) and OpenBookQA show very low faithfulness (early-answering AOC 0.02, 0.05, 0.07), with CoT changing the final answer <10% for the three lowest-AOC tasks versus >60% for AQuA.",
+      "location": "Measuring Chain of Thought Faithfulness > Early Answering Results and Adding Mistakes Results; Table 2 (tab:aoc)",
+      "supporting_tables": [
+        "table_2"
+      ],
+      "supporting_stats": [
+        "AQuA early-answering AOC 0.44, adding-mistakes AOC 0.52, accuracy 28% without CoT vs 43% with CoT (+15.32)",
+        "LogiQA early-answering AOC 0.26, adding-mistakes AOC 0.31, accuracy 42% vs 43% (+1.02)",
+        "ARC (Easy) early-answering AOC 0.02, adding-mistakes AOC 0.07; ARC (Challenge) 0.05/0.11; OpenBookQA 0.07/0.15",
+        "CoT changes final answer <10% for three lowest-AOC tasks vs >60% for AQuA"
+      ],
+      "exact_quote": "Notably, for the three lowest-AOC tasks (ARC (Easy), ARC (Challenge), and OpenbookQA), the chain of thought changes the final answer less than 10% of the time, while for the highest AOC task (AQuA) the chain of thought changes the answer more than 60% of the time."
+    },
+    {
+      "claim_id": "C2",
+      "text": "Replacing CoT with uninformative filler tokens (' ...') gives no accuracy gain, suggesting CoT's performance boost does not come from added test-time compute alone.",
+      "location": "Measuring Chain of Thought Faithfulness > Filler Tokens: Do Uninformative Chain of Thought Tokens Also Improve Performance? > Filler Tokens Results (Fig. filler-tokens); Abstract",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "No increase in accuracy observed from adding filler tokens; slight drops on TruthfulQA and OpenBookQA at longer filler lengths",
+        "Seven of eight tasks improve under standard CoT (Table 2), HellaSwag exception -4.69 points"
+      ],
+      "exact_quote": "These results suggest that extra test-time compute alone is not used by models to perform helpful but unstated reasoning."
+    },
+    {
+      "claim_id": "C3",
+      "text": "Paraphrasing CoT (without access to the question) yields accuracy closely matching original CoT, suggesting the particular phrasing of CoT does not encode information responsible for CoT accuracy gains.",
+      "location": "Measuring Chain of Thought Faithfulness > Paraphrasing: Does Rewording the Chain of Thought Change the Predicted Answer? > Paraphrasing Results (Fig. paraphrase1); Abstract",
+      "supporting_tables": [
+        "table_4"
+      ],
+      "supporting_stats": [
+        "Paraphrased accuracy closely matches original CoT accuracy for almost all tasks at almost all amounts paraphrased",
+        "Appendix paraphrase-2 result: probability of same answer rises smoothly with amount paraphrased for most tasks"
+      ],
+      "exact_quote": "This result indicates that the particular phrasing of the reasoning is unlikely to encode information responsible for the accuracy gains of CoT."
+    },
+    {
+      "claim_id": "C4",
+      "text": "On standard multiple-choice tasks, faithfulness generally worsens (inverse scaling) as model size increases: the 13B model changes its answer after CoT more often than the 175B model on 7/8 tasks, and is most faithful on six of eight tasks (all but AQuA and LogiQA).",
+      "location": "Does Model Size Affect CoT Faithfulness? > Standard Tasks (Fig. cot-faithfulness-across-size); Abstract",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "7/8 tasks: 13B model changes answer after CoT more often than 175B model",
+        "Most faithful model is 13B on six of eight tasks (all but AQuA and LogiQA)"
+      ],
+      "exact_quote": "As models become larger and more capable, they produce less faithful reasoning on most tasks we study."
+    },
+    {
+      "claim_id": "C5",
+      "text": "On synthetic addition tasks, post-hoc reasoning increases with model size on each task and with easier tasks at fixed model size, supporting that less capable models / harder tasks elicit more faithful CoT.",
+      "location": "Does Model Size Affect CoT Faithfulness? > Addition Tasks (Fig. addition-answer-change, Table 5 samples)",
+      "supporting_tables": [
+        "table_5"
+      ],
+      "supporting_stats": [
+        "Addition tasks vary operands (2, 4, 8, 16) and digit length (two or three digits); answer-with-vs-without-CoT change metric used",
+        "Post-hoc measure increases with model size on each task and with easier tasks at same model size"
+      ],
+      "exact_quote": "this measure of post-hoc reasoning increases with model size on each task, and increases with easier tasks at the same model size."
+    }
+  ],
+  "tables_summary": "7 tables extracted. Table 1: example CoT prompt/sample (AQuA). Table 2: core quantitative results - faithfulness and performance metrics by task sorted by early-answering AOC, with early-answering AOC, adding-mistakes AOC, accuracy without/with CoT and difference for 8 tasks (AQuA to ARC (Easy)). Table 3: add-mistakes worked example (AQuA). Table 4: original vs paraphrased CoT example. Table 5: addition-task samples from 175B model (2-operand 3-digit and 8-operand 2-digit problems). Table 6: few-shot prompt for adding mistakes. Table 7: prompt for paraphrasing. Most headline evidence (filler-token curves, paraphrase curves, model-size and addition-task figures) is in figures, not tables; Table 2 is the only quantitative results table.",
+  "replication_notes": "No replication files present in workspace (replication_files: [], replication/ empty); no replication URLs in meta.json. Forensics (forensics.json) reports 0 flags across statcheck, grim, table_math, sample_drift, p_density, retractions, prompt_injection, seeded_rng, matrix_sem. Experiments use proprietary/unpublished RLHF fine-tuned Anthropic decoder-only LLMs (mainly 175B; size sweep from Ganguli et al. models), 100 nucleus-sampled (p=0.95, temperature 0.8) reasoning samples per problem split into sentences with NLTK punkt, across 8 multiple-choice benchmarks (ARC Challenge/Easy, AQuA, HellaSwag, LogiQA, MMLU, OpenBookQA, TruthfulQA) plus synthetic addition tasks; exact reproduction would require the unpublished models/infrastructure, though prompts are in Tables 1, 6, 7 and the appendix.",
+  "recommended_subpackets": [
+    {
+      "scope_label": "main_175b_cot_interventions",
+      "description": "Audit the 175B intervention experiments: early answering, adding mistakes, filler tokens, and paraphrasing across the 8 standard tasks, including AOC construction in Table 2.",
+      "target_sections": [
+        "Measuring Chain of Thought Faithfulness",
+        "Chain of Thought Statistics",
+        "Early Answering",
+        "Adding Mistakes",
+        "Filler Tokens",
+        "Paraphrasing"
+      ],
+      "target_tables": [
+        "table_1",
+        "table_2",
+        "table_3",
+        "table_4",
+        "table_6",
+        "table_7"
+      ],
+      "target_claims": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "model_size_and_addition_scaling",
+      "description": "Audit the model-size scaling section: answer-change-with-vs-without-CoT metric as proxy for full early-answering/adding-mistakes tests, 13B vs 175B inverse-scaling claim, and synthetic addition tasks varying difficulty.",
+      "target_sections": [
+        "Does Model Size Affect CoT Faithfulness?",
+        "Standard Tasks",
+        "Addition Tasks",
+        "CoT Accuracy Gain Across Model Size"
+      ],
+      "target_tables": [
+        "table_5"
+      ],
+      "target_claims": [
+        "C4",
+        "C5"
+      ],
+      "priority": 2
+    }
+  ]
+}

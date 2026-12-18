@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cityscapes Dataset for Semantic Urban Scene Understanding — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>The Cityscapes Dataset for Semantic Urban Scene Understanding</h1>
+      <p class="article-submeta">Marius Cordts, Mohamed Omran, Sebastian Ramos, Timo Rehfeld, Markus Enzweiler, Rodrigo Benenson, Uwe Franke, Stefan Roth et al. (9 authors) · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2016) · DOI: <a href="https://doi.org/10.1109/cvpr.2016.350" target="_blank" rel="noopener">10.1109/cvpr.2016.350</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">15,906 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. non significant spin</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_10_1109_cvpr_2016_350_daeeaf63c1/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_10_1109_cvpr_2016_350_daeeaf63c1/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2016_10_1109_cvpr_2016_350_daeeaf63c1/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>1. Perfect labeling more than doubles the result, so it is wrong to say it helps only slightly.</h2>
+        <p class="prose-p j-prose">The baseline using MCG hulls with the learned classifier scores 4.6% AP and 12.9% AP50% in Table 6. Keeping those same hulls and switching to a perfect classifier raises the scores to 11.6% and 29.1%, gains of 7.0 and 16.2 points (about 2.5x and 2.3x). The text calls this only slightly better and calls the learned classifier with perfect regions (41.3%) decent, supporting the message that performance is bound by the proposals. The proposal ceiling is indeed lower, but the classifier effect is large in both absolute and relative terms, and perfect regions with the learned classifier still leave a 58.7-point gap to a perfect score. The one-at-a-time oracle swaps therefore do not justify presenting the classifier as a minor factor rather than a substantial bottleneck alongside the proposals.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.3, discussion of the Table 6 oracle experiments</span>
+          “only slightly better than FRCN. On the other hand, when the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.3, conclusion of the Table 6 oracle experiments</span>
+          “proposals are perfect, FRCN achieves decent results. Over-all, these observations unveil that the instance-level performance of our baseline is bound by the region proposals.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6</span>
+          “| MCG hulls | FRCN | 4.6 | 12.9 | 7.7 | 10.3 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1">baseline_ap = <span class="tok-num">4.6</span>
+baseline_ap50 = <span class="tok-num">12.9</span>
+perfect_classifier_ap = <span class="tok-num">11.6</span>
+perfect_classifier_ap50 = <span class="tok-num">29.1</span>
+perfect_proposals_ap = <span class="tok-num">41.3</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Perfect classifier vs baseline AP: +{perfect_classifier_ap-baseline_ap:.1f} points, x{perfect_classifier_ap/baseline_ap:.2f} (+{100*(perfect_classifier_ap/baseline_ap-1):.1f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Perfect classifier vs baseline AP50: +{perfect_classifier_ap50-baseline_ap50:.1f} points, x{perfect_classifier_ap50/baseline_ap50:.2f} (+{100*(perfect_classifier_ap50/baseline_ap50-1):.1f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Perfect proposals vs baseline AP: +{perfect_proposals_ap-baseline_ap:.1f} points, x{perfect_proposals_ap/baseline_ap:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Learned classifier with perfect proposals, gap to 100: {100-perfect_proposals_ap:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Perfect-classifier ceiling as share of perfect-proposals score: {100*perfect_classifier_ap/perfect_proposals_ap:.1f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Perfect classifier vs baseline AP: +7.0 points, x2.52 (+152.2%)
+Perfect classifier vs baseline AP50: +16.2 points, x2.26 (+125.6%)
+Perfect proposals vs baseline AP: +36.7 points, x8.98
+Learned classifier with perfect proposals, gap to 100: 58.7 points
+Perfect-classifier ceiling as share of perfect-proposals score: 28.1%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The baseline using MCG hulls with the learned classifier scores 4.6% AP and 12.9% AP50% in Table 6. Keeping those same hulls and switching to a perfect classifier raises the scores to 11.6% and 29.1%, gains of 7.0 and 16.2 points (about 2.5x and 2.3x). The text calls this only slightly better and calls the learned classifier with perfect…" data-full="The baseline using MCG hulls with the learned classifier scores 4.6% AP and 12.9% AP50% in Table 6. Keeping those same hulls and switching to a perfect classifier raises the scores to 11.6% and 29.1%, gains of 7.0 and 16.2 points (about 2.5x and 2.3x). The text calls this only slightly better and calls the learned classifier with perfect regions (41.3%) decent, supporting the message that performance is bound by the proposals. The proposal ceiling is indeed lower, but the classifier effect is large in both absolute and relative terms, and perfect regions with the learned classifier still leave a 58.7-point gap to a perfect score. The one-at-a-time oracle swaps therefore do not justify presenting the classifier as a minor factor rather than a substantial bottleneck alongside the proposals." data-expanded="0">The baseline using MCG hulls with the learned classifier scores 4.6% AP and 12.9% AP50% in Table 6. Keeping those same hulls and switching to a perfect classifier raises the scores to 11.6% and 29.1%, gains of 7.0 and 16.2 points (about 2.5x and 2.3x). The text calls this only slightly better and calls the learned classifier with perfect…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I agree with the meta-reviewer&#x27;s ticket, with the narrow scope it states. Independently recomputing from Table 6: keeping MCG hulls fixed and swapping the learned classifier for a perfect one raises AP from 4.6 to 11.6 (+7.0 points, x2.52, +152.2%), AP50% from 12.9 to 29.1 (+16.2 points, x2.26), AP100m from 7.7 to 17.7 (x2.30) and AP50m f…" data-full="I agree with the meta-reviewer&#x27;s ticket, with the narrow scope it states. Independently recomputing from Table 6: keeping MCG hulls fixed and swapping the learned classifier for a perfect one raises AP from 4.6 to 11.6 (+7.0 points, x2.52, +152.2%), AP50% from 12.9 to 29.1 (+16.2 points, x2.26), AP100m from 7.7 to 17.7 (x2.30) and AP50m from 10.3 to 21.4 (x2.08). A gain that more than doubles every reported score is not &#x27;only slightly better&#x27; in either absolute or relative terms. The proposal side is still the stricter ceiling: perfect proposals with the learned classifier reach 41.3 AP (+36.7 points, x8.98 over baseline), and the perfect-classifier ceiling of 11.6 is only 28.1% of that, so proposals are indeed the tighter bottleneck. But that does not make the classifier a minor factor: with perfect proposals the learned classifier still reaches only 41.3 on a 0-100 scale, leaving a 58.7-point gap, so calling that &#x27;decent&#x27; and concluding performance is bound by proposals overstates an exclusive attribution. The classifier gain is also measured only under the poor MCG proposals (its effect is gated by proposal quality) and no perfect-proposals-plus-perfect-classifier cell is reported, so the one-at-a-time swaps support &#x27;both are substantial bottlenecks, proposals tighter&#x27; rather than &#x27;proposals rather than the classifier&#x27;." data-expanded="0">I agree with the meta-reviewer&#x27;s ticket, with the narrow scope it states. Independently recomputing from Table 6: keeping MCG hulls fixed and swapping the learned classifier for a perfect one raises AP from 4.6 to 11.6 (+7.0 points, x2.52, +152.2%), AP50% from 12.9 to 29.1 (+16.2 points, x2.26), AP100m from 7.7 to 17.7 (x2.30) and AP50m f…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. Image shrinking is blamed for a ranking that other differences also explain.</h2>
+        <p class="prose-p j-prose">Section 3.4 conclusion (1) says the amount of downscaling has a strong and consistent negative influence and that the IoUclass ranking is strictly consistent with the degree of downscaling. That strict ordering does hold inside the third-party block of Table 4, but it does not hold across the whole table: full-resolution FCN-16s scores 64.3, FCN-32s scores 61.3 and the two full-resolution FCN-8s training-data variants score 58.3 and 58.0, all below the best half-resolution third-party method [48] at 64.8 (and FCN-32s and the two FCN-8s variants are also below [9] at 63.1 and [81] at 62.5). Even inside the third-party block, the shrinking factor goes together with a different method, a different architecture and different training data (for example [48] in Appendix Table 11 uses train, validation and coarse data at sub=2, while [37] uses train only at full resolution), so the ranking does not isolate shrinking as the cause. The authors&#x27; own full-versus-half FCN-8s pair (65.3 to 61.9) and the ground-truth subsampling controls in Table 3 do support the direction of the effect, but the cross-method ranking is not the clean, strictly consistent evidence claimed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, conclusion (1)</span>
+          “From studying these results, we draw several conclusions: (1) The amount of downscaling applied during training and testing has a strong and consistent negative influence on performance (c.f. FCN-8s vs. FCN-8s at half resolution, as well as the 2nd half of the table). The ranking”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, conclusion (1)</span>
+          “according to IoUclass is strictly consistent with the degree”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, FCN-32s row</span>
+          “| FCN-32s | ✓ ✓ | | | 61.3 | 38.2 | 82.2 | 65.4 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Table 4 of the paper, with sub factors for [40] and [48] taken from Appendix Table 11.</span>
+<span class="tok-com"># name, sub factor (None = full resolution), IoUclass in percent</span>
+rows = [
+    (<span class="tok-str">&quot;FCN-32s&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">61.3</span>),
+    (<span class="tok-str">&quot;FCN-16s&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">64.3</span>),
+    (<span class="tok-str">&quot;FCN-8s full&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">65.3</span>),
+    (<span class="tok-str">&quot;FCN-8s half&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">61.9</span>),
+    (<span class="tok-str">&quot;FCN-8s row5&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">58.3</span>),
+    (<span class="tok-str">&quot;FCN-8s row6&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">58.0</span>),
+    (<span class="tok-str">&quot;[4] extended&quot;</span>, <span class="tok-num">4</span>, <span class="tok-num">56.1</span>),
+    (<span class="tok-str">&quot;[4] basic&quot;</span>, <span class="tok-num">4</span>, <span class="tok-num">57.0</span>),
+    (<span class="tok-str">&quot;[40]&quot;</span>, <span class="tok-num">3</span>, <span class="tok-num">59.1</span>),
+    (<span class="tok-str">&quot;[81]&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">62.5</span>),
+    (<span class="tok-str">&quot;[9]&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">63.1</span>),
+    (<span class="tok-str">&quot;[48]&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">64.8</span>),
+    (<span class="tok-str">&quot;[37]&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">66.4</span>),
+    (<span class="tok-str">&quot;[79]&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">67.1</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Controlled FCN-8s pair: full 65.3 -&gt; half 61.9 (change {61.9 - 65.3:+.1f} points)&quot;</span>)
+full_below_best_sub2 = [(name, iou) <span class="tok-kw">for</span> name, sub, iou <span class="tok-kw">in</span> rows <span class="tok-kw">if</span> sub <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">and</span> iou &lt; <span class="tok-num">64.8</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Full-resolution rows below best sub=2 row [48] (64.8):&quot;</span>, full_below_best_sub2)
+third_party = rows[<span class="tok-num">6</span>:]
+groups = {}
+<span class="tok-kw">for</span> name, sub, iou <span class="tok-kw">in</span> third_party:
+    groups.setdefault(sub, []).append(iou)
+ranges = {<span class="tok-bi">str</span>(k): (<span class="tok-bi">min</span>(v), <span class="tok-bi">max</span>(v)) <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> <span class="tok-bi">sorted</span>(groups.items(), key=<span class="tok-kw">lambda</span> kv: (kv[<span class="tok-num">0</span>] <span class="tok-kw">is</span> <span class="tok-kw">None</span>, kv[<span class="tok-num">0</span>] <span class="tok-kw">if</span> kv[<span class="tok-num">0</span>] <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">else</span> <span class="tok-num">0</span>))}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Third-party block only, IoUclass ranges by sub factor:&quot;</span>, ranges)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Global check: sub=2 max is 64.8, which is above full-resolution FCN-32s 61.3, FCN-8s row5 58.3 and FCN-8s row6 58.0&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Controlled FCN-8s pair: full 65.3 -&gt; half 61.9 (change -3.4 points)
+Full-resolution rows below best sub=2 row [48] (64.8): [(&#x27;FCN-32s&#x27;, 61.3), (&#x27;FCN-16s&#x27;, 64.3), (&#x27;FCN-8s row5&#x27;, 58.3), (&#x27;FCN-8s row6&#x27;, 58.0)]
+Third-party block only, IoUclass ranges by sub factor: {&#x27;2&#x27;: (62.5, 64.8), &#x27;3&#x27;: (59.1, 59.1), &#x27;4&#x27;: (56.1, 57.0), &#x27;None&#x27;: (66.4, 67.1)}
+Global check: sub=2 max is 64.8, which is above full-resolution FCN-32s 61.3, FCN-8s row5 58.3 and FCN-8s row6 58.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.4 conclusion (1) says the amount of downscaling has a strong and consistent negative influence and that the IoUclass ranking is strictly consistent with the degree of downscaling. That strict ordering does hold inside the third-party block of Table 4, but it does not hold across the whole table: full-resolution FCN-16s scores 64…" data-full="Section 3.4 conclusion (1) says the amount of downscaling has a strong and consistent negative influence and that the IoUclass ranking is strictly consistent with the degree of downscaling. That strict ordering does hold inside the third-party block of Table 4, but it does not hold across the whole table: full-resolution FCN-16s scores 64.3, FCN-32s scores 61.3 and the two full-resolution FCN-8s training-data variants score 58.3 and 58.0, all below the best half-resolution third-party method [48] at 64.8 (and FCN-32s and the two FCN-8s variants are also below [9] at 63.1 and [81] at 62.5). Even inside the third-party block, the shrinking factor goes together with a different method, a different architecture and different training data (for example [48] in Appendix Table 11 uses train, validation and coarse data at sub=2, while [37] uses train only at full resolution), so the ranking does not isolate shrinking as the cause. The authors&#x27; own full-versus-half FCN-8s pair (65.3 to 61.9) and the ground-truth subsampling controls in Table 3 do support the direction of the effect, but the cross-method ranking is not the clean, strictly consistent evidence claimed." data-expanded="0">Section 3.4 conclusion (1) says the amount of downscaling has a strong and consistent negative influence and that the IoUclass ranking is strictly consistent with the degree of downscaling. That strict ordering does hold inside the third-party block of Table 4, but it does not hold across the whole table: full-resolution FCN-16s scores 64…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against Table 4 and Appendix Table 11: the strict IoUclass ordering by downscaling factor holds only inside the third-party block (full 66.4-67.1; sub=2 62.5-64.8; sub=3 59.1; sub=4 56.1-57.0), not across the whole table, where full-resolution FCN-16s (64.3), FCN-32s (61.3) and the two full-resolution FCN-8s variant…" data-full="Independently verified against Table 4 and Appendix Table 11: the strict IoUclass ordering by downscaling factor holds only inside the third-party block (full 66.4-67.1; sub=2 62.5-64.8; sub=3 59.1; sub=4 56.1-57.0), not across the whole table, where full-resolution FCN-16s (64.3), FCN-32s (61.3) and the two full-resolution FCN-8s variants (58.3, 58.0) all fall below the sub=2 method [48] at 64.8. The parenthetical citing the second half of the table does not qualify the following unqualified sentence that the ranking is strictly consistent with the degree of downscaling. Even scoped to the second half, shrinking covaries with a different method, architecture and training data (e.g. [48] uses train, validation and coarse data at sub=2 in Appendix Table 11 while [37] uses train only at full resolution), so the ranking does not isolate shrinking as the cause. The authors&#x27; own FCN-8s full-to-half pair (65.3 to 61.9) supports the direction for that one model, but it does not rescue the strict cross-method ranking claim. Checked Section 3.4, Table 4 and Appendix D.1/Tables 11-12; no footnote or appendix text separates these confounds." data-expanded="0">Independently verified against Table 4 and Appendix Table 11: the strict IoUclass ordering by downscaling factor holds only inside the third-party block (full 66.4-67.1; sub=2 62.5-64.8; sub=3 59.1; sub=4 56.1-57.0), not across the whole table, where full-resolution FCN-16s (64.3), FCN-32s (61.3) and the two full-resolution FCN-8s variant…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. A smoothing effect is blamed on one component without a like-for-like test.</h2>
+        <p class="prose-p j-prose">Section 3.4 conclusion (2) says the listed CRF methods tend to oversmooth small objects and hence show a larger drop from IoU to iIoU than [4] or FCN-8s, with [37] as the only exception. The drop pattern itself is printed correctly, but the attribution to the CRF component is not isolated: [9], [48] and [81] run at sub=2 and [40] at sub=3 in Appendix Tables 11 and 12, whereas the FCN-8s comparator is full resolution and the [37] exception is also full resolution. The paper&#x27;s own FCN-8s model, which has no CRF step in this comparison, shows its IoU-to-iIoU drop rising from 23.6 points at full resolution to 28.3 points at half resolution - an increase of 4.7 points from shrinking alone, comparable to the gap between full-resolution FCN-8s and the CRF-list methods. With no same-model comparison at the same resolution with and without the CRF step, the larger drop cannot be credited specifically to CRF oversmoothing.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, conclusion (2)</span>
+          “that leverage a CRF for regularization [9, 40, 48, 81] tend”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, conclusion (2)</span>
+          “to over smooth small objects, c.f. Fig. 5, hence show a”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, conclusion (2)</span>
+          “larger drop from IoU to iIoU than [4] or FCN-8s [41]. [37]”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Table 4 of the paper: IoUclass and iIoUclass in percent. Sub factors from Appendix Tables 11-12.</span>
+<span class="tok-com"># name, sub factor (None = full resolution), IoUclass, iIoUclass</span>
+rows = [
+    (<span class="tok-str">&quot;FCN-8s full&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">65.3</span>, <span class="tok-num">41.7</span>),
+    (<span class="tok-str">&quot;FCN-8s half&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">61.9</span>, <span class="tok-num">33.6</span>),
+    (<span class="tok-str">&quot;[4] extended&quot;</span>, <span class="tok-num">4</span>, <span class="tok-num">56.1</span>, <span class="tok-num">34.2</span>),
+    (<span class="tok-str">&quot;[4] basic&quot;</span>, <span class="tok-num">4</span>, <span class="tok-num">57.0</span>, <span class="tok-num">32.0</span>),
+    (<span class="tok-str">&quot;[40] CRF list&quot;</span>, <span class="tok-num">3</span>, <span class="tok-num">59.1</span>, <span class="tok-num">28.1</span>),
+    (<span class="tok-str">&quot;[81] CRF list&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">62.5</span>, <span class="tok-num">34.4</span>),
+    (<span class="tok-str">&quot;[9] CRF list&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">63.1</span>, <span class="tok-num">34.5</span>),
+    (<span class="tok-str">&quot;[48] CRF list&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">64.8</span>, <span class="tok-num">34.9</span>),
+    (<span class="tok-str">&quot;[37] exception in text&quot;</span>, <span class="tok-kw">None</span>, <span class="tok-num">66.4</span>, <span class="tok-num">46.7</span>),
+]
+<span class="tok-kw">for</span> name, sub, iou, iiou <span class="tok-kw">in</span> rows:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: sub={sub}, drop IoU-iIoU = {iou - iiou:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FCN-8s without CRF: drop rises from {65.3 - 41.7:.1f} at full resolution to {61.9 - 33.6:.1f} at half resolution, an increase of {(61.9 - 33.6) - (65.3 - 41.7):.1f} points from shrinking alone&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The four CRF-list rows are sub=2 or sub=3; the FCN-8s full-resolution comparator and the [37] exception are full resolution&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">FCN-8s full: sub=None, drop IoU-iIoU = 23.6 points
+FCN-8s half: sub=2, drop IoU-iIoU = 28.3 points
+[4] extended: sub=4, drop IoU-iIoU = 21.9 points
+[4] basic: sub=4, drop IoU-iIoU = 25.0 points
+[40] CRF list: sub=3, drop IoU-iIoU = 31.0 points
+[81] CRF list: sub=2, drop IoU-iIoU = 28.1 points
+[9] CRF list: sub=2, drop IoU-iIoU = 28.6 points
+[48] CRF list: sub=2, drop IoU-iIoU = 29.9 points
+[37] exception in text: sub=None, drop IoU-iIoU = 19.7 points
+FCN-8s without CRF: drop rises from 23.6 at full resolution to 28.3 at half resolution, an increase of 4.7 points from shrinking alone
+The four CRF-list rows are sub=2 or sub=3; the FCN-8s full-resolution comparator and the [37] exception are full resolution</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.4 conclusion (2) says the listed CRF methods tend to oversmooth small objects and hence show a larger drop from IoU to iIoU than [4] or FCN-8s, with [37] as the only exception. The drop pattern itself is printed correctly, but the attribution to the CRF component is not isolated: [9], [48] and [81] run at sub=2 and [40] at sub=3…" data-full="Section 3.4 conclusion (2) says the listed CRF methods tend to oversmooth small objects and hence show a larger drop from IoU to iIoU than [4] or FCN-8s, with [37] as the only exception. The drop pattern itself is printed correctly, but the attribution to the CRF component is not isolated: [9], [48] and [81] run at sub=2 and [40] at sub=3 in Appendix Tables 11 and 12, whereas the FCN-8s comparator is full resolution and the [37] exception is also full resolution. The paper&#x27;s own FCN-8s model, which has no CRF step in this comparison, shows its IoU-to-iIoU drop rising from 23.6 points at full resolution to 28.3 points at half resolution - an increase of 4.7 points from shrinking alone, comparable to the gap between full-resolution FCN-8s and the CRF-list methods. With no same-model comparison at the same resolution with and without the CRF step, the larger drop cannot be credited specifically to CRF oversmoothing." data-expanded="0">Section 3.4 conclusion (2) says the listed CRF methods tend to oversmooth small objects and hence show a larger drop from IoU to iIoU than [4] or FCN-8s, with [37] as the only exception. The drop pattern itself is printed correctly, but the attribution to the CRF component is not isolated: [9], [48] and [81] run at sub=2 and [40] at sub=3…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The printed drop pattern is correct, but the attribution to CRF oversmoothing is not isolated. From Table 4, the authors&#x27; FCN-8s model with no CRF step in this comparison rises from a 23.6-point IoU-to-iIoU drop at full resolution (65.3-41.7) to 28.3 points at half resolution (61.9-33.6), an increase of 4.7 points from shrinking alone, co…" data-full="The printed drop pattern is correct, but the attribution to CRF oversmoothing is not isolated. From Table 4, the authors&#x27; FCN-8s model with no CRF step in this comparison rises from a 23.6-point IoU-to-iIoU drop at full resolution (65.3-41.7) to 28.3 points at half resolution (61.9-33.6), an increase of 4.7 points from shrinking alone, comparable to the excess drop of the CRF-list methods ([81] 28.1, [9] 28.6, [48] 29.9 at sub=2; [40] 31.0 at sub=3 in Appendix Tables 11-12). Every CRF-list method is downscaled while the FCN-8s comparator and the [37] full-resolution exception are not, and the paper and Appendix D.1 contain no same-model, same-resolution with-versus-without-CRF comparison; Figure 5 is a qualitative example involving different methods and cannot isolate the CRF component. The larger drop therefore cannot be credited specifically to CRF oversmoothing as stated." data-expanded="0">The printed drop pattern is correct, but the attribution to CRF oversmoothing is not isolated. From Table 4, the authors&#x27; FCN-8s model with no CRF step in this comparison rises from a 23.6-point IoU-to-iIoU drop at full resolution (65.3-41.7) to 28.3 points at half resolution (61.9-33.6), an increase of 4.7 points from shrinking alone, co…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>4. Doing well on broad groups does not prove those specific mix-ups.</h2>
+        <p class="prose-p j-prose">Section 3.4 conclusion (3) says Dilated10 and FCN-8s perform particularly well on IoUcategory, indicating that they produce comparatively many confusions between classes within the same category. The first half is correct as an absolute ranking (86.5 and 85.7 are the top two category scores in Table 4), but a high absolute category score mainly shows overall good performance. Confusions that stay inside a category are instead reflected in the gap between the category score and the class score. Those gaps are 19.4 points for Dilated10 and 20.4 points for full-resolution FCN-8s, which sit in the middle of Table 4: the FCN-8s row 5 gap is 25.1, [4] extended is 23.7 and [4] basic is 22.1, while [37] and [48] are lower at 16.4 and 16.5. So by the gap measure the two named methods do not produce comparatively many within-category confusions, and the qualitative bus example in Figure 5 cannot establish a comparative claim.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, conclusion (3)</span>
+          “(3) When considering IoUcategory, Dilated10 [79] and FCN-”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, conclusion (3)</span>
+          “8s [41] perform particularly well, indicating that these approaches produce comparatively many confusions between”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Dilated10 row</span>
+          “| [79] | ✓ | | | 67.1 | 42.0 | 86.5 | 71.1 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Table 4 of the paper: IoUclass and IoUcategory in percent.</span>
+<span class="tok-com"># name, IoUclass, IoUcategory</span>
+rows = [
+    (<span class="tok-str">&quot;FCN-32s&quot;</span>, <span class="tok-num">61.3</span>, <span class="tok-num">82.2</span>),
+    (<span class="tok-str">&quot;FCN-16s&quot;</span>, <span class="tok-num">64.3</span>, <span class="tok-num">84.5</span>),
+    (<span class="tok-str">&quot;FCN-8s full&quot;</span>, <span class="tok-num">65.3</span>, <span class="tok-num">85.7</span>),
+    (<span class="tok-str">&quot;FCN-8s half&quot;</span>, <span class="tok-num">61.9</span>, <span class="tok-num">81.6</span>),
+    (<span class="tok-str">&quot;FCN-8s Table4 row5&quot;</span>, <span class="tok-num">58.3</span>, <span class="tok-num">83.4</span>),
+    (<span class="tok-str">&quot;FCN-8s Table4 row6&quot;</span>, <span class="tok-num">58.0</span>, <span class="tok-num">78.2</span>),
+    (<span class="tok-str">&quot;[4] extended&quot;</span>, <span class="tok-num">56.1</span>, <span class="tok-num">79.8</span>),
+    (<span class="tok-str">&quot;[4] basic&quot;</span>, <span class="tok-num">57.0</span>, <span class="tok-num">79.1</span>),
+    (<span class="tok-str">&quot;[40]&quot;</span>, <span class="tok-num">59.1</span>, <span class="tok-num">79.5</span>),
+    (<span class="tok-str">&quot;[81]&quot;</span>, <span class="tok-num">62.5</span>, <span class="tok-num">82.7</span>),
+    (<span class="tok-str">&quot;[9]&quot;</span>, <span class="tok-num">63.1</span>, <span class="tok-num">81.2</span>),
+    (<span class="tok-str">&quot;[48]&quot;</span>, <span class="tok-num">64.8</span>, <span class="tok-num">81.3</span>),
+    (<span class="tok-str">&quot;[37]&quot;</span>, <span class="tok-num">66.4</span>, <span class="tok-num">82.8</span>),
+    (<span class="tok-str">&quot;[79] Dilated10&quot;</span>, <span class="tok-num">67.1</span>, <span class="tok-num">86.5</span>),
+]
+gaps = <span class="tok-bi">sorted</span>(((cat - cls, name) <span class="tok-kw">for</span> name, cls, cat <span class="tok-kw">in</span> rows), reverse=<span class="tok-kw">True</span>)
+<span class="tok-kw">for</span> gap, name <span class="tok-kw">in</span> gaps:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: IoUcategory-IoUclass gap = {gap:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Dilated10 [79] gap 19.4 and FCN-8s full gap 20.4 are in the middle of this ranking, not at the top&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">FCN-8s Table4 row5: IoUcategory-IoUclass gap = 25.1 points
+[4] extended: IoUcategory-IoUclass gap = 23.7 points
+[4] basic: IoUcategory-IoUclass gap = 22.1 points
+FCN-32s: IoUcategory-IoUclass gap = 20.9 points
+FCN-8s full: IoUcategory-IoUclass gap = 20.4 points
+[40]: IoUcategory-IoUclass gap = 20.4 points
+[81]: IoUcategory-IoUclass gap = 20.2 points
+FCN-8s Table4 row6: IoUcategory-IoUclass gap = 20.2 points
+FCN-16s: IoUcategory-IoUclass gap = 20.2 points
+FCN-8s half: IoUcategory-IoUclass gap = 19.7 points
+[79] Dilated10: IoUcategory-IoUclass gap = 19.4 points
+[9]: IoUcategory-IoUclass gap = 18.1 points
+[48]: IoUcategory-IoUclass gap = 16.5 points
+[37]: IoUcategory-IoUclass gap = 16.4 points
+Dilated10 [79] gap 19.4 and FCN-8s full gap 20.4 are in the middle of this ranking, not at the top</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.4 conclusion (3) says Dilated10 and FCN-8s perform particularly well on IoUcategory, indicating that they produce comparatively many confusions between classes within the same category. The first half is correct as an absolute ranking (86.5 and 85.7 are the top two category scores in Table 4), but a high absolute category score…" data-full="Section 3.4 conclusion (3) says Dilated10 and FCN-8s perform particularly well on IoUcategory, indicating that they produce comparatively many confusions between classes within the same category. The first half is correct as an absolute ranking (86.5 and 85.7 are the top two category scores in Table 4), but a high absolute category score mainly shows overall good performance. Confusions that stay inside a category are instead reflected in the gap between the category score and the class score. Those gaps are 19.4 points for Dilated10 and 20.4 points for full-resolution FCN-8s, which sit in the middle of Table 4: the FCN-8s row 5 gap is 25.1, [4] extended is 23.7 and [4] basic is 22.1, while [37] and [48] are lower at 16.4 and 16.5. So by the gap measure the two named methods do not produce comparatively many within-category confusions, and the qualitative bus example in Figure 5 cannot establish a comparative claim." data-expanded="0">Section 3.4 conclusion (3) says Dilated10 and FCN-8s perform particularly well on IoUcategory, indicating that they produce comparatively many confusions between classes within the same category. The first half is correct as an absolute ranking (86.5 and 85.7 are the top two category scores in Table 4), but a high absolute category score…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified from Table 4: Dilated10 (86.5) and full-resolution FCN-8s (85.7) do have the top two absolute IoUcategory scores, but a high absolute category score mainly reflects overall good performance, since both also have top IoUclass scores. Within-category confusions are instead reflected in the IoUcategory-IoUclass gap, which is 19.4 po…" data-full="Verified from Table 4: Dilated10 (86.5) and full-resolution FCN-8s (85.7) do have the top two absolute IoUcategory scores, but a high absolute category score mainly reflects overall good performance, since both also have top IoUclass scores. Within-category confusions are instead reflected in the IoUcategory-IoUclass gap, which is 19.4 points for Dilated10 and 20.4 points for FCN-8s, placing both in the middle of Table 4 (FCN-8s row 5 gap 25.1; [4] extended 23.7; [4] basic 22.1; [37] 16.4; [48] 16.5). No confusion matrix in the paper or appendix supports a comparative frequency claim, and the single qualitative bus example in Figure 5 cannot establish that these two approaches produce comparatively many within-category confusions. The stated indication therefore does not follow from the printed scores. This is a minor interpretive flaw." data-expanded="0">Verified from Table 4: Dilated10 (86.5) and full-resolution FCN-8s (85.7) do have the top two absolute IoUcategory scores, but a high absolute category score mainly reflects overall good performance, since both also have top IoUclass scores. Within-category confusions are instead reflected in the IoUcategory-IoUclass gap, which is 19.4 po…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

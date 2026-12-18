@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: From Anecdotal Evidence to Quantitative Evaluation Methods: A Systematic Review on Evaluating Explainable AI</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: From Anecdotal Evidence to Quantitative Evaluation Methods: A Systematic Review on Evaluating Explainable AI</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1145_3583558_5e563fd47d</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Meike Nauta, Jan Trienes, Shreyasi Pathak, Elisa Nguyen, Michelle Peters, Yasmin Alyssa Schmitt, Jörg Schlötterer, Maurice van Keulen, Christin Seifert</div><div class="meta-item"><span class="meta-label">Year</span>2023</div><div class="meta-item"><span class="meta-label">Venue</span>ACM Computing Surveys</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1145/3583558</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2201.08164</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>No causal identification strategy; systematic literature review with structured descriptive content analysis and frequency statistics. Papers were collected via a DBLP title-keyword search at 12 conferences for 2014-2020, screened by manual inclusion criteria, and manually coded along six XAI dimensions and evaluation practices.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 01:13:27 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section 5, Figure 6a and summary statistics]</span>: Among the 312 papers that introduce an XAI method, 33% evaluate exclusively with anecdotal evidence (about 1 in 3), 58% apply quantitative evaluation, and 22% evaluate with human subjects in a user study (about 1 in 5), of which 23% of those user-study papers use domain experts in application-grounded evaluation.<blockquote>22% evaluated with human subjects in a user study, of which 23% evaluated with domain experts, i.e. applicationgrounded [66].</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 3.1 Paper Selection; Figure 1; Supplementary Section 7.3.1-7.3.2]</span>: The structured corpus contained 606 initially retrieved papers; after manually excluding companion papers 494 remained, applying the inclusion criterion (original work introducing, applying and/or evaluating a method for explaining a machine learning model) left 361 included papers, of which 312 introduce an XAI method and 49 only apply and/or evaluate an existing XAI method.<blockquote>This search, conducted on 4th of May 2021, resulted in 606 papers.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract; Section 3.3 and Table 2; Sections 6.1-6.12]</span>: Explainability is presented as a multi-faceted, non-binary concept decomposed into 12 conceptual explanation-quality properties (the Co-12: Correctness, Completeness, Consistency, Continuity, Contrastivity, Covariate complexity, Compactness, Composition, Confidence, Context, Coherence, Controllability), which form the categorization scheme for reviewing evaluation methods.<blockquote>Table 2. Our Co-12 explanation quality properties, grouped by their most prominent dimension: Content, Presentation or User.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 5, Figure 6b and discussion of number of unique Co-12 properties per paper; Section 7 Implications]</span>: Most papers that introduce an XAI method and quantitatively evaluate it evaluate only one or two Co-12 properties: 73 papers quantitatively evaluated exactly one Co-12 property (often Coherence), and Coherence and Output-completeness are the properties evaluated most often, followed by Correctness, Compactness and Covariate complexity.<blockquote>73 papers in our set quantitatively evaluated exactly one Co-12 property, which was often Coherence.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Introduction summary; Section 5, Figure 5; Supplementary Section 7.2]</span>: In the 312 papers introducing an XAI method, feature importance is the most common explanation type (27%; heatmaps and localization are next at about 21% each), (deep) neural networks are by far the most common model explained (75%), and outcome explanation of a single prediction is the dominant problem type (64%), ahead of model inspection (30%).<blockquote>feature importance is the most common explanation type</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Main-text-only coding can inflate the anecdotal-only rate</h3></div><div class="ticket-meta">ID: <code>tkt_aa8cee9c8f52</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>meta_reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The review coded evaluation from the main content only and explicitly did not consider appendices or supplementary material, yet the headline result is stated without that qualification as the share of papers that evaluated exclusively with anecdotal evidence. Any paper whose quantitative check appears only in an appendix or supplement is therefore counted as anecdotal-only even though the paper as a whole contains quantitative evaluation. The bias is one-directional: it can only move papers from quantitative to anecdotal-only, so the reported 33% is an upper bound on the paper-level anecdotal-only share and no sensitivity check is provided.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 3.2, review protocol</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>do not consider appendices and supplementary material.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>33% only evaluated with anecdotal evidence</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Logic: let a paper be coded quantitative if a quantitative evaluation is found in the searched material. Searching the main text only means a paper with quantitative evaluation only in an appendix/supplement is classified anecdotal-only, while no paper is misclassified in the opposite direction under this rule. Arithmetic with hardcoded paper numbers (312 introducing papers; 103 is the integer that rounds to the reported 33%, since 103/312 = 33.01%): each reclassified paper lowers the rate by 1/312 = 0.32 percentage points, so 10 appendix-only quantitative papers would move 33.01% to 29.81%, 20 to 26.60%, and 30 to 23.40%, as printed by the verification script. The script is a sensitivity bound, not a claim that any specific count is hidden in appendices; the flaw is coding on a narrower source than the unqualified headline claim with no sensitivity analysis. The same main-text-only rule also affects the Co-12 counts behind C4.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED_BY_META</code></div><p>The review coded evaluation from the main content only and explicitly did not consider appendices or supplementary material, yet the headline result is stated without that qualification as the share of papers that evaluated exclusively with anecdotal evidence. Any paper whose quantitative check appears only in an appendix or supplement is therefore counted as anecdotal-only even though the paper as a whole contains quantitative evaluation. The bias is one-directional: it can only move papers from quantitative to anecdotal-only, so the reported 33% is an upper bound on the paper-level anecdotal-only share and no sensitivity check is provided.</p><div class="anchor-block"><div class="muted"><strong>Section 3.2, review protocol</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>do not consider appendices and supplementary material.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>33% only evaluated with anecdotal evidence</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED_BY_META</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>I agree, with this refinement: the problem is a scope mismatch, not a claim that a specific number of papers hid quantitative work in appendices. The protocol says each paper was reviewed from its main content only, with appendices and supplementary material not considered, but the abstract and summary present the 1-in-3 / 33% anecdotal-only result without that main-content qualification. Under this rule a paper whose quantitative check appears only in an appendix would be coded anecdotal-only, and the error can only inflate the anecdotal-only share (never deflate it). The sensitivity script uses hardcoded paper numbers: 312 introducing papers and 103 as the central count consistent with the rounded 33% (102-104 would also round to 33%). Each reclassified paper is 0.32 percentage points, so 10 such papers would move 33.01% to 29.81%, 20 to 26.60%, and 30 to 23.40%. Disclosing the main-content rule in the methods does not cure the unqualified headline, and no sensitivity count is provided.</p><div class="anchor-block"><div class="muted"><strong>Section 3.2, review protocol</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>For each included paper, we review the main content and do not consider appendices and supplementary material.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>1 in 3 papers evaluate exclusively with anecdotal evidence</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>33% only evaluated with anecdotal evidence</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;n=312; a=103; [print(f&#x27;k={k} corrected_anecdotal={a-k} rate_pct={100*(a-k)/n:.2f}&#x27;) for k in (0,10,20,30)]; print(f&#x27;one_paper_pp={100/n:.2f}&#x27;)&quot;</code></pre><p><strong>Observed summary:</strong> k=0 corrected_anecdotal=103 rate_pct=33.01; k=10 corrected_anecdotal=93 rate_pct=29.81; k=20 corrected_anecdotal=83 rate_pct=26.60; k=30 corrected_anecdotal=73 rate_pct=23.40; one_paper_pp=0.32</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">No independent reliability check for evaluation coding</h3></div><div class="ticket-meta">ID: <code>tkt_d049915fd82b</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>meta_reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Double review with reported agreement covers only the decision of whether a paper is included (68 of 81 papers in agreement). The subjective labels that generate every headline percentage in this scope - anecdotal-only versus quantitative evaluation, user-study and application-grounded status, explanation/model/problem types, and which Co-12 properties were evaluated - were not independently double-coded with any reported agreement statistic; the text describes individual coding with team discussion plus a re-check of evaluation categorization by the first author. Readers therefore cannot tell how much of the reported percentages reflects coder disagreement rather than differences between papers.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Supplementary Section 7.3.3, inclusion and reviewing process</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The two reviewers were in agreement on the inclusion decision for 68 out of 81 papers</blockquote></div><div class="anchor-block"><div class="muted"><strong>Supplementary Section 7.3.3, inclusion and reviewing process</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the first author did an extra check regarding the categorization of evaluation methods of all included papers.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>58% applied quantitative evaluation</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Scope check with hardcoded paper numbers: double-checked papers are 81 of 361 included papers (22.4%), with 68/81 = 84.0% agreement explicitly tied to the inclusion decision; the kappa and MCC values in the same paragraph likewise summarize inclusion agreement on a subset the authors note over-represents difficult, low-confidence papers. No agreement count or coefficient is reported for the evaluation labels, and a same-team re-check by the first author is not independent double coding. Stakes arithmetic from the script: one paper is 0.32 percentage points of the 312-paper denominator, so even a 5% label disagreement (about 16 papers) would shift a headline rate by 5.13 percentage points - larger than the whole-number rounding used in the summary bullets. The flaw is the absence of reliability evidence for the coded variables, not a claim that a specific error rate occurred.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED_BY_META</code></div><p>Double review with reported agreement covers only the decision of whether a paper is included (68 of 81 papers in agreement). The subjective labels that generate every headline percentage in this scope - anecdotal-only versus quantitative evaluation, user-study and application-grounded status, explanation/model/problem types, and which Co-12 properties were evaluated - were not independently double-coded with any reported agreement statistic; the text describes individual coding with team discussion plus a re-check of evaluation categorization by the first author. Readers therefore cannot tell how much of the reported percentages reflects coder disagreement rather than differences between papers.</p><div class="anchor-block"><div class="muted"><strong>Supplementary Section 7.3.3, inclusion and reviewing process</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The two reviewers were in agreement on the inclusion decision for 68 out of 81 papers</blockquote></div><div class="anchor-block"><div class="muted"><strong>Supplementary Section 7.3.3, inclusion and reviewing process</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the first author did an extra check regarding the categorization of evaluation methods of all included papers.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>58% applied quantitative evaluation</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED_BY_META</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>I agree. The double-checking described in the paper is explicitly about inclusion criteria: for 81 papers the inclusion criteria were checked by two reviewers, and the 68-of-81 agreement (84.0%) and the kappa/MCC values in that paragraph summarize the inclusion decision. The labels that produce the headline percentages in this scope - anecdotal-only versus quantitative evaluation, user-study and application-grounded status, explanation/model/problem types, and which Co-12 properties were evaluated - were coded individually with team discussion, followed by a re-check of evaluation categorization by the first author. That re-check may reduce errors, but it is not independent double coding and it yields no agreement rate for the evaluation labels. The stakes are material at the reported precision: one paper is 0.32 percentage points of the 312-paper denominator, so about 16 disputed labels would shift a headline rate by 5.13 percentage points. I do not claim that a specific error rate occurred; the flaw is the absence of reliability evidence for the coded variables behind the percentages.</p><div class="anchor-block"><div class="muted"><strong>Supplementary Section 7.3.3, inclusion and reviewing process</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>For 81 papers, the inclusion criteria were checked by two reviewers in order to measure the inter-rater agreement for quality assurance.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Supplementary Section 7.3.3, inclusion and reviewing process</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The two reviewers were in agreement on the inclusion decision for 68 out of 81 papers</blockquote></div><div class="anchor-block"><div class="muted"><strong>Supplementary Section 7.3.3, inclusion and reviewing process</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the first author did an extra check regarding the categorization of evaluation methods of all included papers.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>58% applied quantitative evaluation</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(f&#x27;inclusion_agreement_pct={100*68/81:.1f}&#x27;); print(f&#x27;one_paper_of_312_pp={100/312:.2f}&#x27;); print(f&#x27;16_papers_of_312_pct={100*16/312:.2f}&#x27;)&quot;</code></pre><p><strong>Observed summary:</strong> inclusion_agreement_pct=84.0; one_paper_of_312_pp=0.32; 16_papers_of_312_pct=5.13</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Headline evaluation accounting omits the residual qualitative group</h3></div><div class="ticket-meta">ID: <code>tkt_da1a16e1ad7f</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>meta_reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The Section 5 summary reports 33% anecdotal-only and 58% quantitative evaluation among the 312 papers introducing an XAI method, but those two groups sum to only about 91%. The review protocol itself distinguishes qualitative from quantitative measures for non-anecdotal evaluations, yet the residual group - roughly 28 papers with neither exclusively anecdotal nor quantitative evaluation - is never reported in the summary bullets or Figure 6a account. A reader naturally treating the bullets as a complete breakdown will overstate the quantitative share as the complement of 33%.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>33% only evaluated with anecdotal evidence</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>58% applied quantitative evaluation</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, review protocol for evaluation</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>whether the measure is qualitative or quantitative and which property is evaluated.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, Figure 6b discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>73 papers in our set quantitatively evaluated exactly one Co-12 property, which was often Coherence.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Figure 6b bar labels for papers evaluating 1 to 6 Co-12 properties are 73, 56, 33, 16, 1 and 2 papers, summing to 181 quantitative papers; 181/312 = 58.01%, matching the reported 58%. The anecdotal-only count must be 102, 103 or 104 papers to round to 33% of 312. The residual neither-group is therefore 312 - 181 - 103 = 28 papers (8.97%) at the central value, and 27 to 29 papers (8.65% to 9.29%) across the rounding range, exactly as printed by the verification script. Because exclusively-anecdotal and quantitative are mutually exclusive by definition, this residual is real and corresponds to the qualitative-evaluation branch of the authors&#x27; own protocol, which the headline summary never quantifies.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED_BY_META</code></div><p>The Section 5 summary reports 33% anecdotal-only and 58% quantitative evaluation among the 312 papers introducing an XAI method, but those two groups sum to only about 91%. The review protocol itself distinguishes qualitative from quantitative measures for non-anecdotal evaluations, yet the residual group - roughly 28 papers with neither exclusively anecdotal nor quantitative evaluation - is never reported in the summary bullets or Figure 6a account. A reader naturally treating the bullets as a complete breakdown will overstate the quantitative share as the complement of 33%.</p><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>33% only evaluated with anecdotal evidence</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>58% applied quantitative evaluation</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, review protocol for evaluation</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>whether the measure is qualitative or quantitative and which property is evaluated.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, Figure 6b discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>73 papers in our set quantitatively evaluated exactly one Co-12 property, which was often Coherence.</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED_BY_META</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>I agree, with one refinement on labelling: the arithmetic fact is an unreported remainder, and its most likely home is the qualitative branch of the authors&#x27; own protocol. Figure 6b bar labels for papers evaluating 1 to 6 Co-12 properties are 73, 56, 33, 16, 1 and 2 papers, summing to 181 quantitative papers; 181/312 = 58.01%, matching the reported 58%. A count of 102, 103 or 104 papers would each round to the reported 33% anecdotal-only. The residual neither-group is therefore 312 - 181 - (102 to 104) = 29 to 27 papers (9.29% to 8.65%), i.e. about 28 papers (8.97%) at the central value. Exclusively-anecdotal and quantitative are mutually exclusive, so this remainder is real; the protocol distinguishes qualitative from quantitative measures for non-anecdotal evaluations, yet the summary bullets never quantify the remainder. A reader treating 33% anecdotal-only as implying a 67% quantitative complement would overstate the quantitative share by about 9 percentage points. I agree the headline accounting is incomplete.</p><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>33% only evaluated with anecdotal evidence</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, summary statistics</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>58% applied quantitative evaluation</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.3, review protocol for evaluation</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>whether the measure is qualitative or quantitative and which property is evaluated.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5, Figure 6b discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>73 papers in our set quantitatively evaluated exactly one Co-12 property, which was often Coherence.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;bars=[73,56,33,16,1,2]; q=sum(bars); print(f&#x27;quantitative_total={q}&#x27;); print(f&#x27;quantitative_pct={100*q/312:.2f}&#x27;); [print(f&#x27;anecdotal={a} residual={312-q-a} residual_pct={100*(312-q-a)/312:.2f}&#x27;) for a in (102,103,104)]&quot;</code></pre><p><strong>Observed summary:</strong> quantitative_total=181; quantitative_pct=58.01; anecdotal=102 residual=29 residual_pct=9.29; anecdotal=103 residual=28 residual_pct=8.97; anecdotal=104 residual=27 residual_pct=8.65</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

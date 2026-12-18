@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: CUB_200_2011</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: CUB_200_2011</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>cub_200_2011_a47b0adc62</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Catherine Wah, Steve Branson, Peter Welinder, Pietro Perona, Serge Belongie</div><div class="meta-item"><span class="meta-label">Year</span>2011</div><div class="meta-item"><span class="meta-label">Venue</span>CaltechAUTHORS (California Institute of Technology)</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>None (descriptive dataset construction and benchmark evaluation; no causal identification strategy such as DiD, IV, RCT, or RDD)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 00:51:28 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section 2. Dataset Specification and Collection, Bird Species paragraph; Figure 6(a) dataset statistics]</span>: CUB-200-2011 contains 11,788 images of 200 bird species, roughly doubling the number of images per category relative to the earlier CUB-200, with most classes having about 60 images.<blockquote>The dataset contains 11,788 images
+of 200 bird species.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 2. Dataset Specification and Collection (Bounding Boxes, Attributes, and Part Locations); Figures 2-5]</span>: Every image is annotated with a bounding box, part locations for 15 parts (ground truth taken as the median over 5 Mechanical Turk users per image), and attribute labels from 28 attribute groupings comprising 312 binary attributes.<blockquote>Each image is annotated with bounding box, part location,
+and attribute labels.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4. Benchmarks and Baseline Experiments, Benchmark 1 Localized Species Categorization; Figure 7(d)]</span>: Localized species categorization baseline: using ground-truth part locations with RGB color histograms and histograms of vector-quantized SIFT descriptors classified by a linear SVM achieves 17.3% classification accuracy over 200 bird classes.<blockquote>classification accuracy of 17.3% (see Fig 7(d)).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 4. Benchmarks and Baseline Experiments, Benchmark 2 Part Localization; Figure 8]</span>: Part localization baseline: using HOG-based part detectors and a mixture of tree-structured pictorial structures on full uncropped images achieves an average error of 2.47 standard deviations, versus about 1 standard deviation for an average Mechanical Turk user, with per-part error bounded at 5 standard deviations.<blockquote>mixture of tree-structured pictorial structures, we obtained an average error of 2.47 standard deviations (by
+contrast, an average MTurk user should be off by 1</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section 4. Benchmarks and Baseline Experiments, Benchmark 3 Species Categorization/Detection; Figure 7(b)]</span>: Full-image species categorization/detection baseline: detecting the most likely part configuration with a universal bird detector and then applying the localized species classifier achieves 10.3% classification accuracy over 200 bird classes on uncropped images.<blockquote>classifier (as for benchmark 1), we obtained a classification accuracy of 10.3% (see Fig 7(b)).</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Section 4 baselines lack a train/test protocol and key settings needed for replication</h3></div><div class="ticket-meta">ID: <code>tkt_359ad8d1c5fc</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Section 4 names the broad ingredients for the three starting scores, but it never says which pictures were used for practice and which were used for final scoring, how many final scoring pictures there were, whether the two sets were kept separate, how the 5-picture and 52-picture practice sets were chosen, or the exact settings used for measuring colour and shape around each part, training the scoring rules, or finding the parts. It also does not say exactly how the spread of clicks in the two picture directions was combined into the single spread number used for the part-finding score. Another team therefore cannot rerun the three baselines or tell how precise the reported scores are from the paper alone.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>classification accuracy of 17.3% (see Fig 7(d)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>color histograms and histograms of vector-quantized</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 2 Part Localization, error normalization</strong> (<code>text</code>)</div><blockquote>basis by the standard deviation over part click locations for multiple MTurk users.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 2 Part Localization</strong> (<code>text</code>)</div><blockquote>mixture of tree-structured pictorial structures, we obtained an average error of 2.47 standard deviations (by</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 3 Species Categorization/Detection</strong> (<code>text</code>)</div><blockquote>classifier (as for benchmark 1), we obtained a classification accuracy of 10.3% (see Fig 7(b)).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Logic trace: (1) The three Section 4 method sentences name only broad method families (RGB/vector-quantized SIFT histograms with a linear SVM; HOG part detectors with a mixture of tree-structured pictorial structures; a universal detector followed by the localized classifier) and give no train/test split, test-set size, disjointness statement, or subset-selection rule for the 5 vs 52 training images per class shown in Figure 7. (2) No patch radius around parts, colour-binning, SIFT dictionary size/spacing, SVM regularization/class weighting, HOG or pictorial-structure training settings, mixture count, or optimization details are given anywhere in Section 4. (3) Benchmark 2 says distance is &#x27;normalized on a per-part basis by the standard deviation over part click locations&#x27;, but a click location is two-dimensional while a single standard deviation is used, and the text never states whether the spread is per-coordinate, pooled, or radial; Section 2 also defines ground truth as the median of the same 5 users per image, so the &#x27;average MTurk user should be off by 1 standard deviation&#x27; comparator depends on which aggregation and self-inclusion rule is intended. The standalone script transcribes the Section 4 text and searches it for protocol terms: all 12 searched protocol phrases (test set/images, held-out, cross-validation, patch size, codebook size, regularization, hyperparameter, randomly selected, seed, disjoint) are absent, while the method names and three headline numbers are present. This is a verifiability flaw, not an arithmetic error: the numbers themselves match Figure 7 at 52 training images/class (see second ticket).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 4 names the broad ingredients for the three starting scores, but it never says which pictures were used for practice and which were used for final scoring, how many final scoring pictures there were, whether the two sets were kept separate, how the 5-picture and 52-picture practice sets were chosen, or the exact settings used for measuring colour and shape around each part, training the scoring rules, or finding the parts. It also does not say exactly how the spread of clicks in the two picture directions was combined into the single spread number used for the part-finding score. Another team therefore cannot rerun the three baselines or tell how precise the reported scores are from the paper alone.</p><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>classification accuracy of 17.3% (see Fig 7(d)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>color histograms and histograms of vector-quantized</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 2 Part Localization, error normalization</strong> (<code>text</code>)</div><blockquote>basis by the standard deviation over part click locations for multiple MTurk users.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 2 Part Localization</strong> (<code>text</code>)</div><blockquote>mixture of tree-structured pictorial structures, we obtained an average error of 2.47 standard deviations (by</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 3 Species Categorization/Detection</strong> (<code>text</code>)</div><blockquote>classifier (as for benchmark 1), we obtained a classification accuracy of 10.3% (see Fig 7(b)).</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed after checking the whole paper, including Section 4, the figure captions and panel titles, and the document&#x27;s footnotes, appendices and replication list (no footnotes, appendices or replication files are present). Section 4 gives only broad method names and the three scores. It never states a train/test split, the test set size, whether the sets were kept separate, how the 5 and 52 training images per class in Figure 7 were chosen, or the settings for the part patches, colour and shape histograms, SIFT dictionary, SVM training, or part detectors. Figure 7 adds training counts and accuracies, but still no test protocol or settings. The part-localization sentence also leaves unclear how the spread of two-dimensional clicks was combined into the single standard-deviation number. Another team therefore cannot rerun the three baselines or judge how precise the scores are from the paper alone. The numbers themselves match Figure 7 at 52 training images per class, so this is a verifiability flaw, not a rounding error.</p><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>classification accuracy of 17.3% (see Fig 7(d)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>color histograms and histograms of vector-quantized</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 2 Part Localization, error normalization</strong> (<code>text</code>)</div><blockquote>basis by the standard deviation over part click locations for multiple MTurk users.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 2 Part Localization</strong> (<code>text</code>)</div><blockquote>mixture of tree-structured pictorial structures, we obtained an average error of 2.47 standard deviations (by</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 3 Species Categorization/Detection</strong> (<code>text</code>)</div><blockquote>classifier (as for benchmark 1), we obtained a classification accuracy of 10.3% (see Fig 7(b)).</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Figure 6(d) labeling-time chart omits four of the 15 parts and adds two group labels</h3></div><div class="ticket-meta">ID: <code>tkt_85b61edc54a0</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Section 2 states that 15 parts were annotated in each image, and Figure 2(a) shows those 15 leaf parts under the Head and Body groupings. However, panel (d) of Figure 6, the chart of average part labeling time, has a legend with only 13 entries. Eleven entries are among the claimed 15 parts, but back, forehead, left leg, and right leg are missing, while body and head appear instead even though Figure 2(a) presents them as groupings that contain sub-parts rather than as two of the 15 leaf parts. The chart therefore does not show labeling time for each of the 15 parts as its caption describes, although the text and Figure 2(a) themselves consistently report 15 parts.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 2, Dataset Specification and Collection, Part Locations paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>A total of 15 parts (see Fig 2(a)) were</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 2, Dataset Specification and Collection, Bird Species paragraph (pointer to Figure 6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>for more detailed dataset statistics.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Set-count trace: (1) The claimed leaf parts are the 15 labels in Figure 2(a): 8 at body level (back, breast, belly, tail, left wing, right wing, left leg, right leg) plus 7 at head level (beak, crown, forehead, left eye, right eye, nape, throat); in that diagram Head and Body are the internal nodes joining the sub-parts. This matches the Section 2 statement of 15 parts. (2) Transcribing the Figure 6(d) legend in order gives 13 entries: body, head, tail, beak, right eye, left eye, right wing, left wing, belly, crown, nape, throat, breast. (3) Intersection with the claimed 15 is 11 parts. Missing are back, forehead, left leg, and right leg (4 parts); the two extra legend entries are the group labels body and head. Hence 15 claimed parts minus 13 legend entries = 2 fewer entries, composed of 4 omitted leaf parts partly masked by 2 group labels. (4) Impact is localized to Figure 6(d): the Section 2 text, Figure 2(a), and the Figure 3 caption all agree on 15 parts and 5 workers per image, so this chart error does not by itself overturn the 11,788-image / 200-species counts or the 15-part annotation design.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 2 states that 15 parts were annotated in each image, and Figure 2(a) shows those 15 leaf parts under the Head and Body groupings. However, panel (d) of Figure 6, the chart of average part labeling time, has a legend with only 13 entries. Eleven entries are among the claimed 15 parts, but back, forehead, left leg, and right leg are missing, while body and head appear instead even though Figure 2(a) presents them as groupings that contain sub-parts rather than as two of the 15 leaf parts. The chart therefore does not show labeling time for each of the 15 parts as its caption describes, although the text and Figure 2(a) themselves consistently report 15 parts.</p><div class="anchor-block"><div class="muted"><strong>Section 2, Dataset Specification and Collection, Part Locations paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>A total of 15 parts (see Fig 2(a)) were</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 2, Dataset Specification and Collection, Bird Species paragraph (pointer to Figure 6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>for more detailed dataset statistics.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed independently. Section 2 states that 15 parts were annotated, and Figure 2(a) (parsed/figures/fig_p4_2.png) shows 15 leaf labels -- back, breast, belly, tail, left wing, right wing, left leg, right leg, beak, crown, forehead, left eye, right eye, nape, throat -- beneath the Head and Body grouping hubs. The Figure 6(d) Average Part Labeling Time legend (parsed/figures/fig_p6_10.png) instead lists only 13 entries: body, head, tail, beak, right eye, left eye, right wing, left wing, belly, crown, nape, throat, breast. Only 11 of the claimed 15 leaf parts appear; back, forehead, left leg and right leg are missing, while the grouping labels body and head appear in their place. I checked the full 8-page PDF text and captions before confirming: the Figure 2 caption calls panel (a) the 15 part location labels, the Figure 3 caption says 15 different parts with 5 workers per image, and the Figure 6 caption describes panel (d) as the time to label each part. The only footnotes are two source URLs, and there is no appendix, discussion or limitations text explaining the omission or presenting body/head as location parts, so no valid defense exists in the paper. The flaw is real but localized to Figure 6(d) and minor in impact: the Section 2 text, Figure 2(a) and Figure 3 caption consistently support the 15-part design, and the error does not by itself overturn the 11,788-image / 200-species counts.</p><div class="anchor-block"><div class="muted"><strong>Section 2, Dataset Specification and Collection, Part Locations paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>A total of 15 parts (see Fig 2(a)) were</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 2, Dataset Specification and Collection, Bird Species paragraph (pointer to Figure 6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>for more detailed dataset statistics.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">Benchmark accuracies in the text omit the 52-images-per-class condition shown in Figure 7</h3></div><div class="ticket-meta">ID: <code>tkt_9ea51b5093d1</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The main text gives 17.3% when the true part positions are known and 10.3% when they must be found, but it does not say in the text that both scores come from the largest practice set, with 52 pictures per species for learning. Figure 7 shows the same methods with only 5 learning pictures per species score 10.05% and 6.94%. The headline numbers match Figure 7, so this is a missing-condition problem in the text rather than wrong rounding.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>classification accuracy of 17.3% (see Fig 7(d)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 3 Species Categorization/Detection</strong> (<code>text</code>)</div><blockquote>classifier (as for benchmark 1), we obtained a classification accuracy of 10.3% (see Fig 7(b)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 7 caption</strong> (<code>text</code>)</div><blockquote>The 2 images on the left show results with 5 training images per class, and the images on the right show results with 52 training images per class.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 7 caption</strong> (<code>text</code>)</div><blockquote>(b) Predicted Locations, 52 Images/Class (d) Ground Truth Locations, 52 Images/Class</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Figure 7 panel titles give: ground-truth locations 17.31% at max(52) training images/class and 10.05% at 5/class; predicted locations 10.26% at max(52)/class and 6.94% at 5/class. Correct one-decimal rounding gives 17.31% -&gt; 17.3% and 10.26% -&gt; 10.3%, exactly the values quoted in Section 4 for Fig 7(d) and Fig 7(b), so there is no rounding error. However, the quoted text values correspond only to the 52/class panels: the same methods at 5/class are lower by 17.31-10.05=7.26 percentage points (ground truth) and 10.26-6.94=3.32 percentage points (predicted), as printed by the standalone script. Because the text never names the 52/class training size behind its two headline accuracies, a text-only reader overgeneralizes them as unconditional baseline performance. Chance accuracy for 200 classes is 100/200=0.50%, so both settings are well above chance; the flaw is the omitted condition, classified minor because Figure 7 discloses it.</code></pre><details><summary>Deliberation Transcript (3 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The main text gives 17.3% when the true part positions are known and 10.3% when they must be found, but it does not say in the text that both scores come from the largest practice set, with 52 pictures per species for learning. Figure 7 shows the same methods with only 5 learning pictures per species score 10.05% and 6.94%. The headline numbers match Figure 7, so this is a missing-condition problem in the text rather than wrong rounding.</p><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>classification accuracy of 17.3% (see Fig 7(d)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 3 Species Categorization/Detection</strong> (<code>text</code>)</div><blockquote>classifier (as for benchmark 1), we obtained a classification accuracy of 10.3% (see Fig 7(b)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 7 caption</strong> (<code>text</code>)</div><blockquote>The 2 images on the left show results with 5 training images per class, and the images on the right show results with 52 training images per class.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 7 caption</strong> (<code>text</code>)</div><blockquote>(b) Predicted Locations, 52 Images/Class (d) Ground Truth Locations, 52 Images/Class</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>Challenged as overstated and already addressed in the paper as a whole. The two sentences do not cite Figure 7 in general; they pinpoint Fig 7(d) for the 17.3% ground-truth score and Fig 7(b) for the 10.3% predicted-location score. The Figure 7 caption labels panels (b) and (d) as the 52-images-per-class panels and explains that the left panels use 5 training images per class and the right panels use 52. The panel titles inspected in the figure images agree: 17.31% for ground-truth locations at max 52 training images per class and 10.26% for predicted locations at max 52, which round correctly to 17.3% and 10.3%, while the 5-per-class panels are 10.05% and 6.94%. So the 52-per-class condition is disclosed at the exact reference given in each sentence, not silently omitted from the paper. At most the prose could repeat what the pinpointed figure already states; that does not make the headline claim of a silent omission correct.</p><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>classification accuracy of 17.3% (see Fig 7(d)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 3 Species Categorization/Detection</strong> (<code>text</code>)</div><blockquote>classifier (as for benchmark 1), we obtained a classification accuracy of 10.3% (see Fig 7(b)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 7 caption</strong> (<code>text</code>)</div><blockquote>The 2 images on the left show results with 5 training images per class, and the images on the right show results with 52 training images per class.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 7 caption</strong> (<code>text</code>)</div><blockquote>(b) Predicted Locations, 52 Images/Class (d) Ground Truth Locations, 52 Images/Class</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>CHALLENGED</code> &rarr; <code>WITHDRAWN</code></div><p>Withdrawn because the meta-reviewer&#x27;s pinpoint evidence genuinely invalidates the original ticket&#x27;s &#x27;silently omitted&#x27; framing. The 17.3% sentence points specifically to Fig 7(d), and the Figure 7 caption labels panel (d) as the ground-truth-locations, 52-images-per-class panel. The 10.3% sentence points specifically to Fig 7(b), and the caption labels panel (b) as the predicted-locations, 52-images-per-class panel. The caption also explains that the left panels use 5 training images per class and the right panels use 52. The 52-per-class condition is therefore disclosed at the exact figure reference given in each sentence, not hidden from the paper as a whole. At most the prose could repeat what the pointed-to figure already states, which does not support the ticket title or headline as written. The standalone check below, using the panel accuracies transcribed from Figure 7 (17.31% and 10.26% at 52 per class; 10.05% and 6.94% at 5 per class), confirms the text values round correctly from the 52-per-class panels, so there is no separate rounding flaw to defend.</p><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 1 Localized Species Categorization</strong> (<code>text</code>)</div><blockquote>classification accuracy of 17.3% (see Fig 7(d)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4, Benchmark 3 Species Categorization/Detection</strong> (<code>text</code>)</div><blockquote>classifier (as for benchmark 1), we obtained a classification accuracy of 10.3% (see Fig 7(b)).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 7 caption</strong> (<code>text</code>)</div><blockquote>The 2 images on the left show results with 5 training images per class, and the images on the right show results with 52 training images per class.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 7 caption</strong> (<code>text</code>)</div><blockquote>(b) Predicted Locations, 52 Images/Class (d) Ground Truth Locations, 52 Images/Class</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &#x27;gt52=17.31; gt5=10.05; pred52=10.26; pred5=6.94; print(f&quot;GT52 {gt52:.1f} vs text 17.3; Pred52 {pred52:.1f} vs text 10.3; GT5 {gt5:.2f}; Pred5 {pred5:.2f}&quot;)&#x27;</code></pre><p><strong>Observed summary:</strong> GT52 17.3 vs text 17.3; Pred52 10.3 vs text 10.3; GT5 10.05; Pred5 6.94</p></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

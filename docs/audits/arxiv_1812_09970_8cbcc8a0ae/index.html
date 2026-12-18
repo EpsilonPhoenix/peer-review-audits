@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Difference in Differences — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Synthetic Difference in Differences</h1>
+      <p class="article-submeta">Dmitry Arkhangelsky, Susan Athey, David A. Hirshberg, Guido W. Imbens, Stefan Wager · American Economic Review (2018) · DOI: <a href="https://doi.org/10.1257/aer.20190159" target="_blank" rel="noopener">10.1257/aer.20190159</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">9 flaws</span><span class="meta-chip">2,118 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 9</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. math derivation error</a></li><li><a href="#flaw-4">4. math derivation error</a></li><li><a href="#flaw-5">5. non significant spin</a></li><li><a href="#flaw-6">6. math derivation error</a></li><li><a href="#flaw-7">7. other</a></li><li><a href="#flaw-8">8. identification flaw</a></li><li><a href="#flaw-9">9. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2018_arxiv_1812_09970_8cbcc8a0ae/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2018_arxiv_1812_09970_8cbcc8a0ae/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/econometrics/2018_arxiv_1812_09970_8cbcc8a0ae/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. Table 4&#x27;s caption swaps the bootstrap and placebo columns, reversing which method gets which coverage rate.</h2>
+        <p class="prose-p j-prose">The caption for the coverage table states that the first column block is the placebo method and the last block is the clustered bootstrap, but the printed headings run Bootstrap, Jackknife, Placebo from left to right. The rows with a single treated unit settle which labelling is internally consistent: only the last block is filled there, and the caption itself says bootstrap and jackknife are not reported for a single treated unit, so the filled block must be placebo, as the headings say. A reader who follows the caption sentences swaps the bootstrap and placebo results throughout the table, for example reversing the DID coverage of 0.30 and 0.94 in the education-assignment setting.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 caption, first sentence on column order</span>
+          “The first three columns show coverage of confidence intervals obtained via the Placebo method.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 caption, sentence on the last column block</span>
+          “The last set of columns show coverage from the clustered bootstrap.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 printed column headings</span>
+          “| | Bootstrap | | | Jackknife | | | Placebo | | |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table 4 coverage table: caption order vs printed header order (values hardcoded from the paper).</span>
+caption_order = [<span class="tok-str">&quot;Placebo&quot;</span>, <span class="tok-str">&quot;Jackknife&quot;</span>, <span class="tok-str">&quot;Bootstrap&quot;</span>]   <span class="tok-com"># caption: first=Placebo, second=Jackknife, last=Bootstrap</span>
+header_order = [<span class="tok-str">&quot;Bootstrap&quot;</span>, <span class="tok-str">&quot;Jackknife&quot;</span>, <span class="tok-str">&quot;Placebo&quot;</span>]    <span class="tok-com"># printed column headings, left to right</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;caption_order:&quot;</span>, caption_order)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;header_order: &quot;</span>, header_order)
+<span class="tok-kw">for</span> pos, (c, h) <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(<span class="tok-bi">zip</span>(caption_order, header_order), <span class="tok-num">1</span>):
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;block {pos}: caption={c} header={h} match={c == h}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;one-treated-unit rows: only block 3 is filled (0.97, 0.95, 0.96); blocks 1-2 are ---&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;header label for the filled block:&quot;</span>, header_order[<span class="tok-num">2</span>])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;caption label for the filled block:&quot;</span>, caption_order[<span class="tok-num">2</span>])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;caption footnote says bootstrap is not reported for one treated unit; that fits only the header label Placebo:&quot;</span>, header_order[<span class="tok-num">2</span>] == <span class="tok-str">&quot;Placebo&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Education-assignment DID coverage by printed header block (Bootstrap, Jackknife, Placebo): [0.30, 0.34, 0.94]&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;A reader following the caption would instead call 0.30 Placebo and 0.94 Bootstrap (reversed).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">caption_order: [&#x27;Placebo&#x27;, &#x27;Jackknife&#x27;, &#x27;Bootstrap&#x27;]
+header_order:  [&#x27;Bootstrap&#x27;, &#x27;Jackknife&#x27;, &#x27;Placebo&#x27;]
+block 1: caption=Placebo header=Bootstrap match=False
+block 2: caption=Jackknife header=Jackknife match=True
+block 3: caption=Bootstrap header=Placebo match=False
+one-treated-unit rows: only block 3 is filled (0.97, 0.95, 0.96); blocks 1-2 are ---
+header label for the filled block: Placebo
+caption label for the filled block: Bootstrap
+caption footnote says bootstrap is not reported for one treated unit; that fits only the header label Placebo: True
+Education-assignment DID coverage by printed header block (Bootstrap, Jackknife, Placebo): [0.30, 0.34, 0.94]
+A reader following the caption would instead call 0.30 Placebo and 0.94 Bootstrap (reversed).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The caption for the coverage table states that the first column block is the placebo method and the last block is the clustered bootstrap, but the printed headings run Bootstrap, Jackknife, Placebo from left to right. The rows with a single treated unit settle which labelling is internally consistent: only the last block is filled there,…" data-full="The caption for the coverage table states that the first column block is the placebo method and the last block is the clustered bootstrap, but the printed headings run Bootstrap, Jackknife, Placebo from left to right. The rows with a single treated unit settle which labelling is internally consistent: only the last block is filled there, and the caption itself says bootstrap and jackknife are not reported for a single treated unit, so the filled block must be placebo, as the headings say. A reader who follows the caption sentences swaps the bootstrap and placebo results throughout the table, for example reversing the DID coverage of 0.30 and 0.94 in the education-assignment setting." data-expanded="0">The caption for the coverage table states that the first column block is the placebo method and the last block is the clustered bootstrap, but the printed headings run Bootstrap, Jackknife, Placebo from left to right. The rows with a single treated unit settle which labelling is internally consistent: only the last block is filled there,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the Table 4 caption and headings and in parsed/tables/table_4.json. The caption orders the blocks Placebo, Jackknife, Bootstrap, while the printed headings order them Bootstrap, Jackknife, Placebo. The single-treated-unit rows fill only the last block, and the caption itself says bootstrap (and jackknife) are not…" data-full="Independently verified in the Table 4 caption and headings and in parsed/tables/table_4.json. The caption orders the blocks Placebo, Jackknife, Bootstrap, while the printed headings order them Bootstrap, Jackknife, Placebo. The single-treated-unit rows fill only the last block, and the caption itself says bootstrap (and jackknife) are not reported for N_tr=1, so the filled last block must be Placebo, matching the headings and contradicting the caption sentences. No footnote or appendix resolves the swap; a reader following the caption reverses bootstrap and placebo attributions throughout (e.g. Education DID 0.30 in the first block and 0.94 in the last)." data-expanded="0">Independently verified in the Table 4 caption and headings and in parsed/tables/table_4.json. The caption orders the blocks Placebo, Jackknife, Bootstrap, while the printed headings order them Bootstrap, Jackknife, Placebo. The single-treated-unit rows fill only the last block, and the caption itself says bootstrap (and jackknife) are not…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Some SDID intervals miss the claimed 95% coverage by a wide, statistically clear margin in Table 4.</h2>
+        <p class="prose-p j-prose">The text states that SDID bootstrap intervals yield nearly nominal 95% coverage and that placebo and jackknife variance estimates also deliver results close to the nominal level. Table 4 (400 replications per cell) reports SDID jackknife coverage of 0.86 and placebo coverage of 0.88 for the unemployment-rate outcome, jackknife coverage of 0.89 for hours, and placebo coverage of 0.99 for the Penn World Table education setting. With 400 replications the Monte Carlo standard error at 95% is about 0.011, so these entries are many standard errors from nominal and remain significant after a Bonferroni adjustment across the 38 reported SDID cells, even when the replication count most favourable to the paper within rounding is used. The blanket sentence needs the same setting-specific qualification the paper gives for DID and SC in high-bias settings.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Large-Sample Inference, discussion of Table 4</span>
+          “In the case of the SDID estimation, the bootstrap estimator performs particularly well, yielding nearly nominal $95%$ coverage,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Large-Sample Inference, discussion of Table 4</span>
+          “while both placebo and jackknife variance estimates also deliver results that are close to the nominal $95%$ level.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 caption, replication count</span>
+          “All results are based on 400 simulation replications.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> binomtest
+<span class="tok-com"># Table 4 SDID coverage cells, 400 simulation replications each; rates hardcoded, rounded to two decimals in the paper.</span>
+cells = [
+    (<span class="tok-str">&quot;Urate jackknife&quot;</span>, <span class="tok-num">0.86</span>),
+    (<span class="tok-str">&quot;Urate placebo&quot;</span>, <span class="tok-num">0.88</span>),
+    (<span class="tok-str">&quot;Urate bootstrap&quot;</span>, <span class="tok-num">0.91</span>),
+    (<span class="tok-str">&quot;Hours jackknife&quot;</span>, <span class="tok-num">0.89</span>),
+    (<span class="tok-str">&quot;Hours placebo&quot;</span>, <span class="tok-num">0.91</span>),
+    (<span class="tok-str">&quot;Education placebo (Penn World Table)&quot;</span>, <span class="tok-num">0.99</span>),
+]
+n = <span class="tok-num">400</span>
+p0 = <span class="tok-num">0.95</span>
+bonf = <span class="tok-num">0.05</span> / <span class="tok-num">38</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;nominal={p0} reps={n} Bonferroni threshold over 38 SDID cells={bonf:.6f}&quot;</span>)
+<span class="tok-kw">for</span> name, rate <span class="tok-kw">in</span> cells:
+    cand = [k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n + <span class="tok-num">1</span>) <span class="tok-kw">if</span> <span class="tok-bi">round</span>(k / n, <span class="tok-num">2</span>) == rate]
+    fav = <span class="tok-bi">min</span>(cand, key=<span class="tok-kw">lambda</span> k: <span class="tok-bi">abs</span>(k / n - p0))  <span class="tok-com"># count closest to nominal consistent with rounding: most favourable to the paper</span>
+    pval = binomtest(fav, n, p0).pvalue
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: reported={rate:.2f} favourable_count={fav}/400={fav/n:.4f} two-sided binomial p={pval:.3e} survives_Bonferroni={pval &lt; bonf}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">nominal=0.95 reps=400 Bonferroni threshold over 38 SDID cells=0.001316
+Urate jackknife: reported=0.86 favourable_count=346/400=0.8650 two-sided binomial p=5.361e-11 survives_Bonferroni=True
+Urate placebo: reported=0.88 favourable_count=353/400=0.8825 two-sided binomial p=9.937e-08 survives_Bonferroni=True
+Urate bootstrap: reported=0.91 favourable_count=365/400=0.9125 two-sided binomial p=1.724e-03 survives_Bonferroni=False
+Hours jackknife: reported=0.89 favourable_count=357/400=0.8925 two-sided binomial p=2.989e-06 survives_Bonferroni=True
+Hours placebo: reported=0.91 favourable_count=365/400=0.9125 two-sided binomial p=1.724e-03 survives_Bonferroni=False
+Education placebo (Penn World Table): reported=0.99 favourable_count=395/400=0.9875 two-sided binomial p=1.208e-04 survives_Bonferroni=True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The text states that SDID bootstrap intervals yield nearly nominal 95% coverage and that placebo and jackknife variance estimates also deliver results close to the nominal level. Table 4 (400 replications per cell) reports SDID jackknife coverage of 0.86 and placebo coverage of 0.88 for the unemployment-rate outcome, jackknife coverage of…" data-full="The text states that SDID bootstrap intervals yield nearly nominal 95% coverage and that placebo and jackknife variance estimates also deliver results close to the nominal level. Table 4 (400 replications per cell) reports SDID jackknife coverage of 0.86 and placebo coverage of 0.88 for the unemployment-rate outcome, jackknife coverage of 0.89 for hours, and placebo coverage of 0.99 for the Penn World Table education setting. With 400 replications the Monte Carlo standard error at 95% is about 0.011, so these entries are many standard errors from nominal and remain significant after a Bonferroni adjustment across the 38 reported SDID cells, even when the replication count most favourable to the paper within rounding is used. The blanket sentence needs the same setting-specific qualification the paper gives for DID and SC in high-bias settings." data-expanded="0">The text states that SDID bootstrap intervals yield nearly nominal 95% coverage and that placebo and jackknife variance estimates also deliver results close to the nominal level. Table 4 (400 replications per cell) reports SDID jackknife coverage of 0.86 and placebo coverage of 0.88 for the unemployment-rate outcome, jackknife coverage of…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed the binomial tests from the reviewer&#x27;s hardcoded Table 4 cells (400 replications, nominal 0.95). Even using the rounding-compatible count closest to nominal, SDID Urate jackknife 0.86 (p about 5e-11), Urate placebo 0.88 (p about 1e-7), Hours jackknife 0.89 (p about 3e-6) and Penn World Table Education placebo 0.99…" data-full="Independently recomputed the binomial tests from the reviewer&#x27;s hardcoded Table 4 cells (400 replications, nominal 0.95). Even using the rounding-compatible count closest to nominal, SDID Urate jackknife 0.86 (p about 5e-11), Urate placebo 0.88 (p about 1e-7), Hours jackknife 0.89 (p about 3e-6) and Penn World Table Education placebo 0.99 (p about 1.2e-4) are all below the Bonferroni threshold 0.05/38=0.00132 for the 38 reported SDID cells. The text&#x27;s blanket statements that bootstrap yields nearly nominal coverage and that placebo/jackknife are close to nominal, with only a Gaussian/homoskedastic caveat for the placebo estimator, contain no setting-specific qualification for these cells. The flaw is therefore confirmed as an overstatement, not a rounding artifact." data-expanded="0">Independently recomputed the binomial tests from the reviewer&#x27;s hardcoded Table 4 cells (400 replications, nominal 0.95). Even using the rounding-compatible count closest to nominal, SDID Urate jackknife 0.86 (p about 5e-11), Urate placebo 0.88 (p about 1e-7), Hours jackknife 0.89 (p about 3e-6) and Penn World Table Education placebo 0.99…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. The implemented penalty is smaller than the theorem requires, so the stated guarantee does not cover the implemented estimator.</h2>
+        <p class="prose-p j-prose">The main asymptotic-normality theorem assumes the regularization parameter grows so fast that (treated units x post periods)^{1/2} times log(control units) is little-o of zeta squared. The implemented estimator instead sets zeta equal to (treated units x post periods)^{1/4} times sigma-hat, the estimated scale of a typical one-period change. Substituting the implemented choice, the theorem&#x27;s required ratio becomes sigma-hat squared divided by log(control units). Once the noise scale is normalized, sigma-hat is of constant order under the theorem&#x27;s bounded-eigenvalue error assumption, so this ratio tends to zero rather than diverging: the implemented formula omits the required log factor. This does not show the implemented estimator performs badly (it may be justified by a sharper spectral argument alluded to in the proof appendix), but the theorem as stated covers a different, larger penalty sequence than the one used in Algorithm 1 and in the empirical work.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Asymptotic Properties, main theorem hypothesis on the regularization parameter (first factor)</span>
+          “$(N_{\ttt}T_{\post})^{1/2}”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Asymptotic Properties, main theorem hypothesis on the regularization parameter (growth condition)</span>
+          “\log(N_\ccc) = o(\zeta^2)$.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Implementing SDID, implemented choice of the regularization parameter</span>
+          “&amp;\zeta= (N_\ttt T_\post)^{1/4} \ \hat \sigma”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+<span class="tok-com"># Main theorem requires (N_treated*T_post)^(1/2) * log(N_control) = o(zeta^2),</span>
+<span class="tok-com"># i.e. zeta^2 / ((N_treated*T_post)^(1/2) * log(N_control)) -&gt; infinity.</span>
+<span class="tok-com"># Implemented zeta = (N_treated*T_post)^(1/4) * sigma_hat, so that ratio equals sigma_hat^2 / log(N_control).</span>
+<span class="tok-com"># Normalise the noise scale to 1. With bounded covariance eigenvalues, sigma_hat^2 (one-period change scale)</span>
+<span class="tok-com"># is O(1); here use its iid-error limit value 2 (Var of a difference of two unit-variance errors).</span>
+sigma_hat2 = <span class="tok-num">2.0</span>
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> [<span class="tok-num">2</span>, <span class="tok-num">5</span>, <span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">40</span>, <span class="tok-num">80</span>]:
+    ratio = sigma_hat2 / math.log(math.exp(k))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;log(N_control)={k}: implemented/required ratio = sigma_hat^2/log(N_control) = {ratio:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;At N_control=40 the ratio is {sigma_hat2 / math.log(40):.4f}; theorem needs it to diverge, implemented choice sends it to 0 as log(N_control) grows.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">log(N_control)=2: implemented/required ratio = sigma_hat^2/log(N_control) = 1.0000
+log(N_control)=5: implemented/required ratio = sigma_hat^2/log(N_control) = 0.4000
+log(N_control)=10: implemented/required ratio = sigma_hat^2/log(N_control) = 0.2000
+log(N_control)=20: implemented/required ratio = sigma_hat^2/log(N_control) = 0.1000
+log(N_control)=40: implemented/required ratio = sigma_hat^2/log(N_control) = 0.0500
+log(N_control)=80: implemented/required ratio = sigma_hat^2/log(N_control) = 0.0250
+At N_control=40 the ratio is 0.5422; theorem needs it to diverge, implemented choice sends it to 0 as log(N_control) grows.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The main asymptotic-normality theorem assumes the regularization parameter grows so fast that (treated units x post periods)^{1/2} times log(control units) is little-o of zeta squared. The implemented estimator instead sets zeta equal to (treated units x post periods)^{1/4} times sigma-hat, the estimated scale of a typical one-period chan…" data-full="The main asymptotic-normality theorem assumes the regularization parameter grows so fast that (treated units x post periods)^{1/2} times log(control units) is little-o of zeta squared. The implemented estimator instead sets zeta equal to (treated units x post periods)^{1/4} times sigma-hat, the estimated scale of a typical one-period change. Substituting the implemented choice, the theorem&#x27;s required ratio becomes sigma-hat squared divided by log(control units). Once the noise scale is normalized, sigma-hat is of constant order under the theorem&#x27;s bounded-eigenvalue error assumption, so this ratio tends to zero rather than diverging: the implemented formula omits the required log factor. This does not show the implemented estimator performs badly (it may be justified by a sharper spectral argument alluded to in the proof appendix), but the theorem as stated covers a different, larger penalty sequence than the one used in Algorithm 1 and in the empirical work." data-expanded="0">The main asymptotic-normality theorem assumes the regularization parameter grows so fast that (treated units x post periods)^{1/2} times log(control units) is little-o of zeta squared. The implemented estimator instead sets zeta equal to (treated units x post periods)^{1/4} times sigma-hat, the estimated scale of a typical one-period chan…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified the algebra against the main theorem, the implemented choice in Algorithm 1, and the appendix restatements. The theorem needs (N_tr*T_post)^{1/2} log(N_c) to be o(zeta^2), i.e. zeta^2/[(N_tr*T_post)^{1/2} log(N_c)] to diverge. Substituting the implemented zeta=(N_tr*T_post)^{1/4} sigma-hat collapses that ratio to sigma-hat^2/log(…" data-full="Verified the algebra against the main theorem, the implemented choice in Algorithm 1, and the appendix restatements. The theorem needs (N_tr*T_post)^{1/2} log(N_c) to be o(zeta^2), i.e. zeta^2/[(N_tr*T_post)^{1/2} log(N_c)] to diverge. Substituting the implemented zeta=(N_tr*T_post)^{1/4} sigma-hat collapses that ratio to sigma-hat^2/log(N_c). With the error scale normalised as in the proof (eigenvalues bounded and bounded away from zero; the corollary proof takes sigma=1 after absorbing bounded powers of Sigma), sigma-hat^2 is O_p(1), so the ratio tends to 0 (e.g. 2/log(40)=0.54 and falling) rather than diverging. I checked the appendix defense: it says refinements from a nontrivial spectral gap will not be explored, notes only that this might justify weak regularization in gap models, and then restates the lower bound zeta &gt;&gt; m1^{1/2} log^{1/2}. That caveat is not part of the main theorem&#x27;s assumptions and does not make the implemented formula satisfy the stated theorem. The scoped claim stands: as stated, the theorem covers a larger penalty sequence than Algorithm 1 implements." data-expanded="0">Verified the algebra against the main theorem, the implemented choice in Algorithm 1, and the appendix restatements. The theorem needs (N_tr*T_post)^{1/2} log(N_c) to be o(zeta^2), i.e. zeta^2/[(N_tr*T_post)^{1/2} log(N_c)] to diverge. Substituting the implemented zeta=(N_tr*T_post)^{1/4} sigma-hat collapses that ratio to sigma-hat^2/log(…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>4. The printed oracle time-weight penalty uses the wrong power of the error covariance and drops a factor of the number of control units.</h2>
+        <p class="prose-p j-prose">The time-weight loss sums squared deviations over all control units, so its expectation contains a noise term equal to the number of control units times lambda&#x27; Sigma lambda for the signed pre/post weight vector. The simplified characterization printed for the oracle time weights instead adds the squared norm of tilde-Sigma times lambda, which equals lambda&#x27; Sigma squared lambda, with no control-unit factor. In a one-pre/one-post-period example with Sigma=[[2,0.5],[0.5,1]] and 40 control units, the printed form is minimized at a pre-weight of 0.353 whereas the correct expected loss is minimized at the stated shrinkage target psi=0.25, and the printed noise value at zero is 1.25 versus the correct total of 40. The appendix&#x27;s condensed-form oracle weights use the correct control-count times Sigma^{1/2} form, so the error is localized to the main-text characterization rather than the proof setup.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Implementing SDID, definition of the time-weight loss (sum over control units)</span>
+          “\ell_{time}(\lambda_0, \lambda) = \sum_{i=1}^{N_\ccc}”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Oracle and Adaptive Synthetic Control Weights, printed oracle time-weight characterization</span>
+          “+ \Norm{\tilde\Sigma \lambda}_2^2,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Oracle and Adaptive Synthetic Control Weights, definition of the tilde-Sigma matrix</span>
+          “\tilde\Sigma=\begin{pmatrix}\ \Sigma_{\pre,\pre} &amp; -\Sigma_{\pre,\post}”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-com"># One pre and one post period illustration. Sigma = [[2, 0.5], [0.5, 1]], lambda_post = 1, lambda_pre = v.</span>
+Sigma = np.array([[<span class="tok-num">2.0</span>, <span class="tok-num">0.5</span>], [<span class="tok-num">0.5</span>, <span class="tok-num">1.0</span>]])
+D = np.diag([<span class="tok-num">1.0</span>, -<span class="tok-num">1.0</span>])
+tilde = D @ Sigma @ D
+Nc = <span class="tok-num">40</span>
+<span class="tok-kw">def</span> paper_term(v):
+    lam = np.array([v, <span class="tok-num">1.0</span>])
+    <span class="tok-kw">return</span> <span class="tok-bi">float</span>(np.linalg.norm(tilde @ lam) ** <span class="tok-num">2</span>)
+<span class="tok-kw">def</span> true_expected_term(v):
+    star = np.array([v, -<span class="tok-num">1.0</span>])
+    <span class="tok-kw">return</span> Nc * <span class="tok-bi">float</span>(star @ Sigma @ star)
+Mpaper = tilde.T @ tilde
+v_paper = -Mpaper[<span class="tok-num">0</span>, <span class="tok-num">1</span>] / Mpaper[<span class="tok-num">0</span>, <span class="tok-num">0</span>]
+v_true = Sigma[<span class="tok-num">0</span>, <span class="tok-num">1</span>] / Sigma[<span class="tok-num">0</span>, <span class="tok-num">0</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;paper term ||tildeSigma lambda||^2 at v=0: {paper_term(0.0):.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;true expected noise term (sum over {Nc} control units) at v=0: {true_expected_term(0.0):.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;paper-form minimiser v={v_paper:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;true minimiser psi v={v_true:.6f}&quot;</span>)
+<span class="tok-kw">for</span> v <span class="tok-kw">in</span> [<span class="tok-num">0.0</span>, <span class="tok-num">0.25</span>, <span class="tok-num">0.5</span>]:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;v={v:.2f} paper={paper_term(v):.3f} true_total={true_expected_term(v):.3f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">paper term ||tildeSigma lambda||^2 at v=0: 1.250
+true expected noise term (sum over 40 control units) at v=0: 40.000
+paper-form minimiser v=0.352941
+true minimiser psi v=0.250000
+v=0.00 paper=1.250 true_total=40.000
+v=0.25 paper=0.766 true_total=35.000
+v=0.50 paper=0.812 true_total=40.000</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The time-weight loss sums squared deviations over all control units, so its expectation contains a noise term equal to the number of control units times lambda&#x27; Sigma lambda for the signed pre/post weight vector. The simplified characterization printed for the oracle time weights instead adds the squared norm of tilde-Sigma times lambda,…" data-full="The time-weight loss sums squared deviations over all control units, so its expectation contains a noise term equal to the number of control units times lambda&#x27; Sigma lambda for the signed pre/post weight vector. The simplified characterization printed for the oracle time weights instead adds the squared norm of tilde-Sigma times lambda, which equals lambda&#x27; Sigma squared lambda, with no control-unit factor. In a one-pre/one-post-period example with Sigma=[[2,0.5],[0.5,1]] and 40 control units, the printed form is minimized at a pre-weight of 0.353 whereas the correct expected loss is minimized at the stated shrinkage target psi=0.25, and the printed noise value at zero is 1.25 versus the correct total of 40. The appendix&#x27;s condensed-form oracle weights use the correct control-count times Sigma^{1/2} form, so the error is localized to the main-text characterization rather than the proof setup." data-expanded="0">The time-weight loss sums squared deviations over all control units, so its expectation contains a noise term equal to the number of control units times lambda&#x27; Sigma lambda for the signed pre/post weight vector. The simplified characterization printed for the oracle time weights instead adds the squared norm of tilde-Sigma times lambda,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed the one-pre/one-post example. The time-weight loss sums over all N_c control units, so its expected noise term is N_c times lambda-star&#x27; Sigma lambda-star for the signed vector [lambda_pre;-lambda_post]. The main-text printed term ||tildeSigma lambda||^2 equals lambda-star&#x27; Sigma^2 lambda-star with no N_c factor b…" data-full="Independently recomputed the one-pre/one-post example. The time-weight loss sums over all N_c control units, so its expected noise term is N_c times lambda-star&#x27; Sigma lambda-star for the signed vector [lambda_pre;-lambda_post]. The main-text printed term ||tildeSigma lambda||^2 equals lambda-star&#x27; Sigma^2 lambda-star with no N_c factor because tildeSigma=D Sigma D. With Sigma=[[2,0.5],[0.5,1]] and N_c=40: printed term at pre-weight 0 is 1.25 versus correct expected total 40; printed minimiser 0.353 versus correct shrinkage target psi=0.25. The appendix condensed-form oracle time weights use the correct N_0*||Sigma^{1/2}(lambda-psi)||^2 form, confirming this is a localised main-text mischaracterisation and not a defence of the printed formula." data-expanded="0">Independently recomputed the one-pre/one-post example. The time-weight loss sums over all N_c control units, so its expected noise term is N_c times lambda-star&#x27; Sigma lambda-star for the signed vector [lambda_pre;-lambda_post]. The main-text printed term ||tildeSigma lambda||^2 equals lambda-star&#x27; Sigma^2 lambda-star with no N_c factor b…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>5. For hours and unemployment outcomes, the new method is not the most accurate or least biased, despite a broad claim that it excels across outcomes.</h2>
+        <p class="prose-p j-prose">The text says the new method (SDID) has excellent performance on both bias and root-mean-squared error and that this holds when the outcome is changed from log wages to hours and the unemployment rate. Its own Table 2 does not show that for those two outcomes. For Hours, matrix completion has the lowest error (0.185 versus SDID 0.190) and SDID has the largest bias in absolute value of the five methods (0.111, versus 0.049 for synthetic control). For the unemployment rate, synthetic control has the lowest error (0.184 versus SDID 0.191) and two other methods have smaller bias than SDID. Even in the baseline wage row, SDID does not have the smallest bias (0.010 versus 0.007 for the fixed-effects synthetic control variant). The baseline and Penn World Table rankings are not overturned by this, but the claim that excellent bias and error performance carries over across the outcome choices is overstated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Placebo Studies, Simulation Results</span>
+          “we find that SDID has excellent performance relative to the benchmarks ---both in terms of bias”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Placebo Studies, Simulation Results</span>
+          “the outcome (from average of log wages to average hours and unemployment rate)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Baseline row</span>
+          “| Baseline | 0.992 | 0.100 | 0.098 | (.01,-.06) | \bf 0.028 | 0.037 | 0.049 | 0.035 | 0.032 | 0.010 | 0.020 | 0.021 | 0.015 | 0.007 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Table 2 (CPS placebo simulations): RMSE and bias in order SDID, SC, DID, MC, DIFP.</span>
+<span class="tok-com"># Numbers are hardcoded exactly as printed in Table 2 (Baseline, Hours, U-rate rows).</span>
+estimators = [<span class="tok-str">&quot;SDID&quot;</span>, <span class="tok-str">&quot;SC&quot;</span>, <span class="tok-str">&quot;DID&quot;</span>, <span class="tok-str">&quot;MC&quot;</span>, <span class="tok-str">&quot;DIFP&quot;</span>]
+rows = {
+    <span class="tok-str">&quot;Baseline&quot;</span>: ([<span class="tok-num">0.028</span>, <span class="tok-num">0.037</span>, <span class="tok-num">0.049</span>, <span class="tok-num">0.035</span>, <span class="tok-num">0.032</span>], [<span class="tok-num">0.010</span>, <span class="tok-num">0.020</span>, <span class="tok-num">0.021</span>, <span class="tok-num">0.015</span>, <span class="tok-num">0.007</span>]),
+    <span class="tok-str">&quot;Hours&quot;</span>:    ([<span class="tok-num">0.190</span>, <span class="tok-num">0.203</span>, <span class="tok-num">0.206</span>, <span class="tok-num">0.185</span>, <span class="tok-num">0.197</span>], [<span class="tok-num">0.111</span>, -<span class="tok-num">0.049</span>, <span class="tok-num">0.085</span>, <span class="tok-num">0.100</span>, <span class="tok-num">0.099</span>]),
+    <span class="tok-str">&quot;U-rate&quot;</span>:   ([<span class="tok-num">0.191</span>, <span class="tok-num">0.184</span>, <span class="tok-num">0.353</span>, <span class="tok-num">0.247</span>, <span class="tok-num">0.187</span>], [<span class="tok-num">0.100</span>, <span class="tok-num">0.080</span>, <span class="tok-num">0.304</span>, <span class="tok-num">0.187</span>, <span class="tok-num">0.078</span>]),
+}
+<span class="tok-kw">for</span> label, (rmse, bias) <span class="tok-kw">in</span> rows.items():
+    i_rmse = rmse.index(<span class="tok-bi">min</span>(rmse))
+    i_bias = <span class="tok-bi">min</span>(<span class="tok-bi">range</span>(<span class="tok-num">5</span>), key=<span class="tok-kw">lambda</span> i: <span class="tok-bi">abs</span>(bias[i]))
+    rank_bias = <span class="tok-bi">sorted</span>(<span class="tok-bi">abs</span>(b) <span class="tok-kw">for</span> b <span class="tok-kw">in</span> bias).index(<span class="tok-bi">abs</span>(bias[<span class="tok-num">0</span>])) + <span class="tok-num">1</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: lowest RMSE is {estimators[i_rmse]} {min(rmse):.3f} (SDID {rmse[0]:.3f}); &quot;</span>
+          <span class="tok-str">f&quot;smallest |bias| is {estimators[i_bias]} {bias[i_bias]:.3f} (SDID {bias[0]:.3f}, rank {rank_bias} of 5 by |bias|)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Baseline: lowest RMSE is SDID 0.028 (SDID 0.028); smallest |bias| is DIFP 0.007 (SDID 0.010, rank 2 of 5 by |bias|)
+Hours: lowest RMSE is MC 0.185 (SDID 0.190); smallest |bias| is SC -0.049 (SDID 0.111, rank 5 of 5 by |bias|)
+U-rate: lowest RMSE is SC 0.184 (SDID 0.191); smallest |bias| is DIFP 0.078 (SDID 0.100, rank 3 of 5 by |bias|)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The text says the new method (SDID) has excellent performance on both bias and root-mean-squared error and that this holds when the outcome is changed from log wages to hours and the unemployment rate. Its own Table 2 does not show that for those two outcomes. For Hours, matrix completion has the lowest error (0.185 versus SDID 0.190) and…" data-full="The text says the new method (SDID) has excellent performance on both bias and root-mean-squared error and that this holds when the outcome is changed from log wages to hours and the unemployment rate. Its own Table 2 does not show that for those two outcomes. For Hours, matrix completion has the lowest error (0.185 versus SDID 0.190) and SDID has the largest bias in absolute value of the five methods (0.111, versus 0.049 for synthetic control). For the unemployment rate, synthetic control has the lowest error (0.184 versus SDID 0.191) and two other methods have smaller bias than SDID. Even in the baseline wage row, SDID does not have the smallest bias (0.010 versus 0.007 for the fixed-effects synthetic control variant). The baseline and Penn World Table rankings are not overturned by this, but the claim that excellent bias and error performance carries over across the outcome choices is overstated." data-expanded="0">The text says the new method (SDID) has excellent performance on both bias and root-mean-squared error and that this holds when the outcome is changed from log wages to hours and the unemployment rate. Its own Table 2 does not show that for those two outcomes. For Hours, matrix completion has the lowest error (0.185 versus SDID 0.190) and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified narrowly. The Simulation Results text says SDID has excellent performance in both bias and root-mean-squared error, and that this holds when the outcome is varied from log wages to hours and the unemployment rate. Table 2 contradicts the across-outcome version of that claim: for Hours, matrix completion has the lowest RMSE (0.185…" data-full="Verified narrowly. The Simulation Results text says SDID has excellent performance in both bias and root-mean-squared error, and that this holds when the outcome is varied from log wages to hours and the unemployment rate. Table 2 contradicts the across-outcome version of that claim: for Hours, matrix completion has the lowest RMSE (0.185 vs SDID 0.190) and SDID&#x27;s bias of 0.111 is the largest in absolute value of the five methods (SC is 0.049); for U-rate, SC has the lowest RMSE (0.184 vs SDID 0.191) and SDID&#x27;s bias of 0.100 exceeds SC (0.080) and DIFP (0.078). Even in Baseline, SDID&#x27;s bias (0.010) is not the smallest (DIFP 0.007), although its RMSE is best there. The Hours/U-rate RMSE gaps are small, so SDID is near-best on RMSE and the baseline/Penn World Table rankings are not overturned; the flaw is the unqualified claim of excellent bias and RMSE performance across outcomes. The following paragraphs acknowledge exceptions for dropped-component designs but do not qualify these two outcome rows." data-expanded="0">Verified narrowly. The Simulation Results text says SDID has excellent performance in both bias and root-mean-squared error, and that this holds when the outcome is varied from log wages to hours and the unemployment rate. Table 2 contradicts the across-outcome version of that claim: for Hours, matrix completion has the lowest RMSE (0.185…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>6. The printed jackknife steps cannot identify the effect because they use the left-out unit&#x27;s treatment status for every remaining unit.</h2>
+        <p class="prose-p j-prose">Algorithm 3 defines each leave-one-out estimate by minimizing a sum over the remaining units j and periods t, but the treatment term is written with the left-out unit&#x27;s index i instead of the summed unit j. For a fixed left-out unit that term depends only on the period: it is the post-period indicator when the left-out unit is treated (exactly spanned by the post-period time effects, so tau is not separately identified) and identically zero when the left-out unit is a control (so tau drops out of the objective entirely). The main regression pairs each unit&#x27;s outcome with its own treatment status, so the intended regressor is W_jt, and the jackknife proof&#x27;s leave-one-out formulas use the corresponding unit-specific quantities; as a printed algorithm, however, the steps do not compute the claimed estimates.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Large-Sample Inference, Algorithm 3 (jackknife variance estimation), leave-one-out objective</span>
+          “$\hat \tau^{(-i)}:\argmin_{\tau, \{\alpha_j,\beta_t\}_{j \ne i, t}}\sum_{j\ne i,t}\left(\mathbf{Y}_{jt} - \alpha_j - \beta_t - \tau \mathbf{W}_{it}\right)^2\hat\omega_j\hat \lambda_t$”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Implementing SDID, main SDID regression (each unit paired with its own treatment status)</span>
+          “\argmin_{\tau,\mu,\alpha,\beta} \cb{ \sumit \Bigl( Y_{it}-\mu-\alpha_i-\beta_t-W_{it}\tau\Bigr)^2\homega_i^\sdid\hlambda_t^\sdid};”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-com"># Printed Algorithm 3 sums over remaining units j and periods t but uses W_it (left-out unit i, period t).</span>
+<span class="tok-com"># Build the design for remaining units j=0,1 (control) and j=2 (treated), periods t=0..3 with post = t&gt;=2.</span>
+rows = [(j, t) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">3</span>) <span class="tok-kw">for</span> t <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">4</span>)]
+<span class="tok-kw">def</span> design(use_printed, left_out_treated):
+    <span class="tok-com"># columns: alpha_0, alpha_1, alpha_2, beta_0..beta_3, tau</span>
+    M = np.zeros((<span class="tok-bi">len</span>(rows), <span class="tok-num">8</span>))
+    <span class="tok-kw">for</span> r, (j, t) <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(rows):
+        M[r, j] = <span class="tok-num">1.0</span>
+        M[r, <span class="tok-num">3</span> + t] = <span class="tok-num">1.0</span>
+        <span class="tok-kw">if</span> use_printed:
+            M[r, <span class="tok-num">7</span>] = <span class="tok-num">1.0</span> <span class="tok-kw">if</span> (left_out_treated <span class="tok-kw">and</span> t &gt;= <span class="tok-num">2</span>) <span class="tok-kw">else</span> <span class="tok-num">0.0</span>
+        <span class="tok-kw">else</span>:
+            M[r, <span class="tok-num">7</span>] = <span class="tok-num">1.0</span> <span class="tok-kw">if</span> (j == <span class="tok-num">2</span> <span class="tok-kw">and</span> t &gt;= <span class="tok-num">2</span>) <span class="tok-kw">else</span> <span class="tok-num">0.0</span>
+    <span class="tok-kw">return</span> M
+<span class="tok-kw">for</span> label, treated <span class="tok-kw">in</span> [(<span class="tok-str">&quot;left-out treated&quot;</span>, <span class="tok-kw">True</span>), (<span class="tok-str">&quot;left-out control&quot;</span>, <span class="tok-kw">False</span>)]:
+    Mp = design(<span class="tok-kw">True</span>, treated)
+    Mi = design(<span class="tok-kw">False</span>, treated)
+    <span class="tok-bi">print</span>(label + <span class="tok-str">&quot;: rank(alpha,beta,tau_printed) =&quot;</span>, np.linalg.matrix_rank(Mp[:, :<span class="tok-num">7</span>]), <span class="tok-str">&quot;-&gt; with printed tau:&quot;</span>, np.linalg.matrix_rank(Mp), <span class="tok-str">&quot;; rank with intended W_jt tau:&quot;</span>, np.linalg.matrix_rank(Mi))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Printed tau column adds no rank (it is zero for a control left-out unit, and equals beta_2+beta_3 for a treated left-out unit), so tau is unidentified as printed.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">left-out treated: rank(alpha,beta,tau_printed) = 6 -&gt; with printed tau: 6 ; rank with intended W_jt tau: 7
+left-out control: rank(alpha,beta,tau_printed) = 6 -&gt; with printed tau: 6 ; rank with intended W_jt tau: 7
+Printed tau column adds no rank (it is zero for a control left-out unit, and equals beta_2+beta_3 for a treated left-out unit), so tau is unidentified as printed.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Algorithm 3 defines each leave-one-out estimate by minimizing a sum over the remaining units j and periods t, but the treatment term is written with the left-out unit&#x27;s index i instead of the summed unit j. For a fixed left-out unit that term depends only on the period: it is the post-period indicator when the left-out unit is treated (ex…" data-full="Algorithm 3 defines each leave-one-out estimate by minimizing a sum over the remaining units j and periods t, but the treatment term is written with the left-out unit&#x27;s index i instead of the summed unit j. For a fixed left-out unit that term depends only on the period: it is the post-period indicator when the left-out unit is treated (exactly spanned by the post-period time effects, so tau is not separately identified) and identically zero when the left-out unit is a control (so tau drops out of the objective entirely). The main regression pairs each unit&#x27;s outcome with its own treatment status, so the intended regressor is W_jt, and the jackknife proof&#x27;s leave-one-out formulas use the corresponding unit-specific quantities; as a printed algorithm, however, the steps do not compute the claimed estimates." data-expanded="0">Algorithm 3 defines each leave-one-out estimate by minimizing a sum over the remaining units j and periods t, but the treatment term is written with the left-out unit&#x27;s index i instead of the summed unit j. For a fixed left-out unit that term depends only on the period: it is the post-period indicator when the left-out unit is treated (ex…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently rebuilt the small design matrices. Algorithm 3 sums over remaining units j while multiplying tau by W_it for the fixed left-out unit i. For a treated left-out unit that column is the post indicator, spanned by the post-period time effects; for a control left-out unit it is identically zero. In a 3-unit/4-period design the pr…" data-full="Independently rebuilt the small design matrices. Algorithm 3 sums over remaining units j while multiplying tau by W_it for the fixed left-out unit i. For a treated left-out unit that column is the post indicator, spanned by the post-period time effects; for a control left-out unit it is identically zero. In a 3-unit/4-period design the printed tau column adds no rank (rank stays 6) in either case, whereas the intended W_jt interaction raises rank to 7. The main SDID regression and the jackknife proof&#x27;s leave-one-out Delta_i formulas use the intended unit-specific regressor, which confirms the printed algorithm is erroneous as written (a minor, localised flaw) rather than defining the claimed leave-one-out estimates." data-expanded="0">Independently rebuilt the small design matrices. Algorithm 3 sums over remaining units j while multiplying tau by W_it for the fixed left-out unit i. For a treated left-out unit that column is the post indicator, spanned by the post-period time effects; for a control left-out unit it is identically zero. In a 3-unit/4-period design the pr…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-7">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>7. Both simulation studies name one more calendar year than their stated number of years.</h2>
+        <p class="prose-p j-prose">The CPS simulation is described as using years 1979 to 2019, which is 41 calendar years counted inclusively, but the panel is stated to have T=40 periods. The Penn World Table simulation is described as 48 consecutive years starting in 1959 and ending in 2007, which is 49 years counted inclusively. Inclusive counting is how the California application is counted elsewhere in the paper (1970 to 2000 is 31 years = 19 pre-treatment + 12 post-treatment), so one year in each simulation is apparently dropped, added, or mis-stated without explanation. The tables themselves use the stated T values consistently in their calculations, so this reporting inconsistency does not by itself overturn the rankings, but a reader cannot tell which endpoint year was actually used.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current Population Survey Placebo Study, The Data Generating Process</span>
+          “for the years 1979 to 2019”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2 caption</span>
+          “The full dataset has $N=50$, $T=40$, and outcomes are normalized to have mean zero and unit variance.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Penn World Table Placebo Study</span>
+          “for $T = 48$ consecutive years, starting from 1959;”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_7.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="7">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-7"><span class="tok-com"># Year counts stated in the text vs panel lengths T stated in Tables 2 and 3.</span>
+cps_inclusive = <span class="tok-num">2019</span> - <span class="tok-num">1979</span> + <span class="tok-num">1</span>
+pwt_inclusive = <span class="tok-num">2007</span> - <span class="tok-num">1959</span> + <span class="tok-num">1</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;CPS: 1979 to 2019 inclusive is {cps_inclusive} years, but stated T=40 (excess {cps_inclusive-40}); 1979 with T=40 ends in {1979+40-1}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;PWT: 1959 to 2007 inclusive is {pwt_inclusive} years, but stated T=48 (excess {pwt_inclusive-48}); 1959 with T=48 ends in {1959+48-1}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;California check (inclusive counting used elsewhere): 1970 to 2000 is {2000-1970+1} years = 19 pre + 12 post = {19+12}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">CPS: 1979 to 2019 inclusive is 41 years, but stated T=40 (excess 1); 1979 with T=40 ends in 2018
+PWT: 1959 to 2007 inclusive is 49 years, but stated T=48 (excess 1); 1959 with T=48 ends in 2006
+California check (inclusive counting used elsewhere): 1970 to 2000 is 31 years = 19 pre + 12 post = 31</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The CPS simulation is described as using years 1979 to 2019, which is 41 calendar years counted inclusively, but the panel is stated to have T=40 periods. The Penn World Table simulation is described as 48 consecutive years starting in 1959 and ending in 2007, which is 49 years counted inclusively. Inclusive counting is how the California…" data-full="The CPS simulation is described as using years 1979 to 2019, which is 41 calendar years counted inclusively, but the panel is stated to have T=40 periods. The Penn World Table simulation is described as 48 consecutive years starting in 1959 and ending in 2007, which is 49 years counted inclusively. Inclusive counting is how the California application is counted elsewhere in the paper (1970 to 2000 is 31 years = 19 pre-treatment + 12 post-treatment), so one year in each simulation is apparently dropped, added, or mis-stated without explanation. The tables themselves use the stated T values consistently in their calculations, so this reporting inconsistency does not by itself overturn the rankings, but a reader cannot tell which endpoint year was actually used." data-expanded="0">The CPS simulation is described as using years 1979 to 2019, which is 41 calendar years counted inclusively, but the panel is stated to have T=40 periods. The Penn World Table simulation is described as 48 consecutive years starting in 1959 and ending in 2007, which is 49 years counted inclusively. Inclusive counting is how the California…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified. Inclusive calendar counting gives 2019-1979+1=41 years for the CPS range stated as &#x27;1979 to 2019&#x27;, against the Table 2 caption&#x27;s T=40. For the Penn World Table, T=48 consecutive years starting in 1959 and ending in 2007 is 2007-1959+1=49 years, one more than 48. I searched the full text, footnotes, appendix and tables for an exp…" data-full="Verified. Inclusive calendar counting gives 2019-1979+1=41 years for the CPS range stated as &#x27;1979 to 2019&#x27;, against the Table 2 caption&#x27;s T=40. For the Penn World Table, T=48 consecutive years starting in 1959 and ending in 2007 is 2007-1959+1=49 years, one more than 48. I searched the full text, footnotes, appendix and tables for an explanation (a dropped or added endpoint year); none is given (no 2018 CPS endpoint or 2006 Penn World Table endpoint is stated). Inclusive counting is the paper&#x27;s convention elsewhere: California 1970 through 2000 with 19 pre-treatment and 12 post-treatment periods totals 31 years. This is a minor reporting inconsistency in which endpoint year was actually used; the tables consistently use the stated T values, so rankings are not by themselves overturned." data-expanded="0">Verified. Inclusive calendar counting gives 2019-1979+1=41 years for the CPS range stated as &#x27;1979 to 2019&#x27;, against the Table 2 caption&#x27;s T=40. For the Penn World Table, T=48 consecutive years starting in 1959 and ending in 2007 is 2007-1959+1=49 years, one more than 48. I searched the full text, footnotes, appendix and tables for an exp…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-8">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>8. Limiting the number of treated units changes the assignment process from the one described in the main text.</h2>
+        <p class="prose-p j-prose">The main text describes treatment assignment as independent Bernoulli draws with probabilities from a logistic model calibrated to state laws, but a footnote then caps the number of treated units at 10 by randomly subsampling from those drawn. Counting Table 5, the laws are present in 7 of 50 states (minimum wage), 24 of 50 (unrestricted open carry) and 18 of 50 (abortion), so a cap of 10 (20 percent) sits well below the gun-law and abortion-law frequencies the assignment is meant to reflect. For those two laws the cap binds in the large majority of draws, the treated count is essentially fixed at 10, and the effective inclusion probabilities are the subsampled ones, not the logistic probabilities in the main equation; no treated-count or effective-probability summaries are reported. Separately, the Penn World Table assignment is said to be based on democracy and education indicators, but neither indicator is defined anywhere (no source, year, or threshold), and the appendix section on placebo-study details lists only the three CPS law indicators. Because every method in a given row faces the same assignment draws, this does not by itself overturn the within-row rankings, but the calibrated-assignment description and comparisons across assignment laws are not as stated or reproducible.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current Population Survey Placebo Study, The Data Generating Process, assignment equation</span>
+          “D_i \,\big|\, \be_{i}, \alpha_i, \mathbf{M}_i \sim Bernoulli\p{\pi_i}, \ \ \ \”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current Population Survey Placebo Study, assignment footnote</span>
+          “we restrict the maximal number of treated units (either to $10$ or $1$)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Current Population Survey Placebo Study, assignment footnote</span>
+          “we choose the maximal allowed number of treated units from those selected in the first step uniformly at random.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_8.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="8">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-8"><span class="tok-com"># Table 5 counts (number of 1s among the 50 states), counted directly from Table 5.</span>
+<span class="tok-com"># Rows: Minimum Wage, Unrestricted Open Carry, Abortion. Cap in the footnote is at most 10 treated of 50.</span>
+<span class="tok-kw">from</span> math <span class="tok-kw">import</span> comb
+counts = {<span class="tok-str">&quot;Minimum Wage&quot;</span>: <span class="tok-num">7</span>, <span class="tok-str">&quot;Unrestricted Open Carry&quot;</span>: <span class="tok-num">24</span>, <span class="tok-str">&quot;Abortion&quot;</span>: <span class="tok-num">18</span>}
+N, cap = <span class="tok-num">50</span>, <span class="tok-num">10</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Cap as share of states: {cap}/{N} = {cap/N:.2f}&quot;</span>)
+<span class="tok-kw">for</span> name, k <span class="tok-kw">in</span> counts.items():
+    p = k / N
+    var_max = N * p * (<span class="tok-num">1</span> - p)  <span class="tok-com"># largest possible Var(sum of independent Bernoulli) with mean sum = k</span>
+    hom_tail = <span class="tok-bi">sum</span>(comb(N, i) * p**i * (<span class="tok-num">1</span> - p) ** (N - i) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(cap + <span class="tok-num">1</span>, N + <span class="tok-num">1</span>))
+    <span class="tok-kw">if</span> k &gt; cap:
+        a = k - cap
+        cantelli = var_max / (var_max + a * a)  <span class="tok-com"># Cantelli bound on P(K &lt;= cap), using var_max (conservative)</span>
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: {k}/{N} prevalence {p:.2f}; if fitted probabilities sum to {k}, P(K&gt;{cap}) &gt;= {1-cantelli:.4f} (Cantelli, conservative); homogeneous-pi illustration P(K&gt;{cap}) = {hom_tail:.4f}&quot;</span>)
+    <span class="tok-kw">else</span>:
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: {k}/{N} prevalence {p:.2f}; expected count {k} is below cap {cap}; homogeneous-pi illustration P(K&gt;{cap}) = {hom_tail:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Cap as share of states: 10/50 = 0.20
+Minimum Wage: 7/50 prevalence 0.14; expected count 7 is below cap 10; homogeneous-pi illustration P(K&gt;10) = 0.0824
+Unrestricted Open Carry: 24/50 prevalence 0.48; if fitted probabilities sum to 24, P(K&gt;10) &gt;= 0.9401 (Cantelli, conservative); homogeneous-pi illustration P(K&gt;10) = 1.0000
+Abortion: 18/50 prevalence 0.36; if fitted probabilities sum to 18, P(K&gt;10) &gt;= 0.8475 (Cantelli, conservative); homogeneous-pi illustration P(K&gt;10) = 0.9889</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The main text describes treatment assignment as independent Bernoulli draws with probabilities from a logistic model calibrated to state laws, but a footnote then caps the number of treated units at 10 by randomly subsampling from those drawn. Counting Table 5, the laws are present in 7 of 50 states (minimum wage), 24 of 50 (unrestricted…" data-full="The main text describes treatment assignment as independent Bernoulli draws with probabilities from a logistic model calibrated to state laws, but a footnote then caps the number of treated units at 10 by randomly subsampling from those drawn. Counting Table 5, the laws are present in 7 of 50 states (minimum wage), 24 of 50 (unrestricted open carry) and 18 of 50 (abortion), so a cap of 10 (20 percent) sits well below the gun-law and abortion-law frequencies the assignment is meant to reflect. For those two laws the cap binds in the large majority of draws, the treated count is essentially fixed at 10, and the effective inclusion probabilities are the subsampled ones, not the logistic probabilities in the main equation; no treated-count or effective-probability summaries are reported. Separately, the Penn World Table assignment is said to be based on democracy and education indicators, but neither indicator is defined anywhere (no source, year, or threshold), and the appendix section on placebo-study details lists only the three CPS law indicators. Because every method in a given row faces the same assignment draws, this does not by itself overturn the within-row rankings, but the calibrated-assignment description and comparisons across assignment laws are not as stated or reproducible." data-expanded="0">The main text describes treatment assignment as independent Bernoulli draws with probabilities from a logistic model calibrated to state laws, but a footnote then caps the number of treated units at 10 by randomly subsampling from those drawn. Counting Table 5, the laws are present in 7 of 50 states (minimum wage), 24 of 50 (unrestricted…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified narrowly, crediting the authors&#x27; footnote disclosure. The main assignment equation presents independent Bernoulli(pi) draws, but the footnote then caps treated units at 10 (or 1) by uniformly subsampling from those first selected when the cap binds; whenever the cap binds, the actual marginal inclusion probabilities are the cappe…" data-full="Verified narrowly, crediting the authors&#x27; footnote disclosure. The main assignment equation presents independent Bernoulli(pi) draws, but the footnote then caps treated units at 10 (or 1) by uniformly subsampling from those first selected when the cap binds; whenever the cap binds, the actual marginal inclusion probabilities are the capped/subsampled ones, not pi, and the paper reports neither the effective probabilities nor the treated-count distribution. Table 5 prevalences (7/50 minimum wage, 24/50 unrestricted open carry, 18/50 abortion) against a cap of 10/50 make this central for the open-carry and abortion rows, so cross-law comparisons are not comparisons of the stated logistic probabilities alone. I do not rely on the reviewer&#x27;s intercept-based probability bound, which the displayed no-intercept formula does not by itself establish; the transformation follows from the stated subsampling construction. Separately, the Penn World Table democracy and education assignment indicators are never defined (no source, year, or threshold) anywhere in the text or appendix, while the Placebo Study Details appendix defines only the three U.S. state-law indicators. Minor: within a row all methods face the same assignment draws, so within-row rankings are not by themselves overturned." data-expanded="0">Verified narrowly, crediting the authors&#x27; footnote disclosure. The main assignment equation presents independent Bernoulli(pi) draws, but the footnote then caps treated units at 10 (or 1) by uniformly subsampling from those first selected when the cap binds; whenever the cap binds, the actual marginal inclusion probabilities are the cappe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-9">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>9. The regularization comparison table mixes in extra designs and reuses the same row label for two different experiments.</h2>
+        <p class="prose-p j-prose">Table 6 is captioned as covering the simulation designs of the CPS and Penn World Table results tables, but two of its rows (Resample with N=200 and N=400) appear in neither of those tables; they appear only in the later coverage table, whose caption says rows were artificially added and the treated share set to 10 percent, without saying how the added rows were generated. Table 6 also contains two rows both labelled simply &#x27;Random&#x27; that refer to different experiments (the CPS wage design, synthetic-control error 0.025, and the Penn World Table GDP design, 0.046), distinguished only by their position in the table. The unregularized values in Table 6 do match Tables 2 and 3 row-for-row for the designs that correspond, so the numbers are not in doubt, but a reader following the caption cannot map every row to its experiment or reproduce the Resample designs from the text.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6 caption</span>
+          “### table_6: Comparison of SC and DIFP estimators without regularization and with the regularization parameter used to compute SDID unit weights. Simulation designs correspond to those of Table \ref{table1} and \ref{table2}. All results are based on 1000 simulations.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6, Resample N=200 row</span>
+          “| Resample, $N = 200$ | 0.017 | 0.016 | 0.018 | 0.018 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6, Resample N=400 row</span>
+          “| Resample, $N = 400$ | 0.014 | 0.011 | 0.015 | 0.012 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_9.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="9">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-9"><span class="tok-com"># Table 6 row labels (in printed order) and the Table 2 / Table 3 row labels they are said to correspond to.</span>
+<span class="tok-com"># &quot;No Correlation&quot; in Table 6 is &quot;No Corr&quot; in Table 2. &quot;Random&quot; occurs in both Table 2 (CPS) and Table 3 (PWT).</span>
+table6_labels = [<span class="tok-str">&quot;Baseline&quot;</span>, <span class="tok-str">&quot;No Correlation&quot;</span>, <span class="tok-str">&quot;No M&quot;</span>, <span class="tok-str">&quot;No F&quot;</span>, <span class="tok-str">&quot;Only noise&quot;</span>, <span class="tok-str">&quot;No noise&quot;</span>,
+                 <span class="tok-str">&quot;Gun Law&quot;</span>, <span class="tok-str">&quot;Abortion&quot;</span>, <span class="tok-str">&quot;Random&quot;</span>, <span class="tok-str">&quot;Hours&quot;</span>, <span class="tok-str">&quot;U-rate&quot;</span>, <span class="tok-str">&quot;T_post=1&quot;</span>, <span class="tok-str">&quot;N_tr=1&quot;</span>,
+                 <span class="tok-str">&quot;T_post=N_tr=1&quot;</span>, <span class="tok-str">&quot;Resample N=200&quot;</span>, <span class="tok-str">&quot;Resample N=400&quot;</span>, <span class="tok-str">&quot;Democracy&quot;</span>, <span class="tok-str">&quot;Education&quot;</span>, <span class="tok-str">&quot;Random&quot;</span>]
+tables23_labels = {<span class="tok-str">&quot;Baseline&quot;</span>, <span class="tok-str">&quot;No Corr&quot;</span>, <span class="tok-str">&quot;No M&quot;</span>, <span class="tok-str">&quot;No F&quot;</span>, <span class="tok-str">&quot;Only Noise&quot;</span>, <span class="tok-str">&quot;No Noise&quot;</span>, <span class="tok-str">&quot;Gun Law&quot;</span>,
+                   <span class="tok-str">&quot;Abortion&quot;</span>, <span class="tok-str">&quot;Random&quot;</span>, <span class="tok-str">&quot;Hours&quot;</span>, <span class="tok-str">&quot;U-rate&quot;</span>, <span class="tok-str">&quot;T_post=1&quot;</span>, <span class="tok-str">&quot;N_tr=1&quot;</span>,
+                   <span class="tok-str">&quot;T_post=N_tr=1&quot;</span>, <span class="tok-str">&quot;Democracy&quot;</span>, <span class="tok-str">&quot;Education&quot;</span>}
+src_norm = {x.lower() <span class="tok-kw">for</span> x <span class="tok-kw">in</span> tables23_labels}
+extra = [x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> table6_labels <span class="tok-kw">if</span> x.lower() <span class="tok-kw">not</span> <span class="tok-kw">in</span> src_norm <span class="tok-kw">and</span> x != <span class="tok-str">&quot;No Correlation&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 6 labels with no row in Table 2 or Table 3: {extra}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;&#x27;Random&#x27; occurs {table6_labels.count(&#x27;Random&#x27;)} times in Table 6&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;First &#x27;Random&#x27; row (CPS design): SC 0.025, SC(reg) 0.031, DIFP 0.027, DIFP(reg) 0.035&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Second &#x27;Random&#x27; row (PWT design): SC 0.046, SC(reg) 0.047, DIFP 0.045, DIFP(reg) 0.046&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 6 labels with no row in Table 2 or Table 3: [&#x27;Resample N=200&#x27;, &#x27;Resample N=400&#x27;]
+&#x27;Random&#x27; occurs 2 times in Table 6
+First &#x27;Random&#x27; row (CPS design): SC 0.025, SC(reg) 0.031, DIFP 0.027, DIFP(reg) 0.035
+Second &#x27;Random&#x27; row (PWT design): SC 0.046, SC(reg) 0.047, DIFP 0.045, DIFP(reg) 0.046</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 6 is captioned as covering the simulation designs of the CPS and Penn World Table results tables, but two of its rows (Resample with N=200 and N=400) appear in neither of those tables; they appear only in the later coverage table, whose caption says rows were artificially added and the treated share set to 10 percent, without saying…" data-full="Table 6 is captioned as covering the simulation designs of the CPS and Penn World Table results tables, but two of its rows (Resample with N=200 and N=400) appear in neither of those tables; they appear only in the later coverage table, whose caption says rows were artificially added and the treated share set to 10 percent, without saying how the added rows were generated. Table 6 also contains two rows both labelled simply &#x27;Random&#x27; that refer to different experiments (the CPS wage design, synthetic-control error 0.025, and the Penn World Table GDP design, 0.046), distinguished only by their position in the table. The unregularized values in Table 6 do match Tables 2 and 3 row-for-row for the designs that correspond, so the numbers are not in doubt, but a reader following the caption cannot map every row to its experiment or reproduce the Resample designs from the text." data-expanded="0">Table 6 is captioned as covering the simulation designs of the CPS and Penn World Table results tables, but two of its rows (Resample with N=200 and N=400) appear in neither of those tables; they appear only in the later coverage table, whose caption says rows were artificially added and the treated share set to 10 percent, without saying…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified narrowly. Table 6&#x27;s caption says its simulation designs correspond to those of the CPS and Penn World Table results tables, yet its Resample N=200 and N=400 rows appear in neither of those tables; they appear only in the later coverage table. That coverage caption partially describes the Resample rows (panel artificially enlarged…" data-full="Verified narrowly. Table 6&#x27;s caption says its simulation designs correspond to those of the CPS and Penn World Table results tables, yet its Resample N=200 and N=400 rows appear in neither of those tables; they appear only in the later coverage table. That coverage caption partially describes the Resample rows (panel artificially enlarged by adding rows, treated share set to 10 percent), but it does not explain how the added rows were generated, and Table 6&#x27;s own caption does not point there. Table 6 also uses the identical row label &#x27;Random&#x27; for two different experiments (CPS wage design, SC RMSE 0.025, and Penn World Table GDP design, SC RMSE 0.046), distinguished only by position in the table. The unregularized values do match Tables 2 and 3 row-for-row for corresponding designs, so this is a minor caption/labelling and reproducibility flaw, not evidence against the numbers." data-expanded="0">Verified narrowly. Table 6&#x27;s caption says its simulation designs correspond to those of the CPS and Penn World Table results tables, yet its Resample N=200 and N=400 rows appear in neither of those tables; they appear only in the later coverage table. That coverage caption partially describes the Resample rows (panel artificially enlarged…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

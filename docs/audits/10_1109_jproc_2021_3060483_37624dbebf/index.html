@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explaining Deep Neural Networks and Beyond: A Review of Methods and Applications — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Explaining Deep Neural Networks and Beyond: A Review of Methods and Applications</h1>
+      <p class="article-submeta">Wojciech Samek, Grégoire Montavon, Sebastian Lapuschkin, Christopher J. Anders, Klaus‐Robert Müller · Proceedings of the IEEE (2021) · DOI: <a href="https://doi.org/10.1109/jproc.2021.3060483" target="_blank" rel="noopener">10.1109/jproc.2021.3060483</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">2,208 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_10_1109_jproc_2021_3060483_37624dbebf/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_10_1109_jproc_2021_3060483_37624dbebf/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2021_10_1109_jproc_2021_3060483_37624dbebf/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. A smaller saved picture does not prove people understand it better</h2>
+        <p class="prose-p j-prose">Section IV-B ranks the three explanation methods by how easy people find them to understand using only the saved size of each heatmap picture: occlusion (698.4 bytes on VGG-16 and 693.6 bytes on ResNet-50) is called the most interpretable because its files are smallest, ahead of LRP (1828.3 and 2928.2 bytes) and Integrated Gradients (5795.0 and 5978.0 bytes). Saved size mainly reflects how smooth and repetitive a picture is, not how well a person understands it. The paper itself describes occlusion heatmaps as coarse region blobs and Integrated Gradients heatmaps as fine pixel-by-pixel detail, so the size ordering follows automatically from that smoothness difference and adds no evidence about human understanding. A completely blank heatmap, which explains nothing, would compress to the smallest file of all, while random noise, which also explains nothing, would be among the largest. No test with human readers is reported in this subsection to support the ranking.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IV-B (Human Interpretability), paragraph defining the file-size measure</span>
+          “interpretability can be quantified in terms of the amount of information contained in the heatmap (e.g. as measured by the file size).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IV-B (Human Interpretability), same paragraph</span>
+          “with a small associated file size is more likely to be inter-pretable by a human.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IV-B (Human Interpretability), paragraph interpreting the file-size table</span>
+          “We observe that occlusion produces the lowest file size and is therefore the most ‘interpretable’.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> hashlib
+<span class="tok-kw">import</span> zlib
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Average heatmap file sizes (bytes, JPEG quality 75) printed in Section IV-B.</span>
+sizes = {
+    <span class="tok-str">&quot;VGG-16&quot;</span>: {<span class="tok-str">&quot;Occ&quot;</span>: <span class="tok-num">698.4</span>, <span class="tok-str">&quot;IG&quot;</span>: <span class="tok-num">5795.0</span>, <span class="tok-str">&quot;LRP&quot;</span>: <span class="tok-num">1828.3</span>},
+    <span class="tok-str">&quot;ResNet-50&quot;</span>: {<span class="tok-str">&quot;Occ&quot;</span>: <span class="tok-num">693.6</span>, <span class="tok-str">&quot;IG&quot;</span>: <span class="tok-num">5978.0</span>, <span class="tok-str">&quot;LRP&quot;</span>: <span class="tok-num">2928.2</span>},
+}
+<span class="tok-kw">for</span> model, vals <span class="tok-kw">in</span> sizes.items():
+    <span class="tok-bi">print</span>(model, <span class="tok-str">&quot;IG/Occ =&quot;</span>, <span class="tok-bi">round</span>(vals[<span class="tok-str">&quot;IG&quot;</span>] / vals[<span class="tok-str">&quot;Occ&quot;</span>], <span class="tok-num">2</span>),
+          <span class="tok-str">&quot;LRP/Occ =&quot;</span>, <span class="tok-bi">round</span>(vals[<span class="tok-str">&quot;LRP&quot;</span>] / vals[<span class="tok-str">&quot;Occ&quot;</span>], <span class="tok-num">2</span>))
+
+<span class="tok-com"># Same-size 224x224 single-channel heatmaps. Compression rewards redundancy:</span>
+<span class="tok-com"># a blank map (no information) is smallest; unstructured noise is largest.</span>
+rng_bytes = <span class="tok-str">b&quot;&quot;</span>.join(hashlib.sha256(<span class="tok-bi">str</span>(i).encode()).digest() <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">4704</span>))
+noise = np.frombuffer(rng_bytes[: <span class="tok-num">224</span> * <span class="tok-num">224</span>], dtype=np.uint8).reshape(<span class="tok-num">224</span>, <span class="tok-num">224</span>)
+blank = np.zeros((<span class="tok-num">224</span>, <span class="tok-num">224</span>), dtype=np.uint8)
+yy, xx = np.mgrid[<span class="tok-num">0</span>:<span class="tok-num">224</span>, <span class="tok-num">0</span>:<span class="tok-num">224</span>]
+blob = (np.exp(-(((xx - <span class="tok-num">112</span>) ** <span class="tok-num">2</span> + (yy - <span class="tok-num">112</span>) ** <span class="tok-num">2</span>) / (<span class="tok-num">2</span> * <span class="tok-num">30.0</span> ** <span class="tok-num">2</span>))) * <span class="tok-num">255</span>).astype(np.uint8)
+<span class="tok-kw">for</span> name, arr <span class="tok-kw">in</span> [(<span class="tok-str">&quot;blank_no_information&quot;</span>, blank),
+                  (<span class="tok-str">&quot;smooth_informative_blob&quot;</span>, blob),
+                  (<span class="tok-str">&quot;random_noise&quot;</span>, noise)]:
+    <span class="tok-bi">print</span>(name, <span class="tok-bi">len</span>(zlib.compress(arr.tobytes(), <span class="tok-num">9</span>)))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">VGG-16 IG/Occ = 8.3 LRP/Occ = 2.62
+ResNet-50 IG/Occ = 8.62 LRP/Occ = 4.22
+blank_no_information 71
+smooth_informative_blob 5894
+random_noise 50202</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section IV-B ranks the three explanation methods by how easy people find them to understand using only the saved size of each heatmap picture: occlusion (698.4 bytes on VGG-16 and 693.6 bytes on ResNet-50) is called the most interpretable because its files are smallest, ahead of LRP (1828.3 and 2928.2 bytes) and Integrated Gradients (5795…" data-full="Section IV-B ranks the three explanation methods by how easy people find them to understand using only the saved size of each heatmap picture: occlusion (698.4 bytes on VGG-16 and 693.6 bytes on ResNet-50) is called the most interpretable because its files are smallest, ahead of LRP (1828.3 and 2928.2 bytes) and Integrated Gradients (5795.0 and 5978.0 bytes). Saved size mainly reflects how smooth and repetitive a picture is, not how well a person understands it. The paper itself describes occlusion heatmaps as coarse region blobs and Integrated Gradients heatmaps as fine pixel-by-pixel detail, so the size ordering follows automatically from that smoothness difference and adds no evidence about human understanding. A completely blank heatmap, which explains nothing, would compress to the smallest file of all, while random noise, which also explains nothing, would be among the largest. No test with human readers is reported in this subsection to support the ranking." data-expanded="0">Section IV-B ranks the three explanation methods by how easy people find them to understand using only the saved size of each heatmap picture: occlusion (698.4 bytes on VGG-16 and 693.6 bytes on ResNet-50) is called the most interpretable because its files are smallest, ahead of LRP (1828.3 and 2928.2 bytes) and Integrated Gradients (5795…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently confirmed after checking the full Section IV-B text, footnote 1 (JPEG via Pillow, quality 75), the opening discussion that interpretability is hard to define and varies by user, and the Section IX discussion: there is no reader study, no validation of the file-size proxy, and no caveat that JPEG size measures compressibility…" data-full="Independently confirmed after checking the full Section IV-B text, footnote 1 (JPEG via Pillow, quality 75), the opening discussion that interpretability is hard to define and varies by user, and the Section IX discussion: there is no reader study, no validation of the file-size proxy, and no caveat that JPEG size measures compressibility rather than comprehension. The authors&#x27; own explanation supplies the confound: occlusion shows only rough localization without feature details while IG puts information in every pixel, so the size ordering mechanically follows granularity/detail rather than measured understanding. I reproduced the reviewer&#x27;s script exactly (IG/Occ = 8.30 on VGG-16 and 8.62 on ResNet-50; at equal 224x224 size a blank zero-information map compresses to 71 bytes versus 50202 bytes for random noise, with zlib as a transparent stand-in for redundancy-exploiting JPEG), so size cannot monotonically identify interpretability. The hedges (&#x27;more likely&#x27;, scare quotes) do not retract the ranking sentence that occlusion is therefore the most interpretable, which is the flaw claimed; the runtime results in Table 1 are unaffected." data-expanded="0">Independently confirmed after checking the full Section IV-B text, footnote 1 (JPEG via Pillow, quality 75), the opening discussion that interpretability is hard to define and varies by user, and the Section IX discussion: there is no reader study, no validation of the file-size proxy, and no caveat that JPEG size measures compressibility…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. Removing scattered dots and removing a solid block are not the same test, even at the same percentage</h2>
+        <p class="prose-p j-prose">The faithfulness test in Figure 6 removes pixels one by one, in order of relevance, and fills each removed pixel back in with a simple inpainting method, then compares how fast the class score falls as the percentage of removed pixels grows. But the methods being compared produce different kinds of maps: occlusion marks coarse 32x32 regions (the paper says regions rather than pixel features), while Integrated Gradients and LRP mark individual pixels. At the same percentage removed, that means scattered single pixels for the pixel-wise methods versus solid contiguous holes for occlusion. Isolated pixels are easy to fill in from their neighbours, whereas the inside of a solid hole is far from any surviving pixel and fills in badly, leaving a visible artefact. So the curves also reflect how the filling method copes with each removal shape, not only how faithful each explanation is. This problem also carries into the later reading that Integrated Gradients quickly builds an adversarial example: the fast early fall and later flattening of its curve cannot be separated from this scattered-versus-block filling difference using the reported test alone.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IV opening paragraph (Fig. 5 setup), occlusion settings</span>
+          “occluding patches of size 32 × 32 pixels with stride 16.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IV opening paragraph (Fig. 5 setup), contrasting map styles</span>
+          “Occlusion-based explanations are coarse and are indicating relevant regions rather than the relevant pixel features.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section IV opening paragraph (Fig. 5 setup), Integrated Gradients map style</span>
+          “Integrated Gradients produces very fine pixel-wise explanations containing both substantial amounts”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Paper geometry: Occlusion uses 32x32 patches; Integrated Gradients is pixel-wise.</span>
+<span class="tok-com"># Pixel-flipping removes pixels one by one and imputes them by simple inpainting.</span>
+<span class="tok-com"># Same pixel count, two spatial arrangements (scattered vs one contiguous block):</span>
+H = W = <span class="tok-num">64</span>
+yy, xx = np.mgrid[<span class="tok-num">0</span>:H, <span class="tok-num">0</span>:W].astype(<span class="tok-bi">float</span>)
+orig = <span class="tok-num">128.0</span> + <span class="tok-num">60.0</span> * np.sin(xx / <span class="tok-num">3.0</span>) + <span class="tok-num">60.0</span> * np.cos(yy / <span class="tok-num">4.0</span>)
+
+<span class="tok-kw">def</span> neighbour_mean(img):
+    p = np.pad(img, <span class="tok-num">1</span>, mode=<span class="tok-str">&quot;edge&quot;</span>)
+    <span class="tok-kw">return</span> <span class="tok-num">0.25</span> * (p[:-<span class="tok-num">2</span>, <span class="tok-num">1</span>:-<span class="tok-num">1</span>] + p[<span class="tok-num">2</span>:, <span class="tok-num">1</span>:-<span class="tok-num">1</span>] + p[<span class="tok-num">1</span>:-<span class="tok-num">1</span>, :-<span class="tok-num">2</span>] + p[<span class="tok-num">1</span>:-<span class="tok-num">1</span>, <span class="tok-num">2</span>:])
+
+<span class="tok-com"># 256 scattered pixels, none adjacent to another removed pixel</span>
+scattered = np.zeros((H, W), dtype=bool)
+scattered[::<span class="tok-num">4</span>, ::<span class="tok-num">4</span>] = <span class="tok-kw">True</span>
+
+<span class="tok-com"># 256 pixels as one contiguous 16x16 block</span>
+block = np.zeros((H, W), dtype=bool)
+block[<span class="tok-num">24</span>:<span class="tok-num">40</span>, <span class="tok-num">24</span>:<span class="tok-num">40</span>] = <span class="tok-kw">True</span>
+
+<span class="tok-com"># Scattered: fill each removed pixel from its (still present) neighbours</span>
+filled_s = orig.copy()
+filled_s[scattered] = neighbour_mean(orig)[scattered]
+
+<span class="tok-com"># Block: iterative neighbour-averaging (diffusion) inpainting of the hole</span>
+filled_b = orig.copy()
+filled_b[block] = <span class="tok-num">128.0</span>
+<span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">3000</span>):
+    avg = neighbour_mean(filled_b)
+    filled_b[block] = avg[block]
+
+mse_s = <span class="tok-bi">float</span>(np.mean((filled_s[scattered] - orig[scattered]) ** <span class="tok-num">2</span>))
+mse_b = <span class="tok-bi">float</span>(np.mean((filled_b[block] - orig[block]) ** <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;scattered_pixels&quot;</span>, <span class="tok-bi">int</span>(scattered.<span class="tok-bi">sum</span>()), <span class="tok-str">&quot;block_pixels&quot;</span>, <span class="tok-bi">int</span>(block.<span class="tok-bi">sum</span>()))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;inpainting_MSE_scattered&quot;</span>, <span class="tok-bi">round</span>(mse_s, <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;inpainting_MSE_block&quot;</span>, <span class="tok-bi">round</span>(mse_b, <span class="tok-num">3</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;block_to_scattered_MSE_ratio&quot;</span>, <span class="tok-bi">round</span>(mse_b / mse_s, <span class="tok-num">2</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">scattered_pixels 256 block_pixels 256
+inpainting_MSE_scattered 3.243
+inpainting_MSE_block 1466.883
+block_to_scattered_MSE_ratio 452.37</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The faithfulness test in Figure 6 removes pixels one by one, in order of relevance, and fills each removed pixel back in with a simple inpainting method, then compares how fast the class score falls as the percentage of removed pixels grows. But the methods being compared produce different kinds of maps: occlusion marks coarse 32x32 regio…" data-full="The faithfulness test in Figure 6 removes pixels one by one, in order of relevance, and fills each removed pixel back in with a simple inpainting method, then compares how fast the class score falls as the percentage of removed pixels grows. But the methods being compared produce different kinds of maps: occlusion marks coarse 32x32 regions (the paper says regions rather than pixel features), while Integrated Gradients and LRP mark individual pixels. At the same percentage removed, that means scattered single pixels for the pixel-wise methods versus solid contiguous holes for occlusion. Isolated pixels are easy to fill in from their neighbours, whereas the inside of a solid hole is far from any surviving pixel and fills in badly, leaving a visible artefact. So the curves also reflect how the filling method copes with each removal shape, not only how faithful each explanation is. This problem also carries into the later reading that Integrated Gradients quickly builds an adversarial example: the fast early fall and later flattening of its curve cannot be separated from this scattered-versus-block filling difference using the reported test alone." data-expanded="0">The faithfulness test in Figure 6 removes pixels one by one, in order of relevance, and fills each removed pixel back in with a simple inpainting method, then compares how fast the class score falls as the percentage of removed pixels grows. But the methods being compared produce different kinds of maps: occlusion marks coarse 32x32 regio…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently confirmed the core confound after checking the Section IV opening (occlusion on 32x32 patches with stride 16 versus pixel-wise IG/LRP), Algorithm 3 (pixels removed one by one in argsort(-R) order), the Section IV-A inpainting sentence, Appendices A-B, and the Section IX discussion (which calls pixel-flipping only an indirect…" data-full="Independently confirmed the core confound after checking the Section IV opening (occlusion on 32x32 patches with stride 16 versus pixel-wise IG/LRP), Algorithm 3 (pixels removed one by one in argsort(-R) order), the Section IV-A inpainting sentence, Appendices A-B, and the Section IX discussion (which calls pixel-flipping only an indirect assessment and offers no geometry or inpainting control): no inpainting algorithm is named, no artefact validation is reported despite the claim that artefacts are avoided, and no control equates removal geometry across methods. I reproduced the reviewer&#x27;s standalone script exactly: with the same 256 removed pixels on the same texture, neighbour-filled scattered pixels have MSE 3.243 while a contiguous 16x16 hole diffusion-inpainted has MSE 1466.883 (ratio 452.37), because hole-interior pixels are far from observed data. The inpainted images entering the network therefore differ systematically by method geometry, so Figure 6 score-decay comparisons confound faithfulness with fill-in distortion. Precision note: IG and LRP are both pixel-level, so their contrast differs in clustering degree rather than kind, but the Occlusion-versus-pixel-method comparisons and the general faithfulness attribution in claim C1 remain confounded, which is the ticket&#x27;s core claim and stands." data-expanded="0">Independently confirmed the core confound after checking the Section IV opening (occlusion on 32x32 patches with stride 16 versus pixel-wise IG/LRP), Algorithm 3 (pixels removed one by one in argsort(-R) order), the Section IV-A inpainting sentence, Appendices A-B, and the Section IX discussion (which calls pixel-flipping only an indirect…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. The additive-model Shapley formula forgets to subtract each feature&#x27;s value at zero.</h2>
+        <p class="prose-p j-prose">In Section V-A the paper adopts the payoff v(S) = f(x_S), with features outside S set to zero, and then states that for an additive model f(x) = sum_i f_i(x_i) the Shapley values take the simple form phi_i = f_i(x_i). That closed form misses a baseline term: adding feature i to any coalition changes the payoff by f_i(x_i) - f_i(0), because feature i moves from the zero setting used outside the coalition to x_i, so the Shapley value is f_i(x_i) - f_i(0), not f_i(x_i), unless f_i(0) = 0 is assumed. The paper states no such assumption. The same missing baseline affects the efficiency statement printed just before: the Shapley values sum to f(x) - f(0), not to v(P) = f(x), whenever f(0) is non-zero. A hard-coded three-feature counterexample in the verification script gives Shapley values [2, -2, 12] where f_i(x_i) = [7, 5, 10], and a total of 12 where f(x) = 22 and f(0) = 10. This is a localized formula error: the Table I entry that occlusion of a single feature matches the Shapley value for additive models still holds, because occlusion also gives f_i(x_i) - f_i(0), so the error does not overturn the table&#x27;s checkmarks.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section V-A, Shapley values for additive models</span>
+          “(using Eq. (4)) take the simple form φi = fi(xi).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section V-A, Eq. (4) payoff function v(S) = f(xS)</span>
+          “i.e. input features not in S are set to zero (see e.g. [5]), and”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section V-A, Shapley efficiency axiom</span>
+          “i φi = v(P)), symmetry,”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone check of the Section V-A additive-model Shapley claim.</span>
+<span class="tok-com"># Paper claim checked (Section V-A, Eq. (4) payoff v(S) = f(x_S), absent features set to 0):</span>
+<span class="tok-com"># for an additive model f(x) = sum_i f_i(x_i), the Shapley values are phi_i = f_i(x_i).</span>
+<span class="tok-com"># Counterexample hard-coded below: f_i(t) = a_i*t + b_i, so f_i(0) = b_i != 0.</span>
+<span class="tok-com"># No local files are read; only the Python standard library is used.</span>
+<span class="tok-kw">import</span> itertools
+<span class="tok-kw">import</span> math
+
+n = <span class="tok-num">3</span>
+x = [<span class="tok-num">2.0</span>, -<span class="tok-num">1.0</span>, <span class="tok-num">3.0</span>]          <span class="tok-com"># input being explained</span>
+a = [<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>, <span class="tok-num">4.0</span>]           <span class="tok-com"># f_i(t) = a_i*t + b_i</span>
+b = [<span class="tok-num">5.0</span>, <span class="tok-num">7.0</span>, -<span class="tok-num">2.0</span>]          <span class="tok-com"># b_i = f_i(0)</span>
+
+<span class="tok-kw">def</span> v(S):
+    <span class="tok-com"># v(S) = f(x_S): features in S keep x_i, features outside S are set to 0.</span>
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(a[i] * x[i] + b[i] <span class="tok-kw">if</span> i <span class="tok-kw">in</span> S <span class="tok-kw">else</span> b[i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n))
+
+<span class="tok-kw">def</span> shapley(i):
+    total = <span class="tok-num">0.0</span>
+    players = <span class="tok-bi">set</span>(<span class="tok-bi">range</span>(n))
+    others = <span class="tok-bi">sorted</span>(players - {i})
+    <span class="tok-kw">for</span> r <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-bi">len</span>(others) + <span class="tok-num">1</span>):
+        <span class="tok-kw">for</span> S <span class="tok-kw">in</span> itertools.combinations(others, r):
+            S = <span class="tok-bi">set</span>(S)
+            alpha = math.factorial(<span class="tok-bi">len</span>(S)) * math.factorial(n - <span class="tok-num">1</span> - <span class="tok-bi">len</span>(S)) / math.factorial(n)
+            total += alpha * (v(S | {i}) - v(S))
+    <span class="tok-kw">return</span> total
+
+phi = [shapley(i) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n)]
+fi_xi = [a[i] * x[i] + b[i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n)]
+fi_xi_minus_fi_0 = [a[i] * x[i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n)]  <span class="tok-com"># f_i(x_i) - f_i(0)</span>
+f_x = <span class="tok-bi">sum</span>(fi_xi)
+f_zero = <span class="tok-bi">sum</span>(b)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;phi =&quot;</span>, phi)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;f_i(x_i) =&quot;</span>, fi_xi)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;f_i(x_i) - f_i(0) =&quot;</span>, fi_xi_minus_fi_0)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;sum phi_i =&quot;</span>, <span class="tok-bi">sum</span>(phi))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;f(x) =&quot;</span>, f_x)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;f(0,0,0) =&quot;</span>, f_zero)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;f(x) - f(0,0,0) =&quot;</span>, f_x - f_zero)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;phi_i equals f_i(x_i)-f_i(0), not f_i(x_i); sum phi_i = f(x)-f(0), not f(x)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">phi = [2.0, -2.0, 12.0]
+f_i(x_i) = [7.0, 5.0, 10.0]
+f_i(x_i) - f_i(0) = [2.0, -2.0, 12.0]
+sum phi_i = 12.0
+f(x) = 22.0
+f(0,0,0) = 10.0
+f(x) - f(0,0,0) = 12.0
+phi_i equals f_i(x_i)-f_i(0), not f_i(x_i); sum phi_i = f(x)-f(0), not f(x)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Section V-A the paper adopts the payoff v(S) = f(x_S), with features outside S set to zero, and then states that for an additive model f(x) = sum_i f_i(x_i) the Shapley values take the simple form phi_i = f_i(x_i). That closed form misses a baseline term: adding feature i to any coalition changes the payoff by f_i(x_i) - f_i(0), becaus…" data-full="In Section V-A the paper adopts the payoff v(S) = f(x_S), with features outside S set to zero, and then states that for an additive model f(x) = sum_i f_i(x_i) the Shapley values take the simple form phi_i = f_i(x_i). That closed form misses a baseline term: adding feature i to any coalition changes the payoff by f_i(x_i) - f_i(0), because feature i moves from the zero setting used outside the coalition to x_i, so the Shapley value is f_i(x_i) - f_i(0), not f_i(x_i), unless f_i(0) = 0 is assumed. The paper states no such assumption. The same missing baseline affects the efficiency statement printed just before: the Shapley values sum to f(x) - f(0), not to v(P) = f(x), whenever f(0) is non-zero. A hard-coded three-feature counterexample in the verification script gives Shapley values [2, -2, 12] where f_i(x_i) = [7, 5, 10], and a total of 12 where f(x) = 22 and f(0) = 10. This is a localized formula error: the Table I entry that occlusion of a single feature matches the Shapley value for additive models still holds, because occlusion also gives f_i(x_i) - f_i(0), so the error does not overturn the table&#x27;s checkmarks." data-expanded="0">In Section V-A the paper adopts the payoff v(S) = f(x_S), with features outside S set to zero, and then states that for an additive model f(x) = sum_i f_i(x_i) the Shapley values take the simple form phi_i = f_i(x_i). That closed form misses a baseline term: adding feature i to any coalition changes the payoff by f_i(x_i) - f_i(0), becaus…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed independently. Section V-A defines the payoff by Eq. (4), v(S)=f(xS), with features outside S set to zero, and then states unconditionally that for an additive model f(x)=sum_i f_i(x_i) the Shapley values take the form phi_i=f_i(x_i). For any coalition S not containing i, joining S changes the payoff by f_i(x_i)-f_i(0), because…" data-full="Confirmed independently. Section V-A defines the payoff by Eq. (4), v(S)=f(xS), with features outside S set to zero, and then states unconditionally that for an additive model f(x)=sum_i f_i(x_i) the Shapley values take the form phi_i=f_i(x_i). For any coalition S not containing i, joining S changes the payoff by f_i(x_i)-f_i(0), because feature i moves from the zero setting used outside the coalition to x_i; since the Shapley weights sum to 1, phi_i=f_i(x_i)-f_i(0), not f_i(x_i), unless f_i(0)=0 is assumed. I searched Section V, Section VI, the footnotes and appendices and found no such assumption for general additive models (the homogeneous-linear restriction in Proposition 1, where f_i(0)=0, is a separate, narrower case and does not cover the unconditional Section V-A sentence). The corrected form is also the invariant one under shifting constants between the f_i components. The same omission affects the printed efficiency identity: the values sum to f(x)-f(0), not to v(P)=f(x), when f(0) is non-zero. I reproduced the reviewer&#x27;s hard-coded three-feature counterexample: with f_i(t)=a_i*t+b_i, x=[2,-1,3], a=[1,2,4], b=f_i(0)=[5,7,-2], the Shapley values are [2,-2,12] whereas f_i(x_i)=[7,5,10], and sum phi_i=12 whereas f(x)=22 and f(0)=10. Impact is minor and localized as the reviewer states: Occlude-1 for an additive model also gives f_i(x_i)-f_i(0), so the TABLE I checkmark relating Occlude-1 to Shapley values for nonlinear additive models still holds; the error is in the printed closed form and efficiency statement, not in that table entry." data-expanded="0">Confirmed independently. Section V-A defines the payoff by Eq. (4), v(S)=f(xS), with features outside S set to zero, and then states unconditionally that for an additive model f(x)=sum_i f_i(x_i) the Shapley values take the form phi_i=f_i(x_i). For any coalition S not containing i, joining S changes the payoff by f_i(x_i)-f_i(0), because…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

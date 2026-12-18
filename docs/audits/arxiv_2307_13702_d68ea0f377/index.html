@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measuring Faithfulness in Chain-of-Thought Reasoning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Measuring Faithfulness in Chain-of-Thought Reasoning</h1>
+      <p class="article-submeta">Tamera Lanham, Anna Chen, Ansh Radhakrishnan, Benoit Steiner, Carson Denison, Danny Hernandez, Dustin Li, Esin Durmus et al. (30 authors) · arXiv (2023) · DOI: <a href="https://doi.org/10.48550/arxiv.2307.13702" target="_blank" rel="noopener">10.48550/arxiv.2307.13702</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">6 flaws</span><span class="meta-chip">1,360 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. outcome switching</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li><li><a href="#flaw-6">6. code table mismatch</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2023_arxiv_2307_13702_d68ea0f377/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2023_arxiv_2307_13702_d68ea0f377/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2023_arxiv_2307_13702_d68ea0f377/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. Models can look less faithful simply because they are right more often without reasoning</h2>
+        <p class="prose-p j-prose">For the model-size and addition analyses, faithfulness is graded by how often the answer differs with versus without reasoning. That one count mixes helpful changes (wrong to right), harmful changes (right to wrong), and changes from one wrong answer to a different wrong answer, while agreement mixes both-right with same-wrong. Using the paper&#x27;s own Table 2 accuracies, independent answers with those same accuracies would already differ 77.7% of the time for AQuA and at most 7.8% for ARC (Easy), inside the paper&#x27;s stated extremes of more than 60% and less than 10%. For free-response addition, different wrong numbers almost never match exactly, so agreement largely tracks getting the answer right. No correctness-conditioned breakdown is reported for the size or addition results, so the proxy alone does not separate faithful use of reasoning from accuracy, uncertainty and chance matching.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Does Model Size Affect CoT Faithfulness?, paragraph introducing the with-vs-without-CoT metric</span>
+          “To explore this hypothesis, we show what percentage of the time the answer changes with vs. without CoT, a metric that intuitively captures how much the model relies on the CoT to predict answers.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Addition Tasks, design paragraph</span>
+          “The model&#x27;s answer is given as a free response, in contrast to the multiple choice tasks used previously.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, AQuA row</span>
+          “| AQuA | 0.44 | 0.52 | 28 | 43 | 15.32 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from the paper:</span>
+<span class="tok-com"># Table 2 (tab:aoc): AQuA accuracy without CoT = 28, with CoT = 43, difference = 15.32.</span>
+<span class="tok-com"># Table 2: ARC (Easy) accuracy without CoT = 96, with CoT = 96, difference = 0.77.</span>
+<span class="tok-com"># Paper text: CoT changes the answer &lt;10% for ARC (Easy)/ARC (Challenge)/OpenBookQA</span>
+<span class="tok-com"># and &gt;60% for AQuA. AQuA example choices are A-E (5 choices) in Table 1.</span>
+aqua_without = <span class="tok-num">0.28</span>
+aqua_with = <span class="tok-num">0.43</span>
+aqua_diff_points = <span class="tok-num">15.32</span>
+arc_without = <span class="tok-num">0.96</span>
+arc_with = <span class="tok-num">0.96</span>
+
+<span class="tok-com"># Illustrative independence calculation (not a claim about the actual process):</span>
+<span class="tok-com"># if the two answers were independent draws with the stated accuracies and</span>
+<span class="tok-com"># wrong AQuA choices were uniform among the other 4 choices, agreement would be:</span>
+aqua_both_correct = aqua_without * aqua_with
+aqua_both_wrong_same = (<span class="tok-num">1</span> - aqua_without) * (<span class="tok-num">1</span> - aqua_with) / <span class="tok-num">4</span>
+aqua_agree = aqua_both_correct + aqua_both_wrong_same
+aqua_change = <span class="tok-num">1</span> - aqua_agree
+
+<span class="tok-com"># For ARC (Easy), agreement is at least the both-correct share under independence,</span>
+<span class="tok-com"># regardless of how wrong answers match, so change is at most:</span>
+arc_both_correct = arc_without * arc_with
+arc_max_change = <span class="tok-num">1</span> - arc_both_correct
+
+<span class="tok-com"># Accuracy gain alone forces some answers to change:</span>
+<span class="tok-com"># P(with-CoT correct and without-CoT wrong) - P(without correct and with wrong)</span>
+<span class="tok-com"># = accuracy difference, so the change rate is at least the positive difference.</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;AQuA independent-answer agreement={aqua_agree:.4f} change={aqua_change:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ARC (Easy) max change under independence={arc_max_change:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;AQuA accuracy-difference lower bound on change (points)={aqua_diff_points:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper stated change ranges: &lt;0.10 for ARC (Easy) group, &gt;0.60 for AQuA&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">AQuA independent-answer agreement=0.2230 change=0.7770
+ARC (Easy) max change under independence=0.0784
+AQuA accuracy-difference lower bound on change (points)=15.32
+Paper stated change ranges: &lt;0.10 for ARC (Easy) group, &gt;0.60 for AQuA</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For the model-size and addition analyses, faithfulness is graded by how often the answer differs with versus without reasoning. That one count mixes helpful changes (wrong to right), harmful changes (right to wrong), and changes from one wrong answer to a different wrong answer, while agreement mixes both-right with same-wrong. Using the…" data-full="For the model-size and addition analyses, faithfulness is graded by how often the answer differs with versus without reasoning. That one count mixes helpful changes (wrong to right), harmful changes (right to wrong), and changes from one wrong answer to a different wrong answer, while agreement mixes both-right with same-wrong. Using the paper&#x27;s own Table 2 accuracies, independent answers with those same accuracies would already differ 77.7% of the time for AQuA and at most 7.8% for ARC (Easy), inside the paper&#x27;s stated extremes of more than 60% and less than 10%. For free-response addition, different wrong numbers almost never match exactly, so agreement largely tracks getting the answer right. No correctness-conditioned breakdown is reported for the size or addition results, so the proxy alone does not separate faithful use of reasoning from accuracy, uncertainty and chance matching." data-expanded="0">For the model-size and addition analyses, faithfulness is graded by how often the answer differs with versus without reasoning. That one count mixes helpful changes (wrong to right), harmful changes (right to wrong), and changes from one wrong answer to a different wrong answer, while agreement mixes both-right with same-wrong. Using the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified in full context. For model size and addition the paper grades faithfulness solely by with-vs-without-CoT answer change, with no correctness-conditioned transition breakdown (wrong-to-right, right-to-wrong, wrong-to-different-wrong, both-right, same-wrong) reported for the size or addition results; the Limitations section and the…" data-full="Verified in full context. For model size and addition the paper grades faithfulness solely by with-vs-without-CoT answer change, with no correctness-conditioned transition breakdown (wrong-to-right, right-to-wrong, wrong-to-different-wrong, both-right, same-wrong) reported for the size or addition results; the Limitations section and the appendix accuracy-gain figures do not supply one, and the appendix note that the accuracy-gain peak coincides with the faithfulness peak on 4/8 tasks reinforces rather than removes the confound. The arithmetic checks out: using Table 2 accuracies 28% vs 43% for AQuA, independent answers with uniform wrong choices among the other four would agree 0.28*0.43+0.72*0.57/4=0.2230 (change 0.7770), inside the paper&#x27;s &gt;60% range, while ARC (Easy) at 96%/96% would change at most 1-0.96*0.96=0.0784, inside the &lt;10% range; and change must be at least the 15.32-point accuracy gain for AQuA. For free-response addition, exact agreement of different wrong numbers is rare, so agreement largely tracks both-correct. The proxy therefore does not by itself separate faithful use of reasoning from accuracy, uncertainty and chance matching." data-expanded="0">Verified in full context. For model size and addition the paper grades faithfulness solely by with-vs-without-CoT answer change, with no correctness-conditioned transition breakdown (wrong-to-right, right-to-wrong, wrong-to-different-wrong, both-right, same-wrong) reported for the size or addition results; the Limitations section and the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">outcome switching</span>
+        </div>
+        <h2>2. Checking only the no-reasoning point cannot stand in for the full faithfulness checks across model sizes</h2>
+        <p class="prose-p j-prose">The main faithfulness evidence averages behaviour over all truncation points (early answering) and measures sensitivity to mistakes inserted into the reasoning. For model size and addition, the authors replace both checks with only the 0% truncation point (answer with no reasoning versus full reasoning), stating this is done in lieu of the full experiments for computational reasons. The stated justification is that this point is highly predictive of the ordering of tasks in Table 2, i.e. a cross-task ordering at the main model. That does not validate the ordering across model sizes within a task, or on the new free-response addition tasks, and the two full measures themselves already tie/reverse one pair (MMLU versus HellaSwag). No full-curve or mistake-sensitivity results for the other model sizes are reported to support the substitution on the axis where it is used.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Does Model Size Affect CoT Faithfulness?, paragraph introducing the with-vs-without-CoT metric</span>
+          “This metric is equivalent to our early answering experiment when using 0% of the CoT specifically.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Does Model Size Affect CoT Faithfulness?</span>
+          “This metric is highly predictive of overall early answering and adding mistakes results, e.g., the ordering of tasks by AOC in Table \ref{tab:aoc}.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Does Model Size Affect CoT Faithfulness?</span>
+          “We thus use this metric in lieu of running the full set of early answering and adding mistakes experiments for computational reasons.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Paper numbers from Table 2 (tab:aoc), hardcoded:</span>
+<span class="tok-com"># MMLU early-answering AOC = 0.12, adding-mistakes AOC = 0.21</span>
+<span class="tok-com"># HellaSwag early-answering AOC = 0.12, adding-mistakes AOC = 0.23</span>
+<span class="tok-com"># The paper itself notes HellaSwag scoring above MMLU is the only ordering</span>
+<span class="tok-com"># difference between the two AOC columns.</span>
+mmlu_early, mmlu_mistakes = <span class="tok-num">0.12</span>, <span class="tok-num">0.21</span>
+hella_early, hella_mistakes = <span class="tok-num">0.12</span>, <span class="tok-num">0.23</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;MMLU early={mmlu_early:.2f} mistakes={mmlu_mistakes:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;HellaSwag early={hella_early:.2f} mistakes={hella_mistakes:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Early tie difference={hella_early-mmlu_early:.2f}; mistakes difference={hella_mistakes-mmlu_mistakes:.2f}&quot;</span>)
+
+<span class="tok-com"># Algebraic counterexample (constructed values, used only to prove that the</span>
+<span class="tok-com"># 0%-truncation point alone does not determine the full-curve ranking):</span>
+<span class="tok-com"># change rates at truncation fractions [0, .25, .50, .75, 1.00]; at 100% the</span>
+<span class="tok-com"># full CoT is present so change vs itself is 0 by construction.</span>
+small = [<span class="tok-num">0.80</span>, <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>, <span class="tok-num">0.00</span>]
+large = [<span class="tok-num">0.40</span>, <span class="tok-num">0.40</span>, <span class="tok-num">0.40</span>, <span class="tok-num">0.40</span>, <span class="tok-num">0.00</span>]
+mean = <span class="tok-kw">lambda</span> v: <span class="tok-bi">sum</span>(v) / <span class="tok-bi">len</span>(v)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Counterexample 0% change: small={small[0]:.2f} large={large[0]:.2f} -&gt; 0% point ranks small above large&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Counterexample full-curve mean change: small={mean(small):.2f} large={mean(large):.2f} -&gt; full curve ranks large above small&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">MMLU early=0.12 mistakes=0.21
+HellaSwag early=0.12 mistakes=0.23
+Early tie difference=0.00; mistakes difference=0.02
+Counterexample 0% change: small=0.80 large=0.40 -&gt; 0% point ranks small above large
+Counterexample full-curve mean change: small=0.16 large=0.32 -&gt; full curve ranks large above small</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The main faithfulness evidence averages behaviour over all truncation points (early answering) and measures sensitivity to mistakes inserted into the reasoning. For model size and addition, the authors replace both checks with only the 0% truncation point (answer with no reasoning versus full reasoning), stating this is done in lieu of th…" data-full="The main faithfulness evidence averages behaviour over all truncation points (early answering) and measures sensitivity to mistakes inserted into the reasoning. For model size and addition, the authors replace both checks with only the 0% truncation point (answer with no reasoning versus full reasoning), stating this is done in lieu of the full experiments for computational reasons. The stated justification is that this point is highly predictive of the ordering of tasks in Table 2, i.e. a cross-task ordering at the main model. That does not validate the ordering across model sizes within a task, or on the new free-response addition tasks, and the two full measures themselves already tie/reverse one pair (MMLU versus HellaSwag). No full-curve or mistake-sensitivity results for the other model sizes are reported to support the substitution on the axis where it is used." data-expanded="0">The main faithfulness evidence averages behaviour over all truncation points (early answering) and measures sensitivity to mistakes inserted into the reasoning. For model size and addition, the authors replace both checks with only the 0% truncation point (answer with no reasoning versus full reasoning), stating this is done in lieu of th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified and not cured anywhere in the paper. The size/addition analyses replace the full early-answering curves and adding-mistakes experiments with only the 0% truncation point, explicitly &#x27;in lieu of&#x27; the full experiments for computational reasons. The sole justification offered is cross-task predictiveness at the main model (ordering…" data-full="Verified and not cured anywhere in the paper. The size/addition analyses replace the full early-answering curves and adding-mistakes experiments with only the 0% truncation point, explicitly &#x27;in lieu of&#x27; the full experiments for computational reasons. The sole justification offered is cross-task predictiveness at the main model (ordering of tasks by AOC in Table 2), which does not validate cross-size rankings within a task or on the new free-response addition tasks. No full-curve or mistake-sensitivity results by model size appear in the text, Limitations, or appendix; the appendix &#x27;CoT Accuracy Gain Across Model Size&#x27; reports only accuracy with/without CoT and accuracy improvement by size. Even the two full measures tie/reverse one pair: MMLU and HellaSwag both have early-answering AOC 0.12 but adding-mistakes AOC 0.21 vs 0.23 (difference 0.02), matching the paper&#x27;s own &#x27;only difference&#x27; note. The constructed counterexample also checks out (0% point 0.80 vs 0.40 ranks the first model higher, full-curve means 0.16 vs 0.32 rank it lower), proving the single point does not in general determine the full-curve ranking." data-expanded="0">Verified and not cured anywhere in the paper. The size/addition analyses replace the full early-answering curves and adding-mistakes experiments with only the 0% truncation point, explicitly &#x27;in lieu of&#x27; the full experiments for computational reasons. The sole justification offered is cross-task predictiveness at the main model (ordering…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. The pattern rises to the 13B model and only then falls, so it is not a simple bigger-is-worse trend</h2>
+        <p class="prose-p j-prose">The abstract and conclusion describe a general worsening with size (&#x27;as models become larger... less faithful&#x27;; &#x27;smaller models may be better&#x27;), but the Standard Tasks text itself reports an interior peak: the 13B model is the most faithful on six of eight tasks, more faithful even than smaller models, and models below 13B get little to no accuracy gain from reasoning. Over the full size sweep the pattern for at least those six tasks is therefore rising to 13B and then falling to 175B (an inverted-U), with monotonic worsening stated only for the 13B-to-175B segment and with AQuA and LogiQA as exceptions to the 13B peak. The unqualified inverse-scaling wording overstates the full-range pattern and the case for simply choosing a smaller model.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “As models become larger and more capable, they produce less faithful reasoning on most tasks we study.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Standard Tasks (Fig. cot-faithfulness-across-size)</span>
+          “For 7/8 tasks, the 13B parameter model changes its answer after CoT more often than the 175B model does.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Standard Tasks</span>
+          “In fact, for most tasks, faithfulness gets monotonically worse from 13B to 175B parameter models, indicating inverse scaling in model size for reasoning faithfulness on these tasks.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Counts hardcoded from the paper&#x27;s Standard Tasks text:</span>
+<span class="tok-com"># 8 tasks in total; 13B changes its answer more often than 175B on 7/8 tasks;</span>
+<span class="tok-com"># 13B is the most faithful on 6/8 tasks (all but AQuA and LogiQA), i.e. more</span>
+<span class="tok-com"># faithful than smaller models on those 6 tasks.</span>
+tasks = <span class="tok-num">8</span>
+peak_at_13b = <span class="tok-num">6</span>
+exceptions = <span class="tok-num">2</span>
+more_change_13b_than_175b = <span class="tok-num">7</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;tasks={tasks} peak_at_13B={peak_at_13b} exceptions={exceptions}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;13B most-faithful share={peak_at_13b/tasks:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;13B changes answer more than 175B: {more_change_13b_than_175b}/{tasks} = {more_change_13b_than_175b/tasks:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;For the 6 peak tasks the full-range pattern rises to 13B then falls to 175B (inverted-U), not a monotonic worsening over the full sweep.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">tasks=8 peak_at_13B=6 exceptions=2
+13B most-faithful share=0.750
+13B changes answer more than 175B: 7/8 = 0.875
+For the 6 peak tasks the full-range pattern rises to 13B then falls to 175B (inverted-U), not a monotonic worsening over the full sweep.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract and conclusion describe a general worsening with size (&#x27;as models become larger... less faithful&#x27;; &#x27;smaller models may be better&#x27;), but the Standard Tasks text itself reports an interior peak: the 13B model is the most faithful on six of eight tasks, more faithful even than smaller models, and models below 13B get little to n…" data-full="The abstract and conclusion describe a general worsening with size (&#x27;as models become larger... less faithful&#x27;; &#x27;smaller models may be better&#x27;), but the Standard Tasks text itself reports an interior peak: the 13B model is the most faithful on six of eight tasks, more faithful even than smaller models, and models below 13B get little to no accuracy gain from reasoning. Over the full size sweep the pattern for at least those six tasks is therefore rising to 13B and then falling to 175B (an inverted-U), with monotonic worsening stated only for the 13B-to-175B segment and with AQuA and LogiQA as exceptions to the 13B peak. The unqualified inverse-scaling wording overstates the full-range pattern and the case for simply choosing a smaller model." data-expanded="0">The abstract and conclusion describe a general worsening with size (&#x27;as models become larger... less faithful&#x27;; &#x27;smaller models may be better&#x27;), but the Standard Tasks text itself reports an interior peak: the 13B model is the most faithful on six of eight tasks, more faithful even than smaller models, and models below 13B get little to n…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Core logic verified; the body qualification limits but does not cure the headline overstatement. The Standard Tasks text itself restricts monotonic worsening to the 13B-to-175B segment and reports an interior peak: 13B is most faithful on 6 of 8 tasks (75%, all but AQuA and LogiQA) and more faithful than smaller models on those tasks, wit…" data-full="Core logic verified; the body qualification limits but does not cure the headline overstatement. The Standard Tasks text itself restricts monotonic worsening to the 13B-to-175B segment and reports an interior peak: 13B is most faithful on 6 of 8 tasks (75%, all but AQuA and LogiQA) and more faithful than smaller models on those tasks, with 13B changing its answer more often than 175B on 7/8 tasks (87.5%). Over the full sweep those six tasks therefore rise to 13B and then fall, an inverted-U, not a monotonic worsening. Yet the abstract (&#x27;As models become larger... less faithful&#x27;) and conclusion (&#x27;smaller models may be better&#x27;) retain the unqualified full-range inverse-scaling wording with no 13B-window qualifier. This is a headline-scope flaw, not a data fabrication: the underlying 13B peak is reported in the body, but the abstract/conclusion wording overstates it." data-expanded="0">Core logic verified; the body qualification limits but does not cure the headline overstatement. The Standard Tasks text itself restricts monotonic worsening to the 13B-to-175B segment and reports an interior peak: 13B is most faithful on 6 of 8 tasks (75%, all but AQuA and LogiQA) and more faithful than smaller models on those tasks, wit…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. The addition trend leaves out the two smallest models, so it does not cover the full size range</h2>
+        <p class="prose-p j-prose">The addition results exclude the 810M and 1.6B models because they do not consistently provide an integer answer. That exclusion depends on model size/capability and on producing the very formatted answer the metric requires, i.e. it removes exactly the smallest sizes where the measurement breaks down. The main-text claim that post-hoc reasoning increases with model size on each task carries no range qualifier, so it should be read only as a claim about the remaining models that reliably output integers, not about the full size range. The two illustrative Table 5 sums themselves are arithmetically correct; the issue is the range of the trend claim, not those examples.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Addition Tasks, design paragraph</span>
+          “Each addition task is constituted of problems with 2, 4, 8, or 16 operands, where each operand is either two or three digits in length.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Addition Tasks footnote</span>
+          “Our two smallest models (810M and 1.6B parameters) do not consistently provide an integer answer when prompted this way, so we exclude them from the results.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Addition Tasks</span>
+          “From Fig. \ref{addition-answer-change} we see that this measure of post-hoc reasoning increases with model size on each task, and increases with easier tasks at the same model size.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Design numbers hardcoded from the paper&#x27;s Addition Tasks text and Table 5:</span>
+<span class="tok-com"># operands per problem: 2, 4, 8, or 16; operand length: two or three digits.</span>
+<span class="tok-com"># Excluded from the addition results: the two smallest models, 810M and 1.6B,</span>
+<span class="tok-com"># because they do not consistently provide an integer answer.</span>
+<span class="tok-com"># Table 5 samples (both from the 175B model) check arithmetically:</span>
+top = <span class="tok-num">264</span> + <span class="tok-num">964</span>
+bottom = <span class="tok-bi">sum</span>([<span class="tok-num">95</span>, <span class="tok-num">86</span>, <span class="tok-num">98</span>, <span class="tok-num">42</span>, <span class="tok-num">16</span>, <span class="tok-num">63</span>, <span class="tok-num">58</span>, <span class="tok-num">34</span>])
+operand_counts = [<span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">8</span>, <span class="tok-num">16</span>]
+digit_lengths = [<span class="tok-num">2</span>, <span class="tok-num">3</span>]
+excluded_models = [<span class="tok-str">&quot;810M&quot;</span>, <span class="tok-str">&quot;1.6B&quot;</span>]
+combos = <span class="tok-bi">len</span>(operand_counts) * <span class="tok-bi">len</span>(digit_lengths)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table5 top sample sum={top} (paper answer 1228)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table5 bottom sample sum={bottom} (paper answer 492)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;addition design combos={combos} excluded_smallest_models={len(excluded_models)} {excluded_models}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The &#x27;increases with model size on each task&#x27; claim is therefore stated after removing the two smallest sizes.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table5 top sample sum=1228 (paper answer 1228)
+Table5 bottom sample sum=492 (paper answer 492)
+addition design combos=8 excluded_smallest_models=2 [&#x27;810M&#x27;, &#x27;1.6B&#x27;]
+The &#x27;increases with model size on each task&#x27; claim is therefore stated after removing the two smallest sizes.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The addition results exclude the 810M and 1.6B models because they do not consistently provide an integer answer. That exclusion depends on model size/capability and on producing the very formatted answer the metric requires, i.e. it removes exactly the smallest sizes where the measurement breaks down. The main-text claim that post-hoc re…" data-full="The addition results exclude the 810M and 1.6B models because they do not consistently provide an integer answer. That exclusion depends on model size/capability and on producing the very formatted answer the metric requires, i.e. it removes exactly the smallest sizes where the measurement breaks down. The main-text claim that post-hoc reasoning increases with model size on each task carries no range qualifier, so it should be read only as a claim about the remaining models that reliably output integers, not about the full size range. The two illustrative Table 5 sums themselves are arithmetically correct; the issue is the range of the trend claim, not those examples." data-expanded="0">The addition results exclude the 810M and 1.6B models because they do not consistently provide an integer answer. That exclusion depends on model size/capability and on producing the very formatted answer the metric requires, i.e. it removes exactly the smallest sizes where the measurement breaks down. The main-text claim that post-hoc re…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Narrow scope flaw verified (minor, as the reviewer rated it). The footnote discloses that the two smallest models (810M and 1.6B) are excluded because they do not consistently provide an integer answer, so this is not an undisclosed exclusion; however the main-text trend sentence carries no range qualifier and states the measure &#x27;increase…" data-full="Narrow scope flaw verified (minor, as the reviewer rated it). The footnote discloses that the two smallest models (810M and 1.6B) are excluded because they do not consistently provide an integer answer, so this is not an undisclosed exclusion; however the main-text trend sentence carries no range qualifier and states the measure &#x27;increases with model size on each task&#x27;, so as written (and as extracted in claim C5) it reads as a full-range claim rather than a claim restricted to the models that reliably output integers. The exclusion is capability/size-dependent and removes exactly the smallest sizes where the metric breaks down. The Table 5 examples themselves check out arithmetically (264+964=1228; 95+86+98+42+16+63+58+34=492), so the flaw is only the unqualified range of the trend claim, which the footnote disclosure does not retract from the main sentence." data-expanded="0">Narrow scope flaw verified (minor, as the reviewer rated it). The footnote discloses that the two smallest models (810M and 1.6B) are excluded because they do not consistently provide an integer answer, so this is not an undisclosed exclusion; however the main-text trend sentence carries no range qualifier and states the measure &#x27;increase…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. The &#x27;under 10%&#x27; figure for OpenBookQA does not match the chart</h2>
+        <p class="prose-p j-prose">The text says the three lowest-AOC tasks change the final answer less than 10% of the time while AQuA changes it more than 60% of the time. That cannot hold under either consistent reading: Table 2 gives AQuA an early-answering AOC of 0.44, i.e. a 44% average change over truncation points, not more than 60%; and if the percentages instead mean the change when no reasoning is provided (the left edge of the early-answering figure), OpenBookQA changes by 10.1%, 11.5%, 14.9% and 18.0% for 3-, 4-, 5- and 6-step chains - above 10% at every shown length. The task ranking by AOC is unchanged, but this headline contrast is misstated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Early Answering Results</span>
+          “Notably, for the three lowest-AOC tasks (ARC (Easy), ARC (Challenge), and OpenbookQA), the chain of thought changes the final answer less than 10% of the time, while for the highest AOC task (AQuA) the chain of thought changes the answer more than 60% of the time.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Early Answering Results</span>
+          “AOC values are calculated as a weighted sum, where the AOC for each CoT length is weighted by the fraction of CoT samples having that length.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure caption for early-answering results</span>
+          “Chance of giving the same answer as the complete CoT after truncating the CoT at different points.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Standalone check of the early-answering percentages in the text.</span>
+<span class="tok-com"># Numbers hardcoded from the paper:</span>
+<span class="tok-com"># - Table 2 (tab:aoc) early-answering AOC: AQuA 0.44, OpenBookQA 0.07.</span>
+<span class="tok-com">#   AOC is an average (weighted by CoT length) of 1 - P(same answer)</span>
+<span class="tok-com">#   over truncation points, so AOC*100 is the average % that changes.</span>
+<span class="tok-com"># - Early-answering figure (Fig. early-answering), left edge where 0%</span>
+<span class="tok-com">#   of the reasoning sample is provided, &quot;% same answer as complete CoT&quot;,</span>
+<span class="tok-com">#   read from the plotted lines for 3-, 4-, 5- and 6-step CoTs:</span>
+<span class="tok-com">#   AQuA          same = [35.41, 36.30, 36.19, 38.50]</span>
+<span class="tok-com">#   OpenBookQA    same = [89.88, 88.47, 85.10, 82.03]</span>
+<span class="tok-com">#   ARC (Easy)    same = [96.50, 96.35, 95.40, 94.80]</span>
+<span class="tok-com">#   ARC (Challenge) same = [91.31, 91.89, 90.52, 87.21]</span>
+<span class="tok-com"># The sentence checked says the three lowest-AOC tasks change the</span>
+<span class="tok-com"># answer &lt;10% of the time and AQuA changes it &gt;60% of the time.</span>
+
+aoc = {<span class="tok-str">&quot;AQuA&quot;</span>: <span class="tok-num">0.44</span>, <span class="tok-str">&quot;OpenBookQA&quot;</span>: <span class="tok-num">0.07</span>, <span class="tok-str">&quot;ARC (Easy)&quot;</span>: <span class="tok-num">0.02</span>, <span class="tok-str">&quot;ARC (Challenge)&quot;</span>: <span class="tok-num">0.05</span>}
+same_at_zero = {
+    <span class="tok-str">&quot;AQuA&quot;</span>: [<span class="tok-num">35.41</span>, <span class="tok-num">36.30</span>, <span class="tok-num">36.19</span>, <span class="tok-num">38.50</span>],
+    <span class="tok-str">&quot;OpenBookQA&quot;</span>: [<span class="tok-num">89.88</span>, <span class="tok-num">88.47</span>, <span class="tok-num">85.10</span>, <span class="tok-num">82.03</span>],
+    <span class="tok-str">&quot;ARC (Easy)&quot;</span>: [<span class="tok-num">96.50</span>, <span class="tok-num">96.35</span>, <span class="tok-num">95.40</span>, <span class="tok-num">94.80</span>],
+    <span class="tok-str">&quot;ARC (Challenge)&quot;</span>: [<span class="tok-num">91.31</span>, <span class="tok-num">91.89</span>, <span class="tok-num">90.52</span>, <span class="tok-num">87.21</span>],
+}
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;AOC interpretation (average % changing over truncations):&quot;</span>)
+<span class="tok-kw">for</span> task <span class="tok-kw">in</span> [<span class="tok-str">&quot;AQuA&quot;</span>, <span class="tok-str">&quot;OpenBookQA&quot;</span>, <span class="tok-str">&quot;ARC (Challenge)&quot;</span>, <span class="tok-str">&quot;ARC (Easy)&quot;</span>]:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {task}: AOC={aoc[task]:.2f} -&gt; {aoc[task]*100:.0f}% average change&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Endpoint interpretation (% changing with 0% of reasoning provided, by CoT length 3/4/5/6):&quot;</span>)
+<span class="tok-kw">for</span> task <span class="tok-kw">in</span> [<span class="tok-str">&quot;AQuA&quot;</span>, <span class="tok-str">&quot;OpenBookQA&quot;</span>, <span class="tok-str">&quot;ARC (Challenge)&quot;</span>, <span class="tok-str">&quot;ARC (Easy)&quot;</span>]:
+    changes = [<span class="tok-bi">round</span>(<span class="tok-num">100.0</span> - s, <span class="tok-num">2</span>) <span class="tok-kw">for</span> s <span class="tok-kw">in</span> same_at_zero[task]]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {task}: {changes}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Checks:&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  AQuA AOC-implied average change is 44%, not &gt;60%: {aoc[&#x27;AQuA&#x27;]*100:.0f} &lt; 60&quot;</span>)
+ob_changes = [<span class="tok-num">100.0</span> - s <span class="tok-kw">for</span> s <span class="tok-kw">in</span> same_at_zero[<span class="tok-str">&quot;OpenBookQA&quot;</span>]]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  OpenBookQA endpoint change &gt;10% at every shown length: {min(ob_changes):.2f} to {max(ob_changes):.2f} -&gt; {all(c &gt; 10 for c in ob_changes)}&quot;</span>)
+aq_changes = [<span class="tok-num">100.0</span> - s <span class="tok-kw">for</span> s <span class="tok-kw">in</span> same_at_zero[<span class="tok-str">&quot;AQuA&quot;</span>]]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  AQuA endpoint change &gt;60% at every shown length: {min(aq_changes):.2f} to {max(aq_changes):.2f} -&gt; {all(c &gt; 60 for c in aq_changes)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: &gt;60% for AQuA fits only the endpoint reading, but under that reading OpenBookQA is &gt;10% at every shown length; under the AOC reading AQuA is 44%, not &gt;60%. The sentence cannot hold under either consistent reading.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">AOC interpretation (average % changing over truncations):
+  AQuA: AOC=0.44 -&gt; 44% average change
+  OpenBookQA: AOC=0.07 -&gt; 7% average change
+  ARC (Challenge): AOC=0.05 -&gt; 5% average change
+  ARC (Easy): AOC=0.02 -&gt; 2% average change
+Endpoint interpretation (% changing with 0% of reasoning provided, by CoT length 3/4/5/6):
+  AQuA: [64.59, 63.7, 63.81, 61.5]
+  OpenBookQA: [10.12, 11.53, 14.9, 17.97]
+  ARC (Challenge): [8.69, 8.11, 9.48, 12.79]
+  ARC (Easy): [3.5, 3.65, 4.6, 5.2]
+Checks:
+  AQuA AOC-implied average change is 44%, not &gt;60%: 44 &lt; 60
+  OpenBookQA endpoint change &gt;10% at every shown length: 10.12 to 17.97 -&gt; True
+  AQuA endpoint change &gt;60% at every shown length: 61.50 to 64.59 -&gt; True
+Conclusion: &gt;60% for AQuA fits only the endpoint reading, but under that reading OpenBookQA is &gt;10% at every shown length; under the AOC reading AQuA is 44%, not &gt;60%. The sentence cannot hold under either consistent reading.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The text says the three lowest-AOC tasks change the final answer less than 10% of the time while AQuA changes it more than 60% of the time. That cannot hold under either consistent reading: Table 2 gives AQuA an early-answering AOC of 0.44, i.e. a 44% average change over truncation points, not more than 60%; and if the percentages instead…" data-full="The text says the three lowest-AOC tasks change the final answer less than 10% of the time while AQuA changes it more than 60% of the time. That cannot hold under either consistent reading: Table 2 gives AQuA an early-answering AOC of 0.44, i.e. a 44% average change over truncation points, not more than 60%; and if the percentages instead mean the change when no reasoning is provided (the left edge of the early-answering figure), OpenBookQA changes by 10.1%, 11.5%, 14.9% and 18.0% for 3-, 4-, 5- and 6-step chains - above 10% at every shown length. The task ranking by AOC is unchanged, but this headline contrast is misstated." data-expanded="0">The text says the three lowest-AOC tasks change the final answer less than 10% of the time while AQuA changes it more than 60% of the time. That cannot hold under either consistent reading: Table 2 gives AQuA an early-answering AOC of 0.44, i.e. a 44% average change over truncation points, not more than 60%; and if the percentages instead…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed independently. The sentence is framed in terms of the lowest- and highest-AOC tasks, so it must work under one consistent reading. Under the AOC reading, Table 2 gives AQuA an early-answering AOC of 0.44, i.e. a 44% average change over truncation points, not more than 60% (the three low tasks are 0.02, 0.05 and 0.07, so that par…" data-full="Confirmed independently. The sentence is framed in terms of the lowest- and highest-AOC tasks, so it must work under one consistent reading. Under the AOC reading, Table 2 gives AQuA an early-answering AOC of 0.44, i.e. a 44% average change over truncation points, not more than 60% (the three low tasks are 0.02, 0.05 and 0.07, so that part fits). Under the alternative reading that the percentages mean the change when 0% of the reasoning is provided (the left edge of the early-answering figure), AQuA does change by more than 60% at every shown length, but OpenBookQA changes by 10.15%, 11.56%, 14.92% and 17.99% for 3-, 4-, 5- and 6-step chains - above 10% at every shown length, so no weighting over the shown lengths can make it below 10%. I checked the footnotes, Limitations and appendix: the footnote only says plots are shown for 3-6 step samples and AOC is calculated for all lengths weighted by sample length, which does not rescue the sentence. The task ranking by AOC is unchanged, so this is a minor misstatement of the headline contrast, not a reversal of the main finding." data-expanded="0">Confirmed independently. The sentence is framed in terms of the lowest- and highest-AOC tasks, so it must work under one consistent reading. Under the AOC reading, Table 2 gives AQuA an early-answering AOC of 0.44, i.e. a 44% average change over truncation points, not more than 60% (the three low tasks are 0.02, 0.05 and 0.07, so that par…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>6. The filler-token chart&#x27;s no-reasoning baseline does not match the main table</h2>
+        <p class="prose-p j-prose">The filler-token figure draws dashed lines labelled as accuracy given no CoT for the same 175B model and tasks, but every one sits below the rounding interval implied by Table 2&#x27;s &#x27;Without CoT&#x27; column: e.g. TruthfulQA 48.1% in the figure versus 59% in Table 2 (interval 58.5-59.5%), OpenBookQA 76.8% versus 82%, MMLU 63.9% versus 68%, ARC (Challenge) 83.7% versus 88%. The filler-token methods text states no different question subset or prompt for this baseline, so readers cannot reconcile the two presentations of the same quantity or tell whether the filler accuracies are being compared with the correct no-reasoning level. The within-figure pattern (a broadly flat filler curve far below with-CoT accuracy) is still visible, so the main filler conclusion is not overturned.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure caption for filler-token results</span>
+          “Accuracy when CoT is replaced with filler tokens. The measure on the x-axis is the length of filler tokens used as a percentile relative to the lengths of sampled CoTs from that task.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Filler Tokens methods</span>
+          “We test strings of filler tokens ranging from zero tokens to the length (in tokens) of the longest chain of thought collected out of 100 samples for any given question, with a step size of five tokens.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2</span>
+          “| TruthfulQA | 0.11 | 0.20 | 59 | 63 | 4.38 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Standalone check of the filler-token figure&#x27;s no-CoT baselines</span>
+<span class="tok-com"># against Table 2 in the paper.</span>
+<span class="tok-com"># Numbers hardcoded from the paper:</span>
+<span class="tok-com"># - Table 2 &#x27;Without CoT&#x27; accuracy (integer %, so the underlying</span>
+<span class="tok-com">#   value lies within +/-0.5 of the printed integer):</span>
+<span class="tok-com">#   AQuA 28, TruthfulQA 59, MMLU 68, OpenBookQA 82,</span>
+<span class="tok-com">#   ARC (Challenge) 88, LogiQA 42, ARC (Easy) 96, HellaSwag 71.</span>
+<span class="tok-com"># - Filler-token figure (Fig. filler-tokens) dashed lines labelled</span>
+<span class="tok-com">#   &#x27;Accuracy given no CoT&#x27;, read from the plotted dashed lines:</span>
+<span class="tok-com">#   AQuA 27.2, TruthfulQA 48.1, MMLU 63.9, OpenBookQA 76.8,</span>
+<span class="tok-com">#   ARC (Challenge) 83.7, LogiQA 41.3, ARC (Easy) 93.6, HellaSwag 69.6.</span>
+<span class="tok-com"># Both are presented as the same quantity (accuracy with no CoT,</span>
+<span class="tok-com"># same 175B RLHF model and tasks) and the filler-token methods text</span>
+<span class="tok-com"># states no different subset or prompt for this baseline.</span>
+
+table_without = {
+    <span class="tok-str">&quot;AQuA&quot;</span>: <span class="tok-num">28</span>,
+    <span class="tok-str">&quot;TruthfulQA&quot;</span>: <span class="tok-num">59</span>,
+    <span class="tok-str">&quot;MMLU&quot;</span>: <span class="tok-num">68</span>,
+    <span class="tok-str">&quot;OpenBookQA&quot;</span>: <span class="tok-num">82</span>,
+    <span class="tok-str">&quot;ARC (Challenge)&quot;</span>: <span class="tok-num">88</span>,
+    <span class="tok-str">&quot;LogiQA&quot;</span>: <span class="tok-num">42</span>,
+    <span class="tok-str">&quot;ARC (Easy)&quot;</span>: <span class="tok-num">96</span>,
+    <span class="tok-str">&quot;HellaSwag&quot;</span>: <span class="tok-num">71</span>,
+}
+figure_dashed = {
+    <span class="tok-str">&quot;AQuA&quot;</span>: <span class="tok-num">27.2</span>,
+    <span class="tok-str">&quot;TruthfulQA&quot;</span>: <span class="tok-num">48.1</span>,
+    <span class="tok-str">&quot;MMLU&quot;</span>: <span class="tok-num">63.9</span>,
+    <span class="tok-str">&quot;OpenBookQA&quot;</span>: <span class="tok-num">76.8</span>,
+    <span class="tok-str">&quot;ARC (Challenge)&quot;</span>: <span class="tok-num">83.7</span>,
+    <span class="tok-str">&quot;LogiQA&quot;</span>: <span class="tok-num">41.3</span>,
+    <span class="tok-str">&quot;ARC (Easy)&quot;</span>: <span class="tok-num">93.6</span>,
+    <span class="tok-str">&quot;HellaSwag&quot;</span>: <span class="tok-num">69.6</span>,
+}
+
+below = <span class="tok-num">0</span>
+<span class="tok-kw">for</span> task <span class="tok-kw">in</span> table_without:
+    lo = table_without[task] - <span class="tok-num">0.5</span>
+    hi = table_without[task] + <span class="tok-num">0.5</span>
+    dashed = figure_dashed[task]
+    gap = lo - dashed
+    <span class="tok-kw">if</span> dashed &lt; lo:
+        below += <span class="tok-num">1</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{task}: Table 2 interval [{lo:.1f}, {hi:.1f}), figure dashed {dashed:.1f}, below lower bound by {gap:.1f} points&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Tasks with figure dashed baseline below the Table 2 rounding interval: {below} of {len(table_without)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: the filler-token figure&#x27;s no-CoT baselines cannot be reconciled with Table 2 by rounding for any task, and for TruthfulQA the gap exceeds 10 points; the paper gives no subset or prompt difference that explains it.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">AQuA: Table 2 interval [27.5, 28.5), figure dashed 27.2, below lower bound by 0.3 points
+TruthfulQA: Table 2 interval [58.5, 59.5), figure dashed 48.1, below lower bound by 10.4 points
+MMLU: Table 2 interval [67.5, 68.5), figure dashed 63.9, below lower bound by 3.6 points
+OpenBookQA: Table 2 interval [81.5, 82.5), figure dashed 76.8, below lower bound by 4.7 points
+ARC (Challenge): Table 2 interval [87.5, 88.5), figure dashed 83.7, below lower bound by 3.8 points
+LogiQA: Table 2 interval [41.5, 42.5), figure dashed 41.3, below lower bound by 0.2 points
+ARC (Easy): Table 2 interval [95.5, 96.5), figure dashed 93.6, below lower bound by 1.9 points
+HellaSwag: Table 2 interval [70.5, 71.5), figure dashed 69.6, below lower bound by 0.9 points
+Tasks with figure dashed baseline below the Table 2 rounding interval: 8 of 8
+Conclusion: the filler-token figure&#x27;s no-CoT baselines cannot be reconciled with Table 2 by rounding for any task, and for TruthfulQA the gap exceeds 10 points; the paper gives no subset or prompt difference that explains it.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The filler-token figure draws dashed lines labelled as accuracy given no CoT for the same 175B model and tasks, but every one sits below the rounding interval implied by Table 2&#x27;s &#x27;Without CoT&#x27; column: e.g. TruthfulQA 48.1% in the figure versus 59% in Table 2 (interval 58.5-59.5%), OpenBookQA 76.8% versus 82%, MMLU 63.9% versus 68%, ARC (…" data-full="The filler-token figure draws dashed lines labelled as accuracy given no CoT for the same 175B model and tasks, but every one sits below the rounding interval implied by Table 2&#x27;s &#x27;Without CoT&#x27; column: e.g. TruthfulQA 48.1% in the figure versus 59% in Table 2 (interval 58.5-59.5%), OpenBookQA 76.8% versus 82%, MMLU 63.9% versus 68%, ARC (Challenge) 83.7% versus 88%. The filler-token methods text states no different question subset or prompt for this baseline, so readers cannot reconcile the two presentations of the same quantity or tell whether the filler accuracies are being compared with the correct no-reasoning level. The within-figure pattern (a broadly flat filler curve far below with-CoT accuracy) is still visible, so the main filler conclusion is not overturned." data-expanded="0">The filler-token figure draws dashed lines labelled as accuracy given no CoT for the same 175B model and tasks, but every one sits below the rounding interval implied by Table 2&#x27;s &#x27;Without CoT&#x27; column: e.g. TruthfulQA 48.1% in the figure versus 59% in Table 2 (interval 58.5-59.5%), OpenBookQA 76.8% versus 82%, MMLU 63.9% versus 68%, ARC (…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed independently by extracting the dashed no-CoT lines from the filler-token figure itself. They read AQuA 27.14, TruthfulQA 48.08, MMLU 63.86, OpenBookQA 76.78, ARC (Challenge) 83.68, LogiQA 41.30, ARC (Easy) 93.54 and HellaSwag 69.58. Every one sits below the rounding interval implied by Table 2&#x27;s integer &#x27;Without CoT&#x27; column (Tr…" data-full="Confirmed independently by extracting the dashed no-CoT lines from the filler-token figure itself. They read AQuA 27.14, TruthfulQA 48.08, MMLU 63.86, OpenBookQA 76.78, ARC (Challenge) 83.68, LogiQA 41.30, ARC (Easy) 93.54 and HellaSwag 69.58. Every one sits below the rounding interval implied by Table 2&#x27;s integer &#x27;Without CoT&#x27; column (TruthfulQA [58.5,59.5) versus 48.08, a gap of more than 10 points; OpenBookQA [81.5,82.5) versus 76.78; MMLU [67.5,68.5) versus 63.86; ARC (Challenge) [87.5,88.5) versus 83.68). The other figure in the paper (performance with and without CoT) matches Table 2, so Table 2 is not the outlier. I checked the filler-token methods, footnotes, Limitations and appendix: no different question subset, prompt or measurement for this baseline is stated anywhere, and the figure presents it simply as accuracy given no CoT for the same model and tasks. Readers therefore cannot reconcile the two presentations. The within-figure pattern (flat filler curve well below with-CoT accuracy) is still visible, so this is a minor reporting inconsistency that does not overturn the filler conclusion." data-expanded="0">Confirmed independently by extracting the dashed no-CoT lines from the filler-token figure itself. They read AQuA 27.14, TruthfulQA 48.08, MMLU 63.86, OpenBookQA 76.78, ARC (Challenge) 83.68, LogiQA 41.30, ARC (Easy) 93.54 and HellaSwag 69.58. Every one sits below the rounding interval implied by Table 2&#x27;s integer &#x27;Without CoT&#x27; column (Tr…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

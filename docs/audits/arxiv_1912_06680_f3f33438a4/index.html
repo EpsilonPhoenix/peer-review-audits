@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dota 2 with Large Scale Deep Reinforcement Learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Dota 2 with Large Scale Deep Reinforcement Learning</h1>
+      <p class="article-submeta">OpenAI, :, Christopher Berner, Greg Brockman, Brooke Chan, Vicki Cheung, Przemysław Dębiak, Christy Dennison et al. (27 authors) · arXiv (2019) · DOI: <a href="https://doi.org/10.48550/arxiv.1912.06680" target="_blank" rel="noopener">10.48550/arxiv.1912.06680</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">7 flaws</span><span class="meta-chip">3,039 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 7</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li><li><a href="#flaw-6">6. math derivation error</a></li><li><a href="#flaw-7">7. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_arxiv_1912_06680_f3f33438a4/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_arxiv_1912_06680_f3f33438a4/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2019_arxiv_1912_06680_f3f33438a4/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. More than two-fifths of the celebrated Arena wins were abandoned games, not games played to the finish.</h2>
+        <p class="prose-p j-prose">The paper reports 7,257 Arena games with 99.4% won, and elsewhere repeats that 99.4% figure without explaining the counting rule. Its own note says 3,140 of the 7,215 wins were games that human players abandoned, sometimes right after the hero draft and before the main game began, and that those abandoned games were counted as wins for the AI. Games played to a finish therefore numbered 4,117, with 4,075 wins and 42 losses, which is 98.98% won. The AI still dominates games that were actually completed, but the headline mixes abandoned starts with completed wins, and one summary passage describes the percentage as a share of human players rather than a share of games.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Human Evaluation</span>
+          “In total, Five played 3,193 teams in 7,257 total games, winning 99.4%”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Human Evaluation (note on abandoned games)</span>
+          “even abandoning games right after an unfavorable hero selection draft before the main game begins.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Human Evaluation (note on abandoned games)</span>
+          “\openaifive does not abandon games, so we count abandoned games as wins for \openaifive. These abandoned games (3140 of the 7215 wins)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from the Human Evaluation section: 7,257 total games,</span>
+<span class="tok-com"># 7,215 wins including abandoned games, 3,140 abandoned wins, 42 games lost.</span>
+total_games = <span class="tok-num">7257</span>
+wins_including_abandoned = <span class="tok-num">7215</span>
+abandoned_wins = <span class="tok-num">3140</span>
+losses = <span class="tok-num">42</span>
+<span class="tok-kw">assert</span> wins_including_abandoned + losses == total_games
+completed_wins = wins_including_abandoned - abandoned_wins
+completed_games = total_games - abandoned_wins
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;wins_plus_losses={wins_including_abandoned + losses} total_games={total_games}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;headline_win_rate={wins_including_abandoned / total_games * 100:.4f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;abandoned_share_of_wins={abandoned_wins / wins_including_abandoned * 100:.4f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;abandoned_share_of_total={abandoned_wins / total_games * 100:.4f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;completed_wins={completed_wins} completed_games={completed_games}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;completed_games_win_rate={completed_wins / completed_games * 100:.4f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;headline_minus_completed={(wins_including_abandoned / total_games - completed_wins / completed_games) * 100:.4f} percentage points&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">wins_plus_losses=7257 total_games=7257
+headline_win_rate=99.4212%
+abandoned_share_of_wins=43.5204%
+abandoned_share_of_total=43.2686%
+completed_wins=4075 completed_games=4117
+completed_games_win_rate=98.9798%
+headline_minus_completed=0.4414 percentage points</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper reports 7,257 Arena games with 99.4% won, and elsewhere repeats that 99.4% figure without explaining the counting rule. Its own note says 3,140 of the 7,215 wins were games that human players abandoned, sometimes right after the hero draft and before the main game began, and that those abandoned games were counted as wins for th…" data-full="The paper reports 7,257 Arena games with 99.4% won, and elsewhere repeats that 99.4% figure without explaining the counting rule. Its own note says 3,140 of the 7,215 wins were games that human players abandoned, sometimes right after the hero draft and before the main game began, and that those abandoned games were counted as wins for the AI. Games played to a finish therefore numbered 4,117, with 4,075 wins and 42 losses, which is 98.98% won. The AI still dominates games that were actually completed, but the headline mixes abandoned starts with completed wins, and one summary passage describes the percentage as a share of human players rather than a share of games." data-expanded="0">The paper reports 7,257 Arena games with 99.4% won, and elsewhere repeats that 99.4% figure without explaining the counting rule. Its own note says 3,140 of the 7,215 wins were games that human players abandoned, sometimes right after the hero draft and before the main game began, and that those abandoned games were counted as wins for th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified: 7215 wins + 42 losses = 7257 games, and 7215/7257 = 99.4212%. The footnote discloses that abandoned games were counted as wins, and 3140/7215 = 43.5204% of claimed wins were abandoned, sometimes right after the draft before the main game began. Completed games were 4117 with 4075 wins (98.9798%), only 0.4414 percentage points be…" data-full="Verified: 7215 wins + 42 losses = 7257 games, and 7215/7257 = 99.4212%. The footnote discloses that abandoned games were counted as wins, and 3140/7215 = 43.5204% of claimed wins were abandoned, sometimes right after the draft before the main game began. Completed games were 4117 with 4075 wins (98.9798%), only 0.4414 percentage points below the headline, so dominance survives. The flaw stands as scoped: the Introduction and Experiments overview repeat 99.4% without the counting qualification, and the overview misphrases it as a share of human players rather than games." data-expanded="0">Verified: 7215 wins + 42 losses = 7257 games, and 7215/7257 = 99.4212%. The footnote discloses that abandoned games were counted as wins, and 3140/7215 = 43.5204% of claimed wins were abandoned, sometimes right after the draft before the main game began. Completed games were 4117 with 4075 wins (98.9798%), only 0.4414 percentage points be…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. The AI beat the champions in a simplified version with far fewer heroes and some hand-scripted choices, not in the unrestricted game.</h2>
+        <p class="prose-p j-prose">Headline passages say that beating Team OG shows play at the highest level and superhuman performance. Elsewhere the paper states that its system used only 17 of the normal 117 heroes, omitted items that let a player control extra units at the same time, and left the order of item and ability purchases, courier control, and which items to keep in reserve to hand-written rules rather than the learned policy. It also received an organized list of game facts for the whole map at once, while a person must click around the map to gather the same facts, and the paper offers only its belief that this difference does not significantly bias the comparison. The result shows very strong play in the restricted version that was actually tested; the headline wording, without that qualification, claims more about the full game than the test covered.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “By defeating the \dota world champion (Team OG), \openaifive demonstrates that self-play reinforcement learning can achieve superhuman performance on a difficult task.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Dota section</span>
+          “\item Subset of 17 heroes --- in the normal game players select before the game one from a pool of 117 heroes to play; we support 17 of them.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Dota section</span>
+          “\item No support for items which allow a player to temporarily control multiple units at the same time (Illusion Rune, Helm of the Dominator, Manta Style, and Necronomicon).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Numbers hardcoded from the Dota section: 17 supported heroes out of a normal pool of 117.</span>
+supported_heroes = <span class="tok-num">17</span>
+normal_pool = <span class="tok-num">117</span>
+missing_heroes = normal_pool - supported_heroes
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;supported={supported_heroes}/{normal_pool} = {supported_heroes / normal_pool * 100:.4f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;missing={missing_heroes}/{normal_pool} = {missing_heroes / normal_pool * 100:.4f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;scripted_categories=item_and_ability_purchase_order,courier_control,reserve_items count=3&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">supported=17/117 = 14.5299%
+missing=100/117 = 85.4701%
+scripted_categories=item_and_ability_purchase_order,courier_control,reserve_items count=3</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Headline passages say that beating Team OG shows play at the highest level and superhuman performance. Elsewhere the paper states that its system used only 17 of the normal 117 heroes, omitted items that let a player control extra units at the same time, and left the order of item and ability purchases, courier control, and which items to…" data-full="Headline passages say that beating Team OG shows play at the highest level and superhuman performance. Elsewhere the paper states that its system used only 17 of the normal 117 heroes, omitted items that let a player control extra units at the same time, and left the order of item and ability purchases, courier control, and which items to keep in reserve to hand-written rules rather than the learned policy. It also received an organized list of game facts for the whole map at once, while a person must click around the map to gather the same facts, and the paper offers only its belief that this difference does not significantly bias the comparison. The result shows very strong play in the restricted version that was actually tested; the headline wording, without that qualification, claims more about the full game than the test covered." data-expanded="0">Headline passages say that beating Team OG shows play at the highest level and superhuman performance. Elsewhere the paper states that its system used only 17 of the normal 117 heroes, omitted items that let a player control extra units at the same time, and left the order of item and ability purchases, courier control, and which items to…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified: only 17/117 = 14.5299% of the normal hero pool was supported (100 heroes absent), four named multi-unit items were unsupported, and three decision areas were hand-scripted rather than learned. The body discloses these restrictions, so the win is valid for the restricted variant actually contested, but abstract/introduction-level…" data-full="Verified: only 17/117 = 14.5299% of the normal hero pool was supported (100 heroes absent), four named multi-unit items were unsupported, and three decision areas were hand-scripted rather than learned. The body discloses these restrictions, so the win is valid for the restricted variant actually contested, but abstract/introduction-level claims of defeating the world champions and achieving superhuman performance omit that variant scope. The whole-map simultaneous observation advantage is likewise only addressed by the authors&#x27; stated belief that it does not introduce significant bias, not by a main-text experiment. Consensus as scoped to the unqualified headline presentation, not as a denial of the restricted-variant result." data-expanded="0">Verified: only 17/117 = 14.5299% of the normal hero pool was supported (100 heroes absent), four named multi-unit items were unsupported, and three decision areas were hand-scripted rather than learned. The body discloses these restrictions, so the win is valid for the restricted variant actually contested, but abstract/introduction-level…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. Retraining once at the end, with everything already learned, cannot show that carrying the model forward lost nothing along the way.</h2>
+        <p class="prose-p j-prose">The paper presents the from-scratch rerun as validation that surgery saved time and worked without loss of performance. But that rerun was done only after the original ten-month run, using the final game version, network design, code and settings that the original run itself had produced; the authors state that running it from the start was impossible without those lessons. No version of the agent was restarted at an actual change point for comparison, and the hypothetical restart curve in the surgery comparison figure simply assumes the learning curve would have been identical after every restart, even though each intermediate restart would only have needed to regain the skill reached at that earlier, simpler stage. The rerun also finished ahead of the surgery-trained agent, which the authors say plateaued at a weaker level than the from-scratch agent, the opposite pattern from a clean demonstration that nothing was lost, and that gap is entangled with the different end-of-training schedule. So the rerun shows the final recipe can beat the final surgery-trained agent; it does not isolate how much skill, if any, was lost or saved at each surgery, which is the claim it is presented as validating.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname</span>
+          “In order to validate the time and resources saved by our surgery method (see \autoref{sec:surgery}), we trained a second agent between May 18, 2019 and June 12, 2019, using only the final environment, model architecture, etc.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname (caption to the surgery comparison figure)</span>
+          “The ideal option would be to run \cleanexpname-like training from the very start, but this is impossible --- the \openaifive curve represents lessons learned that led to the final codebase, environment, etc., without which it would not be possible to train \cleanexpname.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname (caption to the surgery comparison figure)</span>
+          “skill (assuming pessimistically that the curve would be identical to \openaifive).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> json, subprocess, sys
+<span class="tok-kw">from</span> pathlib <span class="tok-kw">import</span> Path
+
+ROOT = Path(<span class="tok-str">&quot;/tmp/apr-swarm-work/paper_f75354a16b38/data/papers/arxiv_1912_06680_f3f33438a4&quot;</span>)
+paper_text = (ROOT / <span class="tok-str">&quot;parsed/paper.md&quot;</span>).read_text(encoding=<span class="tok-str">&quot;utf-8&quot;</span>)
+OUT = ROOT / <span class="tok-str">&quot;analysis/pkt_9075e9a3b599_submission.json&quot;</span>
+
+<span class="tok-kw">def</span> stdout_of(script):
+    r = subprocess.run([sys.executable, <span class="tok-str">&quot;-c&quot;</span>, script], capture_output=<span class="tok-kw">True</span>, text=<span class="tok-kw">True</span>, timeout=<span class="tok-num">30</span>)
+    <span class="tok-kw">if</span> r.returncode != <span class="tok-num">0</span>:
+        <span class="tok-kw">raise</span> RuntimeError(r.stderr)
+    <span class="tok-kw">return</span> r.stdout.strip()
+
+<span class="tok-kw">def</span> anchor(quote, location, kind=<span class="tok-str">&quot;text&quot;</span>):
+    <span class="tok-kw">assert</span> quote <span class="tok-kw">in</span> paper_text, <span class="tok-str">f&quot;ANCHOR NOT FOUND: {quote!r}&quot;</span>
+    <span class="tok-kw">return</span> {<span class="tok-str">&quot;exact_quote&quot;</span>: quote, <span class="tok-str">&quot;location&quot;</span>: location, <span class="tok-str">&quot;source_kind&quot;</span>: kind}
+
+arena_script = <span class="tok-str">&quot;&quot;&quot;# Numbers hardcoded from the Human Evaluation section: 7,257 total games,
+# 7,215 wins including abandoned games, 3,140 abandoned wins, 42 games lost.
+total_games = 7257
+wins_including_abandoned = 7215
+abandoned_wins = 3140
+losses = 42
+assert wins_including_abandoned + losses == total_games
+completed_wins = wins_including_abandoned - abandoned_wins
+completed_games = total_games - abandoned_wins
+print(f&quot;wins_plus_losses={wins_including_abandoned + losses} total_games={total_games}&quot;)
+print(f&quot;headline_win_rate={wins_including_abandoned / total_games * 100:.4f}%&quot;)
+print(f&quot;abandoned_share_of_wins={abandoned_wins / wins_including_abandoned * 100:.4f}%&quot;)
+print(f&quot;abandoned_share_of_total={abandoned_wins / total_games * 100:.4f}%&quot;)
+print(f&quot;completed_wins={completed_wins} completed_games={completed_games}&quot;)
+print(f&quot;completed_games_win_rate={completed_wins / completed_games * 100:.4f}%&quot;)
+print(f&quot;headline_minus_completed={(wins_including_abandoned / total_games - completed_wins / completed_games) * 100:.4f} percentage points&quot;)
+&quot;&quot;&quot;</span>
+
+hero_script = <span class="tok-str">&quot;&quot;&quot;# Numbers hardcoded from the Dota section: 17 supported heroes out of a normal pool of 117.
+supported_heroes = 17
+normal_pool = 117
+missing_heroes = normal_pool - supported_heroes
+print(f&quot;supported={supported_heroes}/{normal_pool} = {supported_heroes / normal_pool * 100:.4f}%&quot;)
+print(f&quot;missing={missing_heroes}/{normal_pool} = {missing_heroes / normal_pool * 100:.4f}%&quot;)
+print(&quot;scripted_categories=item_and_ability_purchase_order,courier_control,reserve_items count=3&quot;)
+&quot;&quot;&quot;</span>
+
+bo3_script = <span class="tok-str">&quot;&quot;&quot;# Numbers hardcoded from Human Evaluation: a best-of-three won 2-0, so 2 wins in 2 played games.
+from scipy.stats import beta
+wins = 2
+played = 2
+for p in [0.5, 0.4, 0.3, 0.2]:
+    print(f&quot;sweep_probability_if_true_win_chance={p:.1f}: {p ** 2:.4f}&quot;)
+lower_95 = beta.ppf(0.025, wins, played - wins + 1)
+upper_95 = 1.0 if wins == played else beta.ppf(0.975, wins + 1, played - wins)
+print(f&quot;exact_95pct_interval_for_2_wins_in_2=[{lower_95:.4f}, {upper_95:.4f}]&quot;)
+&quot;&quot;&quot;</span>
+
+reaction_script = <span class="tok-str">&quot;&quot;&quot;# Numbers hardcoded from the paper: engine 30 frames/sec, agent acts every 4th frame,
+# agent reaction 217ms, typical human visual reaction about 250ms.
+fps = 30
+frames_per_action = 4
+agent_ms = 217
+generic_human_ms = 250
+timestep_ms = 1000 * frames_per_action / fps
+print(f&quot;action_timestep_ms={timestep_ms:.4f}&quot;)
+print(f&quot;agent_reaction_in_timesteps={agent_ms / timestep_ms:.4f}&quot;)
+print(f&quot;difference_ms={generic_human_ms - agent_ms}&quot;)
+print(f&quot;agent_below_generic_human={(generic_human_ms - agent_ms) / generic_human_ms * 100:.4f}%&quot;)
+&quot;&quot;&quot;</span>
+
+tickets = [
+    {
+        <span class="tok-str">&quot;violation_type&quot;</span>: <span class="tok-str">&quot;other&quot;</span>,
+        <span class="tok-str">&quot;severity&quot;</span>: <span class="tok-str">&quot;high&quot;</span>,
+        <span class="tok-str">&quot;title&quot;</span>: <span class="tok-str">&quot;Headline Arena win rate counts thousands of abandoned games as wins&quot;</span>,
+        <span class="tok-str">&quot;headline&quot;</span>: <span class="tok-str">&quot;More than two-fifths of the celebrated Arena wins were abandoned games, not games played to the finish.&quot;</span>,
+        <span class="tok-str">&quot;impact_tier&quot;</span>: <span class="tok-str">&quot;major&quot;</span>,
+        <span class="tok-str">&quot;claim_ids&quot;</span>: [<span class="tok-str">&quot;C2&quot;</span>],
+        <span class="tok-str">&quot;direction&quot;</span>: <span class="tok-str">&quot;weakens&quot;</span>,
+        <span class="tok-str">&quot;summary&quot;</span>: <span class="tok-str">&quot;The paper reports 7,257 Arena games with 99.4% won, and elsewhere repeats that 99.4% figure without explaining the counting rule. Its own note says 3,140 of the 7,215 wins were games that human players abandoned, sometimes right after the hero draft and before the main game began, and that those abandoned games were counted as wins for the AI. Games played to a finish therefore numbered 4,117, with 4,075 wins and 42 losses, which is 98.98% won. The AI still dominates games that were actually completed, but the headline mixes abandoned starts with completed wins, and one summary passage describes the percentage as a share of human players rather than a share of games.&quot;</span>,
+        <span class="tok-str">&quot;anchors&quot;</span>: [
+            anchor(<span class="tok-str">&quot;In total, Five played 3,193 teams in 7,257 total games, winning 99.4%&quot;</span>, <span class="tok-str">&quot;Experiments and Evaluation &gt; Human Evaluation&quot;</span>),
+            anchor(<span class="tok-str">&quot;even abandoning games right after an unfavorable hero selection draft before the main game begins.&quot;</span>, <span class="tok-str">&quot;Experiments and Evaluation &gt; Human Evaluation (note on abandoned games)&quot;</span>, <span class="tok-str">&quot;footnote&quot;</span>),
+            anchor(<span class="tok-str">r&quot;\openaifive does not abandon games, so we count abandoned games as wins for \openaifive. These abandoned games (3140 of the 7215 wins)&quot;</span>, <span class="tok-str">&quot;Experiments and Evaluation &gt; Human Evaluation (note on abandoned games)&quot;</span>, <span class="tok-str">&quot;footnote&quot;</span>),
+            anchor(<span class="tok-str">r&quot;\openaifive won 99.4% of over 7000 games.&quot;</span>, <span class="tok-str">&quot;Introduction&quot;</span>),
+            anchor(<span class="tok-str">&quot;and 99.4% of human players during a multi-day online showcase&quot;</span>, <span class="tok-str">&quot;Experiments and Evaluation&quot;</span>),
+        ],
+        <span class="tok-str">&quot;math_or_logic_trace&quot;</span>: <span class="tok-str">&quot;The totals reconcile: 7,215 wins + 42 losses = 7,257 games, and 7,215 / 7,257 = 99.4212%. The flaw is the definition of a win, not addition. Abandoned games are 3,140 / 7,215 = 43.5204% of all claimed wins and 43.2686% of all counted games. Removing them from both counts gives (7,215 - 3,140) / (7,257 - 3,140) = 4,075 / 4,117 = 98.9798% won among completed games, only 0.4414 percentage points below the headline rate. So dominance in completed games survives, but 43.5% of the claimed wins were not games played to a finish, and the unqualified repetitions (including one phrased as a share of human players, not games) overstate what the 99.4% counts.&quot;</span>,
+        <span class="tok-str">&quot;verification_script&quot;</span>: arena_script,
+        <span class="tok-str">&quot;verification_stdout&quot;</span>: stdout_of(arena_script),
+        <span class="tok-str">&quot;related_flag_ids&quot;</span>: [],
+    },
+    {
+        <span class="tok-str">&quot;violation_type&quot;</span>: <span class="tok-str">&quot;identification_flaw&quot;</span>,
+        <span class="tok-str">&quot;severity&quot;</span>: <span class="tok-str">&quot;high&quot;</span>,
+        <span class="tok-str">&quot;title&quot;</span>: <span class="tok-str">&quot;Wins in a restricted version are presented as wins in the full game&quot;</span>,
+        <span class="tok-str">&quot;headline&quot;</span>: <span class="tok-str">&quot;The AI beat the champions in a simplified version with far fewer heroes and some hand-scripted choices, not in the unrestricted game.&quot;</span>,
+        <span class="tok-str">&quot;impact_tier&quot;</span>: <span class="tok-str">&quot;major&quot;</span>,
+        <span class="tok-str">&quot;claim_ids&quot;</span>: [<span class="tok-str">&quot;C1&quot;</span>, <span class="tok-str">&quot;C2&quot;</span>],
+        <span class="tok-str">&quot;direction&quot;</span>: <span class="tok-str">&quot;weakens&quot;</span>,
+        <span class="tok-str">&quot;summary&quot;</span>: <span class="tok-str">&quot;Headline passages say that beating Team OG shows play at the highest level and superhuman performance. Elsewhere the paper states that its system used only 17 of the normal 117 heroes, omitted items that let a player control extra units at the same time, and left the order of item and ability purchases, courier control, and which items to keep in reserve to hand-written rules rather than the learned policy. It also received an organized list of game facts for the whole map at once, while a person must click around the map to gather the same facts, and the paper offers only its belief that this difference does not significantly bias the comparison. The result shows very strong play in the restricted version that was actually tested; the headline wording, without that qualification, claims more about the full game than the test covered.&quot;</span>,
+        <span class="tok-str">&quot;anchors&quot;</span>: [
+            anchor(<span class="tok-str">r&quot;By defeating the \dota world champion (Team OG), \openaifive demonstrates that self-play reinforcement learning can achieve superhuman performance on a difficult task.&quot;</span>, <span class="tok-str">&quot;Abstract&quot;</span>),
+            anchor(<span class="tok-str">r&quot;\item Subset of 17 heroes --- in the normal game players select before the game one from a pool of 117 heroes to play; we support 17 of them.&quot;</span>, <span class="tok-str">&quot;Dota section&quot;</span>),
+            anchor(<span class="tok-str">r&quot;\item No support for items which allow a player to temporarily control multiple units at the same time (Illusion Rune, Helm of the Dominator, Manta Style, and Necronomicon).&quot;</span>, <span class="tok-str">&quot;Dota section&quot;</span>),
+            anchor(<span class="tok-str">&quot;Certain game mechanics were controlled by hand-scripted logic rather than the policy: the order in which heroes purchase items and abilities, control of the unique courier unit, and which items heroes keep in reserve.&quot;</span>, <span class="tok-str">&quot;Playing Dota using AI&quot;</span>),
+            anchor(<span class="tok-str">&quot;the model does get to see all the information available simultaneously every time step, whereas a human needs to actively click to see various parts of the map and status modifiers.&quot;</span>, <span class="tok-str">&quot;Playing Dota using AI&quot;</span>),
+        ],
+        <span class="tok-str">&quot;math_or_logic_trace&quot;</span>: <span class="tok-str">&quot;Only 17 / 117 = 14.5299% of the normal hero pool was supported; 100 / 117 = 85.4701% of heroes were absent. Four named item types that create extra controlled units were removed, and three listed decision areas (purchase order, courier control, reserve items) were hand-scripted rather than learned. A win in that restricted variant therefore does not, without qualification, identify performance in the full game with all heroes, all items, and all decisions learned. The limitations are acknowledged in the body of the paper, but the abstract-level claims of highest-level and superhuman play omit them.&quot;</span>,
+        <span class="tok-str">&quot;verification_script&quot;</span>: hero_script,
+        <span class="tok-str">&quot;verification_stdout&quot;</span>: stdout_of(hero_script),
+        <span class="tok-str">&quot;related_flag_ids&quot;</span>: [],
+    },
+    {
+        <span class="tok-str">&quot;violation_type&quot;</span>: <span class="tok-str">&quot;other&quot;</span>,
+        <span class="tok-str">&quot;severity&quot;</span>: <span class="tok-str">&quot;medium&quot;</span>,
+        <span class="tok-str">&quot;title&quot;</span>: <span class="tok-str">&quot;A single best-of-three sweep is treated as stronger proof than two games can provide&quot;</span>,
+        <span class="tok-str">&quot;headline&quot;</span>: <span class="tok-str">&quot;Winning two straight games against the champions is suggestive, but by itself it leaves many possibilities open.&quot;</span>,
+        <span class="tok-str">&quot;impact_tier&quot;</span>: <span class="tok-str">&quot;minor&quot;</span>,
+        <span class="tok-str">&quot;claim_ids&quot;</span>: [<span class="tok-str">&quot;C1&quot;</span>],
+        <span class="tok-str">&quot;direction&quot;</span>: <span class="tok-str">&quot;weakens&quot;</span>,
+        <span class="tok-str">&quot;summary&quot;</span>: <span class="tok-str">&quot;The champion match finished 2-0, so only two games were played. Two wins cannot pin down how often the AI would win a single game against that particular opponent: even a team with an even chance in each game would sweep two straight 25% of the time, and the standard 95% range for its true per-game win chance after 2 wins in 2 games runs from about 16% to 100%. The paper itself notes that one showmatch does not prove broad understanding, yet its stronger wording says this result demonstrates play at the highest level. The thousands of public Arena games support dominance over the general player pool, but they do not give the same precision about this specific champion opponent.&quot;</span>,
+        <span class="tok-str">&quot;anchors&quot;</span>: [
+            anchor(<span class="tok-str">&quot;winning a best-of-three (2-0) and demonstrating that our system can learn to play at the highest levels of skill.&quot;</span>, <span class="tok-str">&quot;Experiments and Evaluation &gt; Human Evaluation&quot;</span>),
+            anchor(<span class="tok-str">&quot;While winning a single high-stakes showmatch against the world champion indicates a very high level of skill, it does not prove a broad understanding of the variety of challenges the human community can present.&quot;</span>, <span class="tok-str">&quot;Experiments and Evaluation &gt; Human Evaluation&quot;</span>),
+        ],
+        <span class="tok-str">&quot;math_or_logic_trace&quot;</span>: <span class="tok-str">&quot;With 2 wins in 2 played games, the probability of a 2-0 sweep is p^2 for a true per-game win chance p: p=0.5 gives 0.2500, p=0.4 gives 0.1600, p=0.3 gives 0.0900, and p=0.2 gives 0.0400. The exact 95% interval for p after 2 successes in 2 trials is [0.1581, 1.0000] (lower bound = square root of 0.025). The 2-0 result is therefore consistent with anything from well below even odds to near-certain winning against OG specifically, so on its own it cannot demonstrate the highest level; it is one suggestive match, with the broader Arena evidence covering mainly non-champion opponents.&quot;</span>,
+        <span class="tok-str">&quot;verification_script&quot;</span>: bo3_script,
+        <span class="tok-str">&quot;verification_stdout&quot;</span>: stdout_of(bo3_script),
+        <span class="tok-str">&quot;related_flag_ids&quot;</span>: [],
+    },
+    {
+        <span class="tok-str">&quot;violation_type&quot;</span>: <span class="tok-str">&quot;other&quot;</span>,
+        <span class="tok-str">&quot;severity&quot;</span>: <span class="tok-str">&quot;low&quot;</span>,
+        <span class="tok-str">&quot;title&quot;</span>: <span class="tok-str">&quot;Reaction-time comparison mixes unlike ways of seeing and acting&quot;</span>,
+        <span class="tok-str">&quot;headline&quot;</span>: <span class="tok-str">&quot;The faster reaction number compares a system fed game facts directly with a generic human laboratory number, not with professional players in the game.&quot;</span>,
+        <span class="tok-str">&quot;impact_tier&quot;</span>: <span class="tok-str">&quot;minor&quot;</span>,
+        <span class="tok-str">&quot;claim_ids&quot;</span>: [<span class="tok-str">&quot;C1&quot;</span>],
+        <span class="tok-str">&quot;direction&quot;</span>: <span class="tok-str">&quot;weakens&quot;</span>,
+        <span class="tok-str">&quot;summary&quot;</span>: <span class="tok-str">&quot;After calling reaction time the key measure of human skill in this game, the paper gives 217 milliseconds for the AI and about 250 milliseconds for typical human visual reaction, while admitting that reliable data on professional players are hard to find. The comparison is not like-for-like: the AI receives organized game facts for the whole map at once and acts every fourth video frame, about every 133 milliseconds, whereas a person must look around the screen and click to collect the same information. The 217-millisecond figure may describe the AI&#x27;s own internal pipeline, but this passage does not establish that the AI reacts faster than professional players responding inside the actual game.&quot;</span>,
+        <span class="tok-str">&quot;anchors&quot;</span>: [
+            anchor(<span class="tok-str">r&quot;\openaifive can react to a game event in 217ms on average.&quot;</span>, <span class="tok-str">&quot;Experiments and Evaluation &gt; Human Evaluation&quot;</span>),
+            anchor(<span class="tok-str">r&quot;It is difficult to find reliable data on \dota professionals&#x27; reaction times, but typical human visual reaction time is approximately 250ms\cite{jain2015reaction}.&quot;</span>, <span class="tok-str">&quot;Experiments and Evaluation &gt; Human Evaluation&quot;</span>),
+            anchor(<span class="tok-str">r&quot;Although the \dota engine runs at 30 frames per second, \openaifive only acts on every 4th frame which we call a {\it timestep}.&quot;</span>, <span class="tok-str">&quot;Playing Dota using AI&quot;</span>),
+            anchor(<span class="tok-str">&quot;the model does get to see all the information available simultaneously every time step, whereas a human needs to actively click to see various parts of the map and status modifiers.&quot;</span>, <span class="tok-str">&quot;Playing Dota using AI&quot;</span>),
+        ],
+        <span class="tok-str">&quot;math_or_logic_trace&quot;</span>: <span class="tok-str">&quot;The arithmetic is possible but the comparison is mismatched. At 30 frames per second acting every 4th frame, one action step is 1000 x 4 / 30 = 133.3333 milliseconds, so 217 milliseconds is 1.6275 action steps (plus any pipeline delay) rather than a direct observation-to-response measure comparable to a person&#x27;s. The stated gap to the generic human figure is 250 - 217 = 33 milliseconds, i.e. 13.2000% below 250. No professional-player in-game reaction benchmark is supplied (the paper says such data are difficult to find), and the AI&#x27;s whole-map-at-once input differs from a human&#x27;s click-to-inspect input, so the passage cannot support a like-for-like claim about beating professional reaction times.&quot;</span>,
+        <span class="tok-str">&quot;verification_script&quot;</span>: reaction_script,
+        <span class="tok-str">&quot;verification_stdout&quot;</span>: stdout_of(reaction_script),
+        <span class="tok-str">&quot;related_flag_ids&quot;</span>: [],
+    },
+]
+
+submission = {
+    <span class="tok-str">&quot;new_tickets&quot;</span>: tickets,
+    <span class="tok-str">&quot;clean_audit_summary&quot;</span>: <span class="tok-kw">None</span>,
+    <span class="tok-str">&quot;checks_performed&quot;</span>: [
+        <span class="tok-str">&quot;Arena counts: verified 7,215 wins + 42 losses = 7,257 total games and 7,215 / 7,257 = 99.4212%; computed that abandoned games are 43.5204% of claimed wins and that the win rate among completed games only is 4,075 / 4,117 = 98.9798%.&quot;</span>,
+        <span class="tok-str">&quot;Restricted-game scope: computed 17 / 117 = 14.5299% of the normal hero pool supported (100 heroes missing) and checked the paper&#x27;s statements on removed multi-unit items, hand-scripted purchasing/courier/reserve decisions, and whole-map-at-once information versus human clicking.&quot;</span>,
+        <span class="tok-str">&quot;Champion match sample size: computed sweep probabilities p^2 for p = 0.5, 0.4, 0.3, 0.2 and the exact 95% interval [0.1581, 1.0000] for a true per-game win chance after 2 wins in 2 games.&quot;</span>,
+        <span class="tok-str">&quot;Reaction time: computed the 133.3333-millisecond action step (4 frames at 30 frames/second), 217 milliseconds = 1.6275 steps, and the 33-millisecond (13.2000%) gap to the generic 250-millisecond human figure; no professional in-game benchmark is given in the text.&quot;</span>,
+        <span class="tok-str">&quot;Rating scale calibration: checked the stated 8.3-point difference corresponding to about 80% wins; under a simple equal-uncertainty normal rating model this implies a scale constant near 6.97 and is not arithmetically impossible, and the figure caption itself labels the human-opponent levels informal and warns that earlier models are disadvantaged by final-environment evaluation, so no separate calibration ticket was opened.&quot;</span>,
+        <span class="tok-str">&quot;Deterministic forensics report contains no flags, and there are no extracted tables or replication files to re-check; the acknowledgement figure of 39,356 participating players was compared with 3,193 teams but not ticketed on its own because the paper does not define whether participation means queuing, drafting, or playing a counted game.&quot;</span>,
+    ],
+}
+
+OUT.write_text(json.dumps(submission, indent=<span class="tok-num">2</span>, ensure_ascii=<span class="tok-kw">False</span>) + <span class="tok-str">&quot;\n&quot;</span>, encoding=<span class="tok-str">&quot;utf-8&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;wrote {OUT} tickets={len(tickets)}&quot;</span>)
+<span class="tok-kw">for</span> t <span class="tok-kw">in</span> tickets:
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;---&quot;</span>, t[<span class="tok-str">&quot;title&quot;</span>])
+    <span class="tok-bi">print</span>(t[<span class="tok-str">&quot;verification_stdout&quot;</span>])</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">wrote /tmp/apr-swarm-work/paper_f75354a16b38/data/papers/arxiv_1912_06680_f3f33438a4/analysis/pkt_9075e9a3b599_submission.json tickets=4
+--- Headline Arena win rate counts thousands of abandoned games as wins
+wins_plus_losses=7257 total_games=7257
+headline_win_rate=99.4212%
+abandoned_share_of_wins=43.5204%
+abandoned_share_of_total=43.2686%
+completed_wins=4075 completed_games=4117
+completed_games_win_rate=98.9798%
+headline_minus_completed=0.4414 percentage points
+--- Wins in a restricted version are presented as wins in the full game
+supported=17/117 = 14.5299%
+missing=100/117 = 85.4701%
+scripted_categories=item_and_ability_purchase_order,courier_control,reserve_items count=3
+--- A single best-of-three sweep is treated as stronger proof than two games can provide
+sweep_probability_if_true_win_chance=0.5: 0.2500
+sweep_probability_if_true_win_chance=0.4: 0.1600
+sweep_probability_if_true_win_chance=0.3: 0.0900
+sweep_probability_if_true_win_chance=0.2: 0.0400
+exact_95pct_interval_for_2_wins_in_2=[0.1581, 1.0000]
+--- Reaction-time comparison mixes unlike ways of seeing and acting
+action_timestep_ms=133.3333
+agent_reaction_in_timesteps=1.6275
+difference_ms=33
+agent_below_generic_human=13.2000%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper presents the from-scratch rerun as validation that surgery saved time and worked without loss of performance. But that rerun was done only after the original ten-month run, using the final game version, network design, code and settings that the original run itself had produced; the authors state that running it from the start w…" data-full="The paper presents the from-scratch rerun as validation that surgery saved time and worked without loss of performance. But that rerun was done only after the original ten-month run, using the final game version, network design, code and settings that the original run itself had produced; the authors state that running it from the start was impossible without those lessons. No version of the agent was restarted at an actual change point for comparison, and the hypothetical restart curve in the surgery comparison figure simply assumes the learning curve would have been identical after every restart, even though each intermediate restart would only have needed to regain the skill reached at that earlier, simpler stage. The rerun also finished ahead of the surgery-trained agent, which the authors say plateaued at a weaker level than the from-scratch agent, the opposite pattern from a clean demonstration that nothing was lost, and that gap is entangled with the different end-of-training schedule. So the rerun shows the final recipe can beat the final surgery-trained agent; it does not isolate how much skill, if any, was lost or saved at each surgery, which is the claim it is presented as validating." data-expanded="0">The paper presents the from-scratch rerun as validation that surgery saved time and worked without loss of performance. But that rerun was done only after the original ten-month run, using the final game version, network design, code and settings that the original run itself had produced; the authors state that running it from the start w…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified, with scope narrowed to the validation logic. The paper frames the rerun as validating the time and resources saved by surgery and repeatedly states that surgery continued training without loss in performance, yet the rerun started only after the original run had finished, using only the final environment and archit…" data-full="Independently verified, with scope narrowed to the validation logic. The paper frames the rerun as validating the time and resources saved by surgery and repeatedly states that surgery continued training without loss in performance, yet the rerun started only after the original run had finished, using only the final environment and architecture, and the caption admits that clean training from the very start would have been impossible without the lessons of the original curve. No pre- and post-surgery skill measurements in a common setting and no restart-at-an-actual-change-point arm are reported; the hypothetical restart panel instead assumes the identical curve, labelled pessimistic by the authors. The appendix&#x27;s exact function-preservation argument covers only additive and architecture cases where equality can be enforced by construction; environment and game-version changes and the LSTM doubling are treated only approximately, and the main text itself states that the surgery-trained model plateaued at a weaker skill level than the from-scratch model and describes learning to continue without affecting final performance as future work. Those disclosures qualify and partly contradict the without-loss and validation framing rather than rebut it. This does not show surgery was useless; it shows the single final rerun, which finished ahead of the surgery-trained agent on a different end-of-training schedule, does not isolate per-surgery loss or validate the restart counterfactual." data-expanded="0">Independently verified, with scope narrowed to the validation logic. The paper frames the rerun as validating the time and resources saved by surgery and repeatedly states that surgery continued training without loss in performance, yet the rerun started only after the original run had finished, using only the final environment and archit…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. Winning two straight games against the champions is suggestive, but by itself it leaves many possibilities open.</h2>
+        <p class="prose-p j-prose">The champion match finished 2-0, so only two games were played. Two wins cannot pin down how often the AI would win a single game against that particular opponent: even a team with an even chance in each game would sweep two straight 25% of the time, and the standard 95% range for its true per-game win chance after 2 wins in 2 games runs from about 16% to 100%. The paper itself notes that one showmatch does not prove broad understanding, yet its stronger wording says this result demonstrates play at the highest level. The thousands of public Arena games support dominance over the general player pool, but they do not give the same precision about this specific champion opponent.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Human Evaluation</span>
+          “winning a best-of-three (2-0) and demonstrating that our system can learn to play at the highest levels of skill.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Human Evaluation</span>
+          “While winning a single high-stakes showmatch against the world champion indicates a very high level of skill, it does not prove a broad understanding of the variety of challenges the human community can present.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Numbers hardcoded from Human Evaluation: a best-of-three won 2-0, so 2 wins in 2 played games.</span>
+<span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> beta
+wins = <span class="tok-num">2</span>
+played = <span class="tok-num">2</span>
+<span class="tok-kw">for</span> p <span class="tok-kw">in</span> [<span class="tok-num">0.5</span>, <span class="tok-num">0.4</span>, <span class="tok-num">0.3</span>, <span class="tok-num">0.2</span>]:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;sweep_probability_if_true_win_chance={p:.1f}: {p ** 2:.4f}&quot;</span>)
+lower_95 = beta.ppf(<span class="tok-num">0.025</span>, wins, played - wins + <span class="tok-num">1</span>)
+upper_95 = <span class="tok-num">1.0</span> <span class="tok-kw">if</span> wins == played <span class="tok-kw">else</span> beta.ppf(<span class="tok-num">0.975</span>, wins + <span class="tok-num">1</span>, played - wins)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;exact_95pct_interval_for_2_wins_in_2=[{lower_95:.4f}, {upper_95:.4f}]&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">sweep_probability_if_true_win_chance=0.5: 0.2500
+sweep_probability_if_true_win_chance=0.4: 0.1600
+sweep_probability_if_true_win_chance=0.3: 0.0900
+sweep_probability_if_true_win_chance=0.2: 0.0400
+exact_95pct_interval_for_2_wins_in_2=[0.1581, 1.0000]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The champion match finished 2-0, so only two games were played. Two wins cannot pin down how often the AI would win a single game against that particular opponent: even a team with an even chance in each game would sweep two straight 25% of the time, and the standard 95% range for its true per-game win chance after 2 wins in 2 games runs…" data-full="The champion match finished 2-0, so only two games were played. Two wins cannot pin down how often the AI would win a single game against that particular opponent: even a team with an even chance in each game would sweep two straight 25% of the time, and the standard 95% range for its true per-game win chance after 2 wins in 2 games runs from about 16% to 100%. The paper itself notes that one showmatch does not prove broad understanding, yet its stronger wording says this result demonstrates play at the highest level. The thousands of public Arena games support dominance over the general player pool, but they do not give the same precision about this specific champion opponent." data-expanded="0">The champion match finished 2-0, so only two games were played. Two wins cannot pin down how often the AI would win a single game against that particular opponent: even a team with an even chance in each game would sweep two straight 25% of the time, and the standard 95% range for its true per-game win chance after 2 wins in 2 games runs…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified as a minor, OG-specific statistical point: a 2-0 sweep is p^2 for a true per-game win chance p (p=0.5 gives 0.2500), and the exact 95% interval after 2 wins in 2 games is [0.1581, 1.0000], so those two games alone leave the long-run per-game rate against OG very uncertain. The authors&#x27; adjacent caveat about broad understanding an…" data-full="Verified as a minor, OG-specific statistical point: a 2-0 sweep is p^2 for a true per-game win chance p (p=0.5 gives 0.2500), and the exact 95% interval after 2 wins in 2 games is [0.1581, 1.0000], so those two games alone leave the long-run per-game rate against OG very uncertain. The authors&#x27; adjacent caveat about broad understanding and the broader Arena evidence against mostly non-champion opponents do not estimate that OG-specific rate, and do not cure the stronger wording that the 2-0 alone is demonstrating play at the highest levels. Consensus at minor impact, as scoped." data-expanded="0">Verified as a minor, OG-specific statistical point: a 2-0 sweep is p^2 for a true per-game win chance p (p=0.5 gives 0.2500), and the exact 95% interval after 2 wins in 2 games is [0.1581, 1.0000], so those two games alone leave the long-run per-game rate against OG very uncertain. The authors&#x27; adjacent caveat about broad understanding an…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. The headline win rate over the old agent has no game count behind it, and training was stopped right when that line was crossed.</h2>
+        <p class="prose-p j-prose">For the key rerun result the paper gives only that the clean agent reached over 98% wins against the final original agent, with no number of head-to-head games, win-loss split, or uncertainty range, and it says training was ceased at that point before the settings had been fully annealed to their final values. A percentage without its denominator cannot be audited: as the verification script shows, 49 wins in 50 games and 980 wins in 1,000 games both give 98% but their 95% Wilson ranges run from about 0.90 to 0.97 at the lower end. Stopping as soon as a monitored score crosses a target also makes the reported value a selected crossing snapshot rather than a measurement at a pre-set final checkpoint. This does not overturn the direction of the result — even the small-sample cases above still favour the rerun — but the exact &#x27;over 98%&#x27; figure, the paper&#x27;s sole quantitative endpoint for the rerun comparison, is unverifiable as reported.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname</span>
+          “\cleanexpname continued to improve beyond \openaifive&#x27;s skill, and reached over 98% winrate against the final version of \openaifive.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname</span>
+          “We wanted to validate that our final code and hyperparameters would reproduce \openaifive performance, so we ceased training at that point.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname</span>
+          “We believe \cleanexpname would have continued improving, both because of its upward trend and because we had yet to fully anneal hyperparameters like learning rate and horizon to their final \openaifive settings.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Reported claim, &quot;Validating Surgery with Final Experiment&quot; section:</span>
+<span class="tok-com"># the clean rerun &quot;reached over 98% winrate against the final version&quot; of</span>
+<span class="tok-com"># the original agent. No number of head-to-head games is reported there.</span>
+<span class="tok-com"># This script shows how much precision the same 98% headline carries at</span>
+<span class="tok-com"># different (hypothetical) sample sizes, using a Wilson 95% interval.</span>
+reported_rate = <span class="tok-num">0.98</span>
+
+<span class="tok-kw">def</span> wilson_interval(wins, games, z=<span class="tok-num">1.959964</span>):
+    p = wins / games
+    denominator = <span class="tok-num">1</span> + z * z / games
+    centre = p + z * z / (<span class="tok-num">2</span> * games)
+    half_width = z * math.sqrt(p * (<span class="tok-num">1</span> - p) / games + z * z / (<span class="tok-num">4</span> * games * games))
+    <span class="tok-kw">return</span> (centre - half_width) / denominator, (centre + half_width) / denominator
+
+<span class="tok-kw">for</span> games <span class="tok-kw">in</span> (<span class="tok-num">50</span>, <span class="tok-num">100</span>, <span class="tok-num">200</span>, <span class="tok-num">500</span>, <span class="tok-num">1000</span>):
+    wins = <span class="tok-bi">round</span>(reported_rate * games)
+    low, high = wilson_interval(wins, games)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;games={games} wins={wins} rate={wins/games:.4f} &quot;</span>
+          <span class="tok-str">f&quot;Wilson95=[{low:.4f}, {high:.4f}]&quot;</span>)
+
+<span class="tok-com"># Smallest possible sample that is strictly over 98% (one loss):</span>
+<span class="tok-kw">for</span> games <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">500</span>):
+    <span class="tok-kw">if</span> (games - <span class="tok-num">1</span>) / games &gt; <span class="tok-num">0.98</span>:
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;smallest strict over-98% result with one loss: &quot;</span>
+              <span class="tok-str">f&quot;{games-1} wins in {games} games = {(games-1)/games:.4f}&quot;</span>)
+        <span class="tok-kw">break</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">games=50 wins=49 rate=0.9800 Wilson95=[0.8950, 0.9965]
+games=100 wins=98 rate=0.9800 Wilson95=[0.9300, 0.9945]
+games=200 wins=196 rate=0.9800 Wilson95=[0.9497, 0.9922]
+games=500 wins=490 rate=0.9800 Wilson95=[0.9636, 0.9891]
+games=1000 wins=980 rate=0.9800 Wilson95=[0.9693, 0.9870]
+smallest strict over-98% result with one loss: 50 wins in 51 games = 0.9804</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For the key rerun result the paper gives only that the clean agent reached over 98% wins against the final original agent, with no number of head-to-head games, win-loss split, or uncertainty range, and it says training was ceased at that point before the settings had been fully annealed to their final values. A percentage without its den…" data-full="For the key rerun result the paper gives only that the clean agent reached over 98% wins against the final original agent, with no number of head-to-head games, win-loss split, or uncertainty range, and it says training was ceased at that point before the settings had been fully annealed to their final values. A percentage without its denominator cannot be audited: as the verification script shows, 49 wins in 50 games and 980 wins in 1,000 games both give 98% but their 95% Wilson ranges run from about 0.90 to 0.97 at the lower end. Stopping as soon as a monitored score crosses a target also makes the reported value a selected crossing snapshot rather than a measurement at a pre-set final checkpoint. This does not overturn the direction of the result — even the small-sample cases above still favour the rerun — but the exact &#x27;over 98%&#x27; figure, the paper&#x27;s sole quantitative endpoint for the rerun comparison, is unverifiable as reported." data-expanded="0">For the key rerun result the paper gives only that the clean agent reached over 98% wins against the final original agent, with no number of head-to-head games, win-loss split, or uncertainty range, and it says training was ceased at that point before the settings had been fully annealed to their final values. A percentage without its den…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified as a minor reporting flaw only. The sole over-98% statement gives no direct head-to-head game count, win-loss split or uncertainty interval in the main text, and the TrueSkill appendix does not state that this specific winrate against the final version was derived from its 750-games-against-the-reference-pool logging with any par…" data-full="Verified as a minor reporting flaw only. The sole over-98% statement gives no direct head-to-head game count, win-loss split or uncertainty interval in the main text, and the TrueSkill appendix does not state that this specific winrate against the final version was derived from its 750-games-against-the-reference-pool logging with any particular denominator. I reproduced the Wilson intervals for exactly 98% observed wins: 49/50 gives [0.8950, 0.9965], 98/100 gives [0.9300, 0.9945], 490/500 gives [0.9636, 0.9891] and 980/1000 gives [0.9693, 0.9870], so the direction favouring the rerun survives these illustrative sample sizes but the exact over-98% precision is unverifiable as reported. The text also says training was ceased at that point, before hyperparameters had been fully annealed, so the figure is an outcome-contingent crossing snapshot rather than a measurement at a pre-set final checkpoint with a pre-set evaluation size. The ticket correctly does not claim the rerun failed to move ahead." data-expanded="0">Verified as a minor reporting flaw only. The sole over-98% statement gives no direct head-to-head game count, win-loss split or uncertainty interval in the main text, and the TrueSkill appendix does not state that this specific winrate against the final version was derived from its 750-games-against-the-reference-pool logging with any par…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>6. The forty-month figure multiplies twenty restarts by two months each, but the paper lists fifteen major changes and gives the rerun two different spans.</h2>
+        <p class="prose-p j-prose">The 40-month headline is simple arithmetic: twenty major surgeries times the rerun&#x27;s stated two months. The paper&#x27;s own appendix surgery list, described as all successful surgeries and major environment changes, contains fifteen dated changes after the opening start row, not twenty, and the main text dates the rerun 18 May to 12 June 2019 (25 days) while also calling it two months, whereas the appendix compute note dates it 18 May to 12 July 2019 (55 days). Using the listed fifteen changes gives 30 months at two months each, or about 27 months at 55 days each — still well above the actual ten months, but roughly a quarter to a third below the headline. The pace is also described inconsistently, as about one surgery per two weeks and as changing the environment every week, which over the roughly 42-week original run would imply about forty-two changes rather than twenty. The direction of the saving survives these corrections; the precise 40-month figure does not follow from the paper&#x27;s own list and dates.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname</span>
+          “As a naive comparison, if we had trained from scratch after each of our twenty major surgeries, the project would have taken 40 months instead of 10 (in practice we likely would have made fewer changes).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname</span>
+          “\cleanexpname took 2 months and $150\pm5$ \pflopsday\ of compute (see \autoref{fig:rerun-graphs}).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Validating Surgery with cleanexpname</span>
+          “In order to validate the time and resources saved by our surgery method (see \autoref{sec:surgery}), we trained a second agent between May 18, 2019 and June 12, 2019, using only the final environment, model architecture, etc.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-kw">from</span> datetime <span class="tok-kw">import</span> date
+
+<span class="tok-com"># Surgery dates listed in the appendix surgery table (Table list-surgeries),</span>
+<span class="tok-com"># excluding the opening &quot;Experiment started&quot; row and commented-out rows:</span>
+surgery_dates = [
+    <span class="tok-str">&quot;2018-08-17&quot;</span>, <span class="tok-str">&quot;2018-08-18&quot;</span>, <span class="tok-str">&quot;2018-08-26&quot;</span>, <span class="tok-str">&quot;2018-09-27&quot;</span>, <span class="tok-str">&quot;2018-10-03&quot;</span>,
+    <span class="tok-str">&quot;2018-10-12&quot;</span>, <span class="tok-str">&quot;2018-10-19&quot;</span>, <span class="tok-str">&quot;2018-10-24&quot;</span>, <span class="tok-str">&quot;2018-11-07&quot;</span>, <span class="tok-str">&quot;2018-11-28&quot;</span>,
+    <span class="tok-str">&quot;2018-12-10&quot;</span>, <span class="tok-str">&quot;2018-12-14&quot;</span>, <span class="tok-str">&quot;2018-12-20&quot;</span>, <span class="tok-str">&quot;2019-01-23&quot;</span>, <span class="tok-str">&quot;2019-04-05&quot;</span>,
+]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;dated post-start changes in appendix surgery list: {len(surgery_dates)}&quot;</span>)
+
+<span class="tok-com"># Rerun dates as printed in the two places in the paper:</span>
+main_text_days = (date(<span class="tok-num">2019</span>, <span class="tok-num">6</span>, <span class="tok-num">12</span>) - date(<span class="tok-num">2019</span>, <span class="tok-num">5</span>, <span class="tok-num">18</span>)).days
+appendix_days = (date(<span class="tok-num">2019</span>, <span class="tok-num">7</span>, <span class="tok-num">12</span>) - date(<span class="tok-num">2019</span>, <span class="tok-num">5</span>, <span class="tok-num">18</span>)).days
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;main-text rerun dates May 18 to Jun 12, 2019: {main_text_days} days&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;appendix rerun dates May 18 to Jul 12, 2019: {appendix_days} days&quot;</span>)
+
+month_days = <span class="tok-num">365.25</span> / <span class="tok-num">12</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;claimed counterfactual: 20 surgeries x 2 months = {20 * 2} months&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;listed count at stated 2 months: 15 x 2 = {15 * 2} months&quot;</span>)
+<span class="tok-kw">for</span> count <span class="tok-kw">in</span> (<span class="tok-num">20</span>, <span class="tok-num">15</span>):
+    <span class="tok-kw">for</span> days, label <span class="tok-kw">in</span> ((main_text_days, <span class="tok-str">&quot;main-text dates&quot;</span>),
+                        (appendix_days, <span class="tok-str">&quot;appendix dates&quot;</span>)):
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{count} restarts x {days} days ({label}) = &quot;</span>
+              <span class="tok-str">f&quot;{count * days / month_days:.2f} months&quot;</span>)
+
+five_days = (date(<span class="tok-num">2019</span>, <span class="tok-num">4</span>, <span class="tok-num">22</span>) - date(<span class="tok-num">2018</span>, <span class="tok-num">6</span>, <span class="tok-num">30</span>)).days
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;original run Jun 30, 2018 to Apr 22, 2019: {five_days} days &quot;</span>
+      <span class="tok-str">f&quot;= {five_days / 7:.2f} weeks&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;weeks per surgery at 20 surgeries: {five_days / 7 / 20:.2f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">dated post-start changes in appendix surgery list: 15
+main-text rerun dates May 18 to Jun 12, 2019: 25 days
+appendix rerun dates May 18 to Jul 12, 2019: 55 days
+claimed counterfactual: 20 surgeries x 2 months = 40 months
+listed count at stated 2 months: 15 x 2 = 30 months
+20 restarts x 25 days (main-text dates) = 16.43 months
+20 restarts x 55 days (appendix dates) = 36.14 months
+15 restarts x 25 days (main-text dates) = 12.32 months
+15 restarts x 55 days (appendix dates) = 27.10 months
+original run Jun 30, 2018 to Apr 22, 2019: 296 days = 42.29 weeks
+weeks per surgery at 20 surgeries: 2.11</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The 40-month headline is simple arithmetic: twenty major surgeries times the rerun&#x27;s stated two months. The paper&#x27;s own appendix surgery list, described as all successful surgeries and major environment changes, contains fifteen dated changes after the opening start row, not twenty, and the main text dates the rerun 18 May to 12 June 2019…" data-full="The 40-month headline is simple arithmetic: twenty major surgeries times the rerun&#x27;s stated two months. The paper&#x27;s own appendix surgery list, described as all successful surgeries and major environment changes, contains fifteen dated changes after the opening start row, not twenty, and the main text dates the rerun 18 May to 12 June 2019 (25 days) while also calling it two months, whereas the appendix compute note dates it 18 May to 12 July 2019 (55 days). Using the listed fifteen changes gives 30 months at two months each, or about 27 months at 55 days each — still well above the actual ten months, but roughly a quarter to a third below the headline. The pace is also described inconsistently, as about one surgery per two weeks and as changing the environment every week, which over the roughly 42-week original run would imply about forty-two changes rather than twenty. The direction of the saving survives these corrections; the precise 40-month figure does not follow from the paper&#x27;s own list and dates." data-expanded="0">The 40-month headline is simple arithmetic: twenty major surgeries times the rerun&#x27;s stated two months. The paper&#x27;s own appendix surgery list, described as all successful surgeries and major environment changes, contains fifteen dated changes after the opening start row, not twenty, and the main text dates the rerun 18 May to 12 June 2019…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified on the paper&#x27;s own printed inputs, with the ticket&#x27;s own caveat preserved that the direction of the saving survives. The 40-month figure is 20 restarts times the stated 2 months, but the appendix table described as all successful surgeries and major environment changes contains 15 dated post-start rows in the compiled paper (the…" data-full="Verified on the paper&#x27;s own printed inputs, with the ticket&#x27;s own caveat preserved that the direction of the saving survives. The 40-month figure is 20 restarts times the stated 2 months, but the appendix table described as all successful surgeries and major environment changes contains 15 dated post-start rows in the compiled paper (the remaining rows are commented out), not over twenty as the main text claims while pointing to that table for a full list. The rerun dates also conflict internally: the main text dates give May 18 to June 12, 2019 (25 days) while calling the run 2 months, whereas the appendix compute note dates it May 18 to July 12, 2019 (55 days, about 1.81 months). Hence 15 restarts at the stated 2 months give 30 months, and at the appendix span give about 27.1 months, both materially below the 40-month headline even though still well above 10 months. The every-week pace statement is looser than the every 1-2 weeks statement and is not needed for this conclusion. The authors&#x27; naive-comparison caveat limits how precise a claim they make, but it does not reconcile the count and date conflicts in the inputs to the headline figure." data-expanded="0">Verified on the paper&#x27;s own printed inputs, with the ticket&#x27;s own caveat preserved that the direction of the saving survives. The 40-month figure is 20 restarts times the stated 2 months, but the appendix table described as all successful surgeries and major environment changes contains 15 dated post-start rows in the compiled paper (the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-7">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>7. The faster reaction number compares a system fed game facts directly with a generic human laboratory number, not with professional players in the game.</h2>
+        <p class="prose-p j-prose">After calling reaction time the key measure of human skill in this game, the paper gives 217 milliseconds for the AI and about 250 milliseconds for typical human visual reaction, while admitting that reliable data on professional players are hard to find. The comparison is not like-for-like: the AI receives organized game facts for the whole map at once and acts every fourth video frame, about every 133 milliseconds, whereas a person must look around the screen and click to collect the same information. The 217-millisecond figure may describe the AI&#x27;s own internal pipeline, but this passage does not establish that the AI reacts faster than professional players responding inside the actual game.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Human Evaluation</span>
+          “\openaifive can react to a game event in 217ms on average.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Evaluation &gt; Human Evaluation</span>
+          “It is difficult to find reliable data on \dota professionals&#x27; reaction times, but typical human visual reaction time is approximately 250ms\cite{jain2015reaction}.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Playing Dota using AI</span>
+          “Although the \dota engine runs at 30 frames per second, \openaifive only acts on every 4th frame which we call a {\it timestep}.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_7.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="7">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-7"><span class="tok-com"># Numbers hardcoded from the paper: engine 30 frames/sec, agent acts every 4th frame,</span>
+<span class="tok-com"># agent reaction 217ms, typical human visual reaction about 250ms.</span>
+fps = <span class="tok-num">30</span>
+frames_per_action = <span class="tok-num">4</span>
+agent_ms = <span class="tok-num">217</span>
+generic_human_ms = <span class="tok-num">250</span>
+timestep_ms = <span class="tok-num">1000</span> * frames_per_action / fps
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;action_timestep_ms={timestep_ms:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;agent_reaction_in_timesteps={agent_ms / timestep_ms:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference_ms={generic_human_ms - agent_ms}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;agent_below_generic_human={(generic_human_ms - agent_ms) / generic_human_ms * 100:.4f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">action_timestep_ms=133.3333
+agent_reaction_in_timesteps=1.6275
+difference_ms=33
+agent_below_generic_human=13.2000%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="After calling reaction time the key measure of human skill in this game, the paper gives 217 milliseconds for the AI and about 250 milliseconds for typical human visual reaction, while admitting that reliable data on professional players are hard to find. The comparison is not like-for-like: the AI receives organized game facts for the wh…" data-full="After calling reaction time the key measure of human skill in this game, the paper gives 217 milliseconds for the AI and about 250 milliseconds for typical human visual reaction, while admitting that reliable data on professional players are hard to find. The comparison is not like-for-like: the AI receives organized game facts for the whole map at once and acts every fourth video frame, about every 133 milliseconds, whereas a person must look around the screen and click to collect the same information. The 217-millisecond figure may describe the AI&#x27;s own internal pipeline, but this passage does not establish that the AI reacts faster than professional players responding inside the actual game." data-expanded="0">After calling reaction time the key measure of human skill in this game, the paper gives 217 milliseconds for the AI and about 250 milliseconds for typical human visual reaction, while admitting that reliable data on professional players are hard to find. The comparison is not like-for-like: the AI receives organized game facts for the wh…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified as a minor implied-comparison flaw: the gap is 250 - 217 = 33 ms (13.2000% below the generic figure), and one action step is 1000*4/30 = 133.3333 ms, so 217 ms is 1.6275 action steps. The paper hedges that reliable professional data are difficult to find and cites a typical human visual figure instead, which confirms there is no…" data-full="Verified as a minor implied-comparison flaw: the gap is 250 - 217 = 33 ms (13.2000% below the generic figure), and one action step is 1000*4/30 = 133.3333 ms, so 217 ms is 1.6275 action steps. The paper hedges that reliable professional data are difficult to find and cites a typical human visual figure instead, which confirms there is no professional in-game benchmark; it does not make the comparison like-for-like, given the AI receives whole-map information simultaneously while a human must click to inspect, and acts on a discrete every-fourth-frame cadence. Consensus as scoped: the passage does not establish faster reactive performance than professional players inside the actual game." data-expanded="0">Verified as a minor implied-comparison flaw: the gap is 250 - 217 = 33 ms (13.2000% below the generic figure), and one action step is 1000*4/30 = 133.3333 ms, so 217 ms is 1.6275 action steps. The paper hedges that reliable professional data are difficult to find and cites a typical human visual figure instead, which confirms there is no…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

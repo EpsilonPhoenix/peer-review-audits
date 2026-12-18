@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Training Region-based Object Detectors with Online Hard Example Mining</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Training Region-based Object Detectors with Online Hard Example Mining</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_1604_03540_2b33abc994</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Abhinav Shrivastava, Abhinav Gupta, Ross Girshick</div><div class="meta-item"><span class="meta-label">Year</span>2016</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/cvpr.2016.89</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1604.03540</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Controlled training experiments and benchmark ablations: identical Fast R-CNN baselines trained with vs. without OHEM across VGGM and VGG16 backbones on PASCAL VOC 2007/2012 and MS COCO, with additional multi-scale and iterative bounding-box regression variants; no econometric identification strategy.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 00:44:50 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Analyzing online hard example mining / OHEM vs. heuristic sampling; Table 1 (table_1), rows 1-4 and 11-13]</span>: On PASCAL VOC 2007 ablation, OHEM improves Fast R-CNN mAP by 2.4 points for VGGM over the bg_lo=0.1 heuristic baseline (62.0 vs 59.6) and by 4.8 points over the no-heuristic baseline (62.0 vs 57.2); for VGG16 the corresponding OHEM result is 69.9 vs 67.2 (heuristic) and 67.5 (no heuristic).<blockquote>OHEM improves mAP by $2.4$ points compared to FRCN with the $bg_lo=0.1$ heuristic for VGGM, and $4.8$ points without the heuristic.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Overview of Fast R-CNN / Training (Background RoIs and Balancing fg-bg RoIs) and Our approach / Online hard example mining]</span>: OHEM removes the bg_lo=0.1 background-region heuristic and, by design, the fixed 1:3 foreground-background mini-batch ratio, selecting hard regions by current loss instead of heuristic sampling.<blockquote>Our method removes the bg_lo threshold.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract; PASCAL VOC and MS COCO results / VOC 2007 and 2012 results; Adding bells and whistles / VOC 2007 and 2012 results; Tables 3, 4 and 6 (table_3, table_4, table_6)]</span>: Combined with multi-scale testing and iterative bounding-box regression, OHEM achieves state-of-the-art 78.9% mAP on PASCAL VOC 2007 (07+12 training) and 76.3% mAP on PASCAL VOC 2012 (07++12 training), exceeding MR-CNN&#x27;s 78.2% and 73.9% respectively; without those additions OHEM also improves VOC07 from 67.2% to 69.9% and VOC12 from 65.7% to 69.8%.<blockquote>OHEM leads to state-of-the-art results of 78.9% and 76.3% mAP on PASCAL VOC 2007 and 2012 respectively.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[PASCAL VOC and MS COCO results / MS COCO results; Adding bells and whistles / MS COCO results; Table 5 (table_5)]</span>: On the larger MS COCO test-dev 2015 benchmark, OHEM improves standard AP from 19.7% to 22.6%, AP at IoU=0.50 from 35.9% to 42.5% (a 6.6-point boost), and medium-object AP from 18.8% to 23.7% (4.9 points), supporting the claim that effectiveness grows with larger, more difficult data.<blockquote>scores 19.7% AP, and OHEM improves it to 22.6% AP.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Analyzing online hard example mining / Robust gradient estimates, Why just hard examples when you can use all?, and Better optimization; Table 1 (table_1) rows 5-13; Figure lossgraph]</span>: OHEM achieves the lowest training loss (measured sampling-independently over all RoIs on VOC07 trainval) among compared training procedures, and outperforms training with all RoIs in a large B=2048 mini-batch by more than 1 mAP point while remaining robust to reducing images per batch from N=2 to N=1.<blockquote>Our proposed online hard example mining method achieves the lowest training loss of all methods, validating our claims that OHEM leads to better training for FRCN.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Training-loss figure legends do not match the stated experiment settings</h3></div><div class="ticket-meta">ID: <code>tkt_6c2b0725d71c</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The paper says its training-loss figure shows the VGG16 settings from Table 1, and Table 1 and the text give a learning rate of 0.003 for the large-batch VGG16 run (0.004 for VGGM). Both panels of the figure instead label that curve with a learning rate of 4e-3, which matches the VGGM setting, not VGG16. The second panel also labels one curve with a background threshold of 1, a value that appears nowhere in Table 1 (only 0 and 0.1 are used) and would leave no background examples at all under the paper&#x27;s own definition. A reader therefore cannot tell from the figure which backbone and settings produced the loss curves. The ordering of the curves still matches the text and the detection-score tables are unaffected, so the main performance claims stand; only this supporting chart is mislabelled.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Better optimization section, discussion of the training-loss figure</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure \ref{fig:lossgraph} shows the average loss per RoI for VGG16 with the various hyperparameter settings discussed above and presented in Table \ref{tab:ablation}.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Why just hard examples when you can use all? section, learning rates for the large-batch runs</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We found optimal results by increasing it to $0.003$ for VGG16 and $0.004$ for VGGM.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, row 9 (VGG16, large batch)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>9 |  | \multirow{2}{*}{VGG16} | 1 | \multirow{2}{*}{0.003} | \multirow{2}{*}{2048} | \multirow{2}{*}{0} | 67.5 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Overview of Fast R-CNN, Training subsection (definition of background regions)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>A region is labeled background (bg) if its maximum IoU with ground truth is in the interval $[$bg_lo$, 0.5)$.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>The text and figure caption present the loss figure as VGG16 runs using the settings in Table 1. Table 1 and the accompanying text give the large-batch (B=2048) learning rate as 0.003 for VGG16 and 0.004 for VGGM. Both loss-figure panels label the large-batch curve LR=4e-3 = 0.004, i.e. the VGGM value, not the stated VGG16 value. The second panel additionally labels a curve bg_lo=1, whereas Table 1 uses only bg_lo in {0.1, 0}; with background defined as IoU in [bg_lo, 0.5), bg_lo=1 gives the empty interval [1, 0.5). Hence either the caption/text backbone is wrong or the legends are wrong; in neither case can the curves be matched to the Table 1 VGG16 rows as claimed. The curve ordering (OHEM lowest) agrees with the text and Tables 1, 3, 4 and 6 are arithmetically consistent, so this is a localized labelling error in supporting evidence, not a reversal of the main detection results: minor impact.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper says its training-loss figure shows the VGG16 settings from Table 1, and Table 1 and the text give a learning rate of 0.003 for the large-batch VGG16 run (0.004 for VGGM). Both panels of the figure instead label that curve with a learning rate of 4e-3, which matches the VGGM setting, not VGG16. The second panel also labels one curve with a background threshold of 1, a value that appears nowhere in Table 1 (only 0 and 0.1 are used) and would leave no background examples at all under the paper&#x27;s own definition. A reader therefore cannot tell from the figure which backbone and settings produced the loss curves. The ordering of the curves still matches the text and the detection-score tables are unaffected, so the main performance claims stand; only this supporting chart is mislabelled.</p><div class="anchor-block"><div class="muted"><strong>Better optimization section, discussion of the training-loss figure</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure \ref{fig:lossgraph} shows the average loss per RoI for VGG16 with the various hyperparameter settings discussed above and presented in Table \ref{tab:ablation}.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Why just hard examples when you can use all? section, learning rates for the large-batch runs</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We found optimal results by increasing it to $0.003$ for VGG16 and $0.004$ for VGGM.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, row 9 (VGG16, large batch)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>9 |  | \multirow{2}{*}{VGG16} | 1 | \multirow{2}{*}{0.003} | \multirow{2}{*}{2048} | \multirow{2}{*}{0} | 67.5 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Overview of Fast R-CNN, Training subsection (definition of background regions)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>A region is labeled background (bg) if its maximum IoU with ground truth is in the interval $[$bg_lo$, 0.5)$.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified and no author defense found. The text and figure caption say the training-loss figure shows VGG16 runs using the Table 1 settings, and both the text and Table 1 give the large-batch (B=2048) learning rate as 0.003 for VGG16 and 0.004 for VGGM. Extracting the text layer of the supplied figure files (bboxloss_1.pdf and bboxloss_2.pdf) confirms both panels label the large-batch curve LR=4e-3, i.e. 0.004, the VGGM value, and the second panel labels a curve bg_lo=1. Table 1 uses only bg_lo values 0.1 and 0, and the paper defines background as IoU in [bg_lo, 0.5), so bg_lo=1 gives an empty interval and cannot be a Table 1 setting. I checked the full text, caption, footnotes, conclusion, and tables; there is no appendix, limitation note, or footnote explaining different figure settings. Either the caption/text backbone is wrong or the legends are wrong, so a reader cannot match the curves to the stated VGG16 rows. This remains minor: the curve ordering agrees with the text and the detection-score tables are not affected.</p><div class="anchor-block"><div class="muted"><strong>Better optimization section, discussion of the training-loss figure</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Figure \ref{fig:lossgraph} shows the average loss per RoI for VGG16 with the various hyperparameter settings discussed above and presented in Table \ref{tab:ablation}.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Why just hard examples when you can use all? section, learning rates for the large-batch runs</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>We found optimal results by increasing it to $0.003$ for VGG16 and $0.004$ for VGGM.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, row 9 (VGG16, large batch)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>9 |  | \multirow{2}{*}{VGG16} | 1 | \multirow{2}{*}{0.003} | \multirow{2}{*}{2048} | \multirow{2}{*}{0} | 67.5 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Overview of Fast R-CNN, Training subsection (definition of background regions)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>A region is labeled background (bg) if its maximum IoU with ground truth is in the interval $[$bg_lo$, 0.5)$.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Caption of the training-loss figure (fig:lossgraph)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Training loss is computed for various training procedures using VGG16 networks discussed in Section \protect\ref{sec:analyze}. We report mean loss per RoI.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(4e-3==0.003, 4e-3==0.004, 1.0 in [0.0, 0.1], 1.0&gt;=0.5)&quot;</code></pre><p><strong>Observed summary:</strong> Prints False True False True: figure LR=4e-3 is not the VGG16 setting 0.003 but is the VGGM setting 0.004; bg_lo=1 is not a Table 1 value (0 or 0.1); and [1, 0.5) is empty. Figure legend text LR=4e-3 (both panels) and bg_lo=1 (second panel) was also confirmed by extracting text from the supplied bboxloss_1.pdf and bboxloss_2.pdf files with pdftotext, matching the claim.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

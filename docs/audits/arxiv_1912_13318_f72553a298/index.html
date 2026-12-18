@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayoutLM: Pre-training of Text and Layout for Document Image Understanding — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>LayoutLM: Pre-training of Text and Layout for Document Image Understanding</h1>
+      <p class="article-submeta">Yiheng Xu, Minghao Li, Lei Cui, Shaohan Huang, Furu Wei, Ming Zhou · ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD) (2019) · DOI: <a href="https://doi.org/10.1145/3394486.3403172" target="_blank" rel="noopener">10.1145/3394486.3403172</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">1,720 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. non significant spin</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_arxiv_1912_13318_f72553a298/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_arxiv_1912_13318_f72553a298/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2019_arxiv_1912_13318_f72553a298/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The accuracy jump comes from an added picture tool, so the main method gets too much credit.</h2>
+        <p class="prose-p j-prose">The headline 94.42% does not come from the jointly trained text-and-layout model alone. That model scores 91.78%, below the best prior result of 93.07%. The extra 2.64 points appear only after a separate pretrained picture model is bolted on during the final practice stage, yet the paper gives it credit as part of the same method and never runs a fair picture-only comparison using the same picture tool. So the size of the jump is real in the table, but what caused it is not identified.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Pre-training LayoutLM &gt; Task #1: Masked Visual-Language Model</span>
+          “Inspired by the masked language model, we propose the Masked Visual-language Model (MVLM) to learn the language representation with the clues of 2-D position embeddings and text embeddings.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Model Pre-training</span>
+          “we also use the ResNet-101 model as the backbone network in the Faster R-CNN model, which is pre-trained on the Visual Genome dataset”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Fine-tuning LayoutLM &gt; Document Image Classification</span>
+          “we concatenate the output from the LayoutLM model and the whole image embedding, followed by a softmax layer for category prediction. We fine-tune the model for 30 epochs with a batch size of 40 and a learning rate of 2e-5.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1">text_layout = <span class="tok-num">91.78</span>
+text_layout_image = <span class="tok-num">94.42</span>
+best_prior = <span class="tok-num">93.07</span>
+best_no_image_large = <span class="tok-num">91.90</span>
+multimodal_single = <span class="tok-num">93.03</span>
+params_no_image = <span class="tok-num">113</span>
+params_image = <span class="tok-num">160</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;image_branch_gain_pp={text_layout_image-text_layout:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;margin_over_best_prior_pp={text_layout_image-best_prior:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;no_image_shortfall_vs_best_prior_pp={best_prior-text_layout:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;best_no_image_vs_multimodal_single_pp={best_no_image_large-multimodal_single:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;added_parameters_M={params_image-params_no_image}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;parameter_increase_pct={(params_image-params_no_image)/params_no_image*100:.1f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">image_branch_gain_pp=2.64
+margin_over_best_prior_pp=1.35
+no_image_shortfall_vs_best_prior_pp=1.29
+best_no_image_vs_multimodal_single_pp=-1.13
+added_parameters_M=47
+parameter_increase_pct=41.6</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The headline 94.42% does not come from the jointly trained text-and-layout model alone. That model scores 91.78%, below the best prior result of 93.07%. The extra 2.64 points appear only after a separate pretrained picture model is bolted on during the final practice stage, yet the paper gives it credit as part of the same method and neve…" data-full="The headline 94.42% does not come from the jointly trained text-and-layout model alone. That model scores 91.78%, below the best prior result of 93.07%. The extra 2.64 points appear only after a separate pretrained picture model is bolted on during the final practice stage, yet the paper gives it credit as part of the same method and never runs a fair picture-only comparison using the same picture tool. So the size of the jump is real in the table, but what caused it is not identified." data-expanded="0">The headline 94.42% does not come from the jointly trained text-and-layout model alone. That model scores 91.78%, below the best prior result of 93.07%. The extra 2.64 points appear only after a separate pretrained picture model is bolted on during the final practice stage, yet the paper gives it credit as part of the same method and neve…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I agree with this ticket as an attribution problem, not as an arithmetic problem. Checking Table 5 myself: the matched text-and-layout BASE model scores 91.78% with 113M parameters, and the 94.42% headline appears only after adding image features, at 160M parameters. That is a 2.64-point jump and 47M extra parameters. The paper describes…" data-full="I agree with this ticket as an attribution problem, not as an arithmetic problem. Checking Table 5 myself: the matched text-and-layout BASE model scores 91.78% with 113M parameters, and the 94.42% headline appears only after adding image features, at 160M parameters. That is a 2.64-point jump and 47M extra parameters. The paper describes the extra part as a whole-image embedding joined to the LayoutLM output during classification fine-tuning, using a ResNet-101 Faster R-CNN already trained on Visual Genome, while the Masked Visual-language Model pretraining task is described using text and 2-D position embeddings and putting image information into pretraining is listed as future work. Table 5 does list picture-only baselines, but they use other vision backbones; there is no row isolating this same whole-image ResNet-101/Faster R-CNN embedding on its own, without layout, or frozen versus fine-tuned. So the 2.64 points cannot be separated into generic pretrained picture features, the late joining step, and any joint text-layout-image learning. Without the added branch, the matched model trails the best prior baseline of 93.07% by 1.29 points, so the entire headline margin depends on this un-isolated branch. The 94.42% score itself is not disputed; what is not identified is why it rose and how much credit belongs to the text-and-layout pretraining." data-expanded="0">I agree with this ticket as an attribution problem, not as an arithmetic problem. Checking Table 5 myself: the matched text-and-layout BASE model scores 91.78% with 113M parameters, and the 94.42% headline appears only after adding image features, at 160M parameters. That is a 2.64-point jump and 47M extra parameters. The paper describes…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The model may have already studied the test pages during practice.</h2>
+        <p class="prose-p j-prose">The model was practiced on a huge collection called IIT-CDIP. The final test, RVL-CDIP, is a labelled subset drawn from that same IIT-CDIP collection (400,000 pages, including 40,000 test pages), with the same page types. The paper never says the test pages were removed from the practice pool before training. That means the model may have already studied the exact test pages, without their labels, for two passes through the data. The headline comparison therefore gives this model extra practice on the test source that the earlier baselines did not get, and the paper does not disclose or rule this out.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Pre-training Dataset</span>
+          “Our model is pre-trained on the IIT-CDIP Test Collection 1.0, which contains more than 6 million documents, with more than 11 million scanned document images.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction</span>
+          “The scanned documents are in a variety of categories, including letter, memo, email, filefolder, form, handwritten, invoice, advertisement, budget, news articles, presentation, scientific publication, questionnaire, resume, scientific report, specification, and many others”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Fine-tuning Dataset &gt; The RVL-CDIP Dataset</span>
+          “The RVL-CDIP dataset consists of 400,000 grayscale images in 16 classes, with 25,000 images per class. There are 320,000 training images, 40,000 validation images, and 40,000 test images. The images are resized, so their largest dimension does not exceed 1,000 pixels. The 16 classes include \{letter, form, email, handwritten, advertisement, scientific report, scientific publication, specification, file folder, news article, budget, invoice, presentation, questionnaire, resume, memo\}. The evaluation metric is the overall classification accuracy.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2">pretrain_images = <span class="tok-num">11000000</span>
+rvl_total = <span class="tok-num">400000</span>
+rvl_train = <span class="tok-num">320000</span>
+rvl_val = <span class="tok-num">40000</span>
+rvl_test = <span class="tok-num">40000</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rvl_share_of_pretrain_pool_pct={rvl_total/pretrain_images*100:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rvl_test_images={rvl_test}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rvl_train_val_test_total={rvl_train+rvl_val+rvl_test}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;conditional_test_overlap_if_rvl_subset_in_pool={rvl_test} of {rvl_test} test images&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">rvl_share_of_pretrain_pool_pct=3.64
+rvl_test_images=40000
+rvl_train_val_test_total=400000
+conditional_test_overlap_if_rvl_subset_in_pool=40000 of 40000 test images</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The model was practiced on a huge collection called IIT-CDIP. The final test, RVL-CDIP, is a labelled subset drawn from that same IIT-CDIP collection (400,000 pages, including 40,000 test pages), with the same page types. The paper never says the test pages were removed from the practice pool before training. That means the model may have…" data-full="The model was practiced on a huge collection called IIT-CDIP. The final test, RVL-CDIP, is a labelled subset drawn from that same IIT-CDIP collection (400,000 pages, including 40,000 test pages), with the same page types. The paper never says the test pages were removed from the practice pool before training. That means the model may have already studied the exact test pages, without their labels, for two passes through the data. The headline comparison therefore gives this model extra practice on the test source that the earlier baselines did not get, and the paper does not disclose or rule this out." data-expanded="0">The model was practiced on a huge collection called IIT-CDIP. The final test, RVL-CDIP, is a labelled subset drawn from that same IIT-CDIP collection (400,000 pages, including 40,000 test pages), with the same page types. The paper never says the test pages were removed from the practice pool before training. That means the model may have…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I agree with this ticket as an undisclosed-overlap problem, with an important limit: the paper does not prove label leakage or any particular amount of score inflation. I searched the paper text and found no statement removing RVL-CDIP documents, near-duplicates, or document identities from the IIT-CDIP pretraining pool, and the dataset,…" data-full="I agree with this ticket as an undisclosed-overlap problem, with an important limit: the paper does not prove label leakage or any particular amount of score inflation. I searched the paper text and found no statement removing RVL-CDIP documents, near-duplicates, or document identities from the IIT-CDIP pretraining pool, and the dataset, pre-processing, and pretraining sections describe processing that pool without such an exclusion. The paper puts pretraining on more than 11 million IIT-CDIP scanned images, defines RVL-CDIP as 400,000 images split into 320,000 training, 40,000 validation, and 40,000 test images, and lists essentially the same 16 document types for IIT-CDIP. The RVL-CDIP source describes RVL-CDIP as a labelled subset of the IIT-CDIP collection; arithmetically 400,000 is 3.64% of about 11,000,000 images and the test split alone is 40,000 images. So, unless an unstated exclusion was applied, the headline 11M, 2-epoch model had unsupervised exposure to the exact test inputs during pretraining, an advantage the comparison baselines are not shown to have received, and the optional tag-supervised variant would additionally have had document tags available. Claim C5 therefore needs an explicit exclusion or decontamination statement, or a clean rerun; the size of any effect cannot be recovered from the paper." data-expanded="0">I agree with this ticket as an undisclosed-overlap problem, with an important limit: the paper does not prove label leakage or any particular amount of score inflation. I searched the paper text and found no statement removing RVL-CDIP documents, near-duplicates, or document identities from the IIT-CDIP pretraining pool, and the dataset,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. The receipt leaderboard win is claimed after perfect transcripts replace error-prone text recognition, with no proof the winner had perfect transcripts</h2>
+        <p class="prose-p j-prose">The authors say they used ground-truth (perfect) transcription to remove text-recognition errors, then present 95.24% against the competition winner&#x27;s 94.02% in the abstract and call it better than first place. The paper never states that the winning competition entry received those same perfect transcripts, and it only mentions preparing the training data this way, leaving the test input unclear. The internal comparison with the text-only models run in the same way may still be informative, but the headline claim to have beaten the leaderboard winner on receipt understanding is not established on a like-for-like basis.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “receipt understanding (from 94.02 to 95.24)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results &gt; Receipt Understanding</span>
+          “we would like to eliminate the effect of incorrect OCR results”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results &gt; Receipt Understanding</span>
+          “we pre-process the training data by using the ground truth OCR”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Numbers hardcoded from the paper: Table 4 and the SROIE dataset description.</span>
+<span class="tok-com"># SROIE test set: 347 receipts, 4 fields per receipt (company, date, address, total).</span>
+<span class="tok-com"># LayoutLM_LARGE F1 = 0.9524; leaderboard first-place F1 = 0.9402.</span>
+p_layout = <span class="tok-num">0.9524</span>
+p_leader = <span class="tok-num">0.9402</span>
+n_entities = <span class="tok-num">347</span> * <span class="tok-num">4</span>
+tp_layout = <span class="tok-bi">round</span>(p_layout * n_entities)
+tp_leader = <span class="tok-bi">round</span>(p_leader * n_entities)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference = {p_layout - p_leader:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;entities = {n_entities}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;layout_correct_entities = {tp_layout} ({tp_layout / n_entities:.4f})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;leaderboard_correct_entities = {tp_leader} ({tp_leader / n_entities:.4f})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;gap_in_entities = {tp_layout - tp_leader}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">difference = 0.0122
+entities = 1388
+layout_correct_entities = 1322 (0.9524)
+leaderboard_correct_entities = 1305 (0.9402)
+gap_in_entities = 17</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The authors say they used ground-truth (perfect) transcription to remove text-recognition errors, then present 95.24% against the competition winner&#x27;s 94.02% in the abstract and call it better than first place. The paper never states that the winning competition entry received those same perfect transcripts, and it only mentions preparing…" data-full="The authors say they used ground-truth (perfect) transcription to remove text-recognition errors, then present 95.24% against the competition winner&#x27;s 94.02% in the abstract and call it better than first place. The paper never states that the winning competition entry received those same perfect transcripts, and it only mentions preparing the training data this way, leaving the test input unclear. The internal comparison with the text-only models run in the same way may still be informative, but the headline claim to have beaten the leaderboard winner on receipt understanding is not established on a like-for-like basis." data-expanded="0">The authors say they used ground-truth (perfect) transcription to remove text-recognition errors, then present 95.24% against the competition winner&#x27;s 94.02% in the abstract and call it better than first place. The paper never states that the winning competition entry received those same perfect transcripts, and it only mentions preparing…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independent full-text check confirms this. The paper has no Discussion, Limitations, or appendix section (footnotes give only URLs/dataset links), and the receipt paragraph says the aim was to eliminate the effect of incorrect OCR results and that the training data were pre-processed using ground-truth OCR, after which the abstract and re…" data-full="Independent full-text check confirms this. The paper has no Discussion, Limitations, or appendix section (footnotes give only URLs/dataset links), and the receipt paragraph says the aim was to eliminate the effect of incorrect OCR results and that the training data were pre-processed using ground-truth OCR, after which the abstract and results present 95.24 against the leaderboard&#x27;s 94.02 as an improvement and significantly better than first place. Nowhere does the paper state that the leaderboard entry was produced from the same ground-truth transcripts, nor clearly whether ground-truth OCR was used for the test receipts. The gap at stake is small: 347 receipts x 4 fields = 1388 fields, with 0.9524 corresponding to 1322 correct fields and 0.9402 to 1305, a gap of only 17 fields, so a difference in input-transcription condition could overturn the external comparison. The ticket only claims like-for-like comparability is not established (the internal comparisons under the authors&#x27; own preprocessing are explicitly not impugned), and no valid defence was found in the text, tables, footnotes, or conclusion." data-expanded="0">Independent full-text check confirms this. The paper has no Discussion, Limitations, or appendix section (footnotes give only URLs/dataset links), and the receipt paragraph says the aim was to eliminate the effect of incorrect OCR results and that the training data were pre-processed using ground-truth OCR, after which the abstract and re…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>4. Paper calls a small receipt lead significant even though no significance test is reported</h2>
+        <p class="prose-p j-prose">The best receipt score exceeds the leaderboard score by only 1.22 percentage points, about 17 of 1,388 test fields (347 receipts times 4 fields). The paper reports a single score for each model, with no repeated runs, spread, paired per-field results, or statistical test, yet describes the lead as significantly better. A simple unpaired calculation from the reported scores gives a 95% interval that includes no difference. That calculation does not prove a paired test would fail, but it shows the word significantly is unsupported by anything reported in the paper.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results &gt; Receipt Understanding</span>
+          “achieve an F1 score of 0.9524”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results &gt; Receipt Understanding</span>
+          “which is significantly better than the first place in the competition leaderboard”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Fine-tuning Dataset &gt; The SROIE Dataset</span>
+          “The dataset contains 626 receipts for training and 347 receipts for testing.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Numbers hardcoded from the paper: Table 4 and the SROIE dataset description.</span>
+<span class="tok-com"># SROIE test set: 347 receipts, 4 fields per receipt (company, date, address, total).</span>
+<span class="tok-com"># LayoutLM_LARGE F1 = 0.9524; leaderboard first-place F1 = 0.9402.</span>
+<span class="tok-kw">import</span> math
+
+p1 = <span class="tok-num">0.9524</span>
+p2 = <span class="tok-num">0.9402</span>
+n = <span class="tok-num">347</span> * <span class="tok-num">4</span>
+diff = p1 - p2
+se = math.sqrt(p1 * (<span class="tok-num">1</span> - p1) / n + p2 * (<span class="tok-num">1</span> - p2) / n)
+z = diff / se
+p_two_sided = math.erfc(<span class="tok-bi">abs</span>(z) / math.sqrt(<span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;difference = {diff:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;entities_per_comparison = {n}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;standard_error_unpaired = {se:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;z = {z:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;two_sided_p = {p_two_sided:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;95pct_ci_low = {diff - 1.96 * se:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;95pct_ci_high = {diff + 1.96 * se:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">difference = 0.0122
+entities_per_comparison = 1388
+standard_error_unpaired = 0.008554
+z = 1.4263
+two_sided_p = 0.1538
+95pct_ci_low = -0.0046
+95pct_ci_high = 0.0290</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The best receipt score exceeds the leaderboard score by only 1.22 percentage points, about 17 of 1,388 test fields (347 receipts times 4 fields). The paper reports a single score for each model, with no repeated runs, spread, paired per-field results, or statistical test, yet describes the lead as significantly better. A simple unpaired c…" data-full="The best receipt score exceeds the leaderboard score by only 1.22 percentage points, about 17 of 1,388 test fields (347 receipts times 4 fields). The paper reports a single score for each model, with no repeated runs, spread, paired per-field results, or statistical test, yet describes the lead as significantly better. A simple unpaired calculation from the reported scores gives a 95% interval that includes no difference. That calculation does not prove a paired test would fail, but it shows the word significantly is unsupported by anything reported in the paper." data-expanded="0">The best receipt score exceeds the leaderboard score by only 1.22 percentage points, about 17 of 1,388 test fields (347 receipts times 4 fields). The paper reports a single score for each model, with no repeated runs, spread, paired per-field results, or statistical test, yet describes the lead as significantly better. A simple unpaired c…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independent recomputation from the hardcoded Table 4 and dataset numbers (p1=0.9524, p2=0.9402, n=347x4=1388 fields) confirms the ticket&#x27;s arithmetic: difference=0.0122, unpaired standard error=0.008554, z=1.4263, two-sided p=0.1538, 95% interval -0.0046 to 0.0290, which includes no difference. A full-text check found only single point sc…" data-full="Independent recomputation from the hardcoded Table 4 and dataset numbers (p1=0.9524, p2=0.9402, n=347x4=1388 fields) confirms the ticket&#x27;s arithmetic: difference=0.0122, unpaired standard error=0.008554, z=1.4263, two-sided p=0.1538, 95% interval -0.0046 to 0.0290, which includes no difference. A full-text check found only single point scores per model, with no repeated runs, run-to-run spread, paired per-field discordant counts, confidence intervals, or statistical test anywhere in the paper to support the word significantly. The ticket&#x27;s caveat is correct and preserved: a paired test on the same fields could in principle differ from this unpaired calculation, so the supported flaw is that significance is asserted with no supporting test or variability evidence in the paper, not a proof that every possible paired test would be non-significant. Minor impact, as ticketed." data-expanded="0">Independent recomputation from the hardcoded Table 4 and dataset numbers (p1=0.9524, p2=0.9402, n=347x4=1388 fields) confirms the ticket&#x27;s arithmetic: difference=0.0122, unpaired standard error=0.008554, z=1.4263, two-sided p=0.1538, 95% interval -0.0046 to 0.0290, which includes no difference. A full-text check found only single point sc…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

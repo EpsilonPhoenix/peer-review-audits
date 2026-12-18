@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: An Aberrant Abundance of Cronbach’s Alpha Values at .70</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: An Aberrant Abundance of Cronbach’s Alpha Values at .70</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1177_25152459241287123_2097dc7bc1</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Ian Hussey, Taym Alsalti, Frank A. Bosco, Malte Elson, Ruben C. Arslan</div><div class="meta-item"><span class="meta-label">Year</span>2025</div><div class="meta-item"><span class="meta-label">Venue</span>Advances in Methods and Practices in Psychological Science</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1177/25152459241287123</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Observational distributional analysis of reported Cronbach&#x27;s alpha values: kernel density smoothing with residuals at a priori thresholds (.70, .80, .90), independence permutation tests, and caliper-count robustness tests across three datasets; no randomized, quasi-experimental, IV, DiD or RDD identification</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 02:02:47 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">4</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Results - Kernel smoothing and residuals, psychology dataset; Figure 1 and Figure 4]</span>: In the APA psychology journals dataset (33,409 alpha values), alpha = .70 shows a 14% excess relative to the kernel-smoothed distribution (Z = 3.15, p = .01042); the combined .70/.80/.90 bins also show an excess (Z = 3.94, p = .00035), with 3% excesses at .80 and at .90.<blockquote>In the
+psychology dataset, a 14% excess of α values of
+.70 relative to other values was found, Z = 3.15,
+p = .01042.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Results - Kernel smoothing and residuals, I/O dataset; Figure 2 and Figure 4]</span>: In the preregistered confirmatory I/O dataset (89,644 alpha values), alpha = .70 shows a 14% excess (Z = 5.01, p &lt; .00001) and the combined .70/.80/.90 bins show an excess (Z = 4.53, p = .00016), with 2% excess at .80 and 1% at .90; removing overlapping DOIs does not change the conclusion (14% at .70, Z = 4.68, p = .00007).<blockquote>hypothesis found a 14% excess of α values of .70,
+Z = 5.01, p &lt; .00001.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Results - Kernel smoothing and residuals, PsycTests dataset; Figure 3 and Figure 4]</span>: In the PsycTests dataset (67,512 alpha values), alpha = .70 shows a 13% excess (Z = 4.675, p = .0006) and the combined .70/.80/.90 bins show an excess (Z = 4.57, p &lt; .00001), with a 5% excess at .80 but no excess at .90 (0%).<blockquote>hypothesis found a 13% excess of α values of .70,
+Z = 4.675, p = .0006.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Results - Influence of construct frequency and Influence of measure revision and translation]</span>: The .70 excess persists across measure-use subgroups: in the I/O data it is significant for ad hoc (used once), reused, and frequently used (&gt;100 uses) measures (12-15% excesses, all ps &lt; .013), and in PsycTests it is significant for both original and revised/translated measures (12-15% excesses, all ps &lt; .00001), as descriptive subgroup comparisons.<blockquote>excesses were found in each subgroup, all ps &lt;
+.013, indicating that α-hacking was present in ad
+hoc measures, reused measures, and highly reused
+measures.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Results - Caliper tests; Supplementary Figures 6S-12S]</span>: Caliper-count robustness is strong at .70 ( .69 vs .70 ratios: psychology 1.71, I/O 1.64, PsycTests 1.60) but weaker/less robust at .80 and .90 ( .79 vs .80: 1.16, 1.13, 1.19; .89 vs .90: 1.02, 0.96, 0.98), so the combined-threshold excess is driven mainly by .70.<blockquote>vs. .70 caliper ratios: psychology = 1.71, I/O =
+1.64, PsycTests = 1.60)</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (4)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_58f86d4d336e</code></td><td><code>statcheck</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>sec:results</td><td>p = .0006</td><td>p=0.0000</td><td>Statistical p-value inconsistency in &#x27;Z = 4.675, p = .0006&#x27;: recomputes to two-tailed p = 0.0000.</td></tr><tr><td><code>flg_5f38c240a15a</code></td><td><code>statcheck</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>sec:results</td><td>p = .01042</td><td>p=0.0016</td><td>Statistical p-value inconsistency in &#x27;Z = 3.15,
+p = .01042&#x27;: recomputes to two-tailed p = 0.0016.</td></tr><tr><td><code>flg_6a210b6ffb74</code></td><td><code>statcheck</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>sec:results</td><td>p = .00007</td><td>p=0.0000</td><td>Statistical p-value inconsistency in &#x27;Z = 4.68, p
+= .00007&#x27;: recomputes to two-tailed p = 0.0000.</td></tr><tr><td><code>flg_cf323e085bd6</code></td><td><code>statcheck</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>sec:results</td><td>p = .00035</td><td>p=0.0001</td><td>Statistical p-value inconsistency in &#x27;Z = 3.94, p =
+.00035&#x27;: recomputes to two-tailed p = 0.0001.</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">PsycTests subgroup counts leave 13.5% of values unaccounted for</h3></div><div class="ticket-meta">ID: <code>tkt_81ee00124357</code> &middot; Violation: <code>sample_size_drift</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The PsycTests analysis reports 67,512 reliability values in total, but the original-measure subgroup (38,774 values) and the revised-or-translated subgroup (19,633 values) add up to only 58,407. That leaves 9,105 values, 13.5% of the total, counted in neither subgroup and with no explanation in the text. The claim that the .70 excess appears in both types of measures is therefore based on an unexplained subset; if the omitted values differ systematically by measure type, the subgroup comparison could be biased. The main PsycTests total shown in Figure 3 is not itself affected by this gap.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results - Influence of measure revision and translation</strong> (<code>text</code>)</div><blockquote>in (a) original measures (N = 38,774 α values) vs.
+(b) revisions and translations (N = 19,633 α
+values) using the same analytic strategy as above</blockquote></div><div class="anchor-block"><div class="muted"><strong>Method - APA PsycTests dataset, Data extraction</strong> (<code>text</code>)</div><blockquote>67,512 α estimates were
+extracted that were deemed to be valid.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 caption</strong> (<code>text</code>)</div><blockquote>Figure 3. Observed counts of α values with kernel smoothing (upper panel) and residuals (lower
+panel) in the PsycTests dataset (67,512 α values).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>38,774 + 19,633 = 58,407. The reported PsycTests total is 67,512, so 67,512 - 58,407 = 9,105 values (9,105 / 67,512 = 0.1349, about 13.5%) are in neither subgroup. The text presents original versus revision/translation as the subgroup split and states no third category and no missing-data exclusion for it, so the subgroup denominators do not account for the full analysed sample.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The PsycTests analysis reports 67,512 reliability values in total, but the original-measure subgroup (38,774 values) and the revised-or-translated subgroup (19,633 values) add up to only 58,407. That leaves 9,105 values, 13.5% of the total, counted in neither subgroup and with no explanation in the text. The claim that the .70 excess appears in both types of measures is therefore based on an unexplained subset; if the omitted values differ systematically by measure type, the subgroup comparison could be biased. The main PsycTests total shown in Figure 3 is not itself affected by this gap.</p><div class="anchor-block"><div class="muted"><strong>Results - Influence of measure revision and translation</strong> (<code>text</code>)</div><blockquote>in (a) original measures (N = 38,774 α values) vs.
+(b) revisions and translations (N = 19,633 α
+values) using the same analytic strategy as above</blockquote></div><div class="anchor-block"><div class="muted"><strong>Method - APA PsycTests dataset, Data extraction</strong> (<code>text</code>)</div><blockquote>67,512 α estimates were
+extracted that were deemed to be valid.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 caption</strong> (<code>text</code>)</div><blockquote>Figure 3. Observed counts of α values with kernel smoothing (upper panel) and residuals (lower
+panel) in the PsycTests dataset (67,512 α values).</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified: 38,774 + 19,633 = 58,407, leaving 67,512 - 58,407 = 9,105 values (13.5%) in neither PsycTests subgroup. The Method describes the metadata as whether a measure is original or a translation/modification, and the Results section presents the split as (a) original vs. (b) revisions/translations with no third, unknown, or missing-classification category. I found no explanation for the gap in the subgroup section, Discussion, Limitations, or footnotes; the Limitations discussion of sensitivity loss in extraction does not address subgroup denominators. The reviewer correctly limits the impact to the subgroup claim (C4), not the main Figure 3 total, so the undisclosed missing subset remains a genuine flaw.</p><div class="anchor-block"><div class="muted"><strong>Results - Influence of measure revision and translation</strong> (<code>text</code>)</div><blockquote>in (a) original measures (N = 38,774 α values) vs.
+(b) revisions and translations (N = 19,633 α
+values) using the same analytic strategy as above</blockquote></div><div class="anchor-block"><div class="muted"><strong>Method - APA PsycTests dataset, Data extraction</strong> (<code>text</code>)</div><blockquote>67,512 α estimates were
+extracted that were deemed to be valid.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3 caption</strong> (<code>text</code>)</div><blockquote>Figure 3. Observed counts of α values with kernel smoothing (upper panel) and residuals (lower
+panel) in the PsycTests dataset (67,512 α values).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Method - APA PsycTests dataset</strong> (<code>text</code>)</div><blockquote>whether a
+given measure is an original measure or a
+translation or modification of an existing measure.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Caliper explanation uses zero instead of one as the no-distortion baseline</h3></div><div class="ticket-meta">ID: <code>tkt_8f67eb6be477</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The caliper section says that with no distortion a caliper ratio (the count at a threshold divided by the count just below it) should not be expected to be zero, and that a substantial deviation from zero signals distortion. That mixes up a ratio with a difference: two neighbouring counts that follow a smooth pattern give a ratio near 1, not 0, and a positive count ratio can only be near zero if the threshold count itself is near zero. The paper&#x27;s own PsycTests numbers show this, because the .89 versus .90 ratio is 0.98, which is far from zero yet is treated, correctly, as showing no excess. The later comparison of threshold ratios with non-threshold ratios is the right approach and the reported ratios still point the same way, so this logic error in the explanation does not overturn the caliper conclusion at .70.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>caliper ratios should not be expected to be zero;
+(2) nonetheless, substantial deviations from zero
+can be usefully interpreted as evidence of
+distortions.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>non-uniform distribution of α values, it is still
+useful to ask whether the ratios at threshold
+values are larger than non-threshold values.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>1.64, PsycTests = 1.60). The collective excesses at
+all three thresholds was robust in the psychology
+dataset but not the I/O or PsycTests datasets (.79
+vs. .80 caliper ratios: psychology = 1.16, I/O =
+1.13, PsycTests = 1.19; .89 vs. .90 caliper ratios:
+psychology = 1.02, I/O = 0.96, PsycTests =
+0.98).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For adjacent bin counts a (just below a threshold) and b (at the threshold), the caliper ratio is r = b/a. Equal neighbouring counts under a smooth, undistorted distribution give r = 1, so the no-distortion baseline is 1 (locally adjusted for slope), not 0. Deviation from zero is r itself, which would flag every reported ratio as a substantial distortion, including the PsycTests .89 versus .90 ratio of 0.98 that the paper treats as no excess. Deviation from the equality baseline r - 1 gives +0.60 at .70 (ratio 1.60), +0.19 at .80 (ratio 1.19) and -0.02 at .90 (ratio 0.98), matching the paper&#x27;s own interpretation.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The caliper section says that with no distortion a caliper ratio (the count at a threshold divided by the count just below it) should not be expected to be zero, and that a substantial deviation from zero signals distortion. That mixes up a ratio with a difference: two neighbouring counts that follow a smooth pattern give a ratio near 1, not 0, and a positive count ratio can only be near zero if the threshold count itself is near zero. The paper&#x27;s own PsycTests numbers show this, because the .89 versus .90 ratio is 0.98, which is far from zero yet is treated, correctly, as showing no excess. The later comparison of threshold ratios with non-threshold ratios is the right approach and the reported ratios still point the same way, so this logic error in the explanation does not overturn the caliper conclusion at .70.</p><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>caliper ratios should not be expected to be zero;
+(2) nonetheless, substantial deviations from zero
+can be usefully interpreted as evidence of
+distortions.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>non-uniform distribution of α values, it is still
+useful to ask whether the ratios at threshold
+values are larger than non-threshold values.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>1.64, PsycTests = 1.60). The collective excesses at
+all three thresholds was robust in the psychology
+dataset but not the I/O or PsycTests datasets (.79
+vs. .80 caliper ratios: psychology = 1.16, I/O =
+1.13, PsycTests = 1.19; .89 vs. .90 caliper ratios:
+psychology = 1.02, I/O = 0.96, PsycTests =
+0.98).</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified from the caliper paragraph and the paper&#x27;s own numbers. For a ratio of adjacent counts (threshold count divided by just-below count), equal neighbouring counts under a smooth distribution give a ratio of 1, so deviation from 1 (not from 0) indexes excess. The text states ratios should not be expected to be zero and substantial deviations from zero signal distortion, then repeats that no ratio should be exactly zero. Yet the PsycTests .89 vs. .90 ratio of 0.98 is far from zero while being treated as no excess (deviation from 1 = -0.02), whereas .69 vs. .70 = 1.60 is a +0.60 deviation from 1. No Discussion, Limitations, or footnote passage redefines the ratio as a difference from a zero baseline. The later threshold-versus-non-threshold comparison is the correct salvage the reviewer credits, so this is a genuine but minor explanation error that does not overturn the .70 caliper pattern.</p><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>caliper ratios should not be expected to be zero;
+(2) nonetheless, substantial deviations from zero
+can be usefully interpreted as evidence of
+distortions.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>cannot expect any ratio to be exactly zero given a
+non-uniform distribution of α values, it is still
+useful to ask whether the ratios at threshold
+values are larger than non-threshold values.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Caliper tests</strong> (<code>text</code>)</div><blockquote>1.64, PsycTests = 1.60). The collective excesses at
+all three thresholds was robust in the psychology
+dataset but not the I/O or PsycTests datasets (.79
+vs. .80 caliper ratios: psychology = 1.16, I/O =
+1.13, PsycTests = 1.19; .89 vs. .90 caliper ratios:
+psychology = 1.02, I/O = 0.96, PsycTests =
+0.98).</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Measure-use subgroup definitions overlap as written</h3></div><div class="ticket-meta">ID: <code>tkt_50577a515bd0</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In the industrial-organizational results, the middle measure-use group is described as measures used more than once, while a separate group is measures used more than 100 times. As written, the separate group is already included in the middle group. The three group sizes add up exactly to the full total of 89,644, so the groups must actually have been treated as separate bands, with the middle band presumably covering uses between 2 and 100 times. The missing upper limit makes the labels for the reused and highly reused groups inaccurate, although it does not change the main finding of an excess at .70 in the full industrial-organizational data.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results - Influence of construct frequency</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>exploratory subgroup analyses in measures of
+constructs (a) that occurred only once in the
+dataset (i.e., ad hoc measures that were not reused
+in future studies; N = 34,778 α values), (b) that
+appeared more than once (i.e., non-ad hoc
+measures reused in future studies; N = 43,662 α
+values), and (c) that appeared more than 100
+times (i.e., frequently employed measures, whose
+cut-off was chosen based on the distribution of
+frequencies; N = 11,204 α values; see Figure 3S in</blockquote></div><div class="anchor-block"><div class="muted"><strong>Method - Industrial-Organizational (I/O) dataset</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>metaBUS curators. This resulted in an analyzable
+dataset of 89,644 α values.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Influence of construct frequency</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>excesses were found in each subgroup, all ps &lt;
+.013, indicating that α-hacking was present in ad
+hoc measures, reused measures, and highly reused
+measures.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>34,778 + 43,662 + 11,204 = 89,644, exactly the reported analyzable total for the industrial-organizational data. That equality means the three reported groups were counted as a partition of the data with no double-counting. But the definitions as written are nested, not disjoint: every measure used more than 100 times has also been used more than once, so group (c) would be a subset of group (b). A nested set of groups cannot sum exactly to the full total unless the middle group&#x27;s definition is missing its upper bound. The middle group must therefore actually be the band between 2 and 100 uses, and the text label &#x27;appeared more than once&#x27; (and the later interpretation contrasting &#x27;reused measures&#x27; with &#x27;highly reused measures&#x27;) is inaccurate as written.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the industrial-organizational results, the middle measure-use group is described as measures used more than once, while a separate group is measures used more than 100 times. As written, the separate group is already included in the middle group. The three group sizes add up exactly to the full total of 89,644, so the groups must actually have been treated as separate bands, with the middle band presumably covering uses between 2 and 100 times. The missing upper limit makes the labels for the reused and highly reused groups inaccurate, although it does not change the main finding of an excess at .70 in the full industrial-organizational data.</p><div class="anchor-block"><div class="muted"><strong>Results - Influence of construct frequency</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>exploratory subgroup analyses in measures of
+constructs (a) that occurred only once in the
+dataset (i.e., ad hoc measures that were not reused
+in future studies; N = 34,778 α values), (b) that
+appeared more than once (i.e., non-ad hoc
+measures reused in future studies; N = 43,662 α
+values), and (c) that appeared more than 100
+times (i.e., frequently employed measures, whose
+cut-off was chosen based on the distribution of
+frequencies; N = 11,204 α values; see Figure 3S in</blockquote></div><div class="anchor-block"><div class="muted"><strong>Method - Industrial-Organizational (I/O) dataset</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>metaBUS curators. This resulted in an analyzable
+dataset of 89,644 α values.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Influence of construct frequency</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>excesses were found in each subgroup, all ps &lt;
+.013, indicating that α-hacking was present in ad
+hoc measures, reused measures, and highly reused
+measures.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified. As written, group (b) &#x27;appeared more than once&#x27; logically includes group (c) &#x27;appeared more than 100 times&#x27;, yet the three reported Ns (34,778 + 43,662 + 11,204) sum exactly to the full analyzable I/O total of 89,644, proving the groups were actually counted as a disjoint partition. Group (b) must therefore in fact be the narrower band of roughly 2-100 uses, and its upper limit is missing from the text. I searched the full paper including Discussion, Limitations, footnotes and Acknowledgments for any clarifying definition and found none; the later interpretation contrasting &#x27;reused measures&#x27; with &#x27;highly reused measures&#x27; repeats the inaccurate labels. This is correctly scoped as a minor labelling flaw in the exploratory construct-frequency subgroup analysis (C4): it does not change the preregistered full-sample I/O excess at .70 (C2), but the reused vs. highly reused group descriptions are inaccurate as written.</p><div class="anchor-block"><div class="muted"><strong>Results - Influence of construct frequency</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>exploratory subgroup analyses in measures of
+constructs (a) that occurred only once in the
+dataset (i.e., ad hoc measures that were not reused
+in future studies; N = 34,778 α values), (b) that
+appeared more than once (i.e., non-ad hoc
+measures reused in future studies; N = 43,662 α
+values), and (c) that appeared more than 100
+times (i.e., frequently employed measures, whose
+cut-off was chosen based on the distribution of
+frequencies; N = 11,204 α values; see Figure 3S in</blockquote></div><div class="anchor-block"><div class="muted"><strong>Method - Industrial-Organizational (I/O) dataset</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>metaBUS curators. This resulted in an analyzable
+dataset of 89,644 α values.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Influence of construct frequency</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>excesses were found in each subgroup, all ps &lt;
+.013, indicating that α-hacking was present in ad
+hoc measures, reused measures, and highly reused
+measures.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(34778+43662+11204); print(34778+43662+11204==89644); print(&#x27;more_than_100 is a subset of more_than_once as written, yet the Ns partition the total&#x27;)&quot;</code></pre><p><strong>Observed summary:</strong> Prints 89644, True, and the overlap note: the three subgroup Ns sum exactly to the reported 89,644 total, so the groups were treated as disjoint despite the nested written definitions.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

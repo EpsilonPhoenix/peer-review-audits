@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Three types of incremental learning</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Three types of incremental learning</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1038_s42256_022_00568_3_8d85927e46</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Gido M. van de Ven, Tinne Tuytelaars, Andreas Savas Tolias</div><div class="meta-item"><span class="meta-label">Year</span>2022</div><div class="meta-item"><span class="meta-label">Venue</span>Nature Machine Intelligence</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1038/s42256-022-00568-3</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC9771807</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Controlled machine-learning benchmark experiments, not a causal identification design: sequential training on Split MNIST and Split CIFAR-100 performed under task-incremental, domain-incremental and class-incremental protocols, with matched architectures/training as far as possible and comparison against None (sequential standard training) lower-target and Joint (trained on all contexts at once) upper-target baselines.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 02:26:59 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Three continual learning scenarios section; Table 1; Fig. 1]</span>: Supervised continual learning falls into three fundamental scenarios distinguished by whether context identity is known at test time and, if not, whether it must be inferred: task-incremental (known, not inferred), domain-incremental (not known, not necessary to infer because contexts share the same outputs), and class-incremental (not known, must be inferred/discriminated across contexts).<blockquote>lack of a common framework. To help address this, we describe three</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Results section; Table 2 (Split MNIST); Table 3 (Split CIFAR-100)]</span>: Difficulty increases sharply from task- to domain- to class-incremental learning on both Split MNIST and Split CIFAR-100, most pronouncedly for parameter regularization: EWC and SI are near the Joint upper target under task-incremental learning, much lower under domain-incremental learning, and essentially at the None lower target under class-incremental learning.<blockquote>pronounced for the parameter regularization methods. On both protocols, EWC and SI performed close to the upper target when context</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Results section; Discussion; Table 2; Table 3]</span>: Replay-based methods perform relatively well in all three scenarios and are among the top performers in each, although their accuracy still falls from task- to domain- to class-incremental learning.<blockquote>Replay-based methods performed relatively well in all three</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Results section (stored-data comparison, Extended Data Fig. 1 referenced); Discussion; Table 2; Table 3]</span>: Among methods using a stored-data memory buffer, simple standard experience replay (ER) usually beats more complex uses of stored data: ER comfortably outperforms A-GEM on all experiments and, on Split MNIST, performs better than FROMP on two of three scenarios, despite A-GEM/FROMP having higher computational cost; iCaRL is the clear improvement over ER only in class-incremental learning with a relatively small buffer.<blockquote>by more complex ways of using stored data. In fact, perhaps surprisingly, on all experiments ER comfortably outperformed A-GEM, and</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Results section; Discussion; Table 2; Table 3]</span>: In class-incremental learning the best-performing methods either use a generative model or store previously seen data: template-based/generative classification (Generative Classifier, iCaRL) and generative/stored-data replay revisit classes not observed together, whereas parameter regularization fails almost completely because it provides no way to compare classes from different contexts.<blockquote>For class-incremental learning, the methods that performed best</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Unqualified replay ranking claim contradicted for DGR on Split CIFAR-100</h3></div><div class="ticket-meta">ID: <code>tkt_60b4f41f3c36</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The Results text says replay-based methods were among the top performers in each scenario on both protocols. In Table 3 for Split CIFAR-100, however, DGR — listed there as a replay method — ranks 9th of 11 in task-incremental learning, 7th of 9 in domain-incremental learning and 8th of 11 in class-incremental learning. In the two harder scenarios it is only about 2 percentage points above the None lower target and 18 to 37 points below the best method. The paper itself later notes that DGR did not perform well on this protocol, so the general sentence overstates the CIFAR-100 evidence; other replay methods such as ER and BI-R do perform near the top, which is why this is a localized wording problem rather than a collapse of the replay conclusion.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results text, paragraph beginning &#x27;Replay-based methods performed relatively well&#x27;</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>and replay-based methods were among the top performers in each</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), DGR row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Replay | DGR | - | Yes | 71.40 (±0.32) | 20.52 (±0.43) | 9.67 (±0.22) |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), ER row (best domain-incremental method)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | ER | 100 | - | 76.43 (±0.24) | 39.00 (±0.34) | 37.57 (±0.21) |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, paragraph on generative-model methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>observed with Split CIFAR-100. In particular, DGR did not perform well</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Ranking all Table 3 entries within each scenario (10 seeds): DGR task-incremental 71.40% is 9th of 11 and 7.74 points below the best non-baseline method (BI-R, 79.14%); domain-incremental 20.52% is 7th of 9, 18.48 points below ER (39.00%) and only 2.10 points above None (18.42%); class-incremental 9.67% is 8th of 11, 37.16 points below the Generative Classifier (46.83%) and only 1.96 points above None (7.71%). The standalone script recomputes these ranks and gaps from the hardcoded Table 3 values. Hence the unqualified statement that replay-based methods were among the top performers in each scenario does not hold for DGR on Split CIFAR-100, even though ER/BI-R support a narrower family-level reading.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Results text says replay-based methods were among the top performers in each scenario on both protocols. In Table 3 for Split CIFAR-100, however, DGR — listed there as a replay method — ranks 9th of 11 in task-incremental learning, 7th of 9 in domain-incremental learning and 8th of 11 in class-incremental learning. In the two harder scenarios it is only about 2 percentage points above the None lower target and 18 to 37 points below the best method. The paper itself later notes that DGR did not perform well on this protocol, so the general sentence overstates the CIFAR-100 evidence; other replay methods such as ER and BI-R do perform near the top, which is why this is a localized wording problem rather than a collapse of the replay conclusion.</p><div class="anchor-block"><div class="muted"><strong>Results text, paragraph beginning &#x27;Replay-based methods performed relatively well&#x27;</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>and replay-based methods were among the top performers in each</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), DGR row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Replay | DGR | - | Yes | 71.40 (±0.32) | 20.52 (±0.43) | 9.67 (±0.22) |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), ER row (best domain-incremental method)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | ER | 100 | - | 76.43 (±0.24) | 39.00 (±0.34) | 37.57 (±0.21) |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, paragraph on generative-model methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>observed with Split CIFAR-100. In particular, DGR did not perform well</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently recomputed from Table 3: DGR (listed under Replay) ranks 9th of 11 for task-incremental (71.40%), 7th of 9 for domain-incremental (20.52%, only 2.10 points above None at 18.42% and 18.48 below ER at 39.00%), and 8th of 11 for class-incremental (9.67%, only 1.96 above None at 7.71% and 37.16 below the Generative Classifier at 46.83%). The Results sentence is explicitly scoped to both protocols and each scenario, so the later statement that DGR did not perform well on Split CIFAR-100 confirms the exception rather than retracting the blanket ranking sentence. ER and BI-R do perform near the top, so this remains a localized minor overstatement, as the ticket states, not a collapse of the replay conclusion.</p><div class="anchor-block"><div class="muted"><strong>Results text, paragraph beginning &#x27;Replay-based methods performed relatively well&#x27;</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Although on both protocols their performance still</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, paragraph beginning &#x27;Replay-based methods performed relatively well&#x27;</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>and replay-based methods were among the top performers in each</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, immediately after the replay ranking sentence</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>scenario. Template-based classification also performed well with</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), DGR row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Replay | DGR | - | Yes | 71.40 (±0.32) | 20.52 (±0.43) | 9.67 (±0.22) |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), ER row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | ER | 100 | - | 76.43 (±0.24) | 39.00 (±0.34) | 37.57 (±0.21) |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, paragraph on generative-model methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>observed with Split CIFAR-100. In particular, DGR did not perform well</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">No clear iCaRL advantage over ER in Table 3 CIFAR-100 class-incremental results</h3></div><div class="ticket-meta">ID: <code>tkt_ed553d04473c</code> &middot; Violation: <code>non_significant_spin</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The Results text says a clear improvement over ER was only observed with iCaRL when the memory buffer was relatively small. That description fits Split MNIST, where iCaRL beats ER by 3.70 points in class-incremental learning, but not the Split CIFAR-100 numbers in Table 3 at the reported budget of 100 examples per class: iCaRL scores 37.83% and ER 37.57%, a difference of only 0.26 points (under 1% in relative terms). Using the reported standard errors, the difference is under one standard error of the difference. Table 3 therefore shows no clear iCaRL advantage on CIFAR-100, so the sentence needs the protocol distinction made explicit. This does not affect the separate finding that ER beats A-GEM clearly on CIFAR-100.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results text, paragraph on methods using stored data</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>memory buffer (Extended Data Fig. 1). A clear improvement over ER</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, paragraph on methods using stored data (following sentence fragment)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>was only observed with iCaRL, and only when the size of the memory</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), iCaRL row, class-incremental column</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | iCaRL | 100 | - | - | - | 37.83 (±0.21) |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), ER row, class-incremental column</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | ER | 100 | - | 76.43 (±0.24) | 39.00 (±0.34) | 37.57 (±0.21) |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 3 class-incremental (10 seeds, budget 100/class): iCaRL 37.83 +- 0.21 vs ER 37.57 +- 0.21, difference = 0.26 points. With SE(diff)=sqrt(0.21^2+0.21^2)=0.297 (the paper reports no paired per-seed differences), z=0.88, two-sided normal p=0.381; relative difference = 0.69%. By contrast Split MNIST class-incremental in Table 2: iCaRL 92.49 +- 0.12 vs ER 88.79 +- 0.20, difference = 3.70 points, z=15.86. The standalone script recomputes both contrasts from the hardcoded table values. So &#x27;clear improvement&#x27; is supported on Split MNIST but not by the CIFAR-100 Table 3 numbers (0.26 points is also practically negligible regardless of pairing).</code></pre><details><summary>Deliberation Transcript (3 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Results text says a clear improvement over ER was only observed with iCaRL when the memory buffer was relatively small. That description fits Split MNIST, where iCaRL beats ER by 3.70 points in class-incremental learning, but not the Split CIFAR-100 numbers in Table 3 at the reported budget of 100 examples per class: iCaRL scores 37.83% and ER 37.57%, a difference of only 0.26 points (under 1% in relative terms). Using the reported standard errors, the difference is under one standard error of the difference. Table 3 therefore shows no clear iCaRL advantage on CIFAR-100, so the sentence needs the protocol distinction made explicit. This does not affect the separate finding that ER beats A-GEM clearly on CIFAR-100.</p><div class="anchor-block"><div class="muted"><strong>Results text, paragraph on methods using stored data</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>memory buffer (Extended Data Fig. 1). A clear improvement over ER</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, paragraph on methods using stored data (following sentence fragment)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>was only observed with iCaRL, and only when the size of the memory</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), iCaRL row, class-incremental column</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | iCaRL | 100 | - | - | - | 37.83 (±0.21) |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), ER row, class-incremental column</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | ER | 100 | - | 76.43 (±0.24) | 39.00 (±0.34) | 37.57 (±0.21) |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>The Table 3 arithmetic is correct (iCaRL 37.83 vs ER 37.57 at 100 examples/class, 0.26 points), but the ticket mis-scopes the authors&#x27; sentence. The sentence is expressly conditional on a relatively small buffer and follows the statement that the buffer-size results held across different sizes in Extended Data Fig. 1; Methods likewise state that 100/class applied except for the Extended Data Fig. 1 experiments. In Extended Data Fig. 1 panel b (Split CIFAR-100, class-incremental), the iCaRL line is clearly above the ER line at small budgets (from 1 up to roughly 20-50/class) and the lines converge/cross only around the larger budget consistent with the Table 3 tie at 100/class. The conditional claim is therefore supported on CIFAR-100 as well as MNIST, and no protocol distinction is missing. The ticket tests a small-buffer statement against the standard 100/class table entry.</p><div class="anchor-block"><div class="muted"><strong>Results text, stored-data paragraph immediately before the iCaRL sentence</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>These results held for different sizes of the</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, stored-data paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>memory buffer (Extended Data Fig. 1). A clear improvement over ER</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, stored-data paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>was only observed with iCaRL, and only when the size of the memory</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, stored-data paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>buffer was relatively small.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methods, Memory buffer and generative models</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Except for the experiments in Extended Data Fig. 1, 100</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methods, Memory buffer and generative models</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>examples per class were allowed to be stored in the memory buffer (that</blockquote></div><div class="anchor-block"><div class="muted"><strong>Extended Data Fig. 1 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>different methods that use stored data on Split MNIST (a) and on Split</blockquote></div><div class="anchor-block"><div class="muted"><strong>Extended Data Fig. 1 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>CIFAR-100 (b) as a function of the number of examples per class that is allowed to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), iCaRL row at standard 100/class budget</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | iCaRL | 100 | - | - | - | 37.83 (±0.21) |</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>CHALLENGED</code> &rarr; <code>WITHDRAWN</code></div><p>WITHDRAWN: the meta-reviewer&#x27;s scope evidence invalidates the R1 test. The authors did not claim an iCaRL advantage at the standard Table 3 budget; they qualified the claim as holding &#x27;only when the size of the memory buffer was relatively small&#x27;, immediately after citing Extended Data Fig. 1 for different buffer sizes. Methods likewise states that 100 examples per class applied except for the Extended Data Fig. 1 experiments, and the Extended Data Fig. 1 caption states that panel (b) varies the number of examples per class on Split CIFAR-100. In panel (b) for class-incremental learning, the iCaRL line sits clearly above the ER line at small budgets (from 1 per class up to tens per class) and the two lines converge near 100 per class, which is exactly the near-tie shown in Table 3 (iCaRL 37.83 vs ER 37.57 at 100/class). The Table 3 arithmetic was correct, but it tested a small-buffer conditional statement against the wrong budget, so it does not contradict the conditional claim and no missing protocol distinction is established.</p><div class="anchor-block"><div class="muted"><strong>Results text, stored-data paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>was only observed with iCaRL, and only when the size of the memory</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, stored-data paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>buffer was relatively small.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results text, stored-data paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>memory buffer (Extended Data Fig. 1). A clear improvement over ER</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methods, Memory buffer and generative models</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Except for the experiments in Extended Data Fig. 1, 100</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methods, Memory buffer and generative models</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>examples per class were allowed to be stored in the memory buffer (that</blockquote></div><div class="anchor-block"><div class="muted"><strong>Extended Data Fig. 1 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>CIFAR-100 (b) as a function of the number of examples per class that is allowed to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Split CIFAR-100), iCaRL row at standard 100/class budget where lines converge</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | iCaRL | 100 | - | - | - | 37.83 (±0.21) |</blockquote></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

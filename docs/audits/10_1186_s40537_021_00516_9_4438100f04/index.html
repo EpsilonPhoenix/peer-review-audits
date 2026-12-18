@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A survey on missing data in machine learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>A survey on missing data in machine learning</h1>
+      <p class="article-submeta">Tlamelo Emmanuel, Thabiso Maupong, Dimane Mpoeleng, Thabo Semong, Banyatsang Mphago, Oteng Tabona · Journal Of Big Data (2021) · DOI: <a href="https://doi.org/10.1186/s40537-021-00516-9" target="_blank" rel="noopener">10.1186/s40537-021-00516-9</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">8 flaws</span><span class="meta-chip">1,544 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 8</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. citation misrepresentation</a></li><li><a href="#flaw-4">4. citation misrepresentation</a></li><li><a href="#flaw-5">5. math derivation error</a></li><li><a href="#flaw-6">6. other</a></li><li><a href="#flaw-7">7. multiple comparisons</a></li><li><a href="#flaw-8">8. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_10_1186_s40537_021_00516_9_4438100f04/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_10_1186_s40537_021_00516_9_4438100f04/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2021_10_1186_s40537_021_00516_9_4438100f04/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. Putting more data missing makes the Iris filling-in look far more accurate, which needs an explanation the paper never gives</h2>
+        <p class="prose-p j-prose">In Table 4, Iris error (lower is better) drops from 0.6693 at 5% missing to 0.1932 at 15% for the neighbouring-values method, a 71.13% fall, and from 0.6486 to 0.2578 for the random-forest method, a 60.25% fall. In Table 5 the neighbouring-values error also improves by 29.16% as missingness triples, while the random-forest error jumps 57.21% between 10% and 15%. The paper discusses only which method wins inside each row and never explains why harder tasks should look easier. That pattern points to each rate using a different set of hidden values, some easier or harder by chance, so the Iris winner flip between 5% and higher rates cannot safely be read as a real method effect.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4</span>
+          “Table 4 RMSE of KNN and RF imputation at different ratios on the Iris dataset”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5</span>
+          “Table 5 RMSE of KNN and RF imputation at different ratios on the ID fan dataset”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental evaluation on machine learning methods, discussion of Table 4</span>
+          “performed better than the RF imputation on the Iris dataset at 10% and 15% missingness ratios. While the RF performed better than the KNN at 5% on the Iris dataset.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Transcribed directly from Table 4 (Iris) and Table 5 (ID fan) in the paper.</span>
+<span class="tok-com"># Lower RMSE is better. Rates are 5%, 10%, 15% missing.</span>
+table4_iris = {<span class="tok-str">&quot;KNN&quot;</span>: [<span class="tok-num">0.6693</span>, <span class="tok-num">0.2382</span>, <span class="tok-num">0.1932</span>], <span class="tok-str">&quot;RF&quot;</span>: [<span class="tok-num">0.6486</span>, <span class="tok-num">0.2860</span>, <span class="tok-num">0.2578</span>]}
+table5_idfan = {<span class="tok-str">&quot;KNN&quot;</span>: [<span class="tok-num">0.2099</span>, <span class="tok-num">0.1581</span>, <span class="tok-num">0.1487</span>], <span class="tok-str">&quot;RF&quot;</span>: [<span class="tok-num">0.0549</span>, <span class="tok-num">0.0416</span>, <span class="tok-num">0.0654</span>]}
+rates = [<span class="tok-num">5</span>, <span class="tok-num">10</span>, <span class="tok-num">15</span>]
+
+<span class="tok-kw">def</span> pct_change(old, new):
+    <span class="tok-kw">return</span> (new - old) / old * <span class="tok-num">100.0</span>
+
+<span class="tok-kw">for</span> table_name, table <span class="tok-kw">in</span> [(<span class="tok-str">&quot;Table4_Iris&quot;</span>, table4_iris), (<span class="tok-str">&quot;Table5_IDfan&quot;</span>, table5_idfan)]:
+    <span class="tok-kw">for</span> method, values <span class="tok-kw">in</span> table.items():
+        <span class="tok-bi">print</span>(
+            <span class="tok-str">f&quot;{table_name} {method}: &quot;</span>
+            <span class="tok-str">f&quot;5to10={pct_change(values[0], values[1]):.2f}% &quot;</span>
+            <span class="tok-str">f&quot;10to15={pct_change(values[1], values[2]):.2f}% &quot;</span>
+            <span class="tok-str">f&quot;5to15={pct_change(values[0], values[2]):.2f}%&quot;</span>
+        )
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rates_percent={rates}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table4_Iris KNN: 5to10=-64.41% 10to15=-18.89% 5to15=-71.13%
+Table4_Iris RF: 5to10=-55.91% 10to15=-9.86% 5to15=-60.25%
+Table5_IDfan KNN: 5to10=-24.68% 10to15=-5.95% 5to15=-29.16%
+Table5_IDfan RF: 5to10=-24.23% 10to15=57.21% 5to15=19.13%
+rates_percent=[5, 10, 15]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 4, Iris error (lower is better) drops from 0.6693 at 5% missing to 0.1932 at 15% for the neighbouring-values method, a 71.13% fall, and from 0.6486 to 0.2578 for the random-forest method, a 60.25% fall. In Table 5 the neighbouring-values error also improves by 29.16% as missingness triples, while the random-forest error jumps 57.…" data-full="In Table 4, Iris error (lower is better) drops from 0.6693 at 5% missing to 0.1932 at 15% for the neighbouring-values method, a 71.13% fall, and from 0.6486 to 0.2578 for the random-forest method, a 60.25% fall. In Table 5 the neighbouring-values error also improves by 29.16% as missingness triples, while the random-forest error jumps 57.21% between 10% and 15%. The paper discusses only which method wins inside each row and never explains why harder tasks should look easier. That pattern points to each rate using a different set of hidden values, some easier or harder by chance, so the Iris winner flip between 5% and higher rates cannot safely be read as a real method effect." data-expanded="0">In Table 4, Iris error (lower is better) drops from 0.6693 at 5% missing to 0.1932 at 15% for the neighbouring-values method, a 71.13% fall, and from 0.6486 to 0.2578 for the random-forest method, a 60.25% fall. In Table 5 the neighbouring-values error also improves by 29.16% as missingness triples, while the random-forest error jumps 57.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Recomputed from Tables 4-5: Iris KNN falls 71.13% from 5% to 15% missing (0.6693 to 0.1932) and Iris RF falls 60.25% (0.6486 to 0.2578); ID fan KNN falls 29.16% while ID fan RF rises 57.21% from 10% to 15%. The discussion addresses only which method wins within each row, and neither discussion, conclusion nor table footnotes explain why t…" data-full="Recomputed from Tables 4-5: Iris KNN falls 71.13% from 5% to 15% missing (0.6693 to 0.1932) and Iris RF falls 60.25% (0.6486 to 0.2578); ID fan KNN falls 29.16% while ID fan RF rises 57.21% from 10% to 15%. The discussion addresses only which method wins within each row, and neither discussion, conclusion nor table footnotes explain why tripling the hidden fraction should make the task appear much easier, nor state that the masked sets are linked across rates. The ticket does not claim impossibility; its appropriately hedged conclusion that the Iris winner flip cannot safely be read as a method effect from unexplained, apparently separate draws per rate stands." data-expanded="0">Recomputed from Tables 4-5: Iris KNN falls 71.13% from 5% to 15% missing (0.6693 to 0.1932) and Iris RF falls 60.25% (0.6486 to 0.2578); ID fan KNN falls 29.16% while ID fan RF rises 57.21% from 10% to 15%. The discussion addresses only which method wins within each row, and neither discussion, conclusion nor table footnotes explain why t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. Each winner is called from a single fill-in run, so small or lucky differences can look decisive</h2>
+        <p class="prose-p j-prose">Tables 4 and 5 give exactly one error score for each method, dataset and missing rate: 12 scores in total, with no repeated runs, spread, or statistical comparison. Both the choice of hidden values and the random-forest method involve randomness, yet no seed or repeated experiments are described. That matters most on Iris at 5%, where the random forest beats the neighbouring-values method by only 0.0207 (3.09%), based on about 15 hidden entries pooled across the two Iris columns at that rate. The authors then generalise to data dependence and no clear overall winner, but from single runs a flip like the Iris 5% one could easily be luck rather than a property of the methods or the data type.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental evaluation on machine learning methods</span>
+          “150 instances with no missing values.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental evaluation on machine learning methods</span>
+          “The missForest ran for three iterations and stopped.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental evaluation on machine learning methods, discussion of Table 4</span>
+          “performed better than the RF imputation on the Iris dataset at 10% and 15% missingness ratios. While the RF performed better than the KNN at 5% on the Iris dataset.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Transcribed directly from Table 4 (Iris) and Table 5 (ID fan) in the paper.</span>
+<span class="tok-com"># Lower RMSE is better. Each table reports one RMSE per method per missing rate.</span>
+table4_iris = [(<span class="tok-num">5</span>, <span class="tok-num">0.6693</span>, <span class="tok-num">0.6486</span>), (<span class="tok-num">10</span>, <span class="tok-num">0.2382</span>, <span class="tok-num">0.2860</span>), (<span class="tok-num">15</span>, <span class="tok-num">0.1932</span>, <span class="tok-num">0.2578</span>)]  <span class="tok-com"># (rate, KNN, RF)</span>
+table5_idfan = [(<span class="tok-num">5</span>, <span class="tok-num">0.2099</span>, <span class="tok-num">0.0549</span>), (<span class="tok-num">10</span>, <span class="tok-num">0.1581</span>, <span class="tok-num">0.0416</span>), (<span class="tok-num">15</span>, <span class="tok-num">0.1487</span>, <span class="tok-num">0.0654</span>)]
+
+wins = {<span class="tok-str">&quot;KNN&quot;</span>: <span class="tok-num">0</span>, <span class="tok-str">&quot;RF&quot;</span>: <span class="tok-num">0</span>}
+<span class="tok-kw">for</span> table_name, rows <span class="tok-kw">in</span> [(<span class="tok-str">&quot;Table4_Iris&quot;</span>, table4_iris), (<span class="tok-str">&quot;Table5_IDfan&quot;</span>, table5_idfan)]:
+    <span class="tok-kw">for</span> rate, knn, rf <span class="tok-kw">in</span> rows:
+        winner = <span class="tok-str">&quot;KNN&quot;</span> <span class="tok-kw">if</span> knn &lt; rf <span class="tok-kw">else</span> <span class="tok-str">&quot;RF&quot;</span>
+        wins[winner] += <span class="tok-num">1</span>
+        advantage_pct = <span class="tok-bi">abs</span>(knn - rf) / <span class="tok-bi">max</span>(knn, rf) * <span class="tok-num">100.0</span>
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{table_name} rate={rate}% winner={winner} abs_gap={abs(knn-rf):.4f} winner_advantage_vs_loser={advantage_pct:.2f}%&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;wins_out_of_6_cells={wins}&quot;</span>)
+<span class="tok-com"># Paper states both datasets contain 150 instances; Iris simulates missing values</span>
+<span class="tok-com"># on two variables (sepal length and petal width), so expected masked entries</span>
+<span class="tok-com"># at a Bernoulli rate p are 150 * 2 * p.</span>
+<span class="tok-kw">for</span> rate <span class="tok-kw">in</span> [<span class="tok-num">5</span>, <span class="tok-num">10</span>, <span class="tok-num">15</span>]:
+    expected_masked_iris_pooled = <span class="tok-num">150</span> * <span class="tok-num">2</span> * rate / <span class="tok-num">100.0</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;Iris rate={rate}% expected_masked_entries_pooled_2_columns={expected_masked_iris_pooled:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported_RMSE_values_total_from_tables=12&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table4_Iris rate=5% winner=RF abs_gap=0.0207 winner_advantage_vs_loser=3.09%
+Table4_Iris rate=10% winner=KNN abs_gap=0.0478 winner_advantage_vs_loser=16.71%
+Table4_Iris rate=15% winner=KNN abs_gap=0.0646 winner_advantage_vs_loser=25.06%
+Table5_IDfan rate=5% winner=RF abs_gap=0.1550 winner_advantage_vs_loser=73.84%
+Table5_IDfan rate=10% winner=RF abs_gap=0.1165 winner_advantage_vs_loser=73.69%
+Table5_IDfan rate=15% winner=RF abs_gap=0.0833 winner_advantage_vs_loser=56.02%
+wins_out_of_6_cells={&#x27;KNN&#x27;: 2, &#x27;RF&#x27;: 4}
+Iris rate=5% expected_masked_entries_pooled_2_columns=15.0
+Iris rate=10% expected_masked_entries_pooled_2_columns=30.0
+Iris rate=15% expected_masked_entries_pooled_2_columns=45.0
+reported_RMSE_values_total_from_tables=12</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Tables 4 and 5 give exactly one error score for each method, dataset and missing rate: 12 scores in total, with no repeated runs, spread, or statistical comparison. Both the choice of hidden values and the random-forest method involve randomness, yet no seed or repeated experiments are described. That matters most on Iris at 5%, where the…" data-full="Tables 4 and 5 give exactly one error score for each method, dataset and missing rate: 12 scores in total, with no repeated runs, spread, or statistical comparison. Both the choice of hidden values and the random-forest method involve randomness, yet no seed or repeated experiments are described. That matters most on Iris at 5%, where the random forest beats the neighbouring-values method by only 0.0207 (3.09%), based on about 15 hidden entries pooled across the two Iris columns at that rate. The authors then generalise to data dependence and no clear overall winner, but from single runs a flip like the Iris 5% one could easily be luck rather than a property of the methods or the data type." data-expanded="0">Tables 4 and 5 give exactly one error score for each method, dataset and missing rate: 12 scores in total, with no repeated runs, spread, or statistical comparison. Both the choice of hidden values and the random-forest method involve randomness, yet no seed or repeated experiments are described. That matters most on Iris at 5%, where the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Tables 4 and 5 positively report exactly one RMSE per method-dataset-rate cell (12 values total), and the experiment section describes no repeated runs, spread, statistical comparison or random seed despite both the MCAR masking draw and missForest being stochastic. The key margin reproduces exactly: Iris at 5% RF beats KNN by 0.0207, i.e…" data-full="Tables 4 and 5 positively report exactly one RMSE per method-dataset-rate cell (12 values total), and the experiment section describes no repeated runs, spread, statistical comparison or random seed despite both the MCAR masking draw and missForest being stochastic. The key margin reproduces exactly: Iris at 5% RF beats KNN by 0.0207, i.e. 3.09% of the KNN value, with an expected 150 x 2 x 5% = 15 masked Iris entries pooled across the two simulated columns. The conclusion&#x27;s hedged phrase about no clear overall winner does not cure the unqualified per-cell winner claims or the strong claim that accuracy depends strongly on data type, both drawn from single runs; the ticket is correctly scoped to this weakness rather than to the much larger ID fan margins." data-expanded="0">Tables 4 and 5 positively report exactly one RMSE per method-dataset-rate cell (12 values total), and the experiment section describes no repeated runs, spread, statistical comparison or random seed despite both the MCAR masking draw and missForest being stochastic. The key margin reproduces exactly: Iris at 5% RF beats KNN by 0.0207, i.e…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>3. Table 2 puts seven journals where publishers belong and seven publishers where journals belong.</h2>
+        <p class="prose-p j-prose">In Table 2, seven rows put a journal name in the Publisher column and a publishing house name in the Journal/conference/book column. References 153 and 139 list &#x27;Applied Science&#x27; as Publisher and &#x27;Multidisciplinary Digital Publishing Institute&#x27; as the journal; reference 154 lists &#x27;Biometrical Journal&#x27; as Publisher and &#x27;Wiley Online Library&#x27; as the journal; reference 155 lists &#x27;Applied Artificial Intelligence&#x27; as Publisher and &#x27;Taylor and Francis&#x27; as the journal; reference 172 lists &#x27;Sensors&#x27; as Publisher and the Multidisciplinary Digital Publishing Institute as the journal; and reference 176 lists &#x27;Sustainable and Resilient Infrastructure&#x27; as Publisher and &#x27;Taylor and Francis&#x27; as the journal. Reference 158 is worse: it lists Elsevier as Publisher while its journal cell contains the Multidisciplinary Digital Publishing Institute. The reference list confirms these are journal names (for example Appl Sci, Biometr J, Appl Artif Intell, Sensors and Sustain Resilient Infrastruct), so a reader using Table 2 to find where a paper appeared or who published it is sent to the wrong place. This does not change the paper&#x27;s own experiment, so the effect on the findings is limited, but it damages trust in the survey table.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, row for reference 153 (Publisher and Article columns)</span>
+          “[153] 2020 Applied Science Missing value imputation in”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, row for reference 154 (Publisher column)</span>
+          “[154] 2020 Biometrical Journal”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, row for reference 154 (Journal/conference/book column)</span>
+          “Wiley Online Library”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Table 2 (paper p. &quot;Details of selected articles&quot;) rows hardcoded from the paper.</span>
+<span class="tok-com"># Publisher cell and Journal/conference/book cell as printed in Table 2.</span>
+rows = [
+    (<span class="tok-str">&quot;[153]&quot;</span>, <span class="tok-str">&quot;Applied Science&quot;</span>, <span class="tok-str">&quot;Multidisciplinary Digital Publishing Institute&quot;</span>),
+    (<span class="tok-str">&quot;[139]&quot;</span>, <span class="tok-str">&quot;Applied Science&quot;</span>, <span class="tok-str">&quot;Multidisciplinary Digital Publishing Institute&quot;</span>),
+    (<span class="tok-str">&quot;[154]&quot;</span>, <span class="tok-str">&quot;Biometrical Journal&quot;</span>, <span class="tok-str">&quot;Wiley Online Library&quot;</span>),
+    (<span class="tok-str">&quot;[155]&quot;</span>, <span class="tok-str">&quot;Applied Artificial Intelligence&quot;</span>, <span class="tok-str">&quot;Taylor and Francis&quot;</span>),
+    (<span class="tok-str">&quot;[158]&quot;</span>, <span class="tok-str">&quot;Elsevier&quot;</span>, <span class="tok-str">&quot;Multidisciplinary Digital Publishing Institute&quot;</span>),
+    (<span class="tok-str">&quot;[172]&quot;</span>, <span class="tok-str">&quot;Sensors&quot;</span>, <span class="tok-str">&quot;Multidisciplinary Digital Publishing Institute&quot;</span>),
+    (<span class="tok-str">&quot;[176]&quot;</span>, <span class="tok-str">&quot;Sustainable and Resilient Infrastructure&quot;</span>, <span class="tok-str">&quot;Taylor and Francis&quot;</span>),
+]
+<span class="tok-com"># Correct-direction controls from the same table (publisher name in Publisher, journal title in Journal):</span>
+controls = [
+    (<span class="tok-str">&quot;[8]&quot;</span>, <span class="tok-str">&quot;Elsevier&quot;</span>, <span class="tok-str">&quot;Journal of clinical epidemiology&quot;</span>),
+    (<span class="tok-str">&quot;[127]&quot;</span>, <span class="tok-str">&quot;Elsevier&quot;</span>, <span class="tok-str">&quot;Pattern Recognition&quot;</span>),
+    (<span class="tok-str">&quot;[60]&quot;</span>, <span class="tok-str">&quot;Elsevier&quot;</span>, <span class="tok-str">&quot;Knowledge-Based Systems&quot;</span>),
+]
+publisher_names = {
+    <span class="tok-str">&quot;Multidisciplinary Digital Publishing Institute&quot;</span>,
+    <span class="tok-str">&quot;Wiley Online Library&quot;</span>,
+    <span class="tok-str">&quot;Taylor and Francis&quot;</span>,
+    <span class="tok-str">&quot;Elsevier&quot;</span>,
+    <span class="tok-str">&quot;IEEE&quot;</span>,
+    <span class="tok-str">&quot;Springer&quot;</span>,
+}
+flagged = [r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> rows <span class="tok-kw">if</span> r[<span class="tok-num">2</span>] <span class="tok-kw">in</span> publisher_names]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;flagged rows with a publisher name in the Journal column: {len(flagged)} (Table 2 has 44 rows in total)&quot;</span>)
+<span class="tok-kw">for</span> cite, pub, jour <span class="tok-kw">in</span> flagged:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{cite}: Publisher cell={pub!r} | Journal cell={jour!r}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;control rows (correct direction):&quot;</span>, [(c, p) <span class="tok-kw">for</span> c, p, j <span class="tok-kw">in</span> controls])
+<span class="tok-com"># [158] is internally inconsistent on top of the swap: MDPI in the Journal cell but Elsevier as Publisher.</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;[158] Publisher cell &#x27;Elsevier&#x27; does not match the MDPI name in its Journal cell&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;TOTAL_FLAGGED&quot;</span>, <span class="tok-bi">len</span>(flagged))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">flagged rows with a publisher name in the Journal column: 7 (Table 2 has 44 rows in total)
+[153]: Publisher cell=&#x27;Applied Science&#x27; | Journal cell=&#x27;Multidisciplinary Digital Publishing Institute&#x27;
+[139]: Publisher cell=&#x27;Applied Science&#x27; | Journal cell=&#x27;Multidisciplinary Digital Publishing Institute&#x27;
+[154]: Publisher cell=&#x27;Biometrical Journal&#x27; | Journal cell=&#x27;Wiley Online Library&#x27;
+[155]: Publisher cell=&#x27;Applied Artificial Intelligence&#x27; | Journal cell=&#x27;Taylor and Francis&#x27;
+[158]: Publisher cell=&#x27;Elsevier&#x27; | Journal cell=&#x27;Multidisciplinary Digital Publishing Institute&#x27;
+[172]: Publisher cell=&#x27;Sensors&#x27; | Journal cell=&#x27;Multidisciplinary Digital Publishing Institute&#x27;
+[176]: Publisher cell=&#x27;Sustainable and Resilient Infrastructure&#x27; | Journal cell=&#x27;Taylor and Francis&#x27;
+control rows (correct direction): [(&#x27;[8]&#x27;, &#x27;Elsevier&#x27;), (&#x27;[127]&#x27;, &#x27;Elsevier&#x27;), (&#x27;[60]&#x27;, &#x27;Elsevier&#x27;)]
+[158] Publisher cell &#x27;Elsevier&#x27; does not match the MDPI name in its Journal cell
+TOTAL_FLAGGED 7</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 2, seven rows put a journal name in the Publisher column and a publishing house name in the Journal/conference/book column. References 153 and 139 list &#x27;Applied Science&#x27; as Publisher and &#x27;Multidisciplinary Digital Publishing Institute&#x27; as the journal; reference 154 lists &#x27;Biometrical Journal&#x27; as Publisher and &#x27;Wiley Online Librar…" data-full="In Table 2, seven rows put a journal name in the Publisher column and a publishing house name in the Journal/conference/book column. References 153 and 139 list &#x27;Applied Science&#x27; as Publisher and &#x27;Multidisciplinary Digital Publishing Institute&#x27; as the journal; reference 154 lists &#x27;Biometrical Journal&#x27; as Publisher and &#x27;Wiley Online Library&#x27; as the journal; reference 155 lists &#x27;Applied Artificial Intelligence&#x27; as Publisher and &#x27;Taylor and Francis&#x27; as the journal; reference 172 lists &#x27;Sensors&#x27; as Publisher and the Multidisciplinary Digital Publishing Institute as the journal; and reference 176 lists &#x27;Sustainable and Resilient Infrastructure&#x27; as Publisher and &#x27;Taylor and Francis&#x27; as the journal. Reference 158 is worse: it lists Elsevier as Publisher while its journal cell contains the Multidisciplinary Digital Publishing Institute. The reference list confirms these are journal names (for example Appl Sci, Biometr J, Appl Artif Intell, Sensors and Sustain Resilient Infrastruct), so a reader using Table 2 to find where a paper appeared or who published it is sent to the wrong place. This does not change the paper&#x27;s own experiment, so the effect on the findings is limited, but it damages trust in the survey table." data-expanded="0">In Table 2, seven rows put a journal name in the Publisher column and a publishing house name in the Journal/conference/book column. References 153 and 139 list &#x27;Applied Science&#x27; as Publisher and &#x27;Multidisciplinary Digital Publishing Institute&#x27; as the journal; reference 154 lists &#x27;Biometrical Journal&#x27; as Publisher and &#x27;Wiley Online Librar…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Table 2 against the reference list. Six rows (153, 139, 154, 155, 172, 176) put a journal name in the Publisher column and a publishing-house name in the Journal/conference/book column, reversing the table&#x27;s own header order shown by correct rows such as references 8 and 127. The seventh flagged row, reference 15…" data-full="Independently verified in Table 2 against the reference list. Six rows (153, 139, 154, 155, 172, 176) put a journal name in the Publisher column and a publishing-house name in the Journal/conference/book column, reversing the table&#x27;s own header order shown by correct rows such as references 8 and 127. The seventh flagged row, reference 158, is also wrong: it pairs Publisher &#x27;Elsevier&#x27; with the journal cell &#x27;Multidisciplinary Digital Publishing Institute&#x27;, while the bibliography gives its journal as International Journal of Environmental Research and Public Health, so both cells mislead for that row. No discussion, footnote, appendix or conclusion text explains or corrects the reversal. The effect is limited to the survey table and does not change the paper&#x27;s own experiment, so this is a genuine minor flaw." data-expanded="0">Independently verified in Table 2 against the reference list. Six rows (153, 139, 154, 155, 172, 176) put a journal name in the Publisher column and a publishing-house name in the Journal/conference/book column, reversing the table&#x27;s own header order shown by correct rows such as references 8 and 127. The seventh flagged row, reference 15…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>4. One row in Table 2 jams the titles of two different papers together.</h2>
+        <p class="prose-p j-prose">The Table 2 row for reference 170 does not contain one article title. Its Article cell begins with the exact title of reference 163, &#x27;Missing network data a comparison of different imputation methods&#x27;, and then continues with the different title &#x27;Neighborhoodaware autoencoder for missing value imputation&#x27;, which belongs to reference 170. The reference list shows these are two separate papers by different authors in different venues. Because Table 3 codes reference 170 as using RMSE, a reader cannot tell from Table 2 whether that coding refers to the network-data paper, the autoencoder paper, or a mixture of both.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, row for reference 170 (Article column)</span>
+          “Missing network data a comparison of different imputation methods Neighborhoodaware autoencoder for”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, row for reference 170 (Citation, Year and Publisher columns)</span>
+          “[170] 2021 IEEE”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, row for reference 163 (Article column)</span>
+          “Missing network data a comparison of different imputation methods”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Table 2 rows [163] and [170] as printed in the paper (Article column).</span>
+title_163 = <span class="tok-str">&quot;Missing network data a comparison of different imputation methods&quot;</span>
+title_170_cell = <span class="tok-str">&quot;Missing network data a comparison of different imputation methods Neighborhoodaware autoencoder for missing value imputation&quot;</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;title_163 in title_170_cell:&quot;</span>, title_163 <span class="tok-kw">in</span> title_170_cell)
+remainder = title_170_cell[<span class="tok-bi">len</span>(title_163):]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;remainder after removing the [163] title:&quot;</span>, repr(remainder))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;remainder is the distinct [170] title (Neighborhood-aware autoencoder...):&quot;</span>, <span class="tok-str">&quot;Neighborhoodaware autoencoder&quot;</span> <span class="tok-kw">in</span> remainder)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">title_163 in title_170_cell: True
+remainder after removing the [163] title: &#x27; Neighborhoodaware autoencoder for missing value imputation&#x27;
+remainder is the distinct [170] title (Neighborhood-aware autoencoder...): True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Table 2 row for reference 170 does not contain one article title. Its Article cell begins with the exact title of reference 163, &#x27;Missing network data a comparison of different imputation methods&#x27;, and then continues with the different title &#x27;Neighborhoodaware autoencoder for missing value imputation&#x27;, which belongs to reference 170.…" data-full="The Table 2 row for reference 170 does not contain one article title. Its Article cell begins with the exact title of reference 163, &#x27;Missing network data a comparison of different imputation methods&#x27;, and then continues with the different title &#x27;Neighborhoodaware autoencoder for missing value imputation&#x27;, which belongs to reference 170. The reference list shows these are two separate papers by different authors in different venues. Because Table 3 codes reference 170 as using RMSE, a reader cannot tell from Table 2 whether that coding refers to the network-data paper, the autoencoder paper, or a mixture of both." data-expanded="0">The Table 2 row for reference 170 does not contain one article title. Its Article cell begins with the exact title of reference 163, &#x27;Missing network data a comparison of different imputation methods&#x27;, and then continues with the different title &#x27;Neighborhoodaware autoencoder for missing value imputation&#x27;, which belongs to reference 170.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The Article cell for reference 170 in Table 2 begins with the exact title of reference 163, &#x27;Missing network data a comparison of different imputation methods&#x27;, and then continues with the separate title &#x27;Neighborhoodaware autoencoder for missing value imputation&#x27;. The bibliography confirms these are two different…" data-full="Independently verified. The Article cell for reference 170 in Table 2 begins with the exact title of reference 163, &#x27;Missing network data a comparison of different imputation methods&#x27;, and then continues with the separate title &#x27;Neighborhoodaware autoencoder for missing value imputation&#x27;. The bibliography confirms these are two different papers (reference 163 is the 2018 network-data comparison; reference 170 is the neighbourhood-aware autoencoder paper in the 2020 European Signal Processing Conference), and reference 163 also has its own separate Table 2 row. No text elsewhere in the paper corrects or explains the merged cell. This is a genuine minor citation flaw." data-expanded="0">Independently verified. The Article cell for reference 170 in Table 2 begins with the exact title of reference 163, &#x27;Missing network data a comparison of different imputation methods&#x27;, and then continues with the separate title &#x27;Neighborhoodaware autoencoder for missing value imputation&#x27;. The bibliography confirms these are two different…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>5. The paper defines mean squared error the wrong way in words, then correctly right afterwards.</h2>
+        <p class="prose-p j-prose">The sentence introducing the mean squared error equation says it &#x27;is equal to the sum of variance and squared predicted missing value&#x27;. That is not mean squared error. The equation itself, and a later sentence in the same section, correctly define it as the average of squared differences between actual and predicted values. A small numeric example proves the worded version is wrong: with actual values 2 and 4 and predicted values 1 and 1, mean squared error is 5, while &#x27;variance plus squared predicted value&#x27; gives 2. The correct breakdown of mean squared error uses the variance of the errors plus the squared average error, not the squared prediction. Readers following the words rather than the equation would compute the wrong quantity, although the paper&#x27;s own experiment uses RMSE and is not affected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Performance metrics for missing data imputation, Mean Squared Error subsection, sentence introducing Equation 19</span>
+          “While MSE is equal to the sum of variance and squared predicted missing value as in the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Performance metrics for missing data imputation, paragraph after Equations 18-20</span>
+          “MSE measures the average squared difference between the predicted missing values”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Performance-metrics section: paper Eq. (19) defines MSE as the average squared</span>
+<span class="tok-com"># difference (yi - yhat_i)^2, and the text two paragraphs later repeats that.</span>
+<span class="tok-com"># The sentence introducing Eq. (19) instead says MSE is &quot;the sum of variance</span>
+<span class="tok-com"># and squared predicted missing value&quot;. Test that literal reading.</span>
+y = [<span class="tok-num">2.0</span>, <span class="tok-num">4.0</span>]
+yhat = [<span class="tok-num">1.0</span>, <span class="tok-num">1.0</span>]
+mse_eq19 = <span class="tok-bi">sum</span>((a - b) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(y, yhat)) / <span class="tok-bi">len</span>(y)
+var_y_pop = <span class="tok-bi">sum</span>((a - <span class="tok-bi">sum</span>(y) / <span class="tok-bi">len</span>(y)) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> a <span class="tok-kw">in</span> y) / <span class="tok-bi">len</span>(y)
+mean_yhat_sq = <span class="tok-bi">sum</span>(b * b <span class="tok-kw">for</span> b <span class="tok-kw">in</span> yhat) / <span class="tok-bi">len</span>(yhat)
+errors = [a - b <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(y, yhat)]
+var_err_pop = <span class="tok-bi">sum</span>((e - <span class="tok-bi">sum</span>(errors) / <span class="tok-bi">len</span>(errors)) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> e <span class="tok-kw">in</span> errors) / <span class="tok-bi">len</span>(errors)
+bias_sq = (<span class="tok-bi">sum</span>(errors) / <span class="tok-bi">len</span>(errors)) ** <span class="tok-num">2</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;MSE by Eq. (19) average squared difference:&quot;</span>, mse_eq19)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Var(y) + mean(yhat^2) [literal sentence reading]:&quot;</span>, var_y_pop + mean_yhat_sq)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Var(errors) + mean(yhat^2):&quot;</span>, var_err_pop + mean_yhat_sq)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Correct decomposition Var(errors) + (mean error)^2:&quot;</span>, var_err_pop + bias_sq)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Literal reading equals MSE:&quot;</span>, (var_y_pop + mean_yhat_sq) == mse_eq19)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">MSE by Eq. (19) average squared difference: 5.0
+Var(y) + mean(yhat^2) [literal sentence reading]: 2.0
+Var(errors) + mean(yhat^2): 2.0
+Correct decomposition Var(errors) + (mean error)^2: 5.0
+Literal reading equals MSE: False</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The sentence introducing the mean squared error equation says it &#x27;is equal to the sum of variance and squared predicted missing value&#x27;. That is not mean squared error. The equation itself, and a later sentence in the same section, correctly define it as the average of squared differences between actual and predicted values. A small numeri…" data-full="The sentence introducing the mean squared error equation says it &#x27;is equal to the sum of variance and squared predicted missing value&#x27;. That is not mean squared error. The equation itself, and a later sentence in the same section, correctly define it as the average of squared differences between actual and predicted values. A small numeric example proves the worded version is wrong: with actual values 2 and 4 and predicted values 1 and 1, mean squared error is 5, while &#x27;variance plus squared predicted value&#x27; gives 2. The correct breakdown of mean squared error uses the variance of the errors plus the squared average error, not the squared prediction. Readers following the words rather than the equation would compute the wrong quantity, although the paper&#x27;s own experiment uses RMSE and is not affected." data-expanded="0">The sentence introducing the mean squared error equation says it &#x27;is equal to the sum of variance and squared predicted missing value&#x27;. That is not mean squared error. The equation itself, and a later sentence in the same section, correctly define it as the average of squared differences between actual and predicted values. A small numeri…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified, including by recomputation. The sentence introducing Equation 19 says mean squared error &#x27;is equal to the sum of variance and squared predicted missing value&#x27;, but Equation 19 itself and a later sentence in the same section correctly define it as the average squared difference between actual and predicted values. W…" data-full="Independently verified, including by recomputation. The sentence introducing Equation 19 says mean squared error &#x27;is equal to the sum of variance and squared predicted missing value&#x27;, but Equation 19 itself and a later sentence in the same section correctly define it as the average squared difference between actual and predicted values. With actual values 2 and 4 and predicted values 1 and 1, the equation gives 5, while the worded version gives 2 under either reading of variance; the correct breakdown is variance of the errors plus the squared average error (1 + 4 = 5), not squared predictions. The later correct sentence contradicts the earlier one rather than curing it, and no footnote or appendix defends the wording. The paper&#x27;s own experiment uses root mean squared error, so the impact is minor." data-expanded="0">Independently verified, including by recomputation. The sentence introducing Equation 19 says mean squared error &#x27;is equal to the sum of variance and squared predicted missing value&#x27;, but Equation 19 itself and a later sentence in the same section correctly define it as the average squared difference between actual and predicted values. W…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>6. The summary promises tests up to 20% missing data that the results never show</h2>
+        <p class="prose-p j-prose">The abstract says evaluation used induced missing values at rates from 5% to 20%. The experiment text and both results tables only report 5%, 10% and 15%. There is no 20% row or result anywhere in Tables 4 or 5, so a reader cannot check performance at the highest rate the abstract advertises. This does not change the 5-15% comparisons, but it overstates what was actually tested.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “data with induced missing values at missingness rate of 5% to 20%.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental evaluation on machine learning methods</span>
+          “missing to 5%, 10% and 15% across all observations.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4</span>
+          “Table 4 RMSE of KNN and RF imputation at different ratios on the Iris dataset”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Abstract (paper): induced missing values at missingness rate of 5% to 20%.</span>
+<span class="tok-com"># Experimental text and Tables 4-5 (Iris and ID fan): missing ratios 5%, 10%, 15% only.</span>
+abstract_min_percent = <span class="tok-num">5</span>
+abstract_max_percent = <span class="tok-num">20</span>
+tested_rates_percent = [<span class="tok-num">5</span>, <span class="tok-num">10</span>, <span class="tok-num">15</span>]  <span class="tok-com"># rows in both Table 4 and Table 5</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;abstract_range_percent=({abstract_min_percent}, {abstract_max_percent})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;tested_rates_in_Tables_4_and_5={tested_rates_percent}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max_tested_percent={max(tested_rates_percent)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;abstract_max_20_in_tested={20 in tested_rates_percent}&quot;</span>)
+missing = [r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> <span class="tok-bi">range</span>(abstract_min_percent, abstract_max_percent + <span class="tok-num">1</span>, <span class="tok-num">5</span>) <span class="tok-kw">if</span> r <span class="tok-kw">not</span> <span class="tok-kw">in</span> tested_rates_percent]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rates_in_abstract_steps_of_5_not_tested={missing}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">abstract_range_percent=(5, 20)
+tested_rates_in_Tables_4_and_5=[5, 10, 15]
+max_tested_percent=15
+abstract_max_20_in_tested=False
+rates_in_abstract_steps_of_5_not_tested=[20]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract says evaluation used induced missing values at rates from 5% to 20%. The experiment text and both results tables only report 5%, 10% and 15%. There is no 20% row or result anywhere in Tables 4 or 5, so a reader cannot check performance at the highest rate the abstract advertises. This does not change the 5-15% comparisons, bu…" data-full="The abstract says evaluation used induced missing values at rates from 5% to 20%. The experiment text and both results tables only report 5%, 10% and 15%. There is no 20% row or result anywhere in Tables 4 or 5, so a reader cannot check performance at the highest rate the abstract advertises. This does not change the 5-15% comparisons, but it overstates what was actually tested." data-expanded="0">The abstract says evaluation used induced missing values at rates from 5% to 20%. The experiment text and both results tables only report 5%, 10% and 15%. There is no 20% row or result anywhere in Tables 4 or 5, so a reader cannot check performance at the highest rate the abstract advertises. This does not change the 5-15% comparisons, bu…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the full text: the abstract states induced missingness of 5% to 20%, that wording is the only 20% rate anywhere in the paper, and the experiment text plus Tables 4 and 5 report only 5%, 10% and 15% rows with empty table footnotes. No 20% result is presented in the discussion, conclusion or tables, so the abstract…" data-full="Independently verified in the full text: the abstract states induced missingness of 5% to 20%, that wording is the only 20% rate anywhere in the paper, and the experiment text plus Tables 4 and 5 report only 5%, 10% and 15% rows with empty table footnotes. No 20% result is presented in the discussion, conclusion or tables, so the abstract overstates the tested range exactly as the ticket claims. Minor tier is proportionate because the reported 5-15% comparisons themselves are unaffected." data-expanded="0">Independently verified in the full text: the abstract states induced missingness of 5% to 20%, that wording is the only 20% rate anywhere in the paper, and the experiment text plus Tables 4 and 5 report only 5%, 10% and 15% rows with empty table footnotes. No 20% result is presented in the discussion, conclusion or tables, so the abstract…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-7">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">multiple comparisons</span>
+        </div>
+        <h2>7. The neighbouring-values settings were chosen by trying them for accuracy and then kept for the reported contest, with no separate tuning test described</h2>
+        <p class="prose-p j-prose">The neighbouring-values method was tried with 1 through 5 neighbours, the most accurate value (4 neighbours) was kept, and that chosen setting is the entry reported in Tables 4 and 5. The text does not describe choosing the neighbour count on separate data, and no results for the five tried values are shown for either dataset or rate. As described, the same hidden values used to judge accuracy also appear to have been used to pick this method&#x27;s setting, giving it an advantage the random-forest method was not given in the same way. This mainly weakens the Iris comparisons where the neighbouring-values method wins at 10% and 15%; it does not explain away the random forest&#x27;s large wins on the ID fan data.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental evaluation on machine learning methods</span>
+          “The value of K was chosen based on experimental results starting with K = 1 and stopped at K = 5”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental evaluation on machine learning methods</span>
+          “used for the experiment which was K = 4. The Euclidean distance measure was used on”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experimental evaluation on machine learning methods</span>
+          “RMSE performance measure was then used to help quantify the accuracy of the estimated values compared to the actual”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_7.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="7">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-7"><span class="tok-com"># Experimental text in the paper: K was tried starting at K=1 and stopped at K=5;</span>
+<span class="tok-com"># the best accurate value, K=4, was then used for the experiment.</span>
+<span class="tok-com"># Tables 4 and 5 report only a single KNN column (at the chosen K), with no</span>
+<span class="tok-com"># K=1, 2, 3, 4, 5 results shown for either dataset or missing rate.</span>
+k_candidates_tried = [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>]
+k_chosen_in_paper = <span class="tok-num">4</span>
+knn_columns_in_Table4 = <span class="tok-num">1</span>
+knn_columns_in_Table5 = <span class="tok-num">1</span>
+k_specific_rmse_values_reported_in_tables = <span class="tok-num">0</span>  <span class="tok-com"># no per-K breakdown in Tables 4-5</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;k_candidates_tried={k_candidates_tried}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;k_chosen={k_chosen_in_paper}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;chosen_K_in_candidates={k_chosen_in_paper in k_candidates_tried}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;knn_result_columns_Table4={knn_columns_in_Table4} Table5={knn_columns_in_Table5}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;per_K_RMSE_values_shown_for_K1_to_K5={k_specific_rmse_values_reported_in_tables}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;datasets_and_rates_where_separate_tuning_data_is_described=none_stated&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">k_candidates_tried=[1, 2, 3, 4, 5]
+k_chosen=4
+chosen_K_in_candidates=True
+knn_result_columns_Table4=1 Table5=1
+per_K_RMSE_values_shown_for_K1_to_K5=0
+datasets_and_rates_where_separate_tuning_data_is_described=none_stated</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The neighbouring-values method was tried with 1 through 5 neighbours, the most accurate value (4 neighbours) was kept, and that chosen setting is the entry reported in Tables 4 and 5. The text does not describe choosing the neighbour count on separate data, and no results for the five tried values are shown for either dataset or rate. As…" data-full="The neighbouring-values method was tried with 1 through 5 neighbours, the most accurate value (4 neighbours) was kept, and that chosen setting is the entry reported in Tables 4 and 5. The text does not describe choosing the neighbour count on separate data, and no results for the five tried values are shown for either dataset or rate. As described, the same hidden values used to judge accuracy also appear to have been used to pick this method&#x27;s setting, giving it an advantage the random-forest method was not given in the same way. This mainly weakens the Iris comparisons where the neighbouring-values method wins at 10% and 15%; it does not explain away the random forest&#x27;s large wins on the ID fan data." data-expanded="0">The neighbouring-values method was tried with 1 through 5 neighbours, the most accurate value (4 neighbours) was kept, and that chosen setting is the entry reported in Tables 4 and 5. The text does not describe choosing the neighbour count on separate data, and no results for the five tried values are shown for either dataset or rate. As…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The experiment text gives a positive sequence, not merely an omission: K was tried from 1 to 5, the best-accurate value K=4 was then used for the experiment, accuracy was quantified by RMSE in the same experiment section, no per-K results are shown in Tables 4-5, and no separate tuning data or protocol is described anywhere in the paper.…" data-full="The experiment text gives a positive sequence, not merely an omission: K was tried from 1 to 5, the best-accurate value K=4 was then used for the experiment, accuracy was quantified by RMSE in the same experiment section, no per-K results are shown in Tables 4-5, and no separate tuning data or protocol is described anywhere in the paper. The ticket&#x27;s hedged wording (&#x27;as described&#x27; / &#x27;appear to have been used&#x27;) is therefore proportionate: on the paper as written, selection bias favouring KNN cannot be excluded, mainly for the Iris 10% and 15% cells where KNN wins, while the ticket correctly notes this does not explain away the large RF wins on ID fan." data-expanded="0">The experiment text gives a positive sequence, not merely an omission: K was tried from 1 to 5, the best-accurate value K=4 was then used for the experiment, accuracy was quantified by RMSE in the same experiment section, no per-K results are shown in Tables 4-5, and no separate tuning data or protocol is described anywhere in the paper.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-8">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>8. The section on area under the curve calls the false-positive rate by the true-positive name.</h2>
+        <p class="prose-p j-prose">In the Area under the curve subsection, the paper correctly introduces the true positive rate and the false positive rate, but then defines the second one with the wrong name: it says &#x27;the TPR is the proportion of all negatives that are wrongly imputed as positives&#x27;. The proportion of negatives wrongly called positive is the false positive rate, exactly as the paper&#x27;s own next equation (Equation 22, FPR = FP/(FP+TN)) states. The same paragraph also expands ROC as &#x27;Root Receiver Operator Characteristic&#x27;, whereas ROC stands for Receiver Operating Characteristic. A reader learning these terms from this survey would swap two basic rates, although the paper&#x27;s experiment does not use AUC, so its results are unaffected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Performance metrics for missing data imputation, Area under the curve subsection</span>
+          “summary of the Root Receiver Operator Characteristic (ROC) curve”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Performance metrics for missing data imputation, Area under the curve subsection</span>
+          “and the TPR is the proportion of all negatives that are wrongly imputed as positives [144]. The true positive rate and”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Performance metrics for missing data imputation, Equation 22</span>
+          “FPR = FP FP + TN”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_8.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="8">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-8"><span class="tok-com"># AUC paragraph: paper defines TPR = TP/(TP+FN) (Eq. 21) and FPR = FP/(FP+TN)</span>
+<span class="tok-com"># (Eq. 22), but the preceding sentence calls &quot;the proportion of all negatives</span>
+<span class="tok-com"># that are wrongly imputed as positives&quot; the TPR. That proportion is FP/(FP+TN).</span>
+TP, FN, FP, TN = <span class="tok-num">8</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">9</span>
+tpr = TP / (TP + FN)
+fpr = FP / (FP + TN)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;TP={TP} FN={FN} FP={FP} TN={TN}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;TPR = TP/(TP+FN) =&quot;</span>, tpr)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;proportion of negatives wrongly called positive = FP/(FP+TN) =&quot;</span>, fpr)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;That proportion equals TPR:&quot;</span>, fpr == tpr)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;That proportion equals FPR (Eq. 22):&quot;</span>, fpr == FP / (FP + TN))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">TP=8 FN=2 FP=1 TN=9
+TPR = TP/(TP+FN) = 0.8
+proportion of negatives wrongly called positive = FP/(FP+TN) = 0.1
+That proportion equals TPR: False
+That proportion equals FPR (Eq. 22): True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the Area under the curve subsection, the paper correctly introduces the true positive rate and the false positive rate, but then defines the second one with the wrong name: it says &#x27;the TPR is the proportion of all negatives that are wrongly imputed as positives&#x27;. The proportion of negatives wrongly called positive is the false positiv…" data-full="In the Area under the curve subsection, the paper correctly introduces the true positive rate and the false positive rate, but then defines the second one with the wrong name: it says &#x27;the TPR is the proportion of all negatives that are wrongly imputed as positives&#x27;. The proportion of negatives wrongly called positive is the false positive rate, exactly as the paper&#x27;s own next equation (Equation 22, FPR = FP/(FP+TN)) states. The same paragraph also expands ROC as &#x27;Root Receiver Operator Characteristic&#x27;, whereas ROC stands for Receiver Operating Characteristic. A reader learning these terms from this survey would swap two basic rates, although the paper&#x27;s experiment does not use AUC, so its results are unaffected." data-expanded="0">In the Area under the curve subsection, the paper correctly introduces the true positive rate and the false positive rate, but then defines the second one with the wrong name: it says &#x27;the TPR is the proportion of all negatives that are wrongly imputed as positives&#x27;. The proportion of negatives wrongly called positive is the false positiv…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified, including by recomputation. The Area under the curve subsection first defines the true positive rate correctly, then calls &#x27;the proportion of all negatives that are wrongly imputed as positives&#x27; the TPR. That proportion is the false positive rate, as the paper&#x27;s own Equation 22 (FPR = FP/(FP+TN)) states; for exampl…" data-full="Independently verified, including by recomputation. The Area under the curve subsection first defines the true positive rate correctly, then calls &#x27;the proportion of all negatives that are wrongly imputed as positives&#x27; the TPR. That proportion is the false positive rate, as the paper&#x27;s own Equation 22 (FPR = FP/(FP+TN)) states; for example with TP=8, FN=2, FP=1, TN=9 the true positive rate is 0.8 while the proportion of negatives wrongly called positive is 0.1. The same paragraph also expands ROC incorrectly as &#x27;Root Receiver Operator Characteristic&#x27;. No footnote, discussion or appendix corrects these names. Area under the curve is not used in the paper&#x27;s own experiment, so this is a genuine minor flaw." data-expanded="0">Independently verified, including by recomputation. The Area under the curve subsection first defines the true positive rate correctly, then calls &#x27;the proportion of all negatives that are wrongly imputed as positives&#x27; the TPR. That proportion is the false positive rate, as the paper&#x27;s own Equation 22 (FPR = FP/(FP+TN)) states; for exampl…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+{
+  "paper_type": "empirical_experimental",
+  "discipline": "Computer vision / machine learning - continual (class-incremental) learning for image classification",
+  "identification_strategy": "Controlled comparative experimental benchmark (survey plus re-implementation/evaluation, not observational causal identification): 13 class-incremental methods (plus baselines EWC, MAS, PathInt, RWalk, LwM, DMC, GD, GDumb, LwF, iCaRL, EEIL, BiC, LUCIR, IL2M) trained sequentially from scratch on identical splits/seeds and evaluated by average accuracy after each task (no task-ID at inference). No IV, DiD, RDD or other observational identification strategy is used; method is the experimental intervention. Settings include CIFAR-100 (10/10) and (11/50-5), VGGFace2 (25/40), ImageNet (25/40), (10/100) and (11/500-50), and six fine-grained datasets learned sequentially for large domain shift. Hyperparameters for the stability-plasticity trade-off are chosen per task with the Continual Hyperparameter Framework.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Among exemplar-free class-incremental methods, data-regularization methods outperform weight-regularization methods - LwF is best exemplar-free, followed by LwM, ahead of EWC, PathInt, MAS and RWalk - but exemplar-free methods cannot currently compete with exemplar-rehearsal methods and should be compared separately.",
+      "location": "Conclusions, bullet 1; Experimental results: On regularization methods; Table tab:regul-methods (CIFAR-100 10/10, ResNet-32 from scratch)",
+      "supporting_tables": [
+        "tab:regul-methods"
+      ],
+      "supporting_stats": [
+        "CIFAR-100 (10/10) class-IL, no exemplars, avg. accuracy after task 10: LwF 30.2, LwM 21.9, EWC 13.1, PathInt 13.6, MAS 13.9, RWalk 14.0, FT+ 10.1",
+        "CIFAR-100 (10/10) class-IL, no exemplars, avg. accuracy after task 5: LwF 41.6, LwM 37.4, EWC 21.9, PathInt 23.5, MAS 22.1, RWalk 22.9",
+        "CIFAR-100 (10/10) class-IL, no exemplars, avg. accuracy after task 2: LwM 57.8, LwF 55.4, EWC 39.8, PathInt 41.2, MAS 39.9, RWalk 40.3"
+      ],
+      "exact_quote": "When comparing exemplar-free methods, LwF obtains the best results (see Table \\ref{tab:regul-methods}). Among the other regularization methods, data regularization (LwM) obtains superior results compared to weight regularization (EWC and MAS). Exemplar-free methods can currently not compete with exemplar rehearsal methods, and given the more restrictive setting in which they operate, we advocate comparing them separately."
+    },
+    {
+      "claim_id": "C2",
+      "text": "Adding LwF data-regularization to exemplar rehearsal does not improve results: plain finetuning with exemplars (FT-E) performs better than LwF-E, so exemplars and LwF regularization do not combine straightforwardly.",
+      "location": "Conclusions, bullet 2; Experimental results: On regularization methods; Table tab:regul-methods and Table tab:more-cifar (CIFAR-100 10/10 and 11/50-5)",
+      "supporting_tables": [
+        "tab:regul-methods",
+        "tab:more-cifar"
+      ],
+      "supporting_stats": [
+        "CIFAR-100 (10/10), 2,000 exemplars fixed memory, after task 10: FT-E 37.9 vs LwF-E 30.8; after task 5: FT-E 51.7 vs LwF-E 46.2 (LwM-E 52.7 is noted as a short-sequence exception)",
+        "CIFAR-100 (10/10), 20 exemplars/class growing memory, after task 10: FT-E 34.6 vs LwF-E 27.2",
+        "CIFAR-100 (10/10) fixed memory, mean +/- SD over 10 runs (tab:more-cifar): FT-E 37.9 +/- 2.1 vs LwF-E 30.8 +/- 2.1"
+      ],
+      "exact_quote": "When combining LwF with exemplars, we confirm previous results \\cite{belouadah2019il2m} showing that the added regularization does not improve results and the baseline method of finetuning with exemplars performs better (see Table \\ref{tab:regul-methods})."
+    },
+    {
+      "claim_id": "C3",
+      "text": "Methods that explicitly address task-recency bias obtain better class-IL performance: BiC is state-of-the-art on several experiments (notably ImageNet), IL2M is consistently good on most datasets, iCaRL and EEIL are good on several datasets but sometimes fail to beat FT-E, and LUCIR needs a good starting representation (larger first task or smaller domain shifts) to be state-of-the-art.",
+      "location": "Conclusions, bullet 6; Experimental results: On bias-correction; On different starting scenarios; On large-scale scenarios; Tables tab:more-cifar, tab:more-imagenet, tab:more-imagenet-large",
+      "supporting_tables": [
+        "tab:more-cifar",
+        "tab:more-imagenet",
+        "tab:more-imagenet-large"
+      ],
+      "supporting_stats": [
+        "CIFAR-100 (5/20), ResNet-32, fixed 2,000 exemplars, avg. accuracy after last task (text): FT-E 40.9, iCaRL 43.5, EEIL 47.6, BiC 45.7, LUCIR 47.3, IL2M 45.6",
+        "ImageNet (25/40), ResNet-18, growing 20 exemplars/class: BiC 32.4 and iCaRL 30.2 avg. accuracy after 25 tasks, vs LwF-E 19.8 (text, Fig. imagenet_plot)",
+        "CIFAR-100 (11/50-5) fixed memory, mean +/- SD (tab:more-cifar): BiC 47.0 +/- 1.1, EEIL 42.6 +/- 1.0, LUCIR 43.4 +/- 3.0, IL2M 41.0 +/- 1.6, FT-E 39.0 +/- 1.7",
+        "CIFAR-100 (10/10) fixed memory, mean +/- SD (tab:more-cifar): BiC 42.0 +/- 2.6, EEIL 41.9 +/- 3.0, IL2M 41.8 +/- 1.8, FT-E 37.9 +/- 2.1, LUCIR 36.1 +/- 3.5"
+      ],
+      "exact_quote": "Methods that explicitly address the task-recency bias obtain better performance for \\mbox{class-IL} (see Figs. \\ref{fig:cifar100_fixd_plot_cifar100_fixd_lft_plot}, \\ref{fig:vggface2}, \\ref{fig:multi_plot}, \\ref{fig:imagenet_plot}): we found that BiC obtains state-of-the-art on several experiments (notably on ImageNet). IL2M obtains consistent good performance on most datasets."
+    },
+    {
+      "claim_id": "C4",
+      "text": "When tasks come from different datasets with large domain shifts, none of the compared class-incremental methods significantly outperform the FT-E baseline - the bias-correction advantage seen elsewhere disappears and large-domain-shift class-IL remains unsolved.",
+      "location": "Conclusions, bullets 7-8 (large-domain-shift bullet); Experimental results: On the effect of domain shift (Larger domain shift); Fig. multi_plot",
+      "supporting_tables": [
+        "tab:datasets"
+      ],
+      "supporting_stats": [
+        "Large-domain-shift setup (text): six fine-grained datasets (Flowers, Scenes, Birds, Cars, Aircraft, Actions) learned sequentially, ResNet-18 from scratch, growing memory of 5 exemplars/class; most approaches have similar performance and bias-correction methods have no clear advantage",
+        "Text statement: 'The fact that no method clearly outperforms the FT-E baseline' under large domain shifts, where inter-task confusion dominates",
+        "Contrast small-domain-shift VGGFace2 (25/40, 5,000 fixed exemplars, ResNet-18): LUCIR 73.0% avg. accuracy after 25 tasks, FT-E only 4.2 points lower; appendix text: EWC-E 70.0% vs LwF-E 43.5%"
+      ],
+      "exact_quote": "Current methods have mainly presented results on datasets with small domain shifts (typically random class orderings from a single dataset). When considering large domain shifts none of the methods significantly outperform the baseline FT-E (see Fig. \\ref{fig:multi_plot})."
+    },
+    {
+      "claim_id": "C5",
+      "text": "Class-IL method rankings are sensitive to network architecture and can change completely across architectures: architectures with skip connections (e.g. ResNet-18, GoogleNet, MobileNet) favour BiC, while architectures without skip connections (AlexNet, VGG-11) favour iCaRL; IL2M is comparatively consistent, neither best nor worst.",
+      "location": "Conclusions, final bullet; Experimental results: On network architectures; Appendix: More on network architectures; Table tab:diff-nets (ImageNet-Subset-100 10/10)",
+      "supporting_tables": [
+        "tab:diff-nets"
+      ],
+      "supporting_stats": [
+        "ImageNet-Subset-100 (10/10), final A10 (tab:diff-nets): AlexNet iCaRL 38.8 (best) vs BiC 34.4; VGG-11 iCaRL 43.2 vs BiC 32.1",
+        "ImageNet-Subset-100 (10/10), final A10: ResNet-18 BiC 45.6 vs iCaRL 43.6; GoogleNet BiC 44.5 vs iCaRL 43.7; MobileNet BiC 44.7 vs iCaRL 43.5; WideResNet-50 BiC 45.0 vs iCaRL 42.7",
+        "Architecture set compared (text): AlexNet, ResNet-18, VGG-11, GoogleNet, MobileNet (plus WideResNet-50 in appendix table)"
+      ],
+      "exact_quote": "We are the first to compare \\mbox{class-IL} methods on a wide range of network architectures, showing that current \\mbox{class-IL} works on a variety of networks. Results show that most are sensitive to architecture and rankings change depending on the network used. It is quite clear that using a network with skip connections favors some methods, while their absence favors others."
+    }
+  ],
+  "tables_summary": "Parsed extraction reports 0 tables (parsed/tables/ empty, document.json tables=[], forensics num_tables=0) because tables/figures are defined as LaTeX macros in raw/latex/resources.tex and included via macros such as \\tabregularizationmethods in parsed/paper.md. The actual tables in resources.tex are: tab:recommendations (major-findings box: data > weight regularization exemplar-free; FT-E strong baseline; weight regularization combines better with exemplars in some scenarios; random competitive with herding especially for shorter sequences; bias-correction methods outperform; architecture/skip connections matter); tab:baselines (CIFAR-100 10/10 baselines FT/FT+/FZ/FZ+ and FT-E/FZ-E: FT-E fixed reaches 37.9 after task 10, FZ+ best exemplar-free baseline); tab:regul-methods (regularization methods with/without exemplars, CIFAR-100 10/10 - see C1/C2); tab:ex-sampling, tab:ex-sampling-2, tab:ex-sampling-3 and tab:sampling-stats (exemplar sampling: random/herding/entropy/distance/inverse variants, SDs, and Mann-Whitney U random-vs-herding p-values - herding marginally better on longer sequences, significant only for LwF-E p=0.041 and EEIL p=0.024 at task 10 in tab:sampling-stats); tab:datasets (9 datasets: CIFAR-100, Flowers, MIT Scenes, CUB Birds, Stanford Cars, Aircraft, Actions, VGGFace2, ImageNet); tab:diff-nets (architectures x iCaRL/EEIL/BiC/IL2M - see C5); tab:more-cifar (mean+/-SD over 10 runs for CIFAR-100 10/10 and 11/50-5, fixed/growing memory, incl. GD* 44.6, GD 43.7, DMC* 25.9, DMC 20.6, ER 37.1, MIR 36.1); tab:smalldomain (VGGFace2 accuracy at 'task 40': FZ-E 34.3, LwF-E 43.5, LwM-E 55.0, iCaRL 55.4 - note this table does not contain the EWC-E 70.0%/LUCIR values quoted in text, and its x/y task notation differs from the (25/40) text); tab:more-imagenet (ImageNet 10/100 trajectories, FT-E ends 15.6, BiC peaks early but ends 17.3) and tab:more-imagenet-large (ImageNet 11/500-50, FT-E 31.3, EWC-E 34.6, LwF-E 29.3, BiC 35.5 at T11); tab:rpsnets (RPS ResNet-18 57.0 at 89.56M params/36.4s per epoch vs ResNet-32 variants). Many headline results are only in PDF figures under raw/latex/figures/ (CIFAR-100 fixed/growing plots, number_exemplars, vggface2, multi_plot, imagenet_plot, net_archs, interspersed_forg, confusion matrices), not in extracted tables.",
+  "replication_notes": "No replication files are present locally: replication/ is empty, packet lists replication_files=[], and parsed/tables/ is empty. The paper states its extensible FACIL evaluation framework including code to reproduce results is publicly available at https://github.com/mmasana/FACIL (Introduction), but that repository/data are not included in this workspace, so numbers must be audited against raw/latex/resources.tex tables and raw/latex/figures/ PDFs. Implementation details in Appendix 'Implementation and hyperparameters': PyTorch, SGD momentum 0.9, weight decay 0.0002, batch 128 (32 fine-grained, 256 ImageNet/VGGFace2), patience LR schedule (patience 10, factor 3, stop below 1e-4 or 200 epochs/100 for VGGFace2+ImageNet), gradient clipping 10,000, and per-method trade-offs selected with the Continual Hyperparameter Framework (Maximal Plasticity Search with finetuning, then Stability Decay keeping a model if current-task accuracy >=80% of the reference). Metrics section states CIFAR-100 results are averages over 10 runs and domain-shift/architecture results averages over 5 runs with seeds fixed across methods, whereas the appendix architecture text says each network was evaluated on the same 10 random seeds - an inconsistency downstream reviewers should check. Datasets are split identically across methods with a class-balanced 10% validation carve-out (Flowers/Aircraft fuse official train+val then re-split).",
+  "recommended_subpackets": [
+    {
+      "scope_label": "regularization_exemplar_combinations",
+      "description": "Audit exemplar-free vs exemplar rankings and combinations: LwF/LwM vs EWC/PathInt/MAS/RWalk, FT-E vs LwF-E/EWC-E, the EWC-E > LwF-E reversals (including VGGFace2 EWC-E 70.0% vs LwF-E 43.5% in appendix text vs tab:smalldomain), GD excellent results and DMC/GD external-data gains (GD* 44.6 vs GD 43.7; DMC* 25.9 vs DMC 20.6), and baselines FT+/FZ+/FT-E.",
+      "target_sections": [
+        "Experimental results: On regularization methods",
+        "Baselines",
+        "On different scenarios: On external data",
+        "Conclusions",
+        "Supplemental results: More on external data",
+        "More on small domain shifts"
+      ],
+      "target_tables": [
+        "tab:baselines",
+        "tab:regul-methods",
+        "tab:more-cifar",
+        "tab:smalldomain"
+      ],
+      "target_claims": [
+        "C1",
+        "C2"
+      ],
+      "priority": 10
+    },
+    {
+      "scope_label": "bias_correction_and_large_scale",
+      "description": "Audit task-recency-bias claims for iCaRL, EEIL, BiC, LUCIR and IL2M across CIFAR-100 (5/20 confusion matrices and (10/10)/(11/50-5) accuracy tables), starting-task scenarios, and large-scale ImageNet settings (25/40 figure values BiC 32.4/iCaRL 30.2/LwF-E 19.8 vs appendix tab:more-imagenet and tab:more-imagenet-large trajectories).",
+      "target_sections": [
+        "On bias-correction",
+        "On different scenarios: On different starting scenarios",
+        "On large-scale scenarios",
+        "Conclusions",
+        "More on large-scale scenarios"
+      ],
+      "target_tables": [
+        "tab:more-cifar",
+        "tab:more-imagenet",
+        "tab:more-imagenet-large"
+      ],
+      "target_claims": [
+        "C3"
+      ],
+      "priority": 9
+    },
+    {
+      "scope_label": "domain_shift_scenarios",
+      "description": "Audit small vs large vs interspersed domain-shift experiments: VGGFace2 (25/40 in text, 40/25 in table caption) with 5,000 fixed exemplars, the six-dataset sequential large-shift scenario with 5 exemplars/class where no method beats FT-E, and the 16-task interspersed-domains revisiting experiment. Check figure-only evidence (multi_plot, vggface2, interspersed_forg PDFs) against text claims.",
+      "target_sections": [
+        "On the effect of domain shift",
+        "On interspersed domains",
+        "Conclusions",
+        "More on small domain shifts"
+      ],
+      "target_tables": [
+        "tab:datasets",
+        "tab:smalldomain"
+      ],
+      "target_claims": [
+        "C4",
+        "C3"
+      ],
+      "priority": 8
+    },
+    {
+      "scope_label": "exemplar_sampling_memory_architectures_online",
+      "description": "Audit exemplar memory-size and sampling-strategy results (random vs herding vs entropy/distance/inverse, memory 10/20/40 per class, fixed 2,000 vs growing 20/class, Mann-Whitney tab:sampling-stats), online methods ER/MIR/GDumb in offline settings (ER 37.1, MIR 36.1 on CIFAR-100 10/10), class-ordering robustness, and architecture sensitivity across AlexNet/VGG-11/GoogleNet/ResNet-18/MobileNet/WideResNet-50 including run-count inconsistency (5 vs 10 seeds).",
+      "target_sections": [
+        "On exemplar usage",
+        "On online approaches for offline scenarios",
+        "On network architectures",
+        "More on sampling strategies",
+        "More on network architectures",
+        "More on CIFAR-100",
+        "On semantic tasks"
+      ],
+      "target_tables": [
+        "tab:ex-sampling",
+        "tab:ex-sampling-2",
+        "tab:ex-sampling-3",
+        "tab:sampling-stats",
+        "tab:diff-nets",
+        "tab:more-cifar"
+      ],
+      "target_claims": [
+        "C5",
+        "C2"
+      ],
+      "priority": 7
+    }
+  ]
+}

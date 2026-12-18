@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three types of incremental learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Three types of incremental learning</h1>
+      <p class="article-submeta">Gido M. van de Ven, Tinne Tuytelaars, Andreas Savas Tolias · Nature Machine Intelligence (2022) · DOI: <a href="https://doi.org/10.1038/s42256-022-00568-3" target="_blank" rel="noopener">10.1038/s42256-022-00568-3</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,186 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_10_1038_s42256_022_00568_3_8d85927e46/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_10_1038_s42256_022_00568_3_8d85927e46/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2022_10_1038_s42256_022_00568_3_8d85927e46/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. One replay method finishes near the bottom on CIFAR-100, not among the leaders</h2>
+        <p class="prose-p j-prose">The Results text says replay-based methods were among the top performers in each scenario on both protocols. In Table 3 for Split CIFAR-100, however, DGR — listed there as a replay method — ranks 9th of 11 in task-incremental learning, 7th of 9 in domain-incremental learning and 8th of 11 in class-incremental learning. In the two harder scenarios it is only about 2 percentage points above the None lower target and 18 to 37 points below the best method. The paper itself later notes that DGR did not perform well on this protocol, so the general sentence overstates the CIFAR-100 evidence; other replay methods such as ER and BI-R do perform near the top, which is why this is a localized wording problem rather than a collapse of the replay conclusion.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results text, paragraph beginning &#x27;Replay-based methods performed relatively well&#x27;</span>
+          “and replay-based methods were among the top performers in each”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3 (Split CIFAR-100), DGR row</span>
+          “| Replay | DGR | - | Yes | 71.40 (±0.32) | 20.52 (±0.43) | 9.67 (±0.22) |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3 (Split CIFAR-100), ER row (best domain-incremental method)</span>
+          “| | ER | 100 | - | 76.43 (±0.24) | 39.00 (±0.34) | 37.57 (±0.21) |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of Table 3 (Split CIFAR-100, 10 seeds, mean +- s.e.m.).</span>
+<span class="tok-com"># Numbers hardcoded from Table 3. No file reads.</span>
+scenarios = [<span class="tok-str">&quot;Task-IL&quot;</span>, <span class="tok-str">&quot;Domain-IL&quot;</span>, <span class="tok-str">&quot;Class-IL&quot;</span>]
+table3 = {
+    <span class="tok-str">&quot;None&quot;</span>: [<span class="tok-num">61.43</span>, <span class="tok-num">18.42</span>, <span class="tok-num">7.71</span>],
+    <span class="tok-str">&quot;Joint&quot;</span>: [<span class="tok-num">78.78</span>, <span class="tok-num">46.85</span>, <span class="tok-num">49.78</span>],
+    <span class="tok-str">&quot;Separate Networks&quot;</span>: [<span class="tok-num">76.83</span>, <span class="tok-kw">None</span>, <span class="tok-kw">None</span>],
+    <span class="tok-str">&quot;XdG&quot;</span>: [<span class="tok-num">69.86</span>, <span class="tok-kw">None</span>, <span class="tok-kw">None</span>],
+    <span class="tok-str">&quot;EWC&quot;</span>: [<span class="tok-num">76.34</span>, <span class="tok-num">21.65</span>, <span class="tok-num">8.24</span>],
+    <span class="tok-str">&quot;SI&quot;</span>: [<span class="tok-num">74.84</span>, <span class="tok-num">22.58</span>, <span class="tok-num">8.10</span>],
+    <span class="tok-str">&quot;LwF&quot;</span>: [<span class="tok-num">78.59</span>, <span class="tok-num">29.45</span>, <span class="tok-num">25.57</span>],
+    <span class="tok-str">&quot;DGR&quot;</span>: [<span class="tok-num">71.40</span>, <span class="tok-num">20.52</span>, <span class="tok-num">9.67</span>],
+    <span class="tok-str">&quot;BI-R&quot;</span>: [<span class="tok-num">79.14</span>, <span class="tok-num">30.26</span>, <span class="tok-num">25.81</span>],
+    <span class="tok-str">&quot;ER&quot;</span>: [<span class="tok-num">76.43</span>, <span class="tok-num">39.00</span>, <span class="tok-num">37.57</span>],
+    <span class="tok-str">&quot;A-GEM&quot;</span>: [<span class="tok-num">73.30</span>, <span class="tok-num">20.51</span>, <span class="tok-num">20.38</span>],
+    <span class="tok-str">&quot;Generative Classifier&quot;</span>: [<span class="tok-kw">None</span>, <span class="tok-kw">None</span>, <span class="tok-num">46.83</span>],
+    <span class="tok-str">&quot;iCaRL&quot;</span>: [<span class="tok-kw">None</span>, <span class="tok-kw">None</span>, <span class="tok-num">37.83</span>],
+}
+<span class="tok-kw">for</span> i, sc <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(scenarios):
+    ranked = <span class="tok-bi">sorted</span>(
+        ((v[i], k) <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> table3.items() <span class="tok-kw">if</span> v[i] <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span>), reverse=<span class="tok-kw">True</span>
+    )
+    rank = [k <span class="tok-kw">for</span> _, k <span class="tok-kw">in</span> ranked].index(<span class="tok-str">&quot;DGR&quot;</span>) + <span class="tok-num">1</span>
+    best_method = <span class="tok-bi">max</span>(v[i] <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> table3.items()
+                      <span class="tok-kw">if</span> k <span class="tok-kw">not</span> <span class="tok-kw">in</span> (<span class="tok-str">&quot;None&quot;</span>, <span class="tok-str">&quot;Joint&quot;</span>) <span class="tok-kw">and</span> v[i] <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span>)
+    top_name = <span class="tok-bi">max</span>(((v[i], k) <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> table3.items()
+                    <span class="tok-kw">if</span> k <span class="tok-kw">not</span> <span class="tok-kw">in</span> (<span class="tok-str">&quot;None&quot;</span>, <span class="tok-str">&quot;Joint&quot;</span>) <span class="tok-kw">and</span> v[i] <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span>))[<span class="tok-num">1</span>]
+    dgr = table3[<span class="tok-str">&quot;DGR&quot;</span>][i]
+    <span class="tok-bi">print</span>(
+        <span class="tok-str">f&quot;{sc}: DGR={dgr:.2f}% rank {rank} of {len(ranked)}; &quot;</span>
+        <span class="tok-str">f&quot;best non-baseline={top_name} {best_method:.2f}% (gap {best_method-dgr:.2f} pp); &quot;</span>
+        <span class="tok-str">f&quot;above None ({table3[&#x27;None&#x27;][i]:.2f}%) by {dgr-table3[&#x27;None&#x27;][i]:.2f} pp&quot;</span>
+    )</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Task-IL: DGR=71.40% rank 9 of 11; best non-baseline=BI-R 79.14% (gap 7.74 pp); above None (61.43%) by 9.97 pp
+Domain-IL: DGR=20.52% rank 7 of 9; best non-baseline=ER 39.00% (gap 18.48 pp); above None (18.42%) by 2.10 pp
+Class-IL: DGR=9.67% rank 8 of 11; best non-baseline=Generative Classifier 46.83% (gap 37.16 pp); above None (7.71%) by 1.96 pp</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Results text says replay-based methods were among the top performers in each scenario on both protocols. In Table 3 for Split CIFAR-100, however, DGR — listed there as a replay method — ranks 9th of 11 in task-incremental learning, 7th of 9 in domain-incremental learning and 8th of 11 in class-incremental learning. In the two harder s…" data-full="The Results text says replay-based methods were among the top performers in each scenario on both protocols. In Table 3 for Split CIFAR-100, however, DGR — listed there as a replay method — ranks 9th of 11 in task-incremental learning, 7th of 9 in domain-incremental learning and 8th of 11 in class-incremental learning. In the two harder scenarios it is only about 2 percentage points above the None lower target and 18 to 37 points below the best method. The paper itself later notes that DGR did not perform well on this protocol, so the general sentence overstates the CIFAR-100 evidence; other replay methods such as ER and BI-R do perform near the top, which is why this is a localized wording problem rather than a collapse of the replay conclusion." data-expanded="0">The Results text says replay-based methods were among the top performers in each scenario on both protocols. In Table 3 for Split CIFAR-100, however, DGR — listed there as a replay method — ranks 9th of 11 in task-incremental learning, 7th of 9 in domain-incremental learning and 8th of 11 in class-incremental learning. In the two harder s…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from Table 3: DGR (listed under Replay) ranks 9th of 11 for task-incremental (71.40%), 7th of 9 for domain-incremental (20.52%, only 2.10 points above None at 18.42% and 18.48 below ER at 39.00%), and 8th of 11 for class-incremental (9.67%, only 1.96 above None at 7.71% and 37.16 below the Generative Classifier at…" data-full="Independently recomputed from Table 3: DGR (listed under Replay) ranks 9th of 11 for task-incremental (71.40%), 7th of 9 for domain-incremental (20.52%, only 2.10 points above None at 18.42% and 18.48 below ER at 39.00%), and 8th of 11 for class-incremental (9.67%, only 1.96 above None at 7.71% and 37.16 below the Generative Classifier at 46.83%). The Results sentence is explicitly scoped to both protocols and each scenario, so the later statement that DGR did not perform well on Split CIFAR-100 confirms the exception rather than retracting the blanket ranking sentence. ER and BI-R do perform near the top, so this remains a localized minor overstatement, as the ticket states, not a collapse of the replay conclusion." data-expanded="0">Independently recomputed from Table 3: DGR (listed under Replay) ranks 9th of 11 for task-incremental (71.40%), 7th of 9 for domain-incremental (20.52%, only 2.10 points above None at 18.42% and 18.48 below ER at 39.00%), and 8th of 11 for class-incremental (9.67%, only 1.96 above None at 7.71% and 37.16 below the Generative Classifier at…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

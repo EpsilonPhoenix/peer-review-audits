@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Experience for General Continual Learning: a Strong, Simple Baseline — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Dark Experience for General Continual Learning: a Strong, Simple Baseline</h1>
+      <p class="article-submeta">Pietro Buzzega, Matteo Boschini, Angelo Porrello, Davide Abati, Simone Calderara · neural information processing systems (2020) · DOI: <a href="https://doi.org/10.48550/arxiv.2004.07211" target="_blank" rel="noopener">10.48550/arxiv.2004.07211</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">6 flaws</span><span class="meta-chip">1,861 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 3</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. table arithmetic error</a></li><li><a href="#flaw-5">5. non significant spin</a></li><li><a href="#flaw-6">6. code table mismatch</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_48550_arxiv_2004_07211_a5397cadbc/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_48550_arxiv_2004_07211_a5397cadbc/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_10_48550_arxiv_2004_07211_a5397cadbc/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The flatness charts can look better because of weight scaling and a better fit, not necessarily a flatter loss surface.</h2>
+        <p class="prose-p j-prose">Figure 2(a) adds the same absolute amount of Gaussian noise to every parameter and reads a smaller loss increase as a flatter minimum. That reading is not intrinsic to the learned function: rescaling weights between layers can leave the network&#x27;s input-output function unchanged while changing noise sensitivity by a large factor, and a logit-matching objective can systematically change weight scales. Figure 2(b) then treats the trace of the empirical Fisher matrix as a stand-in for Hessian flatness, but that trace is the average squared per-example gradient, which shrinks when a model fits its training data better even if curvature is unchanged. No tabulated Figure 2 values or run-to-run variability are reported, so the two panels do not isolate flatness from scaling and fit.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5, discussion of Figure 2(a)</span>
+          “Firstly, as done in [44, 45], we consider the model at the end of training and add independent Gaussian”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5, discussion of Figure 2(a)</span>
+          “FDR reveal higher sensitivity to perturbations than DER and DER++. Furthermore, [6, 19, 20]”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5, discussion of Figure 2(b)</span>
+          “larger Hessian eigenvalues. At the end of training on S-CIFAR-10, we compute the empirical Fisher”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Section 5, Figure 2(a): the paper adds noise with the same sigma to every</span>
+<span class="tok-com"># parameter and reads lower loss sensitivity as a flatter minimum.</span>
+<span class="tok-com"># Counterexample: a one-unit ReLU network f(x) = w2 * ReLU(w1 * x).</span>
+<span class="tok-com"># (w1, w2) = (2, 3) and (20, 0.3) give the identical function 6 * ReLU(x)</span>
+<span class="tok-com"># for every x, so any intrinsic flatness of the learned function is the same.</span>
+sigma = <span class="tok-num">0.05</span>
+mean_x2 = <span class="tok-bi">float</span>(np.mean(np.array([<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>]) ** <span class="tok-num">2</span>))  <span class="tok-com"># dataset x = [1, 2], y = 6x</span>
+
+<span class="tok-kw">def</span> expected_perturbed_mse(w1, w2):
+    <span class="tok-com"># E[((w2+e2)(w1+e1) - w1*w2)^2] * E[x^2], e1, e2 ~ N(0, sigma^2) independent</span>
+    <span class="tok-com"># equals E[x^2] * (sigma^2 * (w1^2 + w2^2) + sigma^4).</span>
+    <span class="tok-kw">return</span> mean_x2 * (sigma**<span class="tok-num">2</span> * (w1**<span class="tok-num">2</span> + w2**<span class="tok-num">2</span>) + sigma**<span class="tok-num">4</span>)
+
+loss_a = expected_perturbed_mse(<span class="tok-num">2.0</span>, <span class="tok-num">3.0</span>)
+loss_b = expected_perturbed_mse(<span class="tok-num">20.0</span>, <span class="tok-num">0.3</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Both networks compute the identical function 6*ReLU(x) for all x&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Expected perturbed MSE, (w1,w2)=(2,3):   {loss_a:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Expected perturbed MSE, (w1,w2)=(20,0.3): {loss_b:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Ratio (second/first): {loss_b/loss_a:.4f}&quot;</span>)
+
+<span class="tok-com"># Section 5, Figure 2(b): the paper treats the trace of the empirical Fisher</span>
+<span class="tok-com"># matrix as an approximation of Hessian flatness. For yhat = theta*x with</span>
+<span class="tok-com"># per-example loss (theta*x - y)^2 / 2, the Hessian is mean(x^2), while the</span>
+<span class="tok-com"># empirical Fisher trace is mean((x*(theta*x - y))^2), i.e. it depends on the</span>
+<span class="tok-com"># residuals (training fit), not only on curvature.</span>
+x = np.array([<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>])
+theta = <span class="tok-num">6.0</span>
+hessian = <span class="tok-bi">float</span>(np.mean(x**<span class="tok-num">2</span>))
+<span class="tok-kw">for</span> label, y <span class="tok-kw">in</span> [(<span class="tok-str">&quot;perfect fit y=6x&quot;</span>, np.array([<span class="tok-num">6.0</span>, <span class="tok-num">12.0</span>])),
+                 (<span class="tok-str">&quot;noisy residuals y=6x+[1,-1]&quot;</span>, np.array([<span class="tok-num">7.0</span>, <span class="tok-num">11.0</span>]))]:
+    grads = x * (theta * x - y)
+    fisher_trace = <span class="tok-bi">float</span>(np.mean(grads**<span class="tok-num">2</span>))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: Hessian={hessian:.4f}, empirical Fisher trace={fisher_trace:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Both networks compute the identical function 6*ReLU(x) for all x
+Expected perturbed MSE, (w1,w2)=(2,3):   0.081266
+Expected perturbed MSE, (w1,w2)=(20,0.3): 2.500578
+Ratio (second/first): 30.7704
+perfect fit y=6x: Hessian=2.5000, empirical Fisher trace=0.0000
+noisy residuals y=6x+[1,-1]: Hessian=2.5000, empirical Fisher trace=2.5000</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Figure 2(a) adds the same absolute amount of Gaussian noise to every parameter and reads a smaller loss increase as a flatter minimum. That reading is not intrinsic to the learned function: rescaling weights between layers can leave the network&#x27;s input-output function unchanged while changing noise sensitivity by a large factor, and a log…" data-full="Figure 2(a) adds the same absolute amount of Gaussian noise to every parameter and reads a smaller loss increase as a flatter minimum. That reading is not intrinsic to the learned function: rescaling weights between layers can leave the network&#x27;s input-output function unchanged while changing noise sensitivity by a large factor, and a logit-matching objective can systematically change weight scales. Figure 2(b) then treats the trace of the empirical Fisher matrix as a stand-in for Hessian flatness, but that trace is the average squared per-example gradient, which shrinks when a model fits its training data better even if curvature is unchanged. No tabulated Figure 2 values or run-to-run variability are reported, so the two panels do not isolate flatness from scaling and fit." data-expanded="0">Figure 2(a) adds the same absolute amount of Gaussian noise to every parameter and reads a smaller loss increase as a flatter minimum. That reading is not intrinsic to the learned function: rescaling weights between layers can leave the network&#x27;s input-output function unchanged while changing noise sensitivity by a large factor, and a log…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. I independently reproduced both counterexamples: two ReLU parameterizations of the identical function 6*ReLU(x) differ 30.77-fold in expected loss under the same absolute Gaussian perturbation (0.081266 vs 2.500578), and for yhat=theta*x the Hessian is 2.5000 in both cases while the empirical Fisher trace is 0.0000 for a perfec…" data-full="Confirmed. I independently reproduced both counterexamples: two ReLU parameterizations of the identical function 6*ReLU(x) differ 30.77-fold in expected loss under the same absolute Gaussian perturbation (0.081266 vs 2.500578), and for yhat=theta*x the Hessian is 2.5000 in both cases while the empirical Fisher trace is 0.0000 for a perfect fit versus 2.5000 with residuals [1,-1]. The paper itself defines the Fisher matrix from per-example gradients, so its trace is mean squared gradient and shrinks with better training fit even at unchanged curvature; DER/DER++ also fit/perform better in Table 2. I found no footnote, appendix, or other defence reporting weight-scale/fit controls or tabulated Figure 2 values with variability. Citing standard perturbation/Hessian proxies does not remove these two confounds for the section&#x27;s claim that DER/DER++ &#x27;produce the lowest eigenvalues, which translates into flatter minima&#x27;." data-expanded="0">Confirmed. I independently reproduced both counterexamples: two ReLU parameterizations of the identical function 6*ReLU(x) differ 30.77-fold in expected loss under the same absolute Gaussian perturbation (0.081266 vs 2.500578), and for yhat=theta*x the Hessian is 2.5000 in both cases while the empirical Fisher trace is 0.0000 for a perfec…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. The recipe for making the MNIST-360 stream reuses some examples and skips most of them</h2>
+        <p class="prose-p j-prose">Appendix B says each digit&#x27;s training images are split evenly into six groups and that each image is shown once during training. But the formula it gives for choosing a group in each round, with three rounds, picks groups 0, 1 and 1 for the first digit in a pair and groups 1, 2 and 2 for the second digit when integer division is applied. Group 0 does not exist because the groups are numbered 1 to 6, groups 3 to 6 are never picked, and groups 1 and 2 are picked again and again. So the written recipe contradicts the single-showing promise and the split-into-six design: a reader following it would skip most training images and repeat others, and the stream used for Table 3 cannot be rebuilt from the description as printed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.3, guarantee that each example is shown once</span>
+          “once during the overall training; ii) two digits of the same class are never observed under the same”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix B.1, split of each digit&#x27;s images into groups</span>
+          “As every MNIST digit d appears in 2 · R pseudo-tasks, we randomly split its example images evenly”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix B.1, group numbering i = 1 to 2R</span>
+          “i where i ∈{1, . . . , 2 · R}. The set of exemplars that are shown in Ψ(d1,d2)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of Appendix B group-index formula (no file reads).</span>
+<span class="tok-com"># Paper values hardcoded: R = 3; groups i in {1,...,2R} = {1,...,6};</span>
+<span class="tok-com"># round r in {1,2,3}; first-digit group = [r/2], second-digit group = [r/2]+1,</span>
+<span class="tok-com"># where [r/2] is integer division (floor for positive r).</span>
+R = <span class="tok-num">3</span>
+valid_groups = <span class="tok-bi">list</span>(<span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">2</span> * R + <span class="tok-num">1</span>))
+
+<span class="tok-kw">def</span> idx(r):
+    <span class="tok-kw">return</span> r // <span class="tok-num">2</span>
+
+d1_indices = [idx(r) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, R + <span class="tok-num">1</span>)]
+d2_indices = [idx(r) + <span class="tok-num">1</span> <span class="tok-kw">for</span> r <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, R + <span class="tok-num">1</span>)]
+all_indices = d1_indices + d2_indices
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;R={R}, valid groups={valid_groups}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;first-digit indices for r=1,2,3: {d1_indices}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;second-digit indices for r=1,2,3: {d2_indices}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;all six appearance indices for one digit: {all_indices}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;invalid indices (below 1): {[i for i in all_indices if i &lt; 1]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;unused valid groups: {sorted(set(valid_groups) - set(all_indices))}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;appearances of group 1: {all_indices.count(1)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;appearances of group 2: {all_indices.count(2)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;distinct valid groups ever used: {sorted(set(all_indices) &amp; set(valid_groups))}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">R=3, valid groups=[1, 2, 3, 4, 5, 6]
+first-digit indices for r=1,2,3: [0, 1, 1]
+second-digit indices for r=1,2,3: [1, 2, 2]
+all six appearance indices for one digit: [0, 1, 1, 1, 2, 2]
+invalid indices (below 1): [0]
+unused valid groups: [3, 4, 5, 6]
+appearances of group 1: 3
+appearances of group 2: 2
+distinct valid groups ever used: [1, 2]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Appendix B says each digit&#x27;s training images are split evenly into six groups and that each image is shown once during training. But the formula it gives for choosing a group in each round, with three rounds, picks groups 0, 1 and 1 for the first digit in a pair and groups 1, 2 and 2 for the second digit when integer division is applied.…" data-full="Appendix B says each digit&#x27;s training images are split evenly into six groups and that each image is shown once during training. But the formula it gives for choosing a group in each round, with three rounds, picks groups 0, 1 and 1 for the first digit in a pair and groups 1, 2 and 2 for the second digit when integer division is applied. Group 0 does not exist because the groups are numbered 1 to 6, groups 3 to 6 are never picked, and groups 1 and 2 are picked again and again. So the written recipe contradicts the single-showing promise and the split-into-six design: a reader following it would skip most training images and repeat others, and the stream used for Table 3 cannot be rebuilt from the description as printed." data-expanded="0">Appendix B says each digit&#x27;s training images are split evenly into six groups and that each image is shown once during training. But the formula it gives for choosing a group in each round, with three rounds, picks groups 0, 1 and 1 for the first digit in a pair and groups 1, 2 and 2 for the second digit when integer division is applied.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed the Appendix B formula for R=3 and rounds r=1,2,3: integer division [r/2] gives 0,1,1, so the first digit in a pair is assigned groups 0,1,1 and the second digit groups 1,2,2. Across a digit&#x27;s six appearances this gives 0,1,1,1,2,2, although valid groups are numbered 1 to 6. Groups 3, 4, 5 and 6 are therefore neve…" data-full="Independently recomputed the Appendix B formula for R=3 and rounds r=1,2,3: integer division [r/2] gives 0,1,1, so the first digit in a pair is assigned groups 0,1,1 and the second digit groups 1,2,2. Across a digit&#x27;s six appearances this gives 0,1,1,1,2,2, although valid groups are numbered 1 to 6. Groups 3, 4, 5 and 6 are therefore never used, group 1 is reused three times and group 2 twice, contradicting both the even split into six groups and the Section 4.3 guarantee that each example is shown once. I checked Appendix B equations (7)-(8), which reuse the same indices, and the rest of the text for an alternate 0-based explanation; none is given, and no replication code is present in the workspace to rescue the printed recipe. The stream for Table 3 cannot be rebuilt from the description as printed." data-expanded="0">Independently recomputed the Appendix B formula for R=3 and rounds r=1,2,3: integer division [r/2] gives 0,1,1, so the first digit in a pair is assigned groups 0,1,1 and the second digit groups 1,2,2. Across a digit&#x27;s six appearances this gives 0,1,1,1,2,2, although valid groups are numbered 1 to 6. Groups 3, 4, 5 and 6 are therefore neve…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. Rivals were trained with very different batch sizes, so the comparison mixes methods with training schedules</h2>
+        <p class="prose-p j-prose">For the other benchmarks the paper deliberately fixes batch and buffer-batch sizes to avoid different methods taking different numbers of training steps. For MNIST-360 it instead tunes those sizes separately for every method and buffer size (Table 9). At buffer 200, for example, ER uses a batch size of 1 while DER uses 16, so on the same single-pass stream ER takes about 16 times as many training steps; at buffer 1000, DER++ draws 128 buffer examples per step while ER draws 16. Appendix B also states that the stream batch size is 16 in the experiments, yet 8 of the 15 method-and-buffer settings in Table 9 use a different stream batch size. Table 3 therefore mixes the effect of the learning method with the effect of very different training schedules and amounts of replay, so it cannot by itself isolate why DER and DER++ score higher.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1, rationale for fixing batch sizes elsewhere</span>
+          “space, thus avoiding the flaw of a variable number of update steps for different methods.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix G.1, batch sizes tuned for MNIST-360</span>
+          “Conversely, batch size and minibatch size belong to the hyperparameter search space for experiments”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix G.1, MNIST-360 exception</span>
+          “on the novel MNIST-360 dataset. It must be noted that MER does not depend on batch size, as it”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone check of MNIST-360 batch-size tuning (no file reads).</span>
+<span class="tok-com"># Selected values hardcoded from Table 9 (MNIST-360 column): (bs, mbs) by buffer.</span>
+<span class="tok-com"># Appendix B states stream batch size B = 16 in the experiments.</span>
+selected = {
+    <span class="tok-str">&quot;ER&quot;</span>:      {<span class="tok-num">200</span>: (<span class="tok-num">1</span>, <span class="tok-num">16</span>),  <span class="tok-num">500</span>: (<span class="tok-num">1</span>, <span class="tok-num">16</span>),  <span class="tok-num">1000</span>: (<span class="tok-num">4</span>, <span class="tok-num">16</span>)},
+    <span class="tok-str">&quot;A-GEM-R&quot;</span>: {<span class="tok-num">200</span>: (<span class="tok-num">16</span>, <span class="tok-num">128</span>), <span class="tok-num">500</span>: (<span class="tok-num">16</span>, <span class="tok-num">128</span>), <span class="tok-num">1000</span>: (<span class="tok-num">4</span>, <span class="tok-num">128</span>)},
+    <span class="tok-str">&quot;GSS&quot;</span>:     {<span class="tok-num">200</span>: (<span class="tok-num">1</span>, <span class="tok-num">16</span>),  <span class="tok-num">500</span>: (<span class="tok-num">1</span>, <span class="tok-num">16</span>),  <span class="tok-num">1000</span>: (<span class="tok-num">4</span>, <span class="tok-num">16</span>)},
+    <span class="tok-str">&quot;DER&quot;</span>:     {<span class="tok-num">200</span>: (<span class="tok-num">16</span>, <span class="tok-num">64</span>), <span class="tok-num">500</span>: (<span class="tok-num">16</span>, <span class="tok-num">16</span>), <span class="tok-num">1000</span>: (<span class="tok-num">8</span>, <span class="tok-num">16</span>)},
+    <span class="tok-str">&quot;DER++&quot;</span>:   {<span class="tok-num">200</span>: (<span class="tok-num">16</span>, <span class="tok-num">16</span>), <span class="tok-num">500</span>: (<span class="tok-num">16</span>, <span class="tok-num">16</span>), <span class="tok-num">1000</span>: (<span class="tok-num">16</span>, <span class="tok-num">128</span>)},
+}
+N = <span class="tok-num">16000</span>  <span class="tok-com"># illustrative fixed stream length (examples shown once from the stream)</span>
+
+<span class="tok-kw">def</span> updates(bs):
+    <span class="tok-kw">return</span> N // bs
+
+<span class="tok-kw">def</span> buffer_draws(bs, mbs):
+    <span class="tok-kw">return</span> updates(bs) * mbs
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Stream length N={N} examples; Appendix B stream batch B=16&quot;</span>)
+<span class="tok-kw">for</span> buf <span class="tok-kw">in</span> (<span class="tok-num">200</span>, <span class="tok-num">500</span>, <span class="tok-num">1000</span>):
+    er_bs, er_mbs = selected[<span class="tok-str">&quot;ER&quot;</span>][buf]
+    der_bs, der_mbs = selected[<span class="tok-str">&quot;DER&quot;</span>][buf]
+    <span class="tok-bi">print</span>(
+        <span class="tok-str">f&quot;buffer {buf}: ER bs={er_bs} mbs={er_mbs} updates={updates(er_bs)} &quot;</span>
+        <span class="tok-str">f&quot;buffer_draws={buffer_draws(er_bs, er_mbs)} | &quot;</span>
+        <span class="tok-str">f&quot;DER bs={der_bs} mbs={der_mbs} updates={updates(der_bs)} &quot;</span>
+        <span class="tok-str">f&quot;buffer_draws={buffer_draws(der_bs, der_mbs)} | &quot;</span>
+        <span class="tok-str">f&quot;update ratio ER/DER={updates(er_bs)/updates(der_bs):.1f}x&quot;</span>
+    )
+derpp_bs, derpp_mbs = selected[<span class="tok-str">&quot;DER++&quot;</span>][<span class="tok-num">1000</span>]
+<span class="tok-bi">print</span>(
+    <span class="tok-str">f&quot;buffer 1000 DER++: bs={derpp_bs} mbs={derpp_mbs} &quot;</span>
+    <span class="tok-str">f&quot;updates={updates(derpp_bs)} buffer_draws={buffer_draws(derpp_bs, derpp_mbs)}&quot;</span>
+)
+non16 = [(m, b, v[<span class="tok-num">0</span>]) <span class="tok-kw">for</span> m, d <span class="tok-kw">in</span> selected.items() <span class="tok-kw">for</span> b, v <span class="tok-kw">in</span> d.items() <span class="tok-kw">if</span> v[<span class="tok-num">0</span>] != <span class="tok-num">16</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;method-buffer settings with bs != 16: {len(non16)} of 15&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;settings: {non16}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Stream length N=16000 examples; Appendix B stream batch B=16
+buffer 200: ER bs=1 mbs=16 updates=16000 buffer_draws=256000 | DER bs=16 mbs=64 updates=1000 buffer_draws=64000 | update ratio ER/DER=16.0x
+buffer 500: ER bs=1 mbs=16 updates=16000 buffer_draws=256000 | DER bs=16 mbs=16 updates=1000 buffer_draws=16000 | update ratio ER/DER=16.0x
+buffer 1000: ER bs=4 mbs=16 updates=4000 buffer_draws=64000 | DER bs=8 mbs=16 updates=2000 buffer_draws=32000 | update ratio ER/DER=2.0x
+buffer 1000 DER++: bs=16 mbs=128 updates=1000 buffer_draws=128000
+method-buffer settings with bs != 16: 8 of 15
+settings: [(&#x27;ER&#x27;, 200, 1), (&#x27;ER&#x27;, 500, 1), (&#x27;ER&#x27;, 1000, 4), (&#x27;A-GEM-R&#x27;, 1000, 4), (&#x27;GSS&#x27;, 200, 1), (&#x27;GSS&#x27;, 500, 1), (&#x27;GSS&#x27;, 1000, 4), (&#x27;DER&#x27;, 1000, 8)]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For the other benchmarks the paper deliberately fixes batch and buffer-batch sizes to avoid different methods taking different numbers of training steps. For MNIST-360 it instead tunes those sizes separately for every method and buffer size (Table 9). At buffer 200, for example, ER uses a batch size of 1 while DER uses 16, so on the same…" data-full="For the other benchmarks the paper deliberately fixes batch and buffer-batch sizes to avoid different methods taking different numbers of training steps. For MNIST-360 it instead tunes those sizes separately for every method and buffer size (Table 9). At buffer 200, for example, ER uses a batch size of 1 while DER uses 16, so on the same single-pass stream ER takes about 16 times as many training steps; at buffer 1000, DER++ draws 128 buffer examples per step while ER draws 16. Appendix B also states that the stream batch size is 16 in the experiments, yet 8 of the 15 method-and-buffer settings in Table 9 use a different stream batch size. Table 3 therefore mixes the effect of the learning method with the effect of very different training schedules and amounts of replay, so it cannot by itself isolate why DER and DER++ score higher." data-expanded="0">For the other benchmarks the paper deliberately fixes batch and buffer-batch sizes to avoid different methods taking different numbers of training steps. For MNIST-360 it instead tunes those sizes separately for every method and buffer size (Table 9). At buffer 200, for example, ER uses a batch size of 1 while DER uses 16, so on the same…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified Table 9 MNIST-360 settings directly: for example ER uses batch size 1 at buffers 200 and 500 while DER uses 16, and at buffer 1000 DER++ draws 128 buffer examples per step while ER draws 16. On a fixed single-pass stream the number of training steps is about stream length divided by batch size, so these settings imply up to 16-fo…" data-full="Verified Table 9 MNIST-360 settings directly: for example ER uses batch size 1 at buffers 200 and 500 while DER uses 16, and at buffer 1000 DER++ draws 128 buffer examples per step while ER draws 16. On a fixed single-pass stream the number of training steps is about stream length divided by batch size, so these settings imply up to 16-fold differences in update steps and very different amounts of replay per stream example; 8 of the 15 non-MER method-buffer settings do not use batch size 16 at all. Appendix G.1 discloses that batch and buffer-batch sizes were tuned for MNIST-360, but it gives no reason why the variable-step problem the paper itself says it avoids elsewhere does not apply here, and it does not resolve Appendix B&#x27;s statement that the stream batch size is 16 in the experiments. Shared search grids do not remove the resulting confounding of method with training schedule. The disparity happens to disadvantage DER relative to ER at buffers 200 and 500, but at buffer 1000 and across other competitors the schedules still differ sharply, so Table 3 cannot by itself isolate the method effect." data-expanded="0">Verified Table 9 MNIST-360 settings directly: for example ER uses batch size 1 at buffers 200 and 500 while DER uses 16, and at buffer 1000 DER++ draws 128 buffer examples per step while ER draws 16. On a fixed single-pass stream the number of training steps is about stream length divided by batch size, so these settings imply up to 16-fo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>4. The stated examples-per-second speeds are too low by about fifty times because repeated training passes were left out.</h2>
+        <p class="prose-p j-prose">Section 5 reports 3.71 examples per second for DER++ and 0.73 for GSS on Sequential CIFAR-10. The protocol trains for 50 epochs per task, so the 45,000 training examples (50,000 minus the 10% validation split) are presented 2,250,000 times, before counting any replayed buffer examples. At the stated rates that would take about 168 hours for DER++ and 856 hours for GSS, far beyond the 18-hour axis of Figure 2(f) and the roughly 2.5-hour DER time stated in Section 4.2. The stated rates instead match unique examples divided by total time (3.37 and 17.12 hours), i.e. the 50 passes were omitted. The relative ordering of methods is preserved, but the absolute speeds and the hardly-viable judgement are wrong by about fiftyfold.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1, training protocol</span>
+          “is sufficient. Conversely, we increase the number of epochs to 50 for Sequential CIFAR-10 and”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1, validation split</span>
+          “set, the latter obtained by sampling 10% of the training set. For the Domain-IL scenario, we make”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 footnote on training time</span>
+          “approximately 2.5 hours on Seq. CIFAR-10, MER takes 300 hours – see Sec. 5 for further comparisons).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Section 4.1: Sequential CIFAR-10 is trained for 50 epochs per task.</span>
+<span class="tok-com"># Section 5 states DER++ processes 3.71 examples per second and GSS 0.73</span>
+<span class="tok-com"># examples per second, while Figure 2(f) time axis runs to 18 hours and</span>
+<span class="tok-com"># footnote in Section 4.2 puts DER at about 2.5 hours on Seq. CIFAR-10.</span>
+<span class="tok-com"># CIFAR-10 has 50,000 training examples before the paper&#x27;s 10% validation</span>
+<span class="tok-com"># split (45,000 after it). Stream presentations are therefore</span>
+<span class="tok-com"># N_unique * 50 epochs, excluding any replayed buffer examples.</span>
+epochs = <span class="tok-num">50</span>
+<span class="tok-kw">for</span> name, n_unique <span class="tok-kw">in</span> [(<span class="tok-str">&quot;full 50,000&quot;</span>, <span class="tok-num">50000</span>), (<span class="tok-str">&quot;after 10% validation split, 45,000&quot;</span>, <span class="tok-num">45000</span>)]:
+    presentations = n_unique * epochs
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: stream presentations = {presentations}&quot;</span>)
+    <span class="tok-kw">for</span> method, rate <span class="tok-kw">in</span> [(<span class="tok-str">&quot;DER++&quot;</span>, <span class="tok-num">3.71</span>), (<span class="tok-str">&quot;GSS&quot;</span>, <span class="tok-num">0.73</span>)]:
+        hours_all_passes = presentations / rate / <span class="tok-num">3600.0</span>
+        hours_unique_only = n_unique / rate / <span class="tok-num">3600.0</span>
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {method} at {rate} examples/s: {hours_all_passes:.2f} h if all 50 passes counted, {hours_unique_only:.2f} h if only unique examples counted&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">full 50,000: stream presentations = 2500000
+  DER++ at 3.71 examples/s: 187.18 h if all 50 passes counted, 3.74 h if only unique examples counted
+  GSS at 0.73 examples/s: 951.29 h if all 50 passes counted, 19.03 h if only unique examples counted
+after 10% validation split, 45,000: stream presentations = 2250000
+  DER++ at 3.71 examples/s: 168.46 h if all 50 passes counted, 3.37 h if only unique examples counted
+  GSS at 0.73 examples/s: 856.16 h if all 50 passes counted, 17.12 h if only unique examples counted</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 5 reports 3.71 examples per second for DER++ and 0.73 for GSS on Sequential CIFAR-10. The protocol trains for 50 epochs per task, so the 45,000 training examples (50,000 minus the 10% validation split) are presented 2,250,000 times, before counting any replayed buffer examples. At the stated rates that would take about 168 hours f…" data-full="Section 5 reports 3.71 examples per second for DER++ and 0.73 for GSS on Sequential CIFAR-10. The protocol trains for 50 epochs per task, so the 45,000 training examples (50,000 minus the 10% validation split) are presented 2,250,000 times, before counting any replayed buffer examples. At the stated rates that would take about 168 hours for DER++ and 856 hours for GSS, far beyond the 18-hour axis of Figure 2(f) and the roughly 2.5-hour DER time stated in Section 4.2. The stated rates instead match unique examples divided by total time (3.37 and 17.12 hours), i.e. the 50 passes were omitted. The relative ordering of methods is preserved, but the absolute speeds and the hardly-viable judgement are wrong by about fiftyfold." data-expanded="0">Section 5 reports 3.71 examples per second for DER++ and 0.73 for GSS on Sequential CIFAR-10. The protocol trains for 50 epochs per task, so the 45,000 training examples (50,000 minus the 10% validation split) are presented 2,250,000 times, before counting any replayed buffer examples. At the stated rates that would take about 168 hours f…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed by direct arithmetic under either dataset-size assumption. Sequential CIFAR-10 uses 50 epochs per task, so 45,000 post-validation examples (or 50,000 before the split) correspond to 2,250,000 (or 2,500,000) stream presentations before replay. At the stated 3.71 examples/s for DER++ and 0.73 examples/s for GSS that implies 168.46…" data-full="Confirmed by direct arithmetic under either dataset-size assumption. Sequential CIFAR-10 uses 50 epochs per task, so 45,000 post-validation examples (or 50,000 before the split) correspond to 2,250,000 (or 2,500,000) stream presentations before replay. At the stated 3.71 examples/s for DER++ and 0.73 examples/s for GSS that implies 168.46 h (187.18 h on 50,000) and 856.16 h (951.29 h), incompatible with the 18-hour Figure 2(f) axis and the roughly 2.5-hour DER time in Section 4.2. Counting unique examples only gives 3.37 h and 17.12 h after the split, matching the figure scale, showing the 50-pass factor was omitted. I found no appendix/footnote redefining the rate as unique examples per second. Relative ordering is preserved, but the absolute rates and &#x27;hardly viable&#x27; judgement are wrong by about fiftyfold." data-expanded="0">Confirmed by direct arithmetic under either dataset-size assumption. Sequential CIFAR-10 uses 50 epochs per task, so 45,000 post-validation examples (or 50,000 before the split) correspond to 2,250,000 (or 2,500,000) stream presentations before replay. At the stated 3.71 examples/s for DER++ and 0.73 examples/s for GSS that implies 168.46…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>5. At the largest buffer size, the new methods are effectively tied with ER</h2>
+        <p class="prose-p j-prose">Table 3 reports, at the largest buffer size of 1000, DER at 75.97 plus or minus 2.08 and DER++ at 76.03 plus or minus 1.61, against ER at 75.18 plus or minus 1.50. The gaps are only 0.79 and 0.85 points, well inside the reported spreads, and the three ranges overlap almost completely. Treating the reported spreads as standard deviations over ten runs (the run count stated for the main results; Table 3 itself does not state its run count) gives Welch p-values of about 0.34 and 0.24, and the result is also not significant with three runs. The text&#x27;s unqualified statement that DER and DER++ outperform other approaches is therefore overstated at buffer 1000, even though the gaps at buffers 200 and 500 (about 4 to 6 points) are much clearer.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.3, interpretation of Table 3</span>
+          “outperform other approaches in such a challenging scenario, supporting the effectiveness of the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, buffer 1000, ER</span>
+          “75.18±1.50”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, buffer 1000, DER</span>
+          “75.97±2.08”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Standalone check of Table 3 buffer-1000 gap (no file reads).</span>
+<span class="tok-com"># Values hardcoded from Table 3 (mean +- reported spread):</span>
+<span class="tok-com"># buffer 1000: ER 75.18+-1.50, DER 75.97+-2.08, DER++ 76.03+-1.61</span>
+<span class="tok-com"># buffer 500:  ER 65.04+-1.53, DER 69.11+-1.66, DER++ 69.62+-1.59</span>
+<span class="tok-com"># buffer 200:  ER 49.27+-2.25, DER 55.22+-1.67, DER++ 54.16+-3.02</span>
+<span class="tok-com"># Welch two-sample test treating +- as SD across n runs (n=10 per Section 4.2;</span>
+<span class="tok-com"># sensitivity for n=3 also printed). Table 3 itself does not state n.</span>
+<span class="tok-kw">import</span> math
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+
+<span class="tok-kw">def</span> welch(m1, s1, m2, s2, n):
+    diff = m1 - m2
+    se = math.sqrt(s1 * s1 / n + s2 * s2 / n)
+    t = diff / se
+    df = (s1 * s1 / n + s2 * s2 / n) ** <span class="tok-num">2</span> / (
+        (s1 * s1 / n) ** <span class="tok-num">2</span> / (n - <span class="tok-num">1</span>) + (s2 * s2 / n) ** <span class="tok-num">2</span> / (n - <span class="tok-num">1</span>)
+    )
+    p = <span class="tok-num">2</span> * stats.t.sf(<span class="tok-bi">abs</span>(t), df)
+    <span class="tok-kw">return</span> diff, se, t, df, p
+
+er1000, der1000, derpp1000 = (<span class="tok-num">75.18</span>, <span class="tok-num">1.50</span>), (<span class="tok-num">75.97</span>, <span class="tok-num">2.08</span>), (<span class="tok-num">76.03</span>, <span class="tok-num">1.61</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ER interval (mean+-spread): [{er1000[0]-er1000[1]:.2f}, {er1000[0]+er1000[1]:.2f}]&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;DER interval: [{der1000[0]-der1000[1]:.2f}, {der1000[0]+der1000[1]:.2f}]&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;DER++ interval: [{derpp1000[0]-derpp1000[1]:.2f}, {derpp1000[0]+derpp1000[1]:.2f}]&quot;</span>)
+<span class="tok-kw">for</span> n <span class="tok-kw">in</span> (<span class="tok-num">10</span>, <span class="tok-num">3</span>):
+    <span class="tok-kw">for</span> name, (m, s) <span class="tok-kw">in</span> ((<span class="tok-str">&quot;DER&quot;</span>, der1000), (<span class="tok-str">&quot;DER++&quot;</span>, derpp1000)):
+        diff, se, t, df, p = welch(m, s, er1000[<span class="tok-num">0</span>], er1000[<span class="tok-num">1</span>], n)
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;n={n} {name} vs ER at buffer 1000: diff={diff:.2f} SE={se:.3f} t={t:.2f} df={df:.1f} p={p:.3f}&quot;</span>)
+<span class="tok-kw">for</span> buf, er, der, derpp <span class="tok-kw">in</span> (
+    (<span class="tok-num">200</span>, (<span class="tok-num">49.27</span>, <span class="tok-num">2.25</span>), (<span class="tok-num">55.22</span>, <span class="tok-num">1.67</span>), (<span class="tok-num">54.16</span>, <span class="tok-num">3.02</span>)),
+    (<span class="tok-num">500</span>, (<span class="tok-num">65.04</span>, <span class="tok-num">1.53</span>), (<span class="tok-num">69.11</span>, <span class="tok-num">1.66</span>), (<span class="tok-num">69.62</span>, <span class="tok-num">1.59</span>)),
+):
+    <span class="tok-kw">for</span> name, (m, s) <span class="tok-kw">in</span> ((<span class="tok-str">&quot;DER&quot;</span>, der), (<span class="tok-str">&quot;DER++&quot;</span>, derpp)):
+        diff, se, t, df, p = welch(m, s, er[<span class="tok-num">0</span>], er[<span class="tok-num">1</span>], <span class="tok-num">10</span>)
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;n=10 {name} vs ER at buffer {buf}: diff={diff:.2f} SE={se:.3f} t={t:.2f} df={df:.1f} p={p:.4f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ER interval (mean+-spread): [73.68, 76.68]
+DER interval: [73.89, 78.05]
+DER++ interval: [74.42, 77.64]
+n=10 DER vs ER at buffer 1000: diff=0.79 SE=0.811 t=0.97 df=16.4 p=0.344
+n=10 DER++ vs ER at buffer 1000: diff=0.85 SE=0.696 t=1.22 df=17.9 p=0.238
+n=3 DER vs ER at buffer 1000: diff=0.79 SE=1.481 t=0.53 df=3.6 p=0.625
+n=3 DER++ vs ER at buffer 1000: diff=0.85 SE=1.270 t=0.67 df=4.0 p=0.540
+n=10 DER vs ER at buffer 200: diff=5.95 SE=0.886 t=6.71 df=16.6 p=0.0000
+n=10 DER++ vs ER at buffer 200: diff=4.89 SE=1.191 t=4.11 df=16.6 p=0.0008
+n=10 DER vs ER at buffer 500: diff=4.07 SE=0.714 t=5.70 df=17.9 p=0.0000
+n=10 DER++ vs ER at buffer 500: diff=4.58 SE=0.698 t=6.56 df=18.0 p=0.0000</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 3 reports, at the largest buffer size of 1000, DER at 75.97 plus or minus 2.08 and DER++ at 76.03 plus or minus 1.61, against ER at 75.18 plus or minus 1.50. The gaps are only 0.79 and 0.85 points, well inside the reported spreads, and the three ranges overlap almost completely. Treating the reported spreads as standard deviations o…" data-full="Table 3 reports, at the largest buffer size of 1000, DER at 75.97 plus or minus 2.08 and DER++ at 76.03 plus or minus 1.61, against ER at 75.18 plus or minus 1.50. The gaps are only 0.79 and 0.85 points, well inside the reported spreads, and the three ranges overlap almost completely. Treating the reported spreads as standard deviations over ten runs (the run count stated for the main results; Table 3 itself does not state its run count) gives Welch p-values of about 0.34 and 0.24, and the result is also not significant with three runs. The text&#x27;s unqualified statement that DER and DER++ outperform other approaches is therefore overstated at buffer 1000, even though the gaps at buffers 200 and 500 (about 4 to 6 points) are much clearer." data-expanded="0">Table 3 reports, at the largest buffer size of 1000, DER at 75.97 plus or minus 2.08 and DER++ at 76.03 plus or minus 1.61, against ER at 75.18 plus or minus 1.50. The gaps are only 0.79 and 0.85 points, well inside the reported spreads, and the three ranges overlap almost completely. Treating the reported spreads as standard deviations o…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified the Table 3 buffer-1000 values in the parsed table: ER 75.18±1.50, DER 75.97±2.08 and DER++ 76.03±1.61. The gaps over ER are only 0.79 and 0.85 points and the mean-plus-minus-spread ranges overlap almost completely. Treating the spreads as standard deviations over the ten runs stated for the main results, an independent Welch cal…" data-full="Verified the Table 3 buffer-1000 values in the parsed table: ER 75.18±1.50, DER 75.97±2.08 and DER++ 76.03±1.61. The gaps over ER are only 0.79 and 0.85 points and the mean-plus-minus-spread ranges overlap almost completely. Treating the spreads as standard deviations over the ten runs stated for the main results, an independent Welch calculation gives p about 0.34 for DER versus ER and p about 0.24 for DER++ versus ER; with three runs the values are also far from significant. No paired test, significance claim or buffer-specific qualification appears in Section 4.3, the discussion or the conclusions to defend the unqualified statement that DER and DER++ outperform other approaches at this buffer size. The gaps at buffers 200 and 500 are about 4 to 6 points and are much clearer, so this is a localised minor overstatement at buffer 1000, as the ticket states." data-expanded="0">Verified the Table 3 buffer-1000 values in the parsed table: ER 75.18±1.50, DER 75.97±2.08 and DER++ 76.03±1.61. The gaps over ER are only 0.79 and 0.85 points and the mean-plus-minus-spread ranges overlap almost completely. Treating the spreads as standard deviations over the ten runs stated for the main results, an independent Welch cal…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>6. One rival&#x27;s chosen setting was never in its stated search grid</h2>
+        <p class="prose-p j-prose">Table 10 lists the search grid for MNIST-360 and gives MER a single possible value for its replay parameter nb, namely 1. Table 9 nevertheless reports nb equal to 3 as the selected setting for MER at all three buffer sizes. A value of 3 cannot have been selected from a grid containing only 1, so at least one of the two tables is wrong and MER&#x27;s tuning on MNIST-360 cannot be reproduced as described. This looks minor for the ranking itself because MER trails DER and DER++ by several points in Table 3, but it means the reported tuning for a competitor is unreliable.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 9, MNIST-360 selected settings for MER</span>
+          “γ: 1 nb: 3”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 10, MNIST-360 search grid for MER</span>
+          “nb | [1.0] [1.0] [1] |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Standalone check of MER nb setting (no file reads).</span>
+<span class="tok-com"># Table 10 (MNIST-360 grid) MER nb values: [1]</span>
+<span class="tok-com"># Table 9 (MNIST-360 selected) MER nb: 3 at buffers 200, 500 and 1000.</span>
+grid_nb = [<span class="tok-num">1</span>]
+selected_nb_by_buffer = {<span class="tok-num">200</span>: <span class="tok-num">3</span>, <span class="tok-num">500</span>: <span class="tok-num">3</span>, <span class="tok-num">1000</span>: <span class="tok-num">3</span>}
+outside = {b: v <span class="tok-kw">for</span> b, v <span class="tok-kw">in</span> selected_nb_by_buffer.items() <span class="tok-kw">if</span> v <span class="tok-kw">not</span> <span class="tok-kw">in</span> grid_nb}
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 10 grid nb for MER on MNIST-360: {grid_nb}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 9 selected nb by buffer: {selected_nb_by_buffer}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;selected values outside the stated grid: {outside}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;number of buffers with nb outside grid: {len(outside)} of 3&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 10 grid nb for MER on MNIST-360: [1]
+Table 9 selected nb by buffer: {200: 3, 500: 3, 1000: 3}
+selected values outside the stated grid: {200: 3, 500: 3, 1000: 3}
+number of buffers with nb outside grid: 3 of 3</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 10 lists the search grid for MNIST-360 and gives MER a single possible value for its replay parameter nb, namely 1. Table 9 nevertheless reports nb equal to 3 as the selected setting for MER at all three buffer sizes. A value of 3 cannot have been selected from a grid containing only 1, so at least one of the two tables is wrong and…" data-full="Table 10 lists the search grid for MNIST-360 and gives MER a single possible value for its replay parameter nb, namely 1. Table 9 nevertheless reports nb equal to 3 as the selected setting for MER at all three buffer sizes. A value of 3 cannot have been selected from a grid containing only 1, so at least one of the two tables is wrong and MER&#x27;s tuning on MNIST-360 cannot be reproduced as described. This looks minor for the ranking itself because MER trails DER and DER++ by several points in Table 3, but it means the reported tuning for a competitor is unreliable." data-expanded="0">Table 10 lists the search grid for MNIST-360 and gives MER a single possible value for its replay parameter nb, namely 1. Table 9 nevertheless reports nb equal to 3 as the selected setting for MER at all three buffer sizes. A value of 3 cannot have been selected from a grid containing only 1, so at least one of the two tables is wrong and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified both printed tables: Table 9 reports MER nb equal to 3 on MNIST-360 at buffers 200, 500 and 1000, while the MNIST-360 grid in Table 10 lists MER nb as [1] only. A selected value of 3 cannot come from a grid containing only 1, at any of the three buffer sizes. Appendix G.1 notes that MER does not depend on batch size, but that doe…" data-full="Verified both printed tables: Table 9 reports MER nb equal to 3 on MNIST-360 at buffers 200, 500 and 1000, while the MNIST-360 grid in Table 10 lists MER nb as [1] only. A selected value of 3 cannot come from a grid containing only 1, at any of the three buffer sizes. Appendix G.1 notes that MER does not depend on batch size, but that does not explain this nb discrepancy, and no footnote or other appendix text reconciles the two tables. At least one table must therefore be wrong and MER tuning on MNIST-360 cannot be reproduced as described. This is minor for the ranking itself because MER trails DER and DER++ by several points in Table 3, but the reported competitor tuning is unreliable." data-expanded="0">Verified both printed tables: Table 9 reports MER nb equal to 3 on MNIST-360 at buffers 200, 500 and 1000, while the MNIST-360 grid in Table 10 lists MER nb as [1] only. A selected value of 3 cannot come from a grid containing only 1, at any of the three buffer sizes. Appendix G.1 notes that MER does not depend on batch size, but that doe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

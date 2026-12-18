@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Aberrant Abundance of Cronbach’s Alpha Values at .70 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>An Aberrant Abundance of Cronbach’s Alpha Values at .70</h1>
+      <p class="article-submeta">Ian Hussey, Taym Alsalti, Frank A. Bosco, Malte Elson, Ruben C. Arslan · Advances in Methods and Practices in Psychological Science (2025) · DOI: <a href="https://doi.org/10.1177/25152459241287123" target="_blank" rel="noopener">10.1177/25152459241287123</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">320 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. sample size drift</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2025_10_1177_25152459241287123_2097dc7bc1/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2025_10_1177_25152459241287123_2097dc7bc1/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2025_10_1177_25152459241287123_2097dc7bc1/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">sample size drift</span>
+        </div>
+        <h2>1. About one in seven PsycTests reliability values is missing from the subgroup comparison, with no explanation given</h2>
+        <p class="prose-p j-prose">The PsycTests analysis reports 67,512 reliability values in total, but the original-measure subgroup (38,774 values) and the revised-or-translated subgroup (19,633 values) add up to only 58,407. That leaves 9,105 values, 13.5% of the total, counted in neither subgroup and with no explanation in the text. The claim that the .70 excess appears in both types of measures is therefore based on an unexplained subset; if the omitted values differ systematically by measure type, the subgroup comparison could be biased. The main PsycTests total shown in Figure 3 is not itself affected by this gap.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Influence of measure revision and translation</span>
+          “in (a) original measures (N = 38,774 α values) vs. (b) revisions and translations (N = 19,633 α values) using the same analytic strategy as above”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Method - APA PsycTests dataset, Data extraction</span>
+          “67,512 α estimates were extracted that were deemed to be valid.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 3 caption</span>
+          “Figure 3. Observed counts of α values with kernel smoothing (upper panel) and residuals (lower panel) in the PsycTests dataset (67,512 α values).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># PsycTests subgroup totals reported in the paper</span>
+<span class="tok-com"># (Results: Influence of measure revision and translation; Figure 3 total).</span>
+total = <span class="tok-num">67512</span>
+original = <span class="tok-num">38774</span>
+revised_translated = <span class="tok-num">19633</span>
+
+subgroup_sum = original + revised_translated
+missing = total - subgroup_sum
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;original + revised/translated = {original} + {revised_translated} = {subgroup_sum}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported PsycTests total = {total}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;unaccounted = {total} - {subgroup_sum} = {missing}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;unaccounted share = {missing}/{total} = {missing/total:.4f} ({missing/total*100:.1f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;accounted share = {subgroup_sum/total*100:.1f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">original + revised/translated = 38774 + 19633 = 58407
+reported PsycTests total = 67512
+unaccounted = 67512 - 58407 = 9105
+unaccounted share = 9105/67512 = 0.1349 (13.5%)
+accounted share = 86.5%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The PsycTests analysis reports 67,512 reliability values in total, but the original-measure subgroup (38,774 values) and the revised-or-translated subgroup (19,633 values) add up to only 58,407. That leaves 9,105 values, 13.5% of the total, counted in neither subgroup and with no explanation in the text. The claim that the .70 excess appe…" data-full="The PsycTests analysis reports 67,512 reliability values in total, but the original-measure subgroup (38,774 values) and the revised-or-translated subgroup (19,633 values) add up to only 58,407. That leaves 9,105 values, 13.5% of the total, counted in neither subgroup and with no explanation in the text. The claim that the .70 excess appears in both types of measures is therefore based on an unexplained subset; if the omitted values differ systematically by measure type, the subgroup comparison could be biased. The main PsycTests total shown in Figure 3 is not itself affected by this gap." data-expanded="0">The PsycTests analysis reports 67,512 reliability values in total, but the original-measure subgroup (38,774 values) and the revised-or-translated subgroup (19,633 values) add up to only 58,407. That leaves 9,105 values, 13.5% of the total, counted in neither subgroup and with no explanation in the text. The claim that the .70 excess appe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified: 38,774 + 19,633 = 58,407, leaving 67,512 - 58,407 = 9,105 values (13.5%) in neither PsycTests subgroup. The Method describes the metadata as whether a measure is original or a translation/modification, and the Results section presents the split as (a) original vs. (b) revisions/translations with no third, unknown,…" data-full="Independently verified: 38,774 + 19,633 = 58,407, leaving 67,512 - 58,407 = 9,105 values (13.5%) in neither PsycTests subgroup. The Method describes the metadata as whether a measure is original or a translation/modification, and the Results section presents the split as (a) original vs. (b) revisions/translations with no third, unknown, or missing-classification category. I found no explanation for the gap in the subgroup section, Discussion, Limitations, or footnotes; the Limitations discussion of sensitivity loss in extraction does not address subgroup denominators. The reviewer correctly limits the impact to the subgroup claim (C4), not the main Figure 3 total, so the undisclosed missing subset remains a genuine flaw." data-expanded="0">Independently verified: 38,774 + 19,633 = 58,407, leaving 67,512 - 58,407 = 9,105 values (13.5%) in neither PsycTests subgroup. The Method describes the metadata as whether a measure is original or a translation/modification, and the Results section presents the split as (a) original vs. (b) revisions/translations with no third, unknown,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. The caliper check explains its baseline incorrectly, mixing up a ratio with a difference</h2>
+        <p class="prose-p j-prose">The caliper section says that with no distortion a caliper ratio (the count at a threshold divided by the count just below it) should not be expected to be zero, and that a substantial deviation from zero signals distortion. That mixes up a ratio with a difference: two neighbouring counts that follow a smooth pattern give a ratio near 1, not 0, and a positive count ratio can only be near zero if the threshold count itself is near zero. The paper&#x27;s own PsycTests numbers show this, because the .89 versus .90 ratio is 0.98, which is far from zero yet is treated, correctly, as showing no excess. The later comparison of threshold ratios with non-threshold ratios is the right approach and the reported ratios still point the same way, so this logic error in the explanation does not overturn the caliper conclusion at .70.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Caliper tests</span>
+          “caliper ratios should not be expected to be zero; (2) nonetheless, substantial deviations from zero can be usefully interpreted as evidence of distortions.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Caliper tests</span>
+          “non-uniform distribution of α values, it is still useful to ask whether the ratios at threshold values are larger than non-threshold values.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Caliper tests</span>
+          “1.64, PsycTests = 1.60). The collective excesses at all three thresholds was robust in the psychology dataset but not the I/O or PsycTests datasets (.79 vs. .80 caliper ratios: psychology = 1.16, I/O = 1.13, PsycTests = 1.19; .89 vs. .90 caliper ratios: psychology = 1.02, I/O = 0.96, PsycTests = 0.98).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># PsycTests caliper ratios reported in the paper (Results: Caliper tests).</span>
+ratios = {<span class="tok-str">&quot;.69 vs .70&quot;</span>: <span class="tok-num">1.60</span>, <span class="tok-str">&quot;.79 vs .80&quot;</span>: <span class="tok-num">1.19</span>, <span class="tok-str">&quot;.89 vs .90&quot;</span>: <span class="tok-num">0.98</span>}
+
+<span class="tok-kw">for</span> label, r <span class="tok-kw">in</span> ratios.items():
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: ratio = {r:.2f}, deviation from 0 = {r - 0:.2f}, deviation from 1 = {r - 1:+.2f}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;A ratio of two positive counts with equal neighbouring counts equals 1, not 0.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;PsycTests .89 vs .90 ratio 0.98 is far from 0 yet shows essentially no excess (deviation from 1 = -0.02).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">.69 vs .70: ratio = 1.60, deviation from 0 = 1.60, deviation from 1 = +0.60
+.79 vs .80: ratio = 1.19, deviation from 0 = 1.19, deviation from 1 = +0.19
+.89 vs .90: ratio = 0.98, deviation from 0 = 0.98, deviation from 1 = -0.02
+A ratio of two positive counts with equal neighbouring counts equals 1, not 0.
+PsycTests .89 vs .90 ratio 0.98 is far from 0 yet shows essentially no excess (deviation from 1 = -0.02).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The caliper section says that with no distortion a caliper ratio (the count at a threshold divided by the count just below it) should not be expected to be zero, and that a substantial deviation from zero signals distortion. That mixes up a ratio with a difference: two neighbouring counts that follow a smooth pattern give a ratio near 1,…" data-full="The caliper section says that with no distortion a caliper ratio (the count at a threshold divided by the count just below it) should not be expected to be zero, and that a substantial deviation from zero signals distortion. That mixes up a ratio with a difference: two neighbouring counts that follow a smooth pattern give a ratio near 1, not 0, and a positive count ratio can only be near zero if the threshold count itself is near zero. The paper&#x27;s own PsycTests numbers show this, because the .89 versus .90 ratio is 0.98, which is far from zero yet is treated, correctly, as showing no excess. The later comparison of threshold ratios with non-threshold ratios is the right approach and the reported ratios still point the same way, so this logic error in the explanation does not overturn the caliper conclusion at .70." data-expanded="0">The caliper section says that with no distortion a caliper ratio (the count at a threshold divided by the count just below it) should not be expected to be zero, and that a substantial deviation from zero signals distortion. That mixes up a ratio with a difference: two neighbouring counts that follow a smooth pattern give a ratio near 1,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from the caliper paragraph and the paper&#x27;s own numbers. For a ratio of adjacent counts (threshold count divided by just-below count), equal neighbouring counts under a smooth distribution give a ratio of 1, so deviation from 1 (not from 0) indexes excess. The text states ratios should not be expected to be zero and…" data-full="Independently verified from the caliper paragraph and the paper&#x27;s own numbers. For a ratio of adjacent counts (threshold count divided by just-below count), equal neighbouring counts under a smooth distribution give a ratio of 1, so deviation from 1 (not from 0) indexes excess. The text states ratios should not be expected to be zero and substantial deviations from zero signal distortion, then repeats that no ratio should be exactly zero. Yet the PsycTests .89 vs. .90 ratio of 0.98 is far from zero while being treated as no excess (deviation from 1 = -0.02), whereas .69 vs. .70 = 1.60 is a +0.60 deviation from 1. No Discussion, Limitations, or footnote passage redefines the ratio as a difference from a zero baseline. The later threshold-versus-non-threshold comparison is the correct salvage the reviewer credits, so this is a genuine but minor explanation error that does not overturn the .70 caliper pattern." data-expanded="0">Independently verified from the caliper paragraph and the paper&#x27;s own numbers. For a ratio of adjacent counts (threshold count divided by just-below count), equal neighbouring counts under a smooth distribution give a ratio of 1, so deviation from 1 (not from 0) indexes excess. The text states ratios should not be expected to be zero and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. One measure-use group is described in a way that overlaps another group</h2>
+        <p class="prose-p j-prose">In the industrial-organizational results, the middle measure-use group is described as measures used more than once, while a separate group is measures used more than 100 times. As written, the separate group is already included in the middle group. The three group sizes add up exactly to the full total of 89,644, so the groups must actually have been treated as separate bands, with the middle band presumably covering uses between 2 and 100 times. The missing upper limit makes the labels for the reused and highly reused groups inaccurate, although it does not change the main finding of an excess at .70 in the full industrial-organizational data.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Influence of construct frequency</span>
+          “exploratory subgroup analyses in measures of constructs (a) that occurred only once in the dataset (i.e., ad hoc measures that were not reused in future studies; N = 34,778 α values), (b) that appeared more than once (i.e., non-ad hoc measures reused in future studies; N = 43,662 α values), and (c) that appeared more than 100 times (i.e., frequently employed measures, whose cut-off was chosen based on the distribution of frequencies; N = 11,204 α values; see Figure 3S in”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Method - Industrial-Organizational (I/O) dataset</span>
+          “metaBUS curators. This resulted in an analyzable dataset of 89,644 α values.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Influence of construct frequency</span>
+          “excesses were found in each subgroup, all ps &lt; .013, indicating that α-hacking was present in ad hoc measures, reused measures, and highly reused measures.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Numbers hardcoded from the paper (no local files are read):</span>
+<span class="tok-com"># I/O total: 89,644 alpha values (Method - Industrial-Organizational dataset;</span>
+<span class="tok-com">#   also Figure 2 caption &quot;89,644 alpha values&quot;).</span>
+<span class="tok-com"># Subgroup sizes (Results - Influence of construct frequency):</span>
+<span class="tok-com">#   (a) appeared once: N = 34,778</span>
+<span class="tok-com">#   (b) appeared more than once: N = 43,662</span>
+<span class="tok-com">#   (c) appeared more than 100 times: N = 11,204</span>
+total_reported = <span class="tok-num">89644</span>
+subgroup_ns = {
+    <span class="tok-str">&quot;once_only&quot;</span>: <span class="tok-num">34778</span>,
+    <span class="tok-str">&quot;more_than_once_as_written&quot;</span>: <span class="tok-num">43662</span>,
+    <span class="tok-str">&quot;more_than_100_times&quot;</span>: <span class="tok-num">11204</span>,
+}
+subgroup_sum = <span class="tok-bi">sum</span>(subgroup_ns.values())
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported_total={total_reported}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;subgroup_sum={subgroup_sum}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;subgroup_sum_minus_total={subgroup_sum - total_reported}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;sum_equals_total={subgroup_sum == total_reported}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Groups as written overlap: &#x27;more than 100 times&#x27; is a subset of &#x27;more than once&#x27;.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;But the three Ns sum exactly to the total, so they were treated as disjoint groups.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: group (b) as labelled cannot be all &#x27;more than once&#x27;; it must be a narrower band&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;(presumably 2 to 100 times), and that upper limit is missing from the definition.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">reported_total=89644
+subgroup_sum=89644
+subgroup_sum_minus_total=0
+sum_equals_total=True
+Groups as written overlap: &#x27;more than 100 times&#x27; is a subset of &#x27;more than once&#x27;.
+But the three Ns sum exactly to the total, so they were treated as disjoint groups.
+Conclusion: group (b) as labelled cannot be all &#x27;more than once&#x27;; it must be a narrower band
+(presumably 2 to 100 times), and that upper limit is missing from the definition.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the industrial-organizational results, the middle measure-use group is described as measures used more than once, while a separate group is measures used more than 100 times. As written, the separate group is already included in the middle group. The three group sizes add up exactly to the full total of 89,644, so the groups must actua…" data-full="In the industrial-organizational results, the middle measure-use group is described as measures used more than once, while a separate group is measures used more than 100 times. As written, the separate group is already included in the middle group. The three group sizes add up exactly to the full total of 89,644, so the groups must actually have been treated as separate bands, with the middle band presumably covering uses between 2 and 100 times. The missing upper limit makes the labels for the reused and highly reused groups inaccurate, although it does not change the main finding of an excess at .70 in the full industrial-organizational data." data-expanded="0">In the industrial-organizational results, the middle measure-use group is described as measures used more than once, while a separate group is measures used more than 100 times. As written, the separate group is already included in the middle group. The three group sizes add up exactly to the full total of 89,644, so the groups must actua…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. As written, group (b) &#x27;appeared more than once&#x27; logically includes group (c) &#x27;appeared more than 100 times&#x27;, yet the three reported Ns (34,778 + 43,662 + 11,204) sum exactly to the full analyzable I/O total of 89,644, proving the groups were actually counted as a disjoint partition. Group (b) must therefore in fact…" data-full="Independently verified. As written, group (b) &#x27;appeared more than once&#x27; logically includes group (c) &#x27;appeared more than 100 times&#x27;, yet the three reported Ns (34,778 + 43,662 + 11,204) sum exactly to the full analyzable I/O total of 89,644, proving the groups were actually counted as a disjoint partition. Group (b) must therefore in fact be the narrower band of roughly 2-100 uses, and its upper limit is missing from the text. I searched the full paper including Discussion, Limitations, footnotes and Acknowledgments for any clarifying definition and found none; the later interpretation contrasting &#x27;reused measures&#x27; with &#x27;highly reused measures&#x27; repeats the inaccurate labels. This is correctly scoped as a minor labelling flaw in the exploratory construct-frequency subgroup analysis (C4): it does not change the preregistered full-sample I/O excess at .70 (C2), but the reused vs. highly reused group descriptions are inaccurate as written." data-expanded="0">Independently verified. As written, group (b) &#x27;appeared more than once&#x27; logically includes group (c) &#x27;appeared more than 100 times&#x27;, yet the three reported Ns (34,778 + 43,662 + 11,204) sum exactly to the full analyzable I/O total of 89,644, proving the groups were actually counted as a disjoint partition. Group (b) must therefore in fact…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

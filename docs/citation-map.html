@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Citation Map — Auto-Peer-Review</title>
+<title>Citation Map (3D) — Auto-Peer-Review</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
+<body class="map-page">
   <header class="site-header">
     <div class="container header-inner">
       <nav class="site-nav" aria-label="Main navigation">
@@ -20,251 +20,1088 @@
       </nav>
     </div>
   </header>
-  <main class="container">
-    <section class="intro">
-      <h1 class="intro-title">Citation map</h1>
-      <p class="intro-description j-prose">Explore audited papers and their downstream citation blast radius. Nodes are colored by audit severity and sized by citation impact; click any paper to inspect its findings and linked citing work.</p>
-    </section>
-
-    <div class="filter-panel">
-      <div class="sev-tabs" id="map-sev-tabs" role="group" aria-label="Filter citation map by severity">
-        <button class="stab active" data-v="" type="button"><span>All</span><span class="cnt" id="mc-all">0</span></button>
-        <button class="stab" data-v="critical" type="button"><span>Critical</span><span class="cnt" id="mc-crit">0</span></button>
-        <button class="stab" data-v="major" type="button"><span>Major</span><span class="cnt" id="mc-major">0</span></button>
-        <button class="stab" data-v="minor" type="button"><span>Minor</span><span class="cnt" id="mc-minor">0</span></button>
-        <button class="stab" data-v="clean" type="button"><span>Clean</span><span class="cnt" id="mc-clean">0</span></button>
-        <button class="stab" data-v="unaudited" type="button"><span>Unaudited</span><span class="cnt" id="mc-un">0</span></button>
-      </div>
-      <form class="catalogue-tools" onsubmit="return false;">
-        <input type="search" id="map-search" aria-label="Search citation map" placeholder="Search title, author, DOI, or venue">
-        <select id="map-domain" aria-label="Filter by domain"><option value="">All domains</option></select>
-      </form>
-    </div>
-
-    <div class="map-layout">
-      <div class="map-stage">
-        <canvas id="map-canvas" class="map-canvas"></canvas>
-        <div class="map-toolbar">
-          <span id="map-status">Loading citation graph…</span>
-          <button class="text-button" id="reset-view" type="button">Reset zoom</button>
+  <main class="map3d-shell">
+    <section class="map3d-stage" aria-label="Interactive 3D chronological citation map">
+      <canvas id="map-gl" class="map3d-canvas"></canvas>
+      <canvas id="map-hud" class="map3d-hud"></canvas>
+      <div class="map3d-tooltip" id="map3d-tooltip"></div>
+      <div class="map3d-topbar-hud">
+        <div class="map3d-stat-box" id="map3d-status">Loading 3D citation graph…</div>
+        <div class="map3d-ctrl-group">
+          <button class="map3d-btn active" id="tog-edges" type="button">Edges</button>
+          <button class="map3d-btn active" id="tog-rings" type="button">Rings</button>
+          <button class="map3d-btn active" id="tog-stems" type="button">Stems</button>
+          <button class="map3d-btn active" id="tog-orbit" type="button">Orbit</button>
+          <button class="map3d-btn" id="reset-view" type="button">Reset</button>
         </div>
       </div>
-      <aside class="map-inspector" id="map-inspector">
-        <h2>Select a paper</h2>
-        <p class="meta-kv">Click any node in the citation network to inspect its audit verdict, flaw breakdown, citation count, and downstream blast radius.</p>
-      </aside>
-    </div>
+      <div class="map3d-bottom-hud">
+        <div class="map3d-legend">
+          <span class="map3d-leg-item"><span class="map3d-swatch" style="background:#b91c36"></span>Critical</span>
+          <span class="map3d-leg-item"><span class="map3d-swatch" style="background:#b44b08"></span>Major</span>
+          <span class="map3d-leg-item"><span class="map3d-swatch" style="background:#5340b5"></span>Minor</span>
+          <span class="map3d-leg-item"><span class="map3d-swatch" style="background:#0c7451"></span>Clean</span>
+          <span class="map3d-leg-item"><span class="map3d-swatch" style="background:#9aa6bc"></span>Unaudited</span>
+        </div>
+        <div class="map3d-hint">Drag to orbit · Scroll to zoom · Shift-drag or right-drag to pan · Vertical axis = publication year</div>
+      </div>
+    </section>
+    <aside class="map3d-panel">
+      <div class="map3d-sparkbar" id="map3d-sparkbar" title="Audited papers ranked by severity and citations"></div>
+      <div class="map3d-panel-head">
+        <div class="map3d-panel-tabs">
+          <button class="map3d-ptab active" id="ptab-list" type="button">Papers &amp; Flaws</button>
+          <button class="map3d-ptab" id="ptab-insp" type="button">Inspector</button>
+        </div>
+        <div class="map3d-sev-grid" id="map-sev-tabs" role="group" aria-label="Filter 3D map by severity">
+          <button class="map3d-stab active" data-v="" type="button"><span>All</span><span class="cnt" id="mc-all">0</span></button>
+          <button class="map3d-stab" data-v="critical" type="button"><span>Critical</span><span class="cnt" id="mc-crit">0</span></button>
+          <button class="map3d-stab" data-v="major" type="button"><span>Major</span><span class="cnt" id="mc-major">0</span></button>
+          <button class="map3d-stab" data-v="minor" type="button"><span>Minor</span><span class="cnt" id="mc-minor">0</span></button>
+          <button class="map3d-stab" data-v="clean" type="button"><span>Clean</span><span class="cnt" id="mc-clean">0</span></button>
+          <button class="map3d-stab" data-v="unaudited" type="button"><span>Unaudited</span><span class="cnt" id="mc-un">0</span></button>
+        </div>
+        <div class="map3d-inputs">
+          <input type="search" id="map-search" aria-label="Search 3D citation map" placeholder="Search paper, author, DOI, or flaw…">
+          <select id="map-domain" aria-label="Filter by domain"><option value="">All domains</option></select>
+        </div>
+      </div>
+      <div class="map3d-panel-body">
+        <div id="map3d-list-view"></div>
+        <div id="map3d-insp-view" style="display:none;"></div>
+      </div>
+    </aside>
   </main>
-<script src="assets/justice.js"></script>
 <script>
-const COLORS = {
+(() => {
+const COLORS_HEX = {
   critical: "#b91c36",
-  major: "#b44b08",
+  major: "#c2510a",
   minor: "#5340b5",
   clean: "#0c7451",
-  unaudited: "#8c98b0",
+  unaudited: "#8d9bb3",
 };
+const COLORS_RGB = {
+  critical: [0.725, 0.110, 0.212],
+  major: [0.761, 0.318, 0.039],
+  minor: [0.325, 0.251, 0.710],
+  clean: [0.047, 0.455, 0.318],
+  unaudited: [0.553, 0.608, 0.702],
+};
+const SEV_RANK = { critical: 0, major: 1, minor: 2, clean: 3, unaudited: 4 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
   {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]
 ));
 
 let GRAPH = { nodes: [], edges: [], stats: {} };
-const state = { severity: "", domain: "", q: "", selectedId: null };
-let positions = new Map();
+let nodesById = new Map();
+let citedByMap = new Map();
+let refsMap = new Map();
+let layout3D = new Map();
+let yearTicks = [];
+let domainAnchors = [];
 let filteredNodes = [];
 let filteredEdges = [];
-let camera = { x: 0, y: 0, zoom: 1 };
-let drag = null;
+let filteredSet = new Set();
 
-const canvas = document.getElementById("map-canvas");
-const ctx = canvas.getContext("2d");
+const state = {
+  severity: "",
+  domain: "",
+  q: "",
+  selectedId: null,
+  hoveredId: null,
+  panelTab: "list",
+  showEdges: true,
+  showRings: true,
+  showStems: true,
+  autoOrbit: true,
+};
+
+// 3D Orbit Camera (spherical around target)
+const cam = {
+  theta: 0.72,
+  phi: 1.22,
+  dist: 6.4,
+  tx: 0,
+  ty: 0.0,
+  tz: 0,
+  vTheta: 0,
+  vPhi: 0,
+};
+let flyAnim = null;
+
+const glCanvas = document.getElementById("map-gl");
+const hudCanvas = document.getElementById("map-hud");
+const hudCtx = hudCanvas.getContext("2d");
+const tooltipEl = document.getElementById("map3d-tooltip");
+
+let gl = null;
+let glRes = null;
+let fallback2D = null;
+let projected = new Map();
+let viewMat = new Float32Array(16);
+let projMat = new Float32Array(16);
+let vpMat = new Float32Array(16);
+let cw = 800, ch = 600, dpr = 1;
 
 function nodeSeverity(n) {
-  if (n.severity && COLORS[n.severity]) return n.severity;
-  if (n.audit_verdict && COLORS[n.audit_verdict]) return n.audit_verdict;
+  if (n.severity && COLORS_HEX[n.severity]) return n.severity;
+  if (n.audit_verdict && COLORS_HEX[n.audit_verdict]) return n.audit_verdict;
   if (n.audit_status === "audited") return "clean";
   return "unaudited";
 }
 
-function nodeRadius(n) {
+function nodeSize(n) {
   const cites = Math.max(0, Number(n.cited_by_count || 0));
-  const base = n.audit_status === "audited" ? 8.5 : 5.5;
-  return Math.min(20, base + Math.log10(cites + 1) * 2.2);
+  const sev = nodeSeverity(n);
+  if (sev === "unaudited") {
+    return Math.min(11, 4.4 + Math.log10(cites + 1) * 1.15);
+  }
+  const sevBoost = sev === "critical" ? 1.45 : sev === "major" ? 1.18 : sev === "minor" ? 1.08 : 1.04;
+  return Math.min(22, (6.0 + Math.log10(cites + 1) * 2.0) * sevBoost);
 }
 
-function layoutNodes(nodes, edges, w, h) {
-  positions = new Map();
+function hashStr(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 4294967295;
+}
+
+// Chronological Cylinder + Domain Sector 3D Layout
+function build3DLayout(nodes, edges) {
+  layout3D = new Map();
+  yearTicks = [];
+  domainAnchors = [];
   if (!nodes.length) return;
 
-  const groups = [...new Set(nodes.map((n) => n.domain || "General & Interdisciplinary"))].sort();
-  const cx = w / 2;
-  const cy = h / 2;
-  const ringR = Math.min(w, h) * 0.30;
+  const validYears = nodes.map((n) => Number(n.year)).filter((y) => Number.isFinite(y) && y > 1800 && y < 2100);
+  const minY = validYears.length ? Math.min(...validYears) : 1960;
+  const maxY = validYears.length ? Math.max(...validYears) : 2026;
+  const sortedYears = [...validYears].sort((a, b) => a - b);
 
-  // Deterministic initial placement grouped by canonical domain
-  const byGroup = new Map();
-  groups.forEach((g) => byGroup.set(g, []));
-  nodes.forEach((n) => byGroup.get(n.domain || "General & Interdisciplinary").push(n));
+  // Smooth rank-blended year -> vertical Y in [-2.35, +2.35] so dense recent decades breathe
+  function yearToY(yr) {
+    const yVal = Number.isFinite(Number(yr)) && Number(yr) > 1800 ? Number(yr) : Math.round((minY + maxY) / 2);
+    const lin = (yVal - minY) / Math.max(1, maxY - minY);
+    let lo = 0, hi = sortedYears.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (sortedYears[mid] < yVal) lo = mid + 1;
+      else hi = mid;
+    }
+    const rnk = sortedYears.length ? lo / sortedYears.length : lin;
+    const blended = 0.58 * lin + 0.42 * rnk;
+    return -2.35 + blended * 4.7;
+  }
 
-  groups.forEach((g, gi) => {
-    const members = byGroup.get(g);
-    const angle = (2 * Math.PI * gi) / Math.max(1, groups.length) - Math.PI / 2;
-    const gx = groups.length === 1 ? cx : cx + Math.cos(angle) * ringR;
-    const gy = groups.length === 1 ? cy : cy + Math.sin(angle) * ringR;
-    members.forEach((n, mi) => {
-      const subAngle = (2 * Math.PI * mi) / Math.max(1, members.length);
-      const subR = members.length === 1 ? 0 : Math.min(115, 22 + Math.sqrt(mi + 1) * 18);
-      positions.set(n.id, {
-        x: gx + Math.cos(subAngle) * subR,
-        y: gy + Math.sin(subAngle) * subR,
-        vx: 0,
-        vy: 0,
+  // Decade rings
+  const ringCandidates = [1960, 1970, 1980, 1990, 2000, 2010, 2015, 2020, 2025];
+  ringCandidates.forEach((yr) => {
+    if (yr >= minY - 2 && yr <= maxY + 1) {
+      yearTicks.push({ year: yr, y: yearToY(yr) });
+    }
+  });
+  if (!yearTicks.length) {
+    yearTicks.push({ year: minY, y: -2.0 }, { year: maxY, y: 2.0 });
+  }
+
+  // Group by canonical domain and assign proportional angular sectors
+  const byDom = new Map();
+  nodes.forEach((n) => {
+    const d = n.domain || "General & Interdisciplinary";
+    if (!byDom.has(d)) byDom.set(d, []);
+    byDom.get(d).push(n);
+  });
+  const domEntries = [...byDom.entries()].sort((a, b) => b[1].length - a[1].length);
+  const totalN = nodes.length;
+  const gap = domEntries.length > 1 ? 0.14 : 0;
+  const usableArc = Math.max(0.5, Math.PI * 2 - gap * domEntries.length);
+
+  let angleCursor = -Math.PI * 0.5;
+  const CYL_R = 2.05;
+  domEntries.forEach(([dom, list]) => {
+    const share = Math.max(0.06, list.length / totalN);
+    const span = usableArc * (list.length / totalN);
+    const startA = angleCursor;
+    const midA = startA + span * 0.5;
+    domainAnchors.push({ domain: dom, angle: midA, count: list.length });
+
+    // Sort audited/high-impact toward visible outer-mid shell; spread cleanly via golden angle
+    const ordered = [...list].sort((a, b) => {
+      const sa = SEV_RANK[nodeSeverity(a)];
+      const sb = SEV_RANK[nodeSeverity(b)];
+      if (sa !== sb) return sa - sb;
+      return Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0);
+    });
+
+    ordered.forEach((n, idx) => {
+      const h1 = hashStr(n.id + ":a");
+      const h2 = hashStr(n.id + ":r");
+      const isAudited = n.audit_status === "audited";
+      // Spread smoothly across the cylinder volume so audited & unaudited interleave cleanly
+      const r = isAudited
+        ? 0.42 + Math.sqrt(h2) * (CYL_R - 0.50)
+        : 0.20 + Math.sqrt(h2) * (CYL_R - 0.28);
+      const ang = startA + (0.06 + 0.88 * ((idx * 0.61803398875 + h1 * 0.45) % 1)) * Math.max(0.14, span);
+      const y = yearToY(n.year) + (h1 - 0.5) * 0.07;
+      layout3D.set(n.id, {
+        x: Math.cos(ang) * r,
+        y,
+        z: Math.sin(ang) * r,
       });
     });
+
+    angleCursor += span + gap;
   });
 
-  // Lightweight spring relaxation when edges exist (or gentle repulsion for overlap-free clusters)
-  const iters = edges.length ? 70 : 35;
-  const nodeIds = nodes.map((n) => n.id);
-  for (let step = 0; step < iters; step++) {
-    for (let i = 0; i < nodeIds.length; i++) {
-      const a = positions.get(nodeIds[i]);
-      for (let j = i + 1; j < nodeIds.length; j++) {
-        const b = positions.get(nodeIds[j]);
-        const dx = b.x - a.x || 0.01;
-        const dy = b.y - a.y || 0.01;
-        const dist2 = dx * dx + dy * dy + 25;
-        const force = 520 / dist2;
-        const fx = (dx / Math.sqrt(dist2)) * force;
-        const fy = (dy / Math.sqrt(dist2)) * force;
-        a.vx -= fx; a.vy -= fy;
-        b.vx += fx; b.vy += fy;
+  // Fast O(E) horizontal citation relaxation (preserves vertical chronological Y!)
+  for (let iter = 0; iter < 18; iter++) {
+    const alpha = 0.045 * (1 - iter / 22);
+    for (let i = 0; i < edges.length; i++) {
+      const e = edges[i];
+      const a = layout3D.get(e.source);
+      const b = layout3D.get(e.target);
+      if (!a || !b) continue;
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      a.x += dx * alpha;
+      a.z += dz * alpha;
+      b.x -= dx * alpha;
+      b.z -= dz * alpha;
+    }
+    // Keep within cylinder radius
+    layout3D.forEach((p) => {
+      const r = Math.hypot(p.x, p.z);
+      if (r > CYL_R) {
+        const s = CYL_R / r;
+        p.x *= s;
+        p.z *= s;
+      }
+    });
+  }
+}
+
+// Matrix Math Helpers (column-major Float32Array for WebGL)
+function mat4Perspective(out, fovy, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovy / 2);
+  out.fill(0);
+  out[0] = f / aspect;
+  out[5] = f;
+  out[10] = (far + near) / (near - far);
+  out[11] = -1;
+  out[14] = (2 * far * near) / (near - far);
+  return out;
+}
+
+function mat4LookAt(out, eye, center, up) {
+  let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+  let zl = Math.hypot(zx, zy, zz) || 1;
+  zx /= zl; zy /= zl; zz /= zl;
+  let xx = up[1] * zz - up[2] * zy;
+  let xy = up[2] * zx - up[0] * zz;
+  let xz = up[0] * zy - up[1] * zx;
+  let xl = Math.hypot(xx, xy, xz) || 1;
+  xx /= xl; xy /= xl; xz /= xl;
+  let yx = zy * xz - zz * xy;
+  let yy = zz * xx - zx * xz;
+  let yz = zx * xy - zy * xx;
+  out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+  out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+  out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+  out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+  out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+  out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+  out[15] = 1;
+  return out;
+}
+
+function mat4Mul(out, a, b) {
+  for (let c = 0; c < 4; c++) {
+    const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+    out[c * 4]     = a[0]*b0 + a[4]*b1 + a[8]*b2  + a[12]*b3;
+    out[c * 4 + 1] = a[1]*b0 + a[5]*b1 + a[9]*b2  + a[13]*b3;
+    out[c * 4 + 2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+    out[c * 4 + 3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+  }
+  return out;
+}
+
+function projectPoint(x, y, z) {
+  const m = vpMat;
+  const cx = m[0]*x + m[4]*y + m[8]*z  + m[12];
+  const cy = m[1]*x + m[5]*y + m[9]*z  + m[13];
+  const cz = m[2]*x + m[6]*y + m[10]*z + m[14];
+  const w  = m[3]*x + m[7]*y + m[11]*z + m[15];
+  if (w <= 0.05) return null;
+  const ndcX = cx / w, ndcY = cy / w, ndcZ = cz / w;
+  return {
+    sx: (ndcX * 0.5 + 0.5) * cw,
+    sy: (0.5 - ndcY * 0.5) * ch,
+    depth: w,
+    ndcZ,
+  };
+}
+
+// Initialize WebGL Shaders (opaque light canvas so alpha blending never washes out!)
+function initWebGL() {
+  gl = glCanvas.getContext("webgl", { antialias: true, alpha: false, powerPreference: "high-performance" });
+  if (!gl) {
+    fallback2D = glCanvas.getContext("2d");
+    return;
+  }
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
+  }
+  function link(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    return p;
+  }
+
+  // 3D Line Shader
+  const lineProg = link(
+    `attribute vec3 aPos;
+     attribute vec4 aCol;
+     uniform mat4 uVP;
+     varying vec4 vCol;
+     void main() {
+       gl_Position = uVP * vec4(aPos, 1.0);
+       vCol = aCol;
+     }`,
+    `precision mediump float;
+     varying vec4 vCol;
+     void main() { gl_FragColor = vCol; }`
+  );
+
+  // 3D Flat Solid-Color Circle Point-Sprite Shader (opaque solid color + crisp hairline ring, zero shine)
+  const ptProg = link(
+    `attribute vec3 aPos;
+     attribute vec4 aCol;
+     attribute float aSize;
+     uniform mat4 uVP;
+     uniform float uScale;
+     varying vec4 vCol;
+     void main() {
+       vec4 clip = uVP * vec4(aPos, 1.0);
+       gl_Position = clip;
+       float atten = uScale / max(1.6, clip.w);
+       gl_PointSize = clamp(aSize * atten, 4.0, 40.0);
+       vCol = aCol;
+     }`,
+    `precision mediump float;
+     varying vec4 vCol;
+     void main() {
+       vec2 uv = gl_PointCoord * 2.0 - 1.0;
+       float r = length(uv);
+       if (r > 1.0) discard;
+       // Crisp flat solid core with clean 1px light outline so overlapping balls stay distinct
+       vec3 borderCol = vec3(0.973, 0.976, 0.988);
+       float borderMix = smoothstep(0.80, 0.88, r);
+       vec3 rgb = mix(vCol.rgb, borderCol, borderMix * 0.85);
+       gl_FragColor = vec4(rgb, vCol.a);
+     }`
+  );
+
+  glRes = {
+    lineProg,
+    linePos: gl.getAttribLocation(lineProg, "aPos"),
+    lineCol: gl.getAttribLocation(lineProg, "aCol"),
+    lineVP: gl.getUniformLocation(lineProg, "uVP"),
+    linePosBuf: gl.createBuffer(),
+    lineColBuf: gl.createBuffer(),
+    lineCount: 0,
+
+    ptProg,
+    ptPos: gl.getAttribLocation(ptProg, "aPos"),
+    ptCol: gl.getAttribLocation(ptProg, "aCol"),
+    ptSize: gl.getAttribLocation(ptProg, "aSize"),
+    ptVP: gl.getUniformLocation(ptProg, "uVP"),
+    ptScale: gl.getUniformLocation(ptProg, "uScale"),
+    ptPosBuf: gl.createBuffer(),
+    ptColBuf: gl.createBuffer(),
+    ptSizeBuf: gl.createBuffer(),
+    ptCount: 0,
+  };
+}
+
+function getNeighborhood(focusId) {
+  const hop1Citing = new Set();
+  const hop2Citing = new Set();
+  const refs = new Set();
+  if (!focusId) return { hop1Citing, hop2Citing, refs };
+  (citedByMap.get(focusId) || []).forEach((id) => { if (filteredSet.has(id)) hop1Citing.add(id); });
+  (refsMap.get(focusId) || []).forEach((id) => { if (filteredSet.has(id)) refs.add(id); });
+  hop1Citing.forEach((cid) => {
+    (citedByMap.get(cid) || []).forEach((id2) => {
+      if (id2 !== focusId && !hop1Citing.has(id2) && filteredSet.has(id2)) hop2Citing.add(id2);
+    });
+  });
+  return { hop1Citing, hop2Citing, refs };
+}
+
+let dirtyBuffers = true;
+
+function rebuildBuffers() {
+  dirtyBuffers = false;
+  if (!gl || !glRes) return;
+  const focusId = state.selectedId || state.hoveredId;
+  const nb = getNeighborhood(focusId);
+
+  const lPos = [];
+  const lCol = [];
+  function pushLine(ax, ay, az, bx, by, bz, r, g, b, a) {
+    lPos.push(ax, ay, az, bx, by, bz);
+    lCol.push(r, g, b, a, r, g, b, a);
+  }
+
+  // 1. Concentric 3D decade rings + subtle vertical ribs (clearly visible on light surface)
+  if (state.showRings) {
+    const segs = 80;
+    const ringR = 2.26;
+    yearTicks.forEach((tk) => {
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        pushLine(
+          Math.cos(a0) * ringR, tk.y, Math.sin(a0) * ringR,
+          Math.cos(a1) * ringR, tk.y, Math.sin(a1) * ringR,
+          0.62, 0.68, 0.78, 0.55
+        );
+      }
+    });
+    for (let k = 0; k < 4; k++) {
+      const ang = (k / 4) * Math.PI * 2;
+      const rx = Math.cos(ang) * ringR, rz = Math.sin(ang) * ringR;
+      pushLine(rx, -2.42, rz, rx, 2.42, rz, 0.68, 0.73, 0.82, 0.42);
+    }
+  }
+
+  // 2. Subtle vertical chronological stems on audited nodes
+  if (state.showStems) {
+    const baseBottom = -2.42;
+    filteredNodes.forEach((n) => {
+      const sev = nodeSeverity(n);
+      if (sev === "unaudited") return;
+      const p = layout3D.get(n.id);
+      if (!p) return;
+      const rgb = COLORS_RGB[sev];
+      const isFocus = n.id === focusId;
+      const alpha = isFocus ? 0.65 : (focusId ? 0.08 : 0.20);
+      pushLine(p.x, baseBottom, p.z, p.x, p.y, p.z, rgb[0], rgb[1], rgb[2], alpha);
+    });
+  }
+
+  // 3. 3D Citation Edges (crisp visible citation web on light canvas)
+  if (state.showEdges) {
+    for (let i = 0; i < filteredEdges.length; i++) {
+      const e = filteredEdges[i];
+      const a = layout3D.get(e.source);
+      const b = layout3D.get(e.target);
+      if (!a || !b) continue;
+      const isBlast1 = focusId && e.target === focusId;
+      const isBlast2 = focusId && nb.hop1Citing.has(e.target);
+      const isRef = focusId && e.source === focusId;
+      if (isBlast1) {
+        pushLine(a.x, a.y, a.z, b.x, b.y, b.z, 0.725, 0.110, 0.212, 0.95);
+      } else if (isBlast2) {
+        pushLine(a.x, a.y, a.z, b.x, b.y, b.z, 0.761, 0.318, 0.039, 0.72);
+      } else if (isRef) {
+        pushLine(a.x, a.y, a.z, b.x, b.y, b.z, 0.153, 0.310, 0.788, 0.90);
+      } else {
+        const srcNode = nodesById.get(e.target);
+        const sev = srcNode ? nodeSeverity(srcNode) : "unaudited";
+        const alpha = focusId ? 0.09 : (sev === "critical" || sev === "major" ? 0.38 : 0.26);
+        const col = sev === "critical" ? [0.725, 0.110, 0.212] : sev === "major" ? [0.761, 0.318, 0.039] : [0.56, 0.62, 0.73];
+        pushLine(a.x, a.y, a.z, b.x, b.y, b.z, col[0], col[1], col[2], alpha);
       }
     }
-    edges.forEach((e) => {
-      const s = positions.get(e.source);
-      const t = positions.get(e.target);
-      if (!s || !t) return;
-      const dx = t.x - s.x;
-      const dy = t.y - s.y;
-      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-      const pull = (dist - 85) * 0.02;
-      const fx = (dx / dist) * pull;
-      const fy = (dy / dist) * pull;
-      s.vx += fx; s.vy += fy;
-      t.vx -= fx; t.vy -= fy;
-    });
-    nodeIds.forEach((id) => {
-      const p = positions.get(id);
-      p.vx = (p.vx + (cx - p.x) * 0.004) * 0.82;
-      p.vy = (p.vy + (cy - p.y) * 0.004) * 0.82;
-      p.x = Math.max(36, Math.min(w - 36, p.x + p.vx));
-      p.y = Math.max(36, Math.min(h - 36, p.y + p.vy));
-    });
   }
-}
 
-function getBlastRadius(nodeId) {
-  const hop1 = new Set();
-  const hop2 = new Set();
-  filteredEdges.forEach((e) => {
-    if (e.target === nodeId) hop1.add(e.source);
-  });
-  filteredEdges.forEach((e) => {
-    if (hop1.has(e.target) && e.source !== nodeId && !hop1.has(e.source)) hop2.add(e.source);
-  });
-  return { hop1, hop2 };
-}
+  gl.bindBuffer(gl.ARRAY_BUFFER, glRes.linePosBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lPos), gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, glRes.lineColBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lCol), gl.DYNAMIC_DRAW);
+  glRes.lineCount = lPos.length / 3;
 
-function draw() {
-  const dpr = window.devicePixelRatio || 1;
-  const rect = canvas.getBoundingClientRect();
-  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
-  }
-  ctx.save();
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, rect.width, rect.height);
-  ctx.translate(camera.x, camera.y);
-  ctx.scale(camera.zoom, camera.zoom);
+  // 4. 3D Solid Nodes (true depth-tested flat balls)
+  const sortedPts = [...filteredNodes].sort((a, b) => SEV_RANK[nodeSeverity(b)] - SEV_RANK[nodeSeverity(a)]);
+  const pPos = new Float32Array(sortedPts.length * 3);
+  const pCol = new Float32Array(sortedPts.length * 4);
+  const pSize = new Float32Array(sortedPts.length);
 
-  const blast = state.selectedId ? getBlastRadius(state.selectedId) : { hop1: new Set(), hop2: new Set() };
-
-  // Draw edges
-  filteredEdges.forEach((e) => {
-    const s = positions.get(e.source);
-    const t = positions.get(e.target);
-    if (!s || !t) return;
-    const isHighlight = state.selectedId && (e.target === state.selectedId || blast.hop1.has(e.target));
-    ctx.beginPath();
-    ctx.moveTo(s.x, s.y);
-    ctx.lineTo(t.x, t.y);
-    ctx.strokeStyle = isHighlight ? "rgba(185, 28, 54, 0.55)" : "rgba(130, 145, 172, 0.28)";
-    ctx.lineWidth = isHighlight ? 1.8 : 1;
-    ctx.stroke();
-  });
-
-  // Draw nodes
-  filteredNodes.forEach((n) => {
-    const p = positions.get(n.id);
-    if (!p) return;
+  for (let i = 0; i < sortedPts.length; i++) {
+    const n = sortedPts[i];
+    const p = layout3D.get(n.id);
+    if (!p) continue;
     const sev = nodeSeverity(n);
-    const r = nodeRadius(n);
-    const isSelected = n.id === state.selectedId;
-    const isBlast = blast.hop1.has(n.id) || blast.hop2.has(n.id);
+    const rgb = COLORS_RGB[sev];
+    const isSel = n.id === state.selectedId;
+    const isHov = n.id === state.hoveredId;
+    const isConn = nb.hop1Citing.has(n.id) || nb.hop2Citing.has(n.id) || nb.refs.has(n.id);
+    const dimmed = focusId && !isSel && !isHov && !isConn;
+    const alpha = dimmed ? 0.24 : (sev === "unaudited" ? 0.82 : 1.0);
+    let sz = nodeSize(n);
+    if (isSel) sz *= 1.45;
+    else if (isHov) sz *= 1.25;
+    else if (isConn) sz *= 1.15;
 
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS[sev] || COLORS.unaudited;
-    ctx.globalAlpha = state.selectedId && !isSelected && !isBlast ? 0.35 : 0.92;
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    pPos[i * 3] = p.x; pPos[i * 3 + 1] = p.y; pPos[i * 3 + 2] = p.z;
+    pCol[i * 4] = rgb[0];
+    pCol[i * 4 + 1] = rgb[1];
+    pCol[i * 4 + 2] = rgb[2];
+    pCol[i * 4 + 3] = alpha;
+    pSize[i] = sz;
+  }
 
-    if (isSelected || isBlast) {
-      ctx.lineWidth = isSelected ? 2.5 : 1.5;
-      ctx.strokeStyle = isSelected ? "#151c2c" : "#b91c36";
-      ctx.stroke();
+  gl.bindBuffer(gl.ARRAY_BUFFER, glRes.ptPosBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, pPos, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, glRes.ptColBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, pCol, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, glRes.ptSizeBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, pSize, gl.DYNAMIC_DRAW);
+  glRes.ptCount = sortedPts.length;
+}
+
+function renderFrame() {
+  // Smooth fly-to animation
+  if (flyAnim) {
+    const t = Math.min(1, (performance.now() - flyAnim.start) / flyAnim.dur);
+    const e = 1 - Math.pow(1 - t, 3);
+    cam.theta = flyAnim.from.theta + flyAnim.dTheta * e;
+    cam.phi   = flyAnim.from.phi   + (flyAnim.to.phi   - flyAnim.from.phi)   * e;
+    cam.dist  = flyAnim.from.dist  + (flyAnim.to.dist  - flyAnim.from.dist)  * e;
+    cam.tx    = flyAnim.from.tx    + (flyAnim.to.tx    - flyAnim.from.tx)    * e;
+    cam.ty    = flyAnim.from.ty    + (flyAnim.to.ty    - flyAnim.from.ty)    * e;
+    cam.tz    = flyAnim.from.tz    + (flyAnim.to.tz    - flyAnim.from.tz)    * e;
+    if (t >= 1) flyAnim = null;
+  } else {
+    if (state.autoOrbit && !dragState) {
+      cam.theta += 0.0014;
+    }
+    cam.theta += cam.vTheta;
+    cam.phi = Math.max(0.16, Math.min(Math.PI - 0.16, cam.phi + cam.vPhi));
+    cam.vTheta *= 0.88;
+    cam.vPhi *= 0.88;
+  }
+
+  // Resize canvases if needed
+  const rect = glCanvas.getBoundingClientRect();
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cw = Math.max(100, Math.floor(rect.width));
+  ch = Math.max(100, Math.floor(rect.height));
+  const bw = Math.floor(cw * dpr), bh = Math.floor(ch * dpr);
+  if (glCanvas.width !== bw || glCanvas.height !== bh) {
+    glCanvas.width = bw; glCanvas.height = bh;
+    hudCanvas.width = bw; hudCanvas.height = bh;
+    if (gl) gl.viewport(0, 0, bw, bh);
+  }
+
+  const eye = [
+    cam.tx + cam.dist * Math.sin(cam.phi) * Math.cos(cam.theta),
+    cam.ty + cam.dist * Math.cos(cam.phi),
+    cam.tz + cam.dist * Math.sin(cam.phi) * Math.sin(cam.theta),
+  ];
+  mat4Perspective(projMat, 0.72, cw / ch, 0.1, 80.0);
+  mat4LookAt(viewMat, eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
+  mat4Mul(vpMat, projMat, viewMat);
+
+  if (gl && glRes) {
+    if (dirtyBuffers) rebuildBuffers();
+    gl.clearColor(0.973, 0.976, 0.988, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    // Draw lines first
+    if (glRes.lineCount > 0) {
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(false);
+      gl.useProgram(glRes.lineProg);
+      gl.uniformMatrix4fv(glRes.lineVP, false, vpMat);
+      gl.bindBuffer(gl.ARRAY_BUFFER, glRes.linePosBuf);
+      gl.enableVertexAttribArray(glRes.linePos);
+      gl.vertexAttribPointer(glRes.linePos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, glRes.lineColBuf);
+      gl.enableVertexAttribArray(glRes.lineCol);
+      gl.vertexAttribPointer(glRes.lineCol, 4, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.LINES, 0, glRes.lineCount);
     }
 
-    if (filteredNodes.length <= 40 || isSelected || isBlast) {
-      const label = (n.title || n.id).slice(0, 28) + ((n.title || "").length > 28 ? "…" : "");
-      ctx.font = '500 10px "Geist", sans-serif';
-      ctx.fillStyle = "#151c2c";
-      ctx.textAlign = "center";
-      ctx.fillText(label, p.x, p.y + r + 12);
+    // Draw 3D flat solid spheres with true depth occlusion
+    if (glRes.ptCount > 0) {
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.useProgram(glRes.ptProg);
+      gl.uniformMatrix4fv(glRes.ptVP, false, vpMat);
+      gl.uniform1f(glRes.ptScale, Math.min(cw, ch) * dpr * 0.0115);
+      gl.bindBuffer(gl.ARRAY_BUFFER, glRes.ptPosBuf);
+      gl.enableVertexAttribArray(glRes.ptPos);
+      gl.vertexAttribPointer(glRes.ptPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, glRes.ptColBuf);
+      gl.enableVertexAttribArray(glRes.ptCol);
+      gl.vertexAttribPointer(glRes.ptCol, 4, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, glRes.ptSizeBuf);
+      gl.enableVertexAttribArray(glRes.ptSize);
+      gl.vertexAttribPointer(glRes.ptSize, 1, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.POINTS, 0, glRes.ptCount);
+    }
+  } else if (fallback2D) {
+    drawFallback2D();
+  }
+
+  // Project nodes for accurate picking + crisp Retina HUD labels
+  projected.clear();
+  for (let i = 0; i < filteredNodes.length; i++) {
+    const n = filteredNodes[i];
+    const p = layout3D.get(n.id);
+    if (!p) continue;
+    const pr = projectPoint(p.x, p.y, p.z);
+    if (pr && pr.sx >= -30 && pr.sx <= cw + 30 && pr.sy >= -30 && pr.sy <= ch + 30) {
+      pr.radius = Math.max(4, (nodeSize(n) * Math.min(cw, ch) * 0.0062) / Math.max(1.6, pr.depth));
+      projected.set(n.id, pr);
+    }
+  }
+
+  drawHud();
+  requestAnimationFrame(renderFrame);
+}
+
+function drawFallback2D() {
+  const c = fallback2D;
+  c.save();
+  c.scale(dpr, dpr);
+  c.clearRect(0, 0, cw, ch);
+  if (state.showRings) {
+    c.strokeStyle = "rgba(82, 112, 174, 0.25)";
+    c.lineWidth = 1;
+    yearTicks.forEach((tk) => {
+      c.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const pr = projectPoint(Math.cos(a) * 2.28, tk.y, Math.sin(a) * 2.28);
+        if (!pr) continue;
+        if (i === 0) c.moveTo(pr.sx, pr.sy);
+        else c.lineTo(pr.sx, pr.sy);
+      }
+      c.stroke();
+    });
+  }
+  const items = [];
+  filteredNodes.forEach((n) => {
+    const p = layout3D.get(n.id);
+    if (!p) return;
+    const pr = projectPoint(p.x, p.y, p.z);
+    if (pr) items.push({ n, pr });
+  });
+  items.sort((a, b) => b.pr.depth - a.pr.depth);
+  items.forEach(({ n, pr }) => {
+    const sev = nodeSeverity(n);
+    const r = Math.max(2.2, (nodeSize(n) * Math.min(cw, ch) * 0.0055) / Math.max(1.6, pr.depth));
+    c.beginPath();
+    c.arc(pr.sx, pr.sy, r, 0, Math.PI * 2);
+    c.fillStyle = COLORS_HEX[sev];
+    c.globalAlpha = sev === "unaudited" ? 0.55 : 0.95;
+    c.fill();
+  });
+  c.restore();
+}
+
+function drawHud() {
+  const c = hudCtx;
+  c.save();
+  c.scale(dpr, dpr);
+  c.clearRect(0, 0, cw, ch);
+
+  // Decade ring labels anchored right on the outer right rim of each 3D ring
+  if (state.showRings) {
+    const labelAngle = cam.theta - Math.PI * 0.5;
+    const rx = Math.cos(labelAngle) * 2.34;
+    const rz = Math.sin(labelAngle) * 2.34;
+    c.font = '500 11px ui-monospace, SFMono-Regular, Consolas, monospace';
+    c.textBaseline = "middle";
+    c.textAlign = "left";
+    yearTicks.forEach((tk) => {
+      const pr = projectPoint(rx, tk.y, rz);
+      if (!pr || pr.sx < 10 || pr.sx > cw - 40 || pr.sy < 20 || pr.sy > ch - 20) return;
+      c.fillStyle = "#55627a";
+      c.fillText(String(tk.year), pr.sx + 6, pr.sy);
+    });
+  }
+
+  // Selection / hover ring
+  const drawReticle = (id, color, label) => {
+    const pr = projected.get(id);
+    if (!pr) return;
+    c.beginPath();
+    c.arc(pr.sx, pr.sy, pr.radius + 5, 0, Math.PI * 2);
+    c.strokeStyle = color;
+    c.lineWidth = 2;
+    c.stroke();
+
+    if (label) {
+      const txt = label.length > 44 ? label.slice(0, 43) + "…" : label;
+      c.font = '500 11.5px "Geist", sans-serif';
+      const tw = c.measureText(txt).width;
+      const bx = Math.max(12, Math.min(cw - tw - 24, pr.sx - tw / 2 - 7));
+      const by = Math.max(54, pr.sy - pr.radius - 30);
+      c.fillStyle = "rgba(255, 255, 255, 0.96)";
+      c.strokeStyle = "#c8d1e2";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.roundRect(bx, by, tw + 14, 22, 6);
+      c.fill();
+      c.stroke();
+      c.fillStyle = "#151c2c";
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      c.fillText(txt, bx + 7, by + 11);
+    }
+  };
+
+  if (state.selectedId) {
+    const n = nodesById.get(state.selectedId);
+    if (n) drawReticle(state.selectedId, "#151c2c", n.title || n.id);
+  }
+  if (state.hoveredId && state.hoveredId !== state.selectedId) {
+    drawReticle(state.hoveredId, "#55627a", null);
+  }
+
+  c.restore();
+}
+
+function flyToNode(nodeId) {
+  const p = layout3D.get(nodeId);
+  if (!p) return;
+  state.autoOrbit = false;
+  syncToggleButtons();
+  const targetTheta = Math.atan2(p.z, p.x);
+  let dTheta = targetTheta - cam.theta;
+  while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+  while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+  flyAnim = {
+    start: performance.now(),
+    dur: 680,
+    from: { theta: cam.theta, phi: cam.phi, dist: cam.dist, tx: cam.tx, ty: cam.ty, tz: cam.tz },
+    dTheta,
+    to: { phi: 1.28, dist: Math.min(cam.dist, 4.6), tx: p.x * 0.55, ty: p.y, tz: p.z * 0.55 },
+  };
+}
+
+function resetCamera() {
+  flyAnim = {
+    start: performance.now(),
+    dur: 600,
+    from: { theta: cam.theta, phi: cam.phi, dist: cam.dist, tx: cam.tx, ty: cam.ty, tz: cam.tz },
+    dTheta: 0.72 - cam.theta,
+    to: { phi: 1.22, dist: 6.4, tx: 0, ty: 0.0, tz: 0 },
+  };
+}
+
+function selectNode(nodeId, fly = false) {
+  state.selectedId = nodeId;
+  dirtyBuffers = true;
+  if (nodeId) {
+    state.panelTab = "inspector";
+    syncPanelTabs();
+    renderInspector(nodesById.get(nodeId) || null);
+    if (fly) flyToNode(nodeId);
+  } else {
+    renderInspector(null);
+  }
+  document.querySelectorAll(".map3d-row").forEach((el) => {
+    el.classList.toggle("selected", el.dataset.id === nodeId);
+  });
+}
+
+function pickNodeAt(clientX, clientY) {
+  const rect = glCanvas.getBoundingClientRect();
+  const mx = clientX - rect.left;
+  const my = clientY - rect.top;
+  let bestId = null;
+  let bestDepth = Infinity;
+  projected.forEach((pr, id) => {
+    const hitR = Math.max(8, pr.radius + 5);
+    const dx = mx - pr.sx, dy = my - pr.sy;
+    if (dx * dx + dy * dy <= hitR * hitR && pr.depth < bestDepth) {
+      bestDepth = pr.depth;
+      bestId = id;
     }
   });
+  return bestId;
+}
 
-  ctx.restore();
+// Mouse & Touch Orbit / Pan / Zoom
+let dragState = null;
+glCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
+glCanvas.addEventListener("mousedown", (e) => {
+  flyAnim = null;
+  dragState = {
+    mode: (e.button === 2 || e.shiftKey) ? "pan" : "orbit",
+    x: e.clientX,
+    y: e.clientY,
+    moved: false,
+  };
+});
+window.addEventListener("mousemove", (e) => {
+  if (dragState) {
+    const dx = e.clientX - dragState.x;
+    const dy = e.clientY - dragState.y;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+      dragState.moved = true;
+      if (state.autoOrbit) { state.autoOrbit = false; syncToggleButtons(); }
+    }
+    dragState.x = e.clientX;
+    dragState.y = e.clientY;
+    if (dragState.mode === "orbit") {
+      cam.theta += dx * 0.0065;
+      cam.phi = Math.max(0.16, Math.min(Math.PI - 0.16, cam.phi - dy * 0.0065));
+      cam.vTheta = dx * 0.0018;
+      cam.vPhi = -dy * 0.0018;
+    } else {
+      const panScale = cam.dist * 0.0016;
+      const rightX = Math.sin(cam.theta);
+      const rightZ = -Math.cos(cam.theta);
+      cam.tx -= rightX * dx * panScale;
+      cam.tz -= rightZ * dx * panScale;
+      cam.ty = Math.max(-2.6, Math.min(2.6, cam.ty + dy * panScale));
+    }
+    tooltipEl.style.display = "none";
+    return;
+  }
+
+  const rect = glCanvas.getBoundingClientRect();
+  if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+    const hit = pickNodeAt(e.clientX, e.clientY);
+    if (hit !== state.hoveredId) {
+      state.hoveredId = hit;
+      dirtyBuffers = true;
+    }
+    glCanvas.style.cursor = hit ? "pointer" : "grab";
+    if (hit) {
+      const n = nodesById.get(hit);
+      const sev = nodeSeverity(n);
+      const cites = Number(n.cited_by_count || 0);
+      tooltipEl.innerHTML =
+        `<span class="badge badge-${esc(sev)}">${esc(sev)}</span>` +
+        `<div class="tt-title">${esc(n.title || n.id)}</div>` +
+        `<div class="tt-meta">${n.year || "—"} · ${esc(n.domain || "General")} · ${cites ? cites.toLocaleString() + " cites" : "—"}${n.flaw_count ? " · " + n.flaw_count + " flaws" : ""}</div>`;
+      const tx = Math.min(rect.width - 315, Math.max(12, e.clientX - rect.left + 16));
+      const ty = Math.min(rect.height - 96, Math.max(54, e.clientY - rect.top - 12));
+      tooltipEl.style.left = tx + "px";
+      tooltipEl.style.top = ty + "px";
+      tooltipEl.style.display = "block";
+    } else {
+      tooltipEl.style.display = "none";
+    }
+  } else {
+    tooltipEl.style.display = "none";
+  }
+});
+window.addEventListener("mouseup", (e) => {
+  if (!dragState) return;
+  const wasClick = !dragState.moved;
+  dragState = null;
+  if (!wasClick) return;
+  const hit = pickNodeAt(e.clientX, e.clientY);
+  selectNode(hit, false);
+});
+glCanvas.addEventListener("dblclick", () => resetCamera());
+glCanvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  flyAnim = null;
+  const factor = e.deltaY > 0 ? 1.09 : 0.915;
+  cam.dist = Math.max(1.8, Math.min(18.0, cam.dist * factor));
+}, { passive: false });
+
+// Touch orbit + pinch zoom
+let touchPrev = null;
+glCanvas.addEventListener("touchstart", (e) => {
+  flyAnim = null;
+  if (state.autoOrbit) { state.autoOrbit = false; syncToggleButtons(); }
+  if (e.touches.length === 1) {
+    touchPrev = { mode: "orbit", x: e.touches[0].clientX, y: e.touches[0].clientY };
+  } else if (e.touches.length === 2) {
+    const d = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    touchPrev = { mode: "pinch", dist: d };
+  }
+}, { passive: true });
+glCanvas.addEventListener("touchmove", (e) => {
+  if (!touchPrev) return;
+  if (touchPrev.mode === "orbit" && e.touches.length === 1) {
+    const dx = e.touches[0].clientX - touchPrev.x;
+    const dy = e.touches[0].clientY - touchPrev.y;
+    cam.theta += dx * 0.007;
+    cam.phi = Math.max(0.16, Math.min(Math.PI - 0.16, cam.phi - dy * 0.007));
+    touchPrev.x = e.touches[0].clientX;
+    touchPrev.y = e.touches[0].clientY;
+  } else if (touchPrev.mode === "pinch" && e.touches.length === 2) {
+    const d = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    if (d > 0 && touchPrev.dist > 0) {
+      cam.dist = Math.max(1.8, Math.min(18.0, cam.dist * (touchPrev.dist / d)));
+    }
+    touchPrev.dist = d;
+  }
+}, { passive: true });
+glCanvas.addEventListener("touchend", () => { touchPrev = null; }, { passive: true });
+
+// Sidebar Rendering
+function renderSparkbar() {
+  const bar = document.getElementById("map3d-sparkbar");
+  const audited = GRAPH.nodes
+    .filter((n) => n.audit_status === "audited")
+    .sort((a, b) => {
+      const sa = SEV_RANK[nodeSeverity(a)], sb = SEV_RANK[nodeSeverity(b)];
+      if (sa !== sb) return sa - sb;
+      return Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0);
+    })
+    .slice(0, 120);
+  const maxC = Math.max(1, ...audited.map((n) => Math.log10(Number(n.cited_by_count || 0) + 10)));
+  bar.innerHTML = audited.map((n) => {
+    const sev = nodeSeverity(n);
+    const h = Math.max(22, Math.round((Math.log10(Number(n.cited_by_count || 0) + 10) / maxC) * 100));
+    return `<div class="map3d-spark-col" data-id="${esc(n.id)}" title="${esc(n.title)} (${esc(sev)})" style="height:${h}%;background:${COLORS_HEX[sev]}"></div>`;
+  }).join("");
+  bar.querySelectorAll(".map3d-spark-col").forEach((el) => {
+    el.addEventListener("click", () => selectNode(el.dataset.id, true));
+  });
+}
+
+function renderList() {
+  const box = document.getElementById("map3d-list-view");
+  const sorted = [...filteredNodes].sort((a, b) => {
+    const sa = SEV_RANK[nodeSeverity(a)], sb = SEV_RANK[nodeSeverity(b)];
+    if (sa !== sb) return sa - sb;
+    const ba = (citedByMap.get(a.id) || []).length;
+    const bb = (citedByMap.get(b.id) || []).length;
+    if (bb !== ba) return bb - ba;
+    return Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0);
+  });
+  const shown = sorted.slice(0, 150);
+  if (!shown.length) {
+    box.innerHTML = '<p class="map3d-insp-meta" style="padding:12px;">No papers match the current filter.</p>';
+    return;
+  }
+  box.innerHTML = shown.map((n) => {
+    const sev = nodeSeverity(n);
+    const cites = Number(n.cited_by_count || 0);
+    const blast1 = (citedByMap.get(n.id) || []).length;
+    const topFlaw = Array.isArray(n.flaws) && n.flaws.length ? n.flaws[0].headline : "";
+    return `
+      <div class="map3d-row${n.id === state.selectedId ? " selected" : ""}" data-id="${esc(n.id)}">
+        <div class="map3d-row-top">
+          <span class="badge badge-${esc(sev)}">${esc(sev)}</span>
+          <span class="map3d-row-sub" style="margin:0;">${n.year || "—"} · ${cites ? cites.toLocaleString() + " cites" : "—"}${blast1 ? ` · ${blast1} in-map` : ""}</span>
+        </div>
+        <div class="map3d-row-title">${esc(n.title || n.id)}</div>
+        <div class="map3d-row-sub">${esc(n.domain || "General")}${n.flaw_count ? ` · ${n.flaw_count} verified flaw${n.flaw_count === 1 ? "" : "s"}` : ""}</div>
+        ${topFlaw ? `<div class="map3d-row-flaw" style="border-left-color:${COLORS_HEX[sev]}">${esc(topFlaw)}</div>` : ""}
+      </div>`;
+  }).join("") + (sorted.length > shown.length
+    ? `<p class="map3d-insp-meta" style="padding:10px;text-align:center;">Showing top ${shown.length} of ${sorted.length} matching papers — refine search or click any 3D node.</p>`
+    : "");
+
+  box.querySelectorAll(".map3d-row").forEach((el) => {
+    el.addEventListener("click", () => selectNode(el.dataset.id, true));
+  });
 }
 
 function renderInspector(node) {
-  const panel = document.getElementById("map-inspector");
+  const box = document.getElementById("map3d-insp-view");
   if (!node) {
-    panel.innerHTML = `
-      <h2>Select a paper</h2>
-      <p class="meta-kv">Click any node in the citation network to inspect its audit verdict, flaw breakdown, citation count, and downstream blast radius.</p>`;
+    box.innerHTML = `
+      <div class="map3d-insp">
+        <h2>Click any 3D node</h2>
+        <p class="map3d-insp-meta">Select a sphere in the 3D chronological cylinder—or pick a paper from the Ranked List—to inspect its verified flaws, citations, and downstream blast radius.</p>
+      </div>`;
     return;
   }
   const sev = nodeSeverity(node);
-  const blast = getBlastRadius(node.id);
+  const nb = getNeighborhood(node.id);
   const cites = Number(node.cited_by_count || 0);
-  panel.innerHTML = `
-    <div style="margin-bottom:8px;"><span class="badge badge-${esc(sev)}">${esc(sev)}</span></div>
-    <h2>${esc(node.title || node.id)}</h2>
-    ${node.authors ? `<p class="meta-kv">${esc(node.authors)}</p>` : ""}
-    <p class="meta-kv"><strong>Domain:</strong> ${esc(node.domain || "General & Interdisciplinary")}</p>
-    ${node.venue || node.year ? `<p class="meta-kv"><strong>Venue:</strong> ${esc(node.venue || "—")} ${node.year ? `(${node.year})` : ""}</p>` : ""}
-    <p class="meta-kv"><strong>Flaws:</strong> ${Number(node.flaw_count || 0)}</p>
-    <p class="meta-kv"><strong>Citations:</strong> ${cites ? cites.toLocaleString() : "—"}</p>
-    <p class="meta-kv"><strong>Downstream citing (1-hop / 2-hop):</strong> ${blast.hop1.size} / ${blast.hop2.size}</p>
-    ${node.summary ? `<p class="meta-kv" style="margin-top:8px;color:#273145;">${esc(node.summary)}</p>` : ""}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
-      ${node.audit_url ? `<a class="map-cta" href="${esc(node.audit_url)}">Read full audit</a>` : ""}
-      ${node.doi ? `<a class="map-cta" style="background:var(--surface-subtle);color:var(--ink);border:1px solid var(--border-strong);" href="https://doi.org/${esc(node.doi)}" target="_blank" rel="noopener">DOI</a>` : ""}
+  const flaws = Array.isArray(node.flaws) ? node.flaws : [];
+  const citingList = [...nb.hop1Citing].map((id) => nodesById.get(id)).filter(Boolean);
+  const refList = [...nb.refs].map((id) => nodesById.get(id)).filter(Boolean);
+
+  box.innerHTML = `
+    <div class="map3d-insp">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="badge badge-${esc(sev)}">${esc(sev)}</span>
+        <button type="button" class="map3d-btn" id="insp-fly">Focus in 3D</button>
+      </div>
+      <h2>${esc(node.title || node.id)}</h2>
+      ${node.authors ? `<p class="map3d-insp-meta">${esc(node.authors)}</p>` : ""}
+      <p class="map3d-insp-meta"><strong>Year:</strong> ${node.year || "—"} &nbsp;·&nbsp; <strong>Domain:</strong> ${esc(node.domain || "General")}</p>
+      ${node.venue ? `<p class="map3d-insp-meta"><strong>Venue:</strong> ${esc(node.venue)}</p>` : ""}
+      <p class="map3d-insp-meta"><strong>Citations:</strong> ${cites ? cites.toLocaleString() : "—"} &nbsp;·&nbsp; <strong>Blast radius:</strong> ${nb.hop1Citing.size} direct / ${nb.hop2Citing.size} 2-hop</p>
+      <div class="map3d-actions">
+        ${node.audit_url ? `<a class="map3d-cta" href="${esc(node.audit_url)}">Read full audit</a>` : ""}
+        ${node.doi ? `<a class="map3d-cta map3d-cta-sec" href="https://doi.org/${esc(node.doi)}" target="_blank" rel="noopener">DOI ↗</a>` : ""}
+      </div>
+      ${node.summary ? `<div class="map3d-insp-summary">${esc(node.summary)}</div>` : ""}
+      ${flaws.length ? `
+        <div class="map3d-sec-title">Verified flaws (${flaws.length})</div>
+        <div class="map3d-flaw-list">
+          ${flaws.map((f) => `
+            <div class="map3d-flaw-card">
+              <div style="margin-bottom:4px;"><span class="badge badge-${esc(f.tier || "major")}">${esc(f.tier || "major")}</span></div>
+              ${esc(f.headline || f.type || "")}
+            </div>`).join("")}
+        </div>` : ""}
+      ${citingList.length ? `
+        <div class="map3d-sec-title">Cited by in map (${citingList.length})</div>
+        ${citingList.slice(0, 12).map((cn) => `
+          <button type="button" class="map3d-link-btn" data-jump="${esc(cn.id)}">
+            <span class="badge badge-${esc(nodeSeverity(cn))}" style="margin-right:6px;">${esc(nodeSeverity(cn))}</span>
+            ${esc(cn.title || cn.id)} (${cn.year || "—"})
+          </button>`).join("")}` : ""}
+      ${refList.length ? `
+        <div class="map3d-sec-title">References in map (${refList.length})</div>
+        ${refList.slice(0, 12).map((rn) => `
+          <button type="button" class="map3d-link-btn" data-jump="${esc(rn.id)}">
+            <span class="badge badge-${esc(nodeSeverity(rn))}" style="margin-right:6px;">${esc(nodeSeverity(rn))}</span>
+            ${esc(rn.title || rn.id)} (${rn.year || "—"})
+          </button>`).join("")}` : ""}
     </div>`;
+
+  const flyBtn = document.getElementById("insp-fly");
+  if (flyBtn) flyBtn.addEventListener("click", () => flyToNode(node.id));
+  box.querySelectorAll("[data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => selectNode(btn.dataset.jump, true));
+  });
+}
+
+function syncPanelTabs() {
+  document.getElementById("ptab-list").classList.toggle("active", state.panelTab === "list");
+  document.getElementById("ptab-insp").classList.toggle("active", state.panelTab === "inspector");
+  document.getElementById("map3d-list-view").style.display = state.panelTab === "list" ? "block" : "none";
+  document.getElementById("map3d-insp-view").style.display = state.panelTab === "inspector" ? "block" : "none";
+}
+
+function syncToggleButtons() {
+  document.getElementById("tog-edges").classList.toggle("active", state.showEdges);
+  document.getElementById("tog-rings").classList.toggle("active", state.showRings);
+  document.getElementById("tog-stems").classList.toggle("active", state.showStems);
+  document.getElementById("tog-orbit").classList.toggle("active", state.autoOrbit);
 }
 
 function applyFilters() {
@@ -274,104 +1111,64 @@ function applyFilters() {
     if (state.severity && sev !== state.severity) return false;
     if (state.domain && (n.domain || "General & Interdisciplinary") !== state.domain) return false;
     if (q) {
-      const hay = [n.title, n.authors, n.doi, n.venue, n.domain, n.id].join(" ").toLowerCase();
+      const flawHay = Array.isArray(n.flaws) ? n.flaws.map((f) => f.headline || "").join(" ") : "";
+      const hay = [n.title, n.authors, n.doi, n.venue, n.domain, n.id, flawHay].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
-  const keep = new Set(filteredNodes.map((n) => n.id));
-  filteredEdges = GRAPH.edges.filter((e) => keep.has(e.source) && keep.has(e.target));
-  const rect = canvas.getBoundingClientRect();
-  layoutNodes(filteredNodes, filteredEdges, rect.width || 680, rect.height || 540);
-  if (state.selectedId && !keep.has(state.selectedId)) {
+  filteredSet = new Set(filteredNodes.map((n) => n.id));
+  filteredEdges = GRAPH.edges.filter((e) => filteredSet.has(e.source) && filteredSet.has(e.target));
+  if (state.selectedId && !filteredSet.has(state.selectedId)) {
     state.selectedId = null;
     renderInspector(null);
   }
-  const edgeNote = filteredEdges.length
-    ? `${filteredEdges.length} citation edges`
-    : "0 citation edges yet (crawl with `apr graph seed` to populate blast radius)";
-  document.getElementById("map-status").textContent =
-    `${filteredNodes.length} papers · ${edgeNote}`;
-  draw();
+  const audCnt = filteredNodes.filter((n) => n.audit_status === "audited").length;
+  document.getElementById("map3d-status").innerHTML =
+    `<strong>${filteredNodes.length.toLocaleString()}</strong> papers · <strong>${audCnt}</strong> audited · ${filteredEdges.length.toLocaleString()} edges`;
+  dirtyBuffers = true;
+  renderList();
 }
 
-function screenToWorld(clientX, clientY) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: (clientX - rect.left - camera.x) / camera.zoom,
-    y: (clientY - rect.top - camera.y) / camera.zoom,
-  };
-}
+// Wire controls
+document.getElementById("ptab-list").addEventListener("click", () => { state.panelTab = "list"; syncPanelTabs(); });
+document.getElementById("ptab-insp").addEventListener("click", () => { state.panelTab = "inspector"; syncPanelTabs(); });
+document.getElementById("tog-edges").addEventListener("click", () => { state.showEdges = !state.showEdges; syncToggleButtons(); dirtyBuffers = true; });
+document.getElementById("tog-rings").addEventListener("click", () => { state.showRings = !state.showRings; syncToggleButtons(); dirtyBuffers = true; });
+document.getElementById("tog-stems").addEventListener("click", () => { state.showStems = !state.showStems; syncToggleButtons(); dirtyBuffers = true; });
+document.getElementById("tog-orbit").addEventListener("click", () => { state.autoOrbit = !state.autoOrbit; syncToggleButtons(); });
+document.getElementById("reset-view").addEventListener("click", () => resetCamera());
 
-canvas.addEventListener("mousedown", (e) => {
-  drag = { x: e.clientX, y: e.clientY, camX: camera.x, camY: camera.y, moved: false };
-});
-window.addEventListener("mousemove", (e) => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x;
-  const dy = e.clientY - drag.y;
-  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
-  camera.x = drag.camX + dx;
-  camera.y = drag.camY + dy;
-  draw();
-});
-window.addEventListener("mouseup", (e) => {
-  if (!drag) return;
-  const wasClick = !drag.moved;
-  drag = null;
-  if (!wasClick) return;
-  const pt = screenToWorld(e.clientX, e.clientY);
-  let hit = null;
-  for (const n of filteredNodes) {
-    const p = positions.get(n.id);
-    if (!p) continue;
-    const r = nodeRadius(n) + 4;
-    if ((pt.x - p.x) ** 2 + (pt.y - p.y) ** 2 <= r * r) {
-      hit = n;
-      break;
-    }
-  }
-  state.selectedId = hit ? hit.id : null;
-  renderInspector(hit);
-  draw();
-});
-canvas.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  const factor = e.deltaY < 0 ? 1.12 : 0.89;
-  camera.zoom = Math.max(0.4, Math.min(3.5, camera.zoom * factor));
-  draw();
-}, { passive: false });
-
-document.getElementById("reset-view").addEventListener("click", () => {
-  camera = { x: 0, y: 0, zoom: 1 };
-  draw();
-});
-
-document.querySelectorAll("#map-sev-tabs .stab").forEach((btn) => {
+document.querySelectorAll("#map-sev-tabs .map3d-stab").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll("#map-sev-tabs .stab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll("#map-sev-tabs .map3d-stab").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     state.severity = btn.dataset.v;
     applyFilters();
   });
 });
-document.getElementById("map-search").addEventListener("input", (e) => {
-  state.q = e.target.value;
-  applyFilters();
-});
-document.getElementById("map-domain").addEventListener("change", (e) => {
-  state.domain = e.target.value;
-  applyFilters();
-});
+document.getElementById("map-search").addEventListener("input", (e) => { state.q = e.target.value; applyFilters(); });
+document.getElementById("map-domain").addEventListener("change", (e) => { state.domain = e.target.value; applyFilters(); });
+
+// Boot
+initWebGL();
+syncToggleButtons();
+syncPanelTabs();
 
 fetch("data/graph.json")
   .then((r) => { if (!r.ok) throw new Error("Failed to load graph.json"); return r.json(); })
   .then((data) => {
-    GRAPH = {
-      nodes: data.nodes || [],
-      edges: data.edges || [],
-      stats: data.stats || {},
-    };
+    GRAPH = { nodes: data.nodes || [], edges: data.edges || [], stats: data.stats || {} };
+    nodesById = new Map(GRAPH.nodes.map((n) => [n.id, n]));
+    citedByMap = new Map();
+    refsMap = new Map();
+    GRAPH.edges.forEach((e) => {
+      if (!citedByMap.has(e.target)) citedByMap.set(e.target, []);
+      citedByMap.get(e.target).push(e.source);
+      if (!refsMap.has(e.source)) refsMap.set(e.source, []);
+      refsMap.get(e.source).push(e.target);
+    });
+
     const domSel = document.getElementById("map-domain");
     const domains = [...new Set(GRAPH.nodes.map((n) => n.domain || "General & Interdisciplinary"))].sort();
     domains.forEach((d) => {
@@ -379,25 +1176,24 @@ fetch("data/graph.json")
       opt.value = d; opt.textContent = d;
       domSel.appendChild(opt);
     });
+
     document.getElementById("mc-all").textContent = GRAPH.nodes.length;
     document.getElementById("mc-crit").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "critical").length;
     document.getElementById("mc-major").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "major").length;
     document.getElementById("mc-minor").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "minor").length;
     document.getElementById("mc-clean").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "clean").length;
     document.getElementById("mc-un").textContent = GRAPH.nodes.filter((n) => nodeSeverity(n) === "unaudited").length;
+
+    build3DLayout(GRAPH.nodes, GRAPH.edges);
+    renderSparkbar();
+    renderInspector(null);
     applyFilters();
+    requestAnimationFrame(renderFrame);
   })
   .catch(() => {
-    document.getElementById("map-status").textContent = "Unable to load data/graph.json.";
+    document.getElementById("map3d-status").textContent = "Unable to load data/graph.json.";
   });
-
-window.addEventListener("resize", () => {
-  applyFilters();
-  if (window.applyJustice) window.applyJustice();
-});
-if (document.fonts && document.fonts.ready && window.applyJustice) {
-  document.fonts.ready.then(window.applyJustice);
-}
+})();
 </script>
 </body>
 </html>

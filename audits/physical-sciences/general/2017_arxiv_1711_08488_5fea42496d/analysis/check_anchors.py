@@ -1,0 +1,31 @@
+text=open("parsed/paper.md").read()
+quotes=[
+"extra alignment of object point cloud to object center by T-Net also contributes significantly to the performance",
+"Tab. \\ref{tab:pc_normalization} shows how each normalization step helps for 3D detection",
+"| PointNet | 2D | point cloud | 61.6 |",
+"| PointNet | 3D | point cloud | 74.3 |",
+"uses a FCN trained from the COCO dataset for 2D mask estimation",
+"The baseline methods trained VGG \\cite{simonyan2014very} models on ground truth boxes of RGB-D images and adopt the same box parameter and loss functions as our main method.",
+"To get ground truth for 3D instance segmentation we simply consider all points that fall into the ground truth 3D bounding box as object points.",
+"since a 2D mask is not able to cleanly segment the 3D object, the performance is more than 12% worse than that with the 3D segmentation",
+"| - | - | - | 12.5 |",
+"| $\\surd$ | - | - | 48.1 |",
+"| - | $\\surd$ | - | 64.6 |",
+"| $\\surd$ | $\\surd$ | - | 71.5 |",
+"| $\\surd$ | $\\surd$ | $\\surd$ | 74.3 |",
+"| regression only | - | 62.9 |",
+"| cls-reg | - | 71.8 |",
+"| cls-reg (normalized) | - | 72.2 |",
+"| cls-reg (normalized) | corner loss | 74.3 |",
+"a combination of ``cls-reg'' loss (the classification and residual regression approach for heading and size regression) and a regularizing corner loss achieves the best result",
+"To decouple the influence of 2D detectors, we use ground truth 2D boxes for region proposals and use 3D box estimation accuracy (IoU threshold 0.7) as the evaluation metric.",
+"We will only focus on the car category which has the most training examples.",
+"L_{corner} = \\sum_{i=1}^{NS} \\sum_{j=1}^{NH} \\delta_{ij} min \\{ \\sum_{k=1}^{8} \\| P_{k}^{ij} - P_{k}^{*}\\|, \\sum_{i=1}^{8} \\| P_{k}^{ij} - P_{k}^{**} \\| \\}",
+"& L_{h-reg} + L_{s-cls} + L_{s-reg} + \\gamma L_{corner})",
+"| v1 | v1 | 90.6 | 74.3 |",
+"| v2 | v2 | 91.0 | 77.1 |",
+"We picked the early stopped (200 epochs) snapshot models for evaluation.",
+"We use ground truth 2D boxes to generate frustum point clouds for Frustum PointNets training and augment the 2D boxes by random translation and scaling.",
+]
+for q in quotes:
+    print(q in text, repr(q[:70]))

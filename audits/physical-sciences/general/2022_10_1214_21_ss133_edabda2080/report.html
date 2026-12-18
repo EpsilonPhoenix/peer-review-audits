@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Interpretable machine learning: Fundamental principles and 10 grand challenges</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Interpretable machine learning: Fundamental principles and 10 grand challenges</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1214_21_ss133_edabda2080</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Cynthia D Rudin, Chaofan Chen, Zhi Chen, Haiyang Huang, Lesia Semenova, Chudi Zhong</div><div class="meta-item"><span class="meta-label">Year</span>2022</div><div class="meta-item"><span class="meta-label">Venue</span>Statistics Surveys</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1214/21-ss133</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2103.11251</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>None - theoretical and narrative survey: formal optimization problem formulations (e.g., Equations 1-3) and synthesis of published literature with illustrative examples; no primary sampling design, estimator, or causal identification strategy. The paper proposes five fundamental principles of interpretable ML and identifies 10 technical grand challenges.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 01:18:38 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[General Principles of Interpretable Machine Learning, Principle 1 and Equation (1)]</span>: An interpretable ML model is defined as a model obeying a domain-specific set of constraints (hard constraints and/or an interpretability penalty in a loss-minimization problem, Equation 1) that make the model, its predictions, or the data easier for humans to understand; the appropriate constraints differ by domain.<blockquote>Principle 1 An interpretable machine learning model obeys a domain-specific set of constraints to
+allow it (or its predictions, or the data) to be more easily understood by humans. These constraints
+can differ dramatically depending on the domain.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[General Principles of Interpretable Machine Learning, discussion introducing Principle 3]</span>: There is no scientific evidence for a general tradeoff between accuracy and interpretability when the full data science process is considered; per Principle 3, interpretability often improves accuracy (e.g., through troubleshooting) rather than requiring a sacrifice in accuracy, and interpretable models are claimed not to be generally less accurate on static datasets either.<blockquote>An important point about interpretable machine learning models is that there is no scientific
+evidence for a general tradeoff between accuracy and interpretability when one considers the full
+data science process for turning data into knowledge. (Examples of such pipelines include KDD,</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[General Principles of Interpretable Machine Learning, Principle 5]</span>: For high-stakes decisions, inherently interpretable models should be used if possible rather than explained (post-hoc explained) black-box models; the survey is explicitly about interpretable ML, not Explainable AI/XAI for black boxes.<blockquote>Principle 5 For high stakes decisions, interpretable models should be used if possible, rather than
+“explained” black box models.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Characterization of the Rashomon set of good models (Challenge 9)]</span>: When the Rashomon set (the set of models with loss within epsilon of the best/reference model) is large, it must, under weak assumptions (Semenova et al. 2019, as cited), contain a simple, possibly more interpretable model, so interpretable models can often match black-box accuracy.<blockquote>It has been shown by Semenova et al. (2019) that when the Rashomon set is large, under weak
+assumptions, it must contain a simple (perhaps more interpretable) model within it.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract]</span>: The survey identifies 10 technical grand-challenge areas in interpretable machine learning, spanning (1) optimizing sparse logical models/decision trees, (2) optimizing scoring systems, (3) constraining generalized additive models, (4) modern case-based reasoning, (5) complete supervised disentanglement of neural networks, (6) complete or partial unsupervised disentanglement, (7) dimensionality reduction for visualization, (8) ML models incorporating physics/generative/causal constraints, (9) characterization of the Rashomon set, and (10) interpretable reinforcement learning.<blockquote>We also identify
+10 technical challenge areas in interpretable machine learning and provide history and background on each problem.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 2 row count and condition label are internally inconsistent</h3></div><div class="ticket-meta">ID: <code>tkt_276f7e19a364</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The sleep-apnea scoring table lists five items (age at least 60; hypertension; body mass index at least 30; body mass index at least 40; female), and the surrounding text lists the same five point values (4, 4, 2, 2, and -6). However, the table footer says to add points from rows 1-6, even though there is no row 6. The paragraph introducing the table also says points are added for diabetes, whereas row 2 of the table is hypertension and no diabetes row is listed. A reader following the prose or footer would look for a missing row or use the wrong condition. The listed rows and points themselves are clear enough to compute a score, so this local inconsistency does not overturn the survey&#x27;s broader discussion of scoring systems, but it should be corrected to rows 1-5 and diabetes changed to hypertension.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Scoring systems section, Table 2 footer</strong> (<code>table</code>)</div><blockquote>Add points from row 1-6</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, paragraph before Table 2</strong> (<code>text</code>)</div><blockquote>using point scores such as “4, 4, 2, 2, and -6.”</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, paragraph introducing Table 2</strong> (<code>text</code>)</div><blockquote>whether they have diabetes</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, Table 2, row 2</strong> (<code>table</code>)</div><blockquote>hypertension</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 2 rows are numbered 1, 2, 3, 4, 5, so there are five rows and row 6 does not exist; the footer &#x27;row 1-6&#x27; therefore refers to a non-existent row. The prose point list &#x27;4, 4, 2, 2, and -6&#x27; also contains five values, matching the five listed rows. Separately, the introducing paragraph names diabetes as a condition contributing points, but the table&#x27;s five conditions are age, hypertension, two body-mass-index thresholds, and female; diabetes is not among them and hypertension is row 2.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The sleep-apnea scoring table lists five items (age at least 60; hypertension; body mass index at least 30; body mass index at least 40; female), and the surrounding text lists the same five point values (4, 4, 2, 2, and -6). However, the table footer says to add points from rows 1-6, even though there is no row 6. The paragraph introducing the table also says points are added for diabetes, whereas row 2 of the table is hypertension and no diabetes row is listed. A reader following the prose or footer would look for a missing row or use the wrong condition. The listed rows and points themselves are clear enough to compute a score, so this local inconsistency does not overturn the survey&#x27;s broader discussion of scoring systems, but it should be corrected to rows 1-5 and diabetes changed to hypertension.</p><div class="anchor-block"><div class="muted"><strong>Scoring systems section, Table 2 footer</strong> (<code>table</code>)</div><blockquote>Add points from row 1-6</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, paragraph before Table 2</strong> (<code>text</code>)</div><blockquote>using point scores such as “4, 4, 2, 2, and -6.”</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, paragraph introducing Table 2</strong> (<code>text</code>)</div><blockquote>whether they have diabetes</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, Table 2, row 2</strong> (<code>table</code>)</div><blockquote>hypertension</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against parsed/paper.md, parsed/tables/table_2.json, and the raw PDF (page 15): Table 2 lists exactly five numbered rows (age &gt;=60; hypertension; body mass index &gt;=30; body mass index &gt;=40; female) with points 4, 4, 2, 2, -6, yet the footer says &#x27;Add points from row 1-6&#x27; with no row 6. The introducing paragraph says points are added for &#x27;whether they have diabetes&#x27;, but diabetes is not a table row and row 2 is hypertension; the later counterfactual sentence about developing hypertension matches the table, not the diabetes wording. No footnote, discussion passage, or appendix explains a missing sixth row or a different condition (table_2.json footnotes are empty). This is a genuine local inconsistency, correctly rated minor because the five listed rows and points still allow the score to be computed.</p><div class="anchor-block"><div class="muted"><strong>Scoring systems section, Table 2 footer</strong> (<code>table</code>)</div><blockquote>Add points from row 1-6</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, paragraph before Table 2</strong> (<code>text</code>)</div><blockquote>using point scores such as “4, 4, 2, 2, and -6.”</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, paragraph introducing Table 2</strong> (<code>text</code>)</div><blockquote>whether they have diabetes</blockquote></div><div class="anchor-block"><div class="muted"><strong>Scoring systems section, Table 2, row 2</strong> (<code>table</code>)</div><blockquote>hypertension</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Figure 17 caption reverses the zero-one loss and misstates the mistake count</h3></div><div class="ticket-meta">ID: <code>tkt_939674525e3b</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In the worked example for the Rashomon ratio, the caption defines the loss as 1 when the prediction equals the true label, then immediately describes that same value as occurring when the model makes a mistake. Those two statements are opposites: as written, a correct prediction gets a loss of 1 and a mistake gets 0. The caption also says a summed loss of at most 0.2 means the model made 2 mistakes, but a sum of 0/1 mistake indicators is a whole number, so at most 0.2 can only mean 0 mistakes; 2 mistakes would correspond to an average loss of 0.2 over ten cases, not the sum as written. The intended meaning (1 for a mistake, average loss) is clear from the surrounding words, so the illustrative ratios appear to be based on the intended definition, but a reader implementing the caption literally would reverse the set of good models. This is confined to one illustrative caption and does not overturn the survey&#x27;s general Rashomon-set discussion.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>loss(f, x, y) = 1[f(x)=y], which is 1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>if the model makes a mistake and zero otherwise.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>i loss(f, xi, yi) ≤0.2, that is, the model made 2 mistakes.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>As written, 1[f(x)=y] equals 1 exactly when f(x)=y (a correct prediction) and 0 when f(x) differs from y (a mistake), which contradicts the caption&#x27;s own next clause saying 1 means a mistake. For the threshold, each intended 0/1 mistake indicator contributes a whole number, so their sum is an integer; the only integer &lt;= 0.2 is 0, not 2. Two mistakes give an average of 2/10 = 0.2 only if the summed loss is divided by ten cases, which the caption does not write.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the worked example for the Rashomon ratio, the caption defines the loss as 1 when the prediction equals the true label, then immediately describes that same value as occurring when the model makes a mistake. Those two statements are opposites: as written, a correct prediction gets a loss of 1 and a mistake gets 0. The caption also says a summed loss of at most 0.2 means the model made 2 mistakes, but a sum of 0/1 mistake indicators is a whole number, so at most 0.2 can only mean 0 mistakes; 2 mistakes would correspond to an average loss of 0.2 over ten cases, not the sum as written. The intended meaning (1 for a mistake, average loss) is clear from the surrounding words, so the illustrative ratios appear to be based on the intended definition, but a reader implementing the caption literally would reverse the set of good models. This is confined to one illustrative caption and does not overturn the survey&#x27;s general Rashomon-set discussion.</p><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>loss(f, x, y) = 1[f(x)=y], which is 1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>if the model makes a mistake and zero otherwise.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>i loss(f, xi, yi) ≤0.2, that is, the model made 2 mistakes.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against parsed/paper.md Figure 17 caption and confirmed in the raw PDF text layer (page 47), ruling out a parser dropping a normalization or inequality: the caption writes loss(f, x, y) = 1[f(x)=y], which is 1 for a correct prediction under the paper&#x27;s own indicator convention (cf. 1[x&lt;=a] is 1 if x&lt;=a), yet immediately calls that 1 the case &#x27;if the model makes a mistake&#x27;. The threshold is written as a sum of 0/1 losses &lt;=0.2, which for integer mistake counts means 0 mistakes, not 2; 2 mistakes correspond to an average loss of 0.2 over ten cases, a normalization the caption does not write and the PDF does not contain. No later discussion or footnote corrects either statement. The intended meaning is clear from context, so this remains a minor caption flaw, as the reviewer rated it, but as written it reverses the loss.</p><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>loss(f, x, y) = 1[f(x)=y], which is 1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>if the model makes a mistake and zero otherwise.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Challenge 9, Figure 17 caption</strong> (<code>text</code>)</div><blockquote>i loss(f, xi, yi) ≤0.2, that is, the model made 2 mistakes.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

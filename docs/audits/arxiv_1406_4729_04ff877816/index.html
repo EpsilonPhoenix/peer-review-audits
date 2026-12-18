@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial Pyramid Pooling in Deep Convolutional Networks for Visual Recognition — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Spatial Pyramid Pooling in Deep Convolutional Networks for Visual Recognition</h1>
+      <p class="article-submeta">Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun · Lecture notes in computer science (2014) · DOI: <a href="https://doi.org/10.1007/978-3-319-10578-9_23" target="_blank" rel="noopener">10.1007/978-3-319-10578-9_23</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">2,804 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_arxiv_1406_4729_04ff877816/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_arxiv_1406_4729_04ff877816/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2014_arxiv_1406_4729_04ff877816/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The step to the best VOC model changes image scale as well as architecture, so the gain cannot be credited to architecture alone</h2>
+        <p class="prose-p j-prose">In Pascal VOC 2007 classification, column (d) is SPP ZF-5 on full images resized to a shorter side of 392, reaching 80.10 mAP at the fc7/9 layer, while column (e) is SPP Overfeat-7 on full images at a shorter side of 364, reaching 82.44 mAP. The text presents column (e) as the step where the architecture is replaced with Overfeat-7, but the table shows the input scale also changed from 392 to 364, and no matching result holds scale fixed across the two architectures. The 2.34-point rise from (d) to (e) therefore cannot be credited to architecture alone. This does not dispute that the combined Overfeat-7 at scale 364 configuration reached 82.44; it weakens the ablation evidence for why it improved.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments on VOC 2007 Classification, paragraph discussing column (e)</span>
+          “In Table \ref{tab:voc2007} (e) the network architecture is replaced with our best model (Overfeat-7, multi-size trained), and the mAP increases to 82.44%.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Pascal VOC 2007 classification table, size row, columns (d) and (e)</span>
+          “| size | 224$\times$224 | 224$\times$224 | 224$\times$- | 392$\times$- | 364$\times$- |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Pascal VOC 2007 classification table, model row, columns (d) and (e)</span>
+          “| model | no SPP (ZF-5) | SPP (ZF-5) | SPP (ZF-5) | SPP (ZF-5) | SPP (Overfeat-7) |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from the Pascal VOC 2007 classification table in the paper.</span>
+<span class="tok-com"># Column (d): SPP ZF-5, full image, shorter side 392, fc7/9 mAP 80.10.</span>
+<span class="tok-com"># Column (e): SPP Overfeat-7, full image, shorter side 364, fc7/9 mAP 82.44.</span>
+d_size = <span class="tok-num">392</span>
+e_size = <span class="tok-num">364</span>
+d_map = <span class="tok-num">80.10</span>
+e_map = <span class="tok-num">82.44</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;(d) SPP ZF-5 at size {d_size}: {d_map:.2f} mAP&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;(e) SPP Overfeat-7 at size {e_size}: {e_map:.2f} mAP&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;mAP change (e)-(d) = {e_map - d_map:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;size change (e)-(d) = {e_size - d_size} pixels (392 -&gt; 364)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Architecture and input scale both change between (d) and (e).&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;So the (e)-(d) gain does not isolate the effect of architecture alone.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">(d) SPP ZF-5 at size 392: 80.10 mAP
+(e) SPP Overfeat-7 at size 364: 82.44 mAP
+mAP change (e)-(d) = 2.34 points
+size change (e)-(d) = -28 pixels (392 -&gt; 364)
+Architecture and input scale both change between (d) and (e).
+So the (e)-(d) gain does not isolate the effect of architecture alone.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Pascal VOC 2007 classification, column (d) is SPP ZF-5 on full images resized to a shorter side of 392, reaching 80.10 mAP at the fc7/9 layer, while column (e) is SPP Overfeat-7 on full images at a shorter side of 364, reaching 82.44 mAP. The text presents column (e) as the step where the architecture is replaced with Overfeat-7, but t…" data-full="In Pascal VOC 2007 classification, column (d) is SPP ZF-5 on full images resized to a shorter side of 392, reaching 80.10 mAP at the fc7/9 layer, while column (e) is SPP Overfeat-7 on full images at a shorter side of 364, reaching 82.44 mAP. The text presents column (e) as the step where the architecture is replaced with Overfeat-7, but the table shows the input scale also changed from 392 to 364, and no matching result holds scale fixed across the two architectures. The 2.34-point rise from (d) to (e) therefore cannot be credited to architecture alone. This does not dispute that the combined Overfeat-7 at scale 364 configuration reached 82.44; it weakens the ablation evidence for why it improved." data-expanded="0">In Pascal VOC 2007 classification, column (d) is SPP ZF-5 on full images resized to a shorter side of 392, reaching 80.10 mAP at the fc7/9 layer, while column (e) is SPP Overfeat-7 on full images at a shorter side of 364, reaching 82.44 mAP. The text presents column (e) as the step where the architecture is replaced with Overfeat-7, but t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the VOC 2007 classification table: column (d) is SPP ZF-5 on full images with shorter side 392 reaching 80.10 mAP at fc7/9, while column (e) is SPP Overfeat-7 on full images with shorter side 364 reaching 82.44 mAP. The text presents the steps as a sequential ablation (&#x27;the network architecture is replaced with o…" data-full="Independently verified in the VOC 2007 classification table: column (d) is SPP ZF-5 on full images with shorter side 392 reaching 80.10 mAP at fc7/9, while column (e) is SPP Overfeat-7 on full images with shorter side 364 reaching 82.44 mAP. The text presents the steps as a sequential ablation (&#x27;the network architecture is replaced with our best model (Overfeat-7, multi-size trained), and the mAP increases to 82.44%&#x27;), yet the input scale also changes from 392 to 364 and no scale-fixed cross-architecture result (ZF-5 at 364 or Overfeat-7 at 392) is reported anywhere in the text; 364 appears only in the table, while 392 is described as the validation-best scale for ZF-5. The +2.34-point rise from (d) to (e) therefore bundles architecture, scale, and the multi-size-trained status of the Overfeat-7 model, and cannot be credited to architecture alone. No footnote, appendix passage, or other table supplies the missing comparison. This does not dispute that the combined Overfeat-7-at-364 configuration reached 82.44%; it weakens only the ablation attribution, as the ticket states." data-expanded="0">Independently verified in the VOC 2007 classification table: column (d) is SPP ZF-5 on full images with shorter side 392 reaching 80.10 mAP at fc7/9, while column (e) is SPP Overfeat-7 on full images with shorter side 364 reaching 82.44 mAP. The text presents the steps as a sequential ablation (&#x27;the network architecture is replaced with o…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. The stated total time to process all detection test images does not match the paper&#x27;s own per-image time.</h2>
+        <p class="prose-p j-prose">In the ILSVRC 2014 detection section the authors state that convolutional feature extraction takes 0.5 seconds per test image and that the test set has 40,000 images. Multiplying those two stated numbers gives 20,000 seconds, or about 5.6 GPU-hours, not the 8 GPU-hours stated in the same paragraph. The rival method total in the same sentence does match its per-image time: 32 seconds multiplied by 40,000 images is about 14.8 days, rounded to 15 days. Because the stated 8 hours is longer than the computed 5.6 hours, this error understates rather than exaggerates the speed advantage and does not change the accuracy or ranking conclusions.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · ILSVRC 2014 Detection section</span>
+          “There are $\sim$450k/20k/40k images in the training/validation/testing sets.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · ILSVRC 2014 Detection section</span>
+          “It takes our single model 0.6 seconds (0.5 for conv, 0.1 for fc, excluding proposals) per testing image on a GPU extracting convolutional features from all 5 scales.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · ILSVRC 2014 Detection section</span>
+          “For the 40k testing images, our method requires 8 GPU$\cdot$hours to compute convolutional features, while RCNN would require 15 GPU$\cdot$days.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Values stated in the ILSVRC 2014 Detection section of the paper.</span>
+conv_seconds_per_image = <span class="tok-num">0.5</span>
+total_seconds_per_image = <span class="tok-num">0.6</span>
+rcnn_seconds_per_image = <span class="tok-num">32</span>
+test_images = <span class="tok-num">40000</span>
+claimed_conv_gpu_hours = <span class="tok-num">8</span>
+claimed_rcnn_gpu_days = <span class="tok-num">15</span>
+
+conv_gpu_hours = conv_seconds_per_image * test_images / <span class="tok-num">3600</span>
+total_gpu_hours = total_seconds_per_image * test_images / <span class="tok-num">3600</span>
+rcnn_gpu_days = rcnn_seconds_per_image * test_images / <span class="tok-num">86400</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;convolutional time for 40000 images: {conv_gpu_hours:.2f} GPU-hours&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;total time for 40000 images: {total_gpu_hours:.2f} GPU-hours&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;claimed convolutional time: {claimed_conv_gpu_hours} GPU-hours&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;claimed minus computed convolutional time: {claimed_conv_gpu_hours - conv_gpu_hours:.2f} GPU-hours&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ratio claimed/computed: {claimed_conv_gpu_hours / conv_gpu_hours:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;R-CNN time for 40000 images: {rcnn_gpu_days:.2f} GPU-days (claimed: {claimed_rcnn_gpu_days})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">convolutional time for 40000 images: 5.56 GPU-hours
+total time for 40000 images: 6.67 GPU-hours
+claimed convolutional time: 8 GPU-hours
+claimed minus computed convolutional time: 2.44 GPU-hours
+ratio claimed/computed: 1.440
+R-CNN time for 40000 images: 14.81 GPU-days (claimed: 15)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the ILSVRC 2014 detection section the authors state that convolutional feature extraction takes 0.5 seconds per test image and that the test set has 40,000 images. Multiplying those two stated numbers gives 20,000 seconds, or about 5.6 GPU-hours, not the 8 GPU-hours stated in the same paragraph. The rival method total in the same sente…" data-full="In the ILSVRC 2014 detection section the authors state that convolutional feature extraction takes 0.5 seconds per test image and that the test set has 40,000 images. Multiplying those two stated numbers gives 20,000 seconds, or about 5.6 GPU-hours, not the 8 GPU-hours stated in the same paragraph. The rival method total in the same sentence does match its per-image time: 32 seconds multiplied by 40,000 images is about 14.8 days, rounded to 15 days. Because the stated 8 hours is longer than the computed 5.6 hours, this error understates rather than exaggerates the speed advantage and does not change the accuracy or ranking conclusions." data-expanded="0">In the ILSVRC 2014 detection section the authors state that convolutional feature extraction takes 0.5 seconds per test image and that the test set has 40,000 images. Multiplying those two stated numbers gives 20,000 seconds, or about 5.6 GPU-hours, not the 8 GPU-hours stated in the same paragraph. The rival method total in the same sente…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the verbatim text, with no valid defense in the surrounding paragraph, footnotes, or appendix (the appendix covers only mean subtraction, pooling bins, and window-to-feature-map mapping, and states nothing about extra time overhead for this total). The paper states 0.5 seconds of convolutional time per test…" data-full="Independently verified against the verbatim text, with no valid defense in the surrounding paragraph, footnotes, or appendix (the appendix covers only mean subtraction, pooling bins, and window-to-feature-map mapping, and states nothing about extra time overhead for this total). The paper states 0.5 seconds of convolutional time per test image and about 40,000 test images, so the convolutional total is 0.5 x 40,000 / 3,600 = 5.56 GPU-hours, not the stated 8 GPU-hours (a factor of 1.44). Even counting the full 0.6 seconds per image including the fully-connected step gives only 6.67 GPU-hours, still below 8. Reaching 8 hours would require 0.72 seconds per image or 57,600 images, which is far outside any rounding of the stated 0.5 seconds and 40k size (even the most generous rounding, 0.55 seconds x 45,000 images, gives only 6.88 hours). As a control, the rival total in the same sentence is consistent using the same 40,000 images: 32 x 40,000 / 86,400 = 14.81 GPU-days, rounded to the stated 15, which confirms the intended image count and isolates the mismatch to the authors&#x27; own convolutional total. Because the stated 8 hours overstates their own runtime, the error is conservative, does not inflate the claimed speed advantage, and does not change the hours-versus-days conclusion or any accuracy or ranking claim, so this is a genuine but minor flaw." data-expanded="0">Independently verified against the verbatim text, with no valid defense in the surrounding paragraph, footnotes, or appendix (the appendix covers only mean subtraction, pooling bins, and window-to-feature-map mapping, and states nothing about extra time overhead for this total). The paper states 0.5 seconds of convolutional time per test…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>3. The text says SPP always beats the no-SPP model, but shallow layers in both transfer tables actually go down</h2>
+        <p class="prose-p j-prose">The Caltech101 section calls it a common observation for Pascal VOC 2007 and Caltech101 that SPP-net is better than the no-SPP net when comparing column (b) with column (a). The improvement holds for the fully-connected layers, but not for every layer. On Caltech101, conv5 falls from 84.40 to 83.76 and the 6x6 pool falls from 87.98 to 87.60. On VOC 2007, conv4 falls from 59.96 to 57.28, conv5 from 66.34 to 65.43, and the 6x6 pool from 69.14 to 68.76. The headline fully-connected and SPP-pool results still improve, so this is a localized overstatement rather than a reversal of the main transfer finding.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments on Caltech101, observations paragraph</span>
+          “There are some common observations in the Pascal VOC 2007 and Caltech101 results: SPP-net is better than the no-SPP net (Table \ref{tab:caltech101} (b) \vs (a)), and the full-view representation is better than the crop ((c) \vs (b)).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Caltech101 classification table, conv5 row, columns (a) and (b)</span>
+          “| conv$_5$ | 84.40 | 83.76 | - | - |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Caltech101 classification table, pool row, columns (a) and (b)</span>
+          “| pool$_{5/7}$ (6$\times$6) | 87.98 | 87.60 | 89.46 | 91.46 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Numbers hardcoded from the Caltech101 and Pascal VOC 2007 classification</span>
+<span class="tok-com"># tables in the paper. Each pair is (no-SPP column (a), SPP column (b)).</span>
+caltech = {
+    <span class="tok-str">&quot;conv4&quot;</span>: (<span class="tok-num">80.12</span>, <span class="tok-num">81.03</span>),
+    <span class="tok-str">&quot;conv5&quot;</span>: (<span class="tok-num">84.40</span>, <span class="tok-num">83.76</span>),
+    <span class="tok-str">&quot;pool 6x6&quot;</span>: (<span class="tok-num">87.98</span>, <span class="tok-num">87.60</span>),
+    <span class="tok-str">&quot;fc6/8&quot;</span>: (<span class="tok-num">87.86</span>, <span class="tok-num">88.54</span>),
+    <span class="tok-str">&quot;fc7/9&quot;</span>: (<span class="tok-num">85.30</span>, <span class="tok-num">86.10</span>),
+}
+voc = {
+    <span class="tok-str">&quot;conv4&quot;</span>: (<span class="tok-num">59.96</span>, <span class="tok-num">57.28</span>),
+    <span class="tok-str">&quot;conv5&quot;</span>: (<span class="tok-num">66.34</span>, <span class="tok-num">65.43</span>),
+    <span class="tok-str">&quot;pool 6x6&quot;</span>: (<span class="tok-num">69.14</span>, <span class="tok-num">68.76</span>),
+    <span class="tok-str">&quot;fc6/8&quot;</span>: (<span class="tok-num">74.86</span>, <span class="tok-num">75.55</span>),
+    <span class="tok-str">&quot;fc7/9&quot;</span>: (<span class="tok-num">75.90</span>, <span class="tok-num">76.45</span>),
+}
+<span class="tok-kw">for</span> name, table <span class="tok-kw">in</span> [(<span class="tok-str">&quot;Caltech101&quot;</span>, caltech), (<span class="tok-str">&quot;VOC 2007&quot;</span>, voc)]:
+    negatives = []
+    <span class="tok-kw">for</span> layer, (a, b) <span class="tok-kw">in</span> table.items():
+        diff = <span class="tok-bi">round</span>(b - a, <span class="tok-num">2</span>)
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name} {layer}: SPP minus no-SPP = {diff:+.2f}&quot;</span>)
+        <span class="tok-kw">if</span> diff &lt; <span class="tok-num">0</span>:
+            negatives.append(layer)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: {len(negatives)} of {len(table)} comparable layers decrease: {negatives}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The fully-connected layers improve, but SPP is not better at every layer.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Caltech101 conv4: SPP minus no-SPP = +0.91
+Caltech101 conv5: SPP minus no-SPP = -0.64
+Caltech101 pool 6x6: SPP minus no-SPP = -0.38
+Caltech101 fc6/8: SPP minus no-SPP = +0.68
+Caltech101 fc7/9: SPP minus no-SPP = +0.80
+Caltech101: 2 of 5 comparable layers decrease: [&#x27;conv5&#x27;, &#x27;pool 6x6&#x27;]
+VOC 2007 conv4: SPP minus no-SPP = -2.68
+VOC 2007 conv5: SPP minus no-SPP = -0.91
+VOC 2007 pool 6x6: SPP minus no-SPP = -0.38
+VOC 2007 fc6/8: SPP minus no-SPP = +0.69
+VOC 2007 fc7/9: SPP minus no-SPP = +0.55
+VOC 2007: 3 of 5 comparable layers decrease: [&#x27;conv4&#x27;, &#x27;conv5&#x27;, &#x27;pool 6x6&#x27;]
+The fully-connected layers improve, but SPP is not better at every layer.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Caltech101 section calls it a common observation for Pascal VOC 2007 and Caltech101 that SPP-net is better than the no-SPP net when comparing column (b) with column (a). The improvement holds for the fully-connected layers, but not for every layer. On Caltech101, conv5 falls from 84.40 to 83.76 and the 6x6 pool falls from 87.98 to 87.…" data-full="The Caltech101 section calls it a common observation for Pascal VOC 2007 and Caltech101 that SPP-net is better than the no-SPP net when comparing column (b) with column (a). The improvement holds for the fully-connected layers, but not for every layer. On Caltech101, conv5 falls from 84.40 to 83.76 and the 6x6 pool falls from 87.98 to 87.60. On VOC 2007, conv4 falls from 59.96 to 57.28, conv5 from 66.34 to 65.43, and the 6x6 pool from 69.14 to 68.76. The headline fully-connected and SPP-pool results still improve, so this is a localized overstatement rather than a reversal of the main transfer finding." data-expanded="0">The Caltech101 section calls it a common observation for Pascal VOC 2007 and Caltech101 that SPP-net is better than the no-SPP net when comparing column (b) with column (a). The improvement holds for the fully-connected layers, but not for every layer. On Caltech101, conv5 falls from 84.40 to 83.76 and the 6x6 pool falls from 87.98 to 87.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The Caltech101 section states without any layer qualification that &#x27;SPP-net is better than the no-SPP net (Table (b) vs (a))&#x27; as a common observation for both transfer datasets, but the tables contradict that statement layer by layer. On Caltech101 (b minus a): conv5 falls 84.40 to 83.76 (-0.64) and the 6x6 pool fa…" data-full="Independently verified. The Caltech101 section states without any layer qualification that &#x27;SPP-net is better than the no-SPP net (Table (b) vs (a))&#x27; as a common observation for both transfer datasets, but the tables contradict that statement layer by layer. On Caltech101 (b minus a): conv5 falls 84.40 to 83.76 (-0.64) and the 6x6 pool falls 87.98 to 87.60 (-0.38), while conv4 rises. On VOC 2007 (b minus a): conv4 falls 59.96 to 57.28 (-2.68), conv5 falls 66.34 to 65.43 (-0.91), and the 6x6 pool falls 69.14 to 68.76 (-0.38). The statement holds only for the fully-connected layers (e.g., VOC fc7/9 75.90 to 76.45; Caltech fc7/9 85.30 to 86.10), which is how the VOC paragraph itself scopes it (&#x27;The results of the fc layers improve&#x27;) before the Caltech paragraph drops that qualifier. No footnote or appendix rescues the unqualified claim. As the ticket itself calibrates, this is a minor, localized overstatement: the headline fc-layer and Caltech SPP-pool results still improve, so the main transfer finding is intact." data-expanded="0">Independently verified. The Caltech101 section states without any layer qualification that &#x27;SPP-net is better than the no-SPP net (Table (b) vs (a))&#x27; as a common observation for both transfer datasets, but the tables contradict that statement layer by layer. On Caltech101 (b minus a): conv5 falls 84.40 to 83.76 (-0.64) and the 6x6 pool fa…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer vision - object detection and instance segmentation (deep learning)",
+  "identification_strategy": "Controlled benchmark ablation, not causal identification: the same detector/segmenter is retrained swapping only the bounding-box regression loss (Smooth-l1/MSE/IoU/GIoU/DIoU vs CIoU) and, separately, a fixed trained model is evaluated swapping only the NMS strategy (Fast/Original/Weighted-NMS vs Cluster-NMS variants), on MS COCO 2017 and PASCAL VOC 2007; plus a synthetic simulation experiment with 1,715,000 anchor-target regression cases run for T=200 SGD iterations to compare loss convergence.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Training deep object detectors and instance segmenters with CIoU loss, which combines overlap area, normalized central-point distance and aspect-ratio consistency, consistently improves AP and AR over l_n-norm losses (Smooth-l1, MSE) and IoU-based losses (IoU, GIoU, DIoU).",
+      "location": "Abstract; Introduction; Experimental Results (YOLO v3, SSD, Faster R-CNN, YOLACT, BlendMask-RT)",
+      "supporting_tables": [
+        "table_1",
+        "table_3",
+        "table_4",
+        "table_6",
+        "table_7"
+      ],
+      "supporting_stats": [
+        "YOLO v3 on PASCAL VOC 2007 test (table_4, IoU evaluation): MSE AP 46.1/AP75 48.6, IoU loss 46.6/49.8, GIoU 47.7/52.2, DIoU 48.1/52.8, CIoU 49.2/54.3",
+        "SSD on PASCAL VOC 2007 test (table_6): IoU AP 51.0/AP75 54.7, GIoU 51.1/55.4, DIoU 51.3/55.7, CIoU 51.5/56.4",
+        "Faster R-CNN on MS COCO 2017 validation (table_7): IoU AP 37.9/AP75 40.8, GIoU 38.0/41.1, DIoU 38.1/41.1, CIoU 38.7/42.0",
+        "YOLACT retrained, Fast NMS held fixed (table_1): Smooth-l1 AP 29.1/AR100 40.3 vs CIoU AP 29.6/AR100 40.3; BlendMask-RT retrained, Fast NMS held fixed (table_3): GIoU AP 34.4/AR100 46.8 vs CIoU AP 34.9/AR100 47.0"
+      ],
+      "exact_quote": "The training of deep models using CIoU loss results in consistent AP and AR improvements in comparison to widely adopted $\\ell_n$-norm loss and IoU-based loss."
+    },
+    {
+      "claim_id": "C2",
+      "text": "On YOLACT on MS COCO, combining CIoU loss training with Cluster-NMS geometric variants gives +1.7 AP and +6.2 AR100 for object detection and +1.1 AP and +3.5 AR100 for instance segmentation, at 27.1 FPS on one NVIDIA GTX 1080Ti GPU.",
+      "location": "Abstract; Experimental Results - Instance Segmentation - YOLACT (Tables table_1 and table_2)",
+      "supporting_tables": [
+        "table_1",
+        "table_2"
+      ],
+      "supporting_stats": [
+        "Retrained YOLACT (table_1): Smooth-l1 + Fast NMS AP 29.1, AR100 40.3, 30.6 FPS vs CIoU + Cluster-NMS_S+D AP 30.2, AR100 43.8, 27.1 FPS (36.9 ms)",
+        "Retrained YOLACT (table_1): CIoU + Cluster-NMS_S AP 30.3, AR100 43.6, 28.6 FPS",
+        "Authors' released YOLACT model (table_2): Fast NMS AP 29.8/AR100 40.8 vs Cluster-NMS_S+D AP 30.4/AR100 44.3, 27.5 FPS"
+      ],
+      "exact_quote": "Taking YOLACT on MS COCO as an example, our method achieves performance gains as +1.7 AP and +6.2 AR$_{100}$ for object detection, and +1.1 AP and +3.5 AR$_{100}$ for instance segmentation, with 27.1 FPS on one NVIDIA GTX 1080Ti GPU."
+    },
+    {
+      "claim_id": "C3",
+      "text": "In the synthetic simulation experiment, CIoU loss converges much faster than GIoU loss (and IoU loss fails for non-overlapping boxes), because minimizing normalized central-point distance rapidly moves the predicted box toward the target, including inclusion and extreme-aspect-ratio cases where GIoU degrades toward IoU.",
+      "location": "Complete-IoU Loss - Analysis to IoU and GIoU Losses / Simulation Experiment / CIoU Loss (Figs. regression steps, 1715k sampling, final error)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "Simulation design: 1,715,000 = 7 target aspect ratios x 7 anchor scales x 7 anchor aspect ratios x 5,000 anchor positions (centre (10,10), radius 3, target area 1), run to T=200 iterations with learning-rate schedule 0.1 / 0.01 / 0.001 and gradient scaled by (2-IoU)",
+        "Outcome reported graphically only (regression error sum vs iteration and final-error maps at T=200), with no numeric error table"
+      ],
+      "exact_quote": "(i) As shown in Fig. \\ref{fig:regression steps} and Fig. \\ref{fig:1715ksampling}, CIoU loss can rapidly minimize the distance of two boxes, and thus converges much faster than GIoU loss."
+    },
+    {
+      "claim_id": "C4",
+      "text": "Cluster-NMS degrades to Fast NMS at one iteration and, with T=N iterations, gives exactly the same suppression result as original (sequential) NMS, while usually stopping in far fewer iterations and running in parallel on GPU at speed comparable to Fast NMS.",
+      "location": "Cluster-NMS section and Theoretical Analysis (proposition/proof); Experimental Results - YOLACT",
+      "supporting_tables": [
+        "table_1",
+        "table_2",
+        "table_3",
+        "table_5"
+      ],
+      "supporting_stats": [
+        "Retrained YOLACT (table_1): Original NMS AP 29.7/AR100 41.7 at 11.5 FPS (86.6 ms) vs Cluster-NMS identical AP 29.7/AR100 41.7 at 28.8 FPS (34.7 ms); Fast NMS 30.6 FPS but AP 29.6/AR100 40.3 with CIoU training",
+        "Released YOLACT (table_2): Original NMS AP 29.9/AR100 42.1 at 11.9 FPS vs Cluster-NMS identical metrics at 29.2 FPS",
+        "BlendMask-RT (table_3): Original NMS (TorchVision) and Cluster-NMS both AP 35.1/AR100 48.5 (42.7 vs 40.7 FPS); YOLO v3 (table_5): Original NMS AP 43.2/AR100 62.7 vs Cluster-NMS identical metrics at 65.4 FPS vs 9.6 FPS for non-TorchVision original NMS",
+        "Paper's own caveat: TorchVision original NMS (69.0 FPS in table_5) is faster than Cluster-NMS due to engineering acceleration"
+      ],
+      "exact_quote": "When $T=1$, Cluster-NMS degrades to Fast NMS, and when $T=N$, the result of Cluster-NMS is totally same with original NMS."
+    },
+    {
+      "claim_id": "C5",
+      "text": "Adding geometric factors to Cluster-NMS (score penalty S, weighted coordinates W, and normalized central-point distance D) improves AP and AR over the underlying NMS; Cluster-NMS_W reproduces Weighted-NMS results about 6.1x faster, and Cluster-NMS_{W+D} / Cluster-NMS_{S+D} give the best AP/AR trade-offs on YOLO v3, YOLACT and BlendMask-RT.",
+      "location": "Cluster-NMS - Incorporating Geometric Factors into Cluster-NMS; Experimental Results (YOLACT, BlendMask-RT, YOLO v3, SSD, Faster R-CNN)",
+      "supporting_tables": [
+        "table_1",
+        "table_2",
+        "table_3",
+        "table_5",
+        "table_7"
+      ],
+      "supporting_stats": [
+        "YOLO v3 pretrained on MS COCO 2017 validation (table_5): Weighted-NMS AP 43.6/AR100 63.0 at 6.2 FPS (162.3 ms) vs Cluster-NMS_W AP 43.6/AR100 63.8 at 57.1 FPS (15.8 ms) vs Cluster-NMS_{W+D} AP 43.8/AR100 64.6 at 53.5 FPS",
+        "Retrained YOLACT (table_1): Cluster-NMS AP 29.7/AR100 41.7 vs Cluster-NMS_S AP 30.3/AR100 43.6 vs Cluster-NMS_{S+D} AP 30.2/AR100 43.8",
+        "BlendMask-RT (table_3): Cluster-NMS AP 35.1/AR100 48.5 vs Cluster-NMS_{W+D} AP 35.2/AR100 48.8 at 38.5 FPS; Faster R-CNN (table_7): CIoU + Original NMS AP 38.7 vs CIoU + Cluster-NMS_{W+D} AP 39.0",
+        "Tuned constants: sigma=0.2 for Gaussian score penalty, beta=0.6 for the distance term in Cluster-NMS_{S+D} (chosen from the AP/AR-vs-beta figure)"
+      ],
+      "exact_quote": "Cluster-NMS$_W$ has the same result with Weighted-NMS as well as 6.1 times faster efficiency, and Cluster-NMS$_{W+D}$ contributes to consistent improvements in both AP and AR (see Table \\ref{tab:yolonms})."
+    }
+  ],
+  "tables_summary": "table_1: Retrained YOLACT (R-101-FPN) on MS COCO 2017 validation - Smooth-l1 vs CIoU loss crossed with Fast/Original/Cluster-NMS variants, reporting FPS/time and AP/AP50/AP75/AP_S/M/L and AR1/10/100/S/M/L (8 rows). table_2: Same YOLACT metrics but using the original authors' released Smooth-l1 model, varying only NMS strategy (Fast/Original/Cluster/S/S+D). table_3: Retrained BlendMask-RT (R-50-FPN) on MS COCO 2017 validation - GIoU vs CIoU loss crossed with Fast/Original(TorchVision)/Cluster/W/W+D NMS, same AP/AR/FPS columns. table_4: YOLO v3 (Darknet608/GDarknet) trained on PASCAL VOC 07+12, tested on VOC 2007 - AP and AP75 under both IoU and GIoU evaluation for MSE, IoU, GIoU, DIoU and CIoU losses. table_5: Pretrained PyTorch YOLOv3-spp-608 on MS COCO 2017 validation - eight NMS strategies (Fast, Original, Original-TorchVision, Weighted, Cluster, Cluster_D, Cluster_W, Cluster_W+D) with AP/AR and FPS/time. table_6: SSD (ResNet-50-FPN) on PASCAL VOC 2007 test - AP/AP75 for IoU, GIoU, DIoU, CIoU losses only (despite caption mentioning NMS, no NMS rows are shown). table_7: Faster R-CNN (ResNet-50-FPN) on MS COCO 2017 validation - AP/AP75/AP_S/M/L for IoU/GIoU/DIoU/CIoU losses under Original NMS plus one CIoU + Cluster-NMS_{W+D} row.",
+  "replication_notes": "No replication files are present in the workspace (0 files; no replication/ directory or manifest). The paper states source code and trained models are available at https://github.com/Zzh-tju/CIoU and that CIoU loss is implemented in C/C++ and PyTorch and Cluster-NMS in PyTorch, but no code, data, seeds, hyperparameter logs or per-run variability are included locally, so the benchmark tables cannot be recomputed from workspace files alone. Experiments depend on external codebases/datasets named in the paper: YOLACT (ResNet-101-FPN, retrained with batchsize 4/GPU on GTX 1080Ti vs original batchsize 8), BlendMask-RT/AdelaiDet (ResNet-50-FPN), GDarknet YOLO v3 protocol from the GIoU paper, Ultralytics YOLOv3-spp-608 pretrained model, a PyTorch SSD implementation and Detectron Faster R-CNN; datasets are MS COCO 2017 train/validation and PASCAL VOC 2007+2012 trainval / VOC 2007 test. The synthetic simulation (Algorithm 1) is described in enough detail to reimplement (5,000 anchor centres in a radius-3 circle at (10,10), 7 scales x 7 aspect ratios, 7 targets, T=200) but its random sampling seed is not given.",
+  "recommended_subpackets": [
+    {
+      "scope_label": "ciou_loss_and_simulation",
+      "description": "Audit the CIoU loss formulation (overlap + normalized centre distance + aspect-ratio term with IoU<0.5 switch), its claimed scale invariance, and the synthetic simulation experiment arguing IoU/GIoU fail or converge slowly, plus the retrained-loss benchmark comparisons.",
+      "target_sections": [
+        "Complete-IoU Loss",
+        "Analysis to IoU and GIoU Losses",
+        "Simulation Experiment",
+        "Limitations of IoU and GIoU Losses",
+        "CIoU Loss"
+      ],
+      "target_tables": [
+        "table_4",
+        "table_6",
+        "table_7"
+      ],
+      "target_claims": [
+        "C1",
+        "C3"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "cluster_nms_algorithm_and_proof",
+      "description": "Audit the Cluster-NMS algorithm, its equivalence proof to original NMS at T=N and to Fast NMS at T=1, the early-stopping/iteration claims, and the geometric variants Cluster-NMS_S, _D, _W, _S+D and _W+D including sigma=0.2 and beta=0.6 settings.",
+      "target_sections": [
+        "Cluster-NMS",
+        "Incorporating Geometric Factors into Cluster-NMS",
+        "Theoretical Analysis"
+      ],
+      "target_tables": [
+        "table_1",
+        "table_2",
+        "table_3",
+        "table_5"
+      ],
+      "target_claims": [
+        "C4",
+        "C5"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "benchmark_experiments_efficiency",
+      "description": "Audit the headline benchmark gains and inference-efficiency claims across YOLACT, BlendMask-RT, YOLO v3, SSD and Faster R-CNN on MS COCO 2017 and PASCAL VOC 2007, including retraining comparability (batch size, backbone, protocol differences) and FPS/time measurements.",
+      "target_sections": [
+        "Experimental Results",
+        "Instance Segmentation",
+        "Object Detection",
+        "Discussion"
+      ],
+      "target_tables": [
+        "table_1",
+        "table_2",
+        "table_3",
+        "table_4",
+        "table_5",
+        "table_6",
+        "table_7"
+      ],
+      "target_claims": [
+        "C1",
+        "C2",
+        "C5"
+      ],
+      "priority": 2
+    }
+  ]
+}

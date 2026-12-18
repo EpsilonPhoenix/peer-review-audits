@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial Pyramid Pooling in Deep Convolutional Networks for Visual Recognition — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Spatial Pyramid Pooling in Deep Convolutional Networks for Visual Recognition</h1>
+      <p class="article-submeta">Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Zhong Sun · IEEE Transactions on Pattern Analysis and Machine Intelligence (2015) · DOI: <a href="https://doi.org/10.1109/tpami.2015.2389824" target="_blank" rel="noopener">10.1109/tpami.2015.2389824</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">12,920 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. multiple comparisons</a></li><li><a href="#flaw-4">4. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_10_1109_tpami_2015_2389824_972cc77772/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_10_1109_tpami_2015_2389824_972cc77772/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2015_10_1109_tpami_2015_2389824_972cc77772/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The headline VOC improvement changes the network and the image size at the same time, so the gain cannot be credited to the network alone</h2>
+        <p class="prose-p j-prose">In Table 6 on VOC 2007, moving from (d) SPP ZF-5 full image at size 392 (fc7/9 mAP 80.10) to (e) SPP Overfeat-7 full image at size 364 (82.44) is presented as replacing the architecture with the best model, after which &#x27;the mAP increases to 82.44%&#x27;. But the image size changes at the same time (392 to 364, a choice whose origin is never explained in the text), and (e) is explicitly multi-size trained while Sections 3.2-3.3 never state the training mode of the ZF-5 models in (a)-(d). The +2.34-point difference is therefore a combined architecture-plus-size (and possibly training-mode) change, not an isolated architecture effect. By contrast, on Caltech101 Table 7 (c) to (d) both use size 224, so that architecture comparison is like-for-like on scale. The combined (e) configuration&#x27;s 82.44 score itself is not contradicted; only its attribution to the architecture is unsupported.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, final paragraph on Table 6 (e)</span>
+          “In Table 6 (e) the network architecture is replaced”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, final paragraph on Table 6 (e)</span>
+          “with our best model (Overfeat-7, multi-size trained),”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, final paragraph on Table 6 (e)</span>
+          “and the mAP increases to 82.44%. Table 8 summarizes”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table 6 (Pascal VOC 2007), fc7/9 row, hard-coded from the paper.</span>
+d = {<span class="tok-str">&quot;model&quot;</span>: <span class="tok-str">&quot;SPP (ZF-5)&quot;</span>, <span class="tok-str">&quot;size&quot;</span>: <span class="tok-str">&quot;392&quot;</span>, <span class="tok-str">&quot;fc7/9 mAP&quot;</span>: <span class="tok-num">80.10</span>}
+e = {<span class="tok-str">&quot;model&quot;</span>: <span class="tok-str">&quot;SPP (Overfeat-7, multi-size trained)&quot;</span>, <span class="tok-str">&quot;size&quot;</span>: <span class="tok-str">&quot;364&quot;</span>, <span class="tok-str">&quot;fc7/9 mAP&quot;</span>: <span class="tok-num">82.44</span>}
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 6 (d): {d[&#x27;model&#x27;]}, full size {d[&#x27;size&#x27;]}, fc7/9 mAP {d[&#x27;fc7/9 mAP&#x27;]:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 6 (e): {e[&#x27;model&#x27;]}, full size {e[&#x27;size&#x27;]}, fc7/9 mAP {e[&#x27;fc7/9 mAP&#x27;]:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Change (e) minus (d): {e[&#x27;fc7/9 mAP&#x27;] - d[&#x27;fc7/9 mAP&#x27;]:+.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Changed at the same time: network ZF-5 -&gt; Overfeat-7; image size 392 -&gt; 364.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Training mode stated for (e): multi-size trained; no training mode is stated for (d) in Sections 3.2-3.3.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;So the +2.34 is a combined change, not an isolated architecture effect.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 6 (d): SPP (ZF-5), full size 392, fc7/9 mAP 80.10
+Table 6 (e): SPP (Overfeat-7, multi-size trained), full size 364, fc7/9 mAP 82.44
+Change (e) minus (d): +2.34 points
+Changed at the same time: network ZF-5 -&gt; Overfeat-7; image size 392 -&gt; 364.
+Training mode stated for (e): multi-size trained; no training mode is stated for (d) in Sections 3.2-3.3.
+So the +2.34 is a combined change, not an isolated architecture effect.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 6 on VOC 2007, moving from (d) SPP ZF-5 full image at size 392 (fc7/9 mAP 80.10) to (e) SPP Overfeat-7 full image at size 364 (82.44) is presented as replacing the architecture with the best model, after which &#x27;the mAP increases to 82.44%&#x27;. But the image size changes at the same time (392 to 364, a choice whose origin is never ex…" data-full="In Table 6 on VOC 2007, moving from (d) SPP ZF-5 full image at size 392 (fc7/9 mAP 80.10) to (e) SPP Overfeat-7 full image at size 364 (82.44) is presented as replacing the architecture with the best model, after which &#x27;the mAP increases to 82.44%&#x27;. But the image size changes at the same time (392 to 364, a choice whose origin is never explained in the text), and (e) is explicitly multi-size trained while Sections 3.2-3.3 never state the training mode of the ZF-5 models in (a)-(d). The +2.34-point difference is therefore a combined architecture-plus-size (and possibly training-mode) change, not an isolated architecture effect. By contrast, on Caltech101 Table 7 (c) to (d) both use size 224, so that architecture comparison is like-for-like on scale. The combined (e) configuration&#x27;s 82.44 score itself is not contradicted; only its attribution to the architecture is unsupported." data-expanded="0">In Table 6 on VOC 2007, moving from (d) SPP ZF-5 full image at size 392 (fc7/9 mAP 80.10) to (e) SPP Overfeat-7 full image at size 364 (82.44) is presented as replacing the architecture with the best model, after which &#x27;the mAP increases to 82.44%&#x27;. But the image size changes at the same time (392 to 364, a choice whose origin is never ex…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently checked Tables 6 and Sections 3.2-3.3: fc7/9 rises from 80.10 in (d) to 82.44 in (e), a combined +2.34 points, while the size row changes from 392 to 364 at the same time as the network changes from ZF-5 to Overfeat-7. The text labels (e) multi-size trained but Sections 3.2-3.3 state no training mode for the ZF-5 models in (…" data-full="Independently checked Tables 6 and Sections 3.2-3.3: fc7/9 rises from 80.10 in (d) to 82.44 in (e), a combined +2.34 points, while the size row changes from 392 to 364 at the same time as the network changes from ZF-5 to Overfeat-7. The text labels (e) multi-size trained but Sections 3.2-3.3 state no training mode for the ZF-5 models in (a)-(d); the single-size ZF-5 mention in the detection section does not define the Table 6 transfer models, and no text anywhere explains the choice of 364. No same-size VOC cell for ZF-5 versus Overfeat-7 is reported, so the +2.34 cannot be attributed to architecture alone. The Caltech101 contrast (both full models at 224) confirms this confound is specific to the VOC step. The combined 82.44 score is not contradicted; only the architecture attribution is unsupported, as the reviewer states." data-expanded="0">Independently checked Tables 6 and Sections 3.2-3.3: fc7/9 rises from 80.10 in (d) to 82.44 in (e), a combined +2.34 points, while the size row changes from 392 to 364 at the same time as the network changes from ZF-5 to Overfeat-7. The text labels (e) multi-size trained but Sections 3.2-3.3 state no training mode for the ZF-5 models in (…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The new pooling method loses to the old network at several layers, despite a blanket claim that it is better</h2>
+        <p class="prose-p j-prose">Section 3.3 presents it as a common finding on both datasets that SPP-net is better than the no-SPP net (Table 7 (b) vs. (a)). The tables support that only for the fully-connected features (and, on Caltech101, for the new SPP-pool feature, which has no no-SPP counterpart). In Table 6 on VOC 2007 the SPP crop model is worse than the no-SPP crop model at conv4 (57.28 vs. 59.96), conv5 (65.43 vs. 66.34) and pool5/7 (68.76 vs. 69.14). In Table 7 on Caltech101 it is worse at conv5 (83.76 vs. 84.40) and pool5/7 (87.60 vs. 87.98). The VOC text itself correctly limits the gain to the fully-connected layers, so the later blanket wording overstates the layer-by-layer evidence. The best fully-connected/SPP-pool feature still beats the best no-SPP feature, so the main transfer conclusion survives; only the unqualified layer-general claim fails.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.3, paragraph beginning &#x27;There are some common observations&#x27;</span>
+          “VOC 2007 and Caltech101 results: SPP-net is better”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.3, common-observations paragraph</span>
+          “than the no-SPP net (Table 7 (b) vs. (a)), and the fullview representation is better than the crop ((c) vs. (b)).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, discussion of Table 6 (b)</span>
+          “224×224 crop. The results of the fc layers improve.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Table 6 (Pascal VOC 2007) and Table 7 (Caltech101), hard-coded from the paper.</span>
+<span class="tok-com"># Columns: (a) no-SPP ZF-5 crop 224x224; (b) SPP ZF-5 crop 224x224.</span>
+voc_a = {<span class="tok-str">&quot;conv4&quot;</span>: <span class="tok-num">59.96</span>, <span class="tok-str">&quot;conv5&quot;</span>: <span class="tok-num">66.34</span>, <span class="tok-str">&quot;pool5/7 (6x6)&quot;</span>: <span class="tok-num">69.14</span>, <span class="tok-str">&quot;fc6/8&quot;</span>: <span class="tok-num">74.86</span>, <span class="tok-str">&quot;fc7/9&quot;</span>: <span class="tok-num">75.90</span>}
+voc_b = {<span class="tok-str">&quot;conv4&quot;</span>: <span class="tok-num">57.28</span>, <span class="tok-str">&quot;conv5&quot;</span>: <span class="tok-num">65.43</span>, <span class="tok-str">&quot;pool5/7 (6x6)&quot;</span>: <span class="tok-num">68.76</span>, <span class="tok-str">&quot;fc6/8&quot;</span>: <span class="tok-num">75.55</span>, <span class="tok-str">&quot;fc7/9&quot;</span>: <span class="tok-num">76.45</span>}
+cal_a = {<span class="tok-str">&quot;conv4&quot;</span>: <span class="tok-num">80.12</span>, <span class="tok-str">&quot;conv5&quot;</span>: <span class="tok-num">84.40</span>, <span class="tok-str">&quot;pool5/7 (6x6)&quot;</span>: <span class="tok-num">87.98</span>, <span class="tok-str">&quot;fc6/8&quot;</span>: <span class="tok-num">87.86</span>, <span class="tok-str">&quot;fc7/9&quot;</span>: <span class="tok-num">85.30</span>}
+cal_b = {<span class="tok-str">&quot;conv4&quot;</span>: <span class="tok-num">81.03</span>, <span class="tok-str">&quot;conv5&quot;</span>: <span class="tok-num">83.76</span>, <span class="tok-str">&quot;pool5/7 (6x6)&quot;</span>: <span class="tok-num">87.60</span>, <span class="tok-str">&quot;fc6/8&quot;</span>: <span class="tok-num">88.54</span>, <span class="tok-str">&quot;fc7/9&quot;</span>: <span class="tok-num">86.10</span>}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;VOC 2007 Table 6, SPP crop (b) minus no-SPP crop (a):&quot;</span>)
+<span class="tok-kw">for</span> layer <span class="tok-kw">in</span> voc_a:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {layer}: {voc_b[layer] - voc_a[layer]:+.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Caltech101 Table 7, SPP crop (b) minus no-SPP crop (a):&quot;</span>)
+<span class="tok-kw">for</span> layer <span class="tok-kw">in</span> cal_a:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {layer}: {cal_b[layer] - cal_a[layer]:+.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Layers below zero (SPP crop worse): VOC conv4, conv5, pool5/7 (6x6); Caltech101 conv5, pool5/7 (6x6).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">VOC 2007 Table 6, SPP crop (b) minus no-SPP crop (a):
+  conv4: -2.68
+  conv5: -0.91
+  pool5/7 (6x6): -0.38
+  fc6/8: +0.69
+  fc7/9: +0.55
+Caltech101 Table 7, SPP crop (b) minus no-SPP crop (a):
+  conv4: +0.91
+  conv5: -0.64
+  pool5/7 (6x6): -0.38
+  fc6/8: +0.68
+  fc7/9: +0.80
+Layers below zero (SPP crop worse): VOC conv4, conv5, pool5/7 (6x6); Caltech101 conv5, pool5/7 (6x6).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.3 presents it as a common finding on both datasets that SPP-net is better than the no-SPP net (Table 7 (b) vs. (a)). The tables support that only for the fully-connected features (and, on Caltech101, for the new SPP-pool feature, which has no no-SPP counterpart). In Table 6 on VOC 2007 the SPP crop model is worse than the no-SPP…" data-full="Section 3.3 presents it as a common finding on both datasets that SPP-net is better than the no-SPP net (Table 7 (b) vs. (a)). The tables support that only for the fully-connected features (and, on Caltech101, for the new SPP-pool feature, which has no no-SPP counterpart). In Table 6 on VOC 2007 the SPP crop model is worse than the no-SPP crop model at conv4 (57.28 vs. 59.96), conv5 (65.43 vs. 66.34) and pool5/7 (68.76 vs. 69.14). In Table 7 on Caltech101 it is worse at conv5 (83.76 vs. 84.40) and pool5/7 (87.60 vs. 87.98). The VOC text itself correctly limits the gain to the fully-connected layers, so the later blanket wording overstates the layer-by-layer evidence. The best fully-connected/SPP-pool feature still beats the best no-SPP feature, so the main transfer conclusion survives; only the unqualified layer-general claim fails." data-expanded="0">Section 3.3 presents it as a common finding on both datasets that SPP-net is better than the no-SPP net (Table 7 (b) vs. (a)). The tables support that only for the fully-connected features (and, on Caltech101, for the new SPP-pool feature, which has no no-SPP counterpart). In Table 6 on VOC 2007 the SPP crop model is worse than the no-SPP…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed (b) minus (a) from Tables 6 and 7. VOC 2007: conv4 -2.68, conv5 -0.91, pool5/7 (6x6) -0.38, fc6/8 +0.69, fc7/9 +0.55. Caltech101 comparable layers: conv5 -0.64, pool5/7 (6x6) -0.38, while fc layers improve and the SPP-pool row has no no-SPP counterpart. The Section 3.3 sentence presents SPP-net as better than the…" data-full="Independently recomputed (b) minus (a) from Tables 6 and 7. VOC 2007: conv4 -2.68, conv5 -0.91, pool5/7 (6x6) -0.38, fc6/8 +0.69, fc7/9 +0.55. Caltech101 comparable layers: conv5 -0.64, pool5/7 (6x6) -0.38, while fc layers improve and the SPP-pool row has no no-SPP counterpart. The Section 3.3 sentence presents SPP-net as better than the no-SPP net without a layer qualifier, whereas Section 3.2 itself limits the VOC gain to the fc layers. No footnote, appendix, table note, or conclusion text rescues the unqualified wording. As the reviewer notes, the best-layer conclusion still survives, so this is correctly a minor flaw in the blanket layer-general claim." data-expanded="0">Independently recomputed (b) minus (a) from Tables 6 and 7. VOC 2007: conv4 -2.68, conv5 -0.91, pool5/7 (6x6) -0.38, fc6/8 +0.69, fc7/9 +0.55. Caltech101 comparable layers: conv5 -0.64, pool5/7 (6x6) -0.38, while fc layers improve and the SPP-pool row has no no-SPP counterpart. The Section 3.3 sentence presents SPP-net as better than the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">multiple comparisons</span>
+        </div>
+        <h2>3. The paper never defines which data were used to pick the best image size, so those picks cannot be checked</h2>
+        <p class="prose-p j-prose">For VOC 2007 the protocol defines only a training set (5,011 images) and a test set (the rest), yet the choice of size 392 is said to be made &#x27;based on the validation set&#x27;, whose size and relation to the training/test split are never defined. For Caltech101 the paper says size 224 has the best performance among the scales tested, but Table 7 reports full-image scores only at 224; the other tested scales and their scores are not given, and the data used for that choice are not identified (the protocol describes only repeated random training/testing splits). Readers therefore cannot tell whether the best-size picks were made on held-out data or on the same test splits behind the headline scores, and cannot reproduce the scale search. This does not prove the picks used test data - the VOC text says &#x27;validation set&#x27; - it is an undefined selection protocol affecting the best-size claims (392 for ZF-5, 224 for Caltech101).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, VOC 2007 protocol paragraph (5,011 training images, rest for testing)</span>
+          “are for training, and the rest are for testing.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2, scale-selection sentence for Table 6 (d)</span>
+          “(Table 6 (d)) based on the validation set. This is mainly”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.3, Caltech101 scale sentence</span>
+          “the scale 224 has the best performance among the”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Protocol counts stated in Sections 3.2-3.3, hard-coded from the paper.</span>
+voc_total = <span class="tok-num">9963</span>
+voc_train = <span class="tok-num">5011</span>
+voc_test = voc_total - voc_train
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;VOC 2007 total images stated: {voc_total}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;VOC 2007 training images stated: {voc_train}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;VOC 2007 remaining images (the test set as defined): {voc_test}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;A separate validation set for choosing s = 392 is invoked, but its size and its relation to the training/test split above are not defined.&quot;</span>)
+caltech_full_scales_reported = [<span class="tok-num">224</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Caltech101 full-image scales with scores reported in Table 7: {caltech_full_scales_reported}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Section 3.3 says 224 was best among the scales tested, but the other tested scales and their scores are not reported.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">VOC 2007 total images stated: 9963
+VOC 2007 training images stated: 5011
+VOC 2007 remaining images (the test set as defined): 4952
+A separate validation set for choosing s = 392 is invoked, but its size and its relation to the training/test split above are not defined.
+Caltech101 full-image scales with scores reported in Table 7: [224]
+Section 3.3 says 224 was best among the scales tested, but the other tested scales and their scores are not reported.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For VOC 2007 the protocol defines only a training set (5,011 images) and a test set (the rest), yet the choice of size 392 is said to be made &#x27;based on the validation set&#x27;, whose size and relation to the training/test split are never defined. For Caltech101 the paper says size 224 has the best performance among the scales tested, but Tabl…" data-full="For VOC 2007 the protocol defines only a training set (5,011 images) and a test set (the rest), yet the choice of size 392 is said to be made &#x27;based on the validation set&#x27;, whose size and relation to the training/test split are never defined. For Caltech101 the paper says size 224 has the best performance among the scales tested, but Table 7 reports full-image scores only at 224; the other tested scales and their scores are not given, and the data used for that choice are not identified (the protocol describes only repeated random training/testing splits). Readers therefore cannot tell whether the best-size picks were made on held-out data or on the same test splits behind the headline scores, and cannot reproduce the scale search. This does not prove the picks used test data - the VOC text says &#x27;validation set&#x27; - it is an undefined selection protocol affecting the best-size claims (392 for ZF-5, 224 for Caltech101)." data-expanded="0">For VOC 2007 the protocol defines only a training set (5,011 images) and a test set (the rest), yet the choice of size 392 is said to be made &#x27;based on the validation set&#x27;, whose size and relation to the training/test split are never defined. For Caltech101 the paper says size 224 has the best performance among the scales tested, but Tabl…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified in Sections 3.2-3.3, the tables, conclusion, and footnotes: VOC 2007 defines only 5,011 training images (9,963 total, hence 4,952 rest-for-testing) yet chooses s=392 based on a validation set whose size and relation to that split are never defined. Caltech101 defines only repeated random training/testing splits, says 224 was best…" data-full="Verified in Sections 3.2-3.3, the tables, conclusion, and footnotes: VOC 2007 defines only 5,011 training images (9,963 total, hence 4,952 rest-for-testing) yet chooses s=392 based on a validation set whose size and relation to that split are never defined. Caltech101 defines only repeated random training/testing splits, says 224 was best among the scales tested, but Table 7 reports full-image scores only at 224 and never lists the other tested scales, their scores, or the selection data. No appendix or table footnote supplies the missing protocol. The reviewer correctly does not claim proven test-set leakage; the flaw is the undefined, unverifiable size-selection protocol, correctly rated minor." data-expanded="0">Verified in Sections 3.2-3.3, the tables, conclusion, and footnotes: VOC 2007 defines only 5,011 training images (9,963 total, hence 4,952 rest-for-testing) yet chooses s=392 based on a validation set whose size and relation to that split are never defined. Caltech101 defines only repeated random training/testing splits, says 224 was best…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>4. The stated 8-hour total for 40,000 test images does not follow from 0.5 seconds per image</h2>
+        <p class="prose-p j-prose">In Section 4.5 the authors state that the single model takes 0.5 seconds per image to compute convolutional features and that there are about 40,000 testing images, but then state that computing those features for all testing images requires 8 GPU-hours. Multiplying 0.5 seconds by 40,000 images gives 5.56 hours, not 8 hours; even using the full 0.6 seconds per image gives 6.67 hours. By contrast the competing-method side of the same sentence checks out: 32 seconds per image for 40,000 images is 14.81 days, matching the stated 15 GPU-days. The inconsistency is localized to this total and does not affect the reported detection scores or the second-place ranking in Table 13; correcting it would make the authors&#x27; own time smaller, not larger.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.5 ILSVRC 2014 Detection, first paragraph</span>
+          “There are ∼450k/20k/40k images in the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.5 ILSVRC 2014 Detection, closing paragraph on speed</span>
+          “It takes our single model 0.6 seconds”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.5 ILSVRC 2014 Detection, closing paragraph on speed</span>
+          “(0.5 for conv, 0.1 for fc, excluding proposals) per testing image on a GPU extracting convolutional features”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Hardcoded numbers from Section 4.5 of the paper (ILSVRC 2014 Detection).</span>
+<span class="tok-com"># Testing set is stated as about 40k images. The single model is stated to take</span>
+<span class="tok-com"># 0.6 seconds per image in total (0.5 seconds for convolutional features and</span>
+<span class="tok-com"># 0.1 seconds for fully connected layers). The text then states that computing</span>
+<span class="tok-com"># convolutional features for the 40k testing images requires 8 GPU-hours,</span>
+<span class="tok-com"># while the R-CNN way at 32 seconds per image would require 15 GPU-days.</span>
+n_images = <span class="tok-num">40000</span>
+conv_seconds = <span class="tok-num">0.5</span>
+total_seconds = <span class="tok-num">0.6</span>
+rcnn_seconds = <span class="tok-num">32</span>
+ours_conv_hours = n_images * conv_seconds / <span class="tok-num">3600</span>
+ours_total_hours = n_images * total_seconds / <span class="tok-num">3600</span>
+rcnn_days = n_images * rcnn_seconds / <span class="tok-num">86400</span>
+implied_seconds = <span class="tok-num">8</span> * <span class="tok-num">3600</span> / n_images
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ours_conv_hours={ours_conv_hours:.4f} claimed_hours=8.0000 ratio={8 / ours_conv_hours:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ours_total_hours={ours_total_hours:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rcnn_days={rcnn_days:.4f} claimed_days=15&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;implied_seconds_per_image_for_8_hours={implied_seconds:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;images_needed_at_0.5s_for_8_hours={8 * 3600 / conv_seconds:.1f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ours_conv_hours=5.5556 claimed_hours=8.0000 ratio=1.4400
+ours_total_hours=6.6667
+rcnn_days=14.8148 claimed_days=15
+implied_seconds_per_image_for_8_hours=0.7200
+images_needed_at_0.5s_for_8_hours=57600.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Section 4.5 the authors state that the single model takes 0.5 seconds per image to compute convolutional features and that there are about 40,000 testing images, but then state that computing those features for all testing images requires 8 GPU-hours. Multiplying 0.5 seconds by 40,000 images gives 5.56 hours, not 8 hours; even using th…" data-full="In Section 4.5 the authors state that the single model takes 0.5 seconds per image to compute convolutional features and that there are about 40,000 testing images, but then state that computing those features for all testing images requires 8 GPU-hours. Multiplying 0.5 seconds by 40,000 images gives 5.56 hours, not 8 hours; even using the full 0.6 seconds per image gives 6.67 hours. By contrast the competing-method side of the same sentence checks out: 32 seconds per image for 40,000 images is 14.81 days, matching the stated 15 GPU-days. The inconsistency is localized to this total and does not affect the reported detection scores or the second-place ranking in Table 13; correcting it would make the authors&#x27; own time smaller, not larger." data-expanded="0">In Section 4.5 the authors state that the single model takes 0.5 seconds per image to compute convolutional features and that there are about 40,000 testing images, but then state that computing those features for all testing images requires 8 GPU-hours. Multiplying 0.5 seconds by 40,000 images gives 5.56 hours, not 8 hours; even using th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Section 4.5 and Table 13 with no valid defense in the surrounding text, footnote, conclusion, or tables. The paper states about 40k testing images and 0.5 seconds per image for convolutional features (0.6 seconds total including fully connected layers), but then states that computing convolutional features for th…" data-full="Independently verified in Section 4.5 and Table 13 with no valid defense in the surrounding text, footnote, conclusion, or tables. The paper states about 40k testing images and 0.5 seconds per image for convolutional features (0.6 seconds total including fully connected layers), but then states that computing convolutional features for the 40k testing images requires 8 GPU-hours. The arithmetic gives 40000*0.5/3600=5.56 hours for convolutional features and 40000*0.6/3600=6.67 hours even using the full per-image time, neither of which rounds to 8 hours. The parallel R-CNN figure in the same sentence is consistent (40000*32/86400=14.81 days, stated as 15 GPU-days), so the approximate &#x27;~40k&#x27; cannot reconcile both sides at once: reaching 8 hours at 0.5s would need 57600 images (21.33 R-CNN days) and at 0.6s would need 48000 images (17.78 R-CNN days). No overhead, proposal cost, or different image count is stated to explain the gap; proposals are explicitly excluded from the per-image timing. The error is localized to this total time and does not affect the reported 31.84% single-model and 35.11% combined mAP or the second-place ranking in Table 13." data-expanded="0">Independently verified in Section 4.5 and Table 13 with no valid defense in the surrounding text, footnote, conclusion, or tables. The paper states about 40k testing images and 0.5 seconds per image for convolutional features (0.6 seconds total including fully connected layers), but then states that computing convolutional features for th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

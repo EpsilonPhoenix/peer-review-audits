@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpretable machine learning: Fundamental principles and 10 grand challenges — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Interpretable machine learning: Fundamental principles and 10 grand challenges</h1>
+      <p class="article-submeta">Cynthia D Rudin, Chaofan Chen, Zhi Chen, Haiyang Huang, Lesia Semenova, Chudi Zhong · Statistics Surveys (2022) · DOI: <a href="https://doi.org/10.1214/21-ss133" target="_blank" rel="noopener">10.1214/21-ss133</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">1,616 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_10_1214_21_ss133_edabda2080/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_10_1214_21_ss133_edabda2080/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Sleep-apnea score table points to a missing sixth row and names the wrong condition</h2>
+        <p class="prose-p j-prose">The sleep-apnea scoring table lists five items (age at least 60; hypertension; body mass index at least 30; body mass index at least 40; female), and the surrounding text lists the same five point values (4, 4, 2, 2, and -6). However, the table footer says to add points from rows 1-6, even though there is no row 6. The paragraph introducing the table also says points are added for diabetes, whereas row 2 of the table is hypertension and no diabetes row is listed. A reader following the prose or footer would look for a missing row or use the wrong condition. The listed rows and points themselves are clear enough to compute a score, so this local inconsistency does not overturn the survey&#x27;s broader discussion of scoring systems, but it should be corrected to rows 1-5 and diabetes changed to hypertension.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Scoring systems section, Table 2 footer</span>
+          “Add points from row 1-6”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Scoring systems section, paragraph before Table 2</span>
+          “using point scores such as “4, 4, 2, 2, and -6.””
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Scoring systems section, paragraph introducing Table 2</span>
+          “whether they have diabetes”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of Table 2 (sleep-apnea scoring system) in Rudin et al.</span>
+<span class="tok-com"># Numbers/names below are copied from Table 2 and the paragraph introducing it.</span>
+table_rows = [
+    (<span class="tok-num">1</span>, <span class="tok-str">&quot;age &gt;= 60&quot;</span>, <span class="tok-num">4</span>),
+    (<span class="tok-num">2</span>, <span class="tok-str">&quot;hypertension&quot;</span>, <span class="tok-num">4</span>),
+    (<span class="tok-num">3</span>, <span class="tok-str">&quot;body mass index &gt;= 30&quot;</span>, <span class="tok-num">2</span>),
+    (<span class="tok-num">4</span>, <span class="tok-str">&quot;body mass index &gt;= 40&quot;</span>, <span class="tok-num">2</span>),
+    (<span class="tok-num">5</span>, <span class="tok-str">&quot;female&quot;</span>, -<span class="tok-num">6</span>),
+]
+footer_last_row = <span class="tok-num">6</span>  <span class="tok-com"># Table 2 footer: &quot;Add points from row 1-6&quot;</span>
+prose_conditions = [<span class="tok-str">&quot;age&quot;</span>, <span class="tok-str">&quot;diabetes&quot;</span>, <span class="tok-str">&quot;body mass index&quot;</span>, <span class="tok-str">&quot;sex&quot;</span>]  <span class="tok-com"># paragraph before Table 2</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;rows listed in Table 2: {len(table_rows)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;row numbers listed: {[r[0] for r in table_rows]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;footer says add rows 1 to: {footer_last_row}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;row {footer_last_row} exists: {any(r[0] == footer_last_row for r in table_rows)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;point values in prose list (4, 4, 2, 2, -6) count: {len([4, 4, 2, 2, -6])}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;&#x27;diabetes&#x27; named in prose before table: {&#x27;diabetes&#x27; in prose_conditions}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;&#x27;diabetes&#x27; is a row in Table 2: {any(&#x27;diabetes&#x27; in r[1] for r in table_rows)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;&#x27;hypertension&#x27; is row 2 in Table 2: {table_rows[1][1] == &#x27;hypertension&#x27;}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;INCONSISTENT: footer refers to a row 6 that is not listed, and the prose names diabetes instead of the table&#x27;s hypertension row&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">rows listed in Table 2: 5
+row numbers listed: [1, 2, 3, 4, 5]
+footer says add rows 1 to: 6
+row 6 exists: False
+point values in prose list (4, 4, 2, 2, -6) count: 5
+&#x27;diabetes&#x27; named in prose before table: True
+&#x27;diabetes&#x27; is a row in Table 2: False
+&#x27;hypertension&#x27; is row 2 in Table 2: True
+INCONSISTENT: footer refers to a row 6 that is not listed, and the prose names diabetes instead of the table&#x27;s hypertension row</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The sleep-apnea scoring table lists five items (age at least 60; hypertension; body mass index at least 30; body mass index at least 40; female), and the surrounding text lists the same five point values (4, 4, 2, 2, and -6). However, the table footer says to add points from rows 1-6, even though there is no row 6. The paragraph introduci…" data-full="The sleep-apnea scoring table lists five items (age at least 60; hypertension; body mass index at least 30; body mass index at least 40; female), and the surrounding text lists the same five point values (4, 4, 2, 2, and -6). However, the table footer says to add points from rows 1-6, even though there is no row 6. The paragraph introducing the table also says points are added for diabetes, whereas row 2 of the table is hypertension and no diabetes row is listed. A reader following the prose or footer would look for a missing row or use the wrong condition. The listed rows and points themselves are clear enough to compute a score, so this local inconsistency does not overturn the survey&#x27;s broader discussion of scoring systems, but it should be corrected to rows 1-5 and diabetes changed to hypertension." data-expanded="0">The sleep-apnea scoring table lists five items (age at least 60; hypertension; body mass index at least 30; body mass index at least 40; female), and the surrounding text lists the same five point values (4, 4, 2, 2, and -6). However, the table footer says to add points from rows 1-6, even though there is no row 6. The paragraph introduci…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against parsed/paper.md, parsed/tables/table_2.json, and the raw PDF (page 15): Table 2 lists exactly five numbered rows (age &gt;=60; hypertension; body mass index &gt;=30; body mass index &gt;=40; female) with points 4, 4, 2, 2, -6, yet the footer says &#x27;Add points from row 1-6&#x27; with no row 6. The introducing paragraph says…" data-full="Independently verified against parsed/paper.md, parsed/tables/table_2.json, and the raw PDF (page 15): Table 2 lists exactly five numbered rows (age &gt;=60; hypertension; body mass index &gt;=30; body mass index &gt;=40; female) with points 4, 4, 2, 2, -6, yet the footer says &#x27;Add points from row 1-6&#x27; with no row 6. The introducing paragraph says points are added for &#x27;whether they have diabetes&#x27;, but diabetes is not a table row and row 2 is hypertension; the later counterfactual sentence about developing hypertension matches the table, not the diabetes wording. No footnote, discussion passage, or appendix explains a missing sixth row or a different condition (table_2.json footnotes are empty). This is a genuine local inconsistency, correctly rated minor because the five listed rows and points still allow the score to be computed." data-expanded="0">Independently verified against parsed/paper.md, parsed/tables/table_2.json, and the raw PDF (page 15): Table 2 lists exactly five numbered rows (age &gt;=60; hypertension; body mass index &gt;=30; body mass index &gt;=40; female) with points 4, 4, 2, 2, -6, yet the footer says &#x27;Add points from row 1-6&#x27; with no row 6. The introducing paragraph says…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. A worked example counts right answers as errors</h2>
+        <p class="prose-p j-prose">In the worked example for the Rashomon ratio, the caption defines the loss as 1 when the prediction equals the true label, then immediately describes that same value as occurring when the model makes a mistake. Those two statements are opposites: as written, a correct prediction gets a loss of 1 and a mistake gets 0. The caption also says a summed loss of at most 0.2 means the model made 2 mistakes, but a sum of 0/1 mistake indicators is a whole number, so at most 0.2 can only mean 0 mistakes; 2 mistakes would correspond to an average loss of 0.2 over ten cases, not the sum as written. The intended meaning (1 for a mistake, average loss) is clear from the surrounding words, so the illustrative ratios appear to be based on the intended definition, but a reader implementing the caption literally would reverse the set of good models. This is confined to one illustrative caption and does not overturn the survey&#x27;s general Rashomon-set discussion.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Challenge 9, Figure 17 caption</span>
+          “loss(f, x, y) = 1[f(x)=y], which is 1”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Challenge 9, Figure 17 caption</span>
+          “if the model makes a mistake and zero otherwise.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Challenge 9, Figure 17 caption</span>
+          “i loss(f, xi, yi) ≤0.2, that is, the model made 2 mistakes.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of the Figure 17 caption (Rashomon ratio worked example).</span>
+<span class="tok-com"># Formula as written there: loss(f, x, y) = 1[f(x) = y]</span>
+<span class="tok-com"># The same caption then says this is &quot;1 if the model makes a mistake&quot;</span>
+<span class="tok-com"># and &quot;sum_i loss(f, x_i, y_i) &lt;= 0.2, that is, the model made 2 mistakes&quot;.</span>
+
+<span class="tok-kw">def</span> loss_as_written(prediction_equals_label):
+    <span class="tok-com"># 1[f(x) = y]: 1 when equal, 0 otherwise</span>
+    <span class="tok-kw">return</span> <span class="tok-num">1</span> <span class="tok-kw">if</span> prediction_equals_label <span class="tok-kw">else</span> <span class="tok-num">0</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;loss as written for a CORRECT prediction (f(x)==y): {loss_as_written(True)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;loss as written for a MISTAKE (f(x)!=y): {loss_as_written(False)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;caption words claim: 1 for a mistake, 0 otherwise -&gt; opposite of the formula&quot;</span>)
+<span class="tok-com"># A sum of 0/1 mistake indicators is an integer; which integers are &lt;= 0.2?</span>
+possible_sums = [s <span class="tok-kw">for</span> s <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">0</span>, <span class="tok-num">21</span>) <span class="tok-kw">if</span> s &lt;= <span class="tok-num">0.2</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;integer mistake-counts &lt;= 0.2: {possible_sums}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;caption claim &#x27;made 2 mistakes&#x27; is not in that list: 2 only works for an AVERAGE over 10 points (2/10 = 0.2), not for the sum as written&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;INCONSISTENT: written formula rewards correctness, and written sum &lt;= 0.2 means 0 mistakes, not 2&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">loss as written for a CORRECT prediction (f(x)==y): 1
+loss as written for a MISTAKE (f(x)!=y): 0
+caption words claim: 1 for a mistake, 0 otherwise -&gt; opposite of the formula
+integer mistake-counts &lt;= 0.2: [0]
+caption claim &#x27;made 2 mistakes&#x27; is not in that list: 2 only works for an AVERAGE over 10 points (2/10 = 0.2), not for the sum as written
+INCONSISTENT: written formula rewards correctness, and written sum &lt;= 0.2 means 0 mistakes, not 2</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the worked example for the Rashomon ratio, the caption defines the loss as 1 when the prediction equals the true label, then immediately describes that same value as occurring when the model makes a mistake. Those two statements are opposites: as written, a correct prediction gets a loss of 1 and a mistake gets 0. The caption also says…" data-full="In the worked example for the Rashomon ratio, the caption defines the loss as 1 when the prediction equals the true label, then immediately describes that same value as occurring when the model makes a mistake. Those two statements are opposites: as written, a correct prediction gets a loss of 1 and a mistake gets 0. The caption also says a summed loss of at most 0.2 means the model made 2 mistakes, but a sum of 0/1 mistake indicators is a whole number, so at most 0.2 can only mean 0 mistakes; 2 mistakes would correspond to an average loss of 0.2 over ten cases, not the sum as written. The intended meaning (1 for a mistake, average loss) is clear from the surrounding words, so the illustrative ratios appear to be based on the intended definition, but a reader implementing the caption literally would reverse the set of good models. This is confined to one illustrative caption and does not overturn the survey&#x27;s general Rashomon-set discussion." data-expanded="0">In the worked example for the Rashomon ratio, the caption defines the loss as 1 when the prediction equals the true label, then immediately describes that same value as occurring when the model makes a mistake. Those two statements are opposites: as written, a correct prediction gets a loss of 1 and a mistake gets 0. The caption also says…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against parsed/paper.md Figure 17 caption and confirmed in the raw PDF text layer (page 47), ruling out a parser dropping a normalization or inequality: the caption writes loss(f, x, y) = 1[f(x)=y], which is 1 for a correct prediction under the paper&#x27;s own indicator convention (cf. 1[x&lt;=a] is 1 if x&lt;=a), yet immedia…" data-full="Independently verified against parsed/paper.md Figure 17 caption and confirmed in the raw PDF text layer (page 47), ruling out a parser dropping a normalization or inequality: the caption writes loss(f, x, y) = 1[f(x)=y], which is 1 for a correct prediction under the paper&#x27;s own indicator convention (cf. 1[x&lt;=a] is 1 if x&lt;=a), yet immediately calls that 1 the case &#x27;if the model makes a mistake&#x27;. The threshold is written as a sum of 0/1 losses &lt;=0.2, which for integer mistake counts means 0 mistakes, not 2; 2 mistakes correspond to an average loss of 0.2 over ten cases, a normalization the caption does not write and the PDF does not contain. No later discussion or footnote corrects either statement. The intended meaning is clear from context, so this remains a minor caption flaw, as the reviewer rated it, but as written it reverses the loss." data-expanded="0">Independently verified against parsed/paper.md Figure 17 caption and confirmed in the raw PDF text layer (page 47), ruling out a parser dropping a normalization or inequality: the caption writes loss(f, x, y) = 1[f(x)=y], which is 1 for a correct prediction under the paper&#x27;s own indicator convention (cf. 1[x&lt;=a] is 1 if x&lt;=a), yet immedia…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

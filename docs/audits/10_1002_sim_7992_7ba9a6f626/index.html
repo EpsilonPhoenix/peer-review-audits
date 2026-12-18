@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum sample size for developing a multivariable prediction model: PART II ‐ binary and time‐to‐event outcomes — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Minimum sample size for developing a multivariable prediction model: PART II ‐ binary and time‐to‐event outcomes</h1>
+      <p class="article-submeta">Richard D Riley, Kym I E Snell, Joie Ensor, Danielle L. Burke, Frank E. Harrell, Karel G.M. Moons, Gary S. Collins · Statistics in Medicine (2018) · DOI: <a href="https://doi.org/10.1002/sim.7992" target="_blank" rel="noopener">10.1002/sim.7992</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,888 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_1002_sim_7992_7ba9a6f626/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_1002_sim_7992_7ba9a6f626/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2018_10_1002_sim_7992_7ba9a6f626/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. A sign error in the VTE example gives the wrong maximum R-squared (0.37 instead of 0.63)</h2>
+        <p class="prose-p j-prose">In the recurrent VTE worked example, the paper&#x27;s exponential-model step adds a term that should be subtracted. For an exponential model the log-likelihood is events times log(rate) minus rate times total person-years, so at the fitted rate (161 events over 2483 person-years) the null log-likelihood is -601.47, not the paper&#x27;s -279.47. Feeding the corrected value into the paper&#x27;s own maximum-R2 formula gives 0.633, not 0.37. Two downstream numbers in the example therefore change: the adjusted Nagelkerke proportion is about 0.081 (8%) rather than 0.14 (14%), and the shrinkage needed for criterion (ii) is about 0.62 rather than 0.73. The headline sample size is unchanged, because criterion (ii) is non-binding either way (both values are below 0.90) and criterion (i) still drives the required 4286 participants.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3, Equation (13) for the exponential null log-likelihood</span>
+          “ln Lnull = E ln(λ) + λT = E ln”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.2, Step 2: calculating max(R2_CS_app) for the Ensor model</span>
+          “+ E = 161 ln(161∕2483) + 161 = −279.47,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.2, Step 2: Nagelkerke proportion for the adjusted R2</span>
+          “CS_app) ≈0.051/0.37 = 0.14”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Paper Section 5.2 (VTE worked example), Step 2 inputs:</span>
+<span class="tok-com"># Ensor et al. development data: n = 1200, E = 161 events, T = 2483 person-years.</span>
+<span class="tok-com"># Paper computes lnLnull = 161*ln(161/2483) + 161 = -279.47 and max(R2_CS_app) = 0.37.</span>
+<span class="tok-com"># For an exponential model the log-likelihood is E*ln(lambda) - lambda*T.</span>
+<span class="tok-com"># Its maximum at lambda = E/T therefore subtracts lambda*T = E, it does not add it.</span>
+E = <span class="tok-num">161</span>
+T = <span class="tok-num">2483</span>
+n = <span class="tok-num">1200</span>
+
+lam = E / T
+lnL_paper = E * math.log(lam) + E            <span class="tok-com"># paper&#x27;s +E</span>
+lnL_correct = E * math.log(lam) - lam * T    <span class="tok-com"># E*ln(lambda) - lambda*T, and lam*T = E</span>
+
+max_paper = <span class="tok-num">1</span> - math.exp(<span class="tok-num">2</span> * lnL_paper / n)      <span class="tok-com"># paper Equation (23), dividing by n</span>
+max_correct = <span class="tok-num">1</span> - math.exp(<span class="tok-num">2</span> * lnL_correct / n)  <span class="tok-com"># same Equation (23) with corrected lnLnull</span>
+
+<span class="tok-com"># Downstream quantities in the paper use the rounded inputs 0.051 and 0.37.</span>
+threshold_paper_inputs = <span class="tok-num">0.051</span> / (<span class="tok-num">0.051</span> + <span class="tok-num">0.05</span> * <span class="tok-num">0.37</span>)       <span class="tok-com"># Equation (26), paper inputs</span>
+threshold_correct = <span class="tok-num">0.051</span> / (<span class="tok-num">0.051</span> + <span class="tok-num">0.05</span> * max_correct)     <span class="tok-com"># Equation (26), corrected max</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;lambda = {lam:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;lnLnull paper (+E) = {lnL_paper:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;lnLnull correct (E*ln(lambda)-lambda*T) = {lnL_correct:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max R2 paper = {max_paper:.4f} (paper reports 0.37)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max R2 correct = {max_correct:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Nagelkerke adjusted 0.051/max paper = {0.051 / max_paper:.4f} (paper reports 0.14)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Nagelkerke adjusted 0.051/max correct = {0.051 / max_correct:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;criterion (ii) threshold paper inputs = {threshold_paper_inputs:.4f} (paper reports 0.73)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;criterion (ii) threshold correct = {threshold_correct:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;both thresholds &lt; 0.90, so criterion (i) still binds and n = 4286 is unchanged&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">lambda = 0.064841
+lnLnull paper (+E) = -279.47
+lnLnull correct (E*ln(lambda)-lambda*T) = -601.47
+max R2 paper = 0.3724 (paper reports 0.37)
+max R2 correct = 0.6330
+Nagelkerke adjusted 0.051/max paper = 0.1370 (paper reports 0.14)
+Nagelkerke adjusted 0.051/max correct = 0.0806
+criterion (ii) threshold paper inputs = 0.7338 (paper reports 0.73)
+criterion (ii) threshold correct = 0.6171
+both thresholds &lt; 0.90, so criterion (i) still binds and n = 4286 is unchanged</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the recurrent VTE worked example, the paper&#x27;s exponential-model step adds a term that should be subtracted. For an exponential model the log-likelihood is events times log(rate) minus rate times total person-years, so at the fitted rate (161 events over 2483 person-years) the null log-likelihood is -601.47, not the paper&#x27;s -279.47. Fee…" data-full="In the recurrent VTE worked example, the paper&#x27;s exponential-model step adds a term that should be subtracted. For an exponential model the log-likelihood is events times log(rate) minus rate times total person-years, so at the fitted rate (161 events over 2483 person-years) the null log-likelihood is -601.47, not the paper&#x27;s -279.47. Feeding the corrected value into the paper&#x27;s own maximum-R2 formula gives 0.633, not 0.37. Two downstream numbers in the example therefore change: the adjusted Nagelkerke proportion is about 0.081 (8%) rather than 0.14 (14%), and the shrinkage needed for criterion (ii) is about 0.62 rather than 0.73. The headline sample size is unchanged, because criterion (ii) is non-binding either way (both values are below 0.90) and criterion (i) still drives the required 4286 participants." data-expanded="0">In the recurrent VTE worked example, the paper&#x27;s exponential-model step adds a term that should be subtracted. For an exponential model the log-likelihood is events times log(rate) minus rate times total person-years, so at the fitted rate (161 events over 2483 person-years) the null log-likelihood is -601.47, not the paper&#x27;s -279.47. Fee…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified and no valid defence found in the main text, Discussion, footnotes, or the SAS/Stata note after Equation (13). For a constant-rate (exponential) model the log-likelihood is events times log(rate) minus rate times total person-years, i.e. E*ln(lambda) - lambda*T. At the fitted rate lambda = 161/2483, lambda*T = E = 1…" data-full="Independently verified and no valid defence found in the main text, Discussion, footnotes, or the SAS/Stata note after Equation (13). For a constant-rate (exponential) model the log-likelihood is events times log(rate) minus rate times total person-years, i.e. E*ln(lambda) - lambda*T. At the fitted rate lambda = 161/2483, lambda*T = E = 161, so the null log-likelihood is 161*ln(161/2483) - 161 = -601.47, not the paper&#x27;s -279.47 obtained by adding 161. Using the paper&#x27;s own maximum-R2 formula with n=1200 gives 0.6330, not 0.37; the adjusted Nagelkerke share is therefore 0.051/0.6330 = 0.0806 (about 8%, not 14%), and the criterion (ii) shrinkage threshold from Equation (26) is 0.051/(0.051+0.05*0.6330) = 0.6171, not 0.73. The SAS/Stata note does not rescue the plus sign: the constant described there is the sum of log survival times for people with events, added to both model and null log-likelihoods for a likelihood-ratio calculation and to be used or removed consistently; it is not +E, and the worked example computes the null log-likelihood directly from E and T. The error is real but localised and minor: both the reported 0.73 and the corrected 0.62 are below the criterion (i) target of 0.90, so criterion (ii) remains non-binding and the headline minimum of 4286 participants is unchanged." data-expanded="0">Independently verified and no valid defence found in the main text, Discussion, footnotes, or the SAS/Stata note after Equation (13). For a constant-rate (exponential) model the log-likelihood is events times log(rate) minus rate times total person-years, i.e. E*ln(lambda) - lambda*T. At the fitted rate lambda = 161/2483, lambda*T = E = 1…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

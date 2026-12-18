@@ -1,0 +1,166 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer vision / machine learning (deep learning for visual recognition)",
+  "identification_strategy": "Controlled ablation and benchmark comparison (not a causal econometric design): identical CNN architectures are trained with and without spatial pyramid pooling (SPP) and with single-size vs multi-size training, then evaluated on ImageNet 2012 validation, Pascal VOC 2007 and Caltech101; for detection the SPP-net pipeline is compared head-to-head with R-CNN using the same pre-trained ZF-5 model as well as AlexNet. No RCT, DiD, IV, RDD or OLS identification strategy is used.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Multi-level spatial pyramid pooling (50 bins, {6x6,3x3,2x2,1x1}, single-size training, standard 10-view testing) improves ImageNet 2012 validation error for all four baseline architectures over their no-SPP counterparts: top-1 error falls by 1.01 points for ZF-5 (35.99% to 34.98%), 0.55 for Convnet*-5 (34.93% to 34.38%), 1.26 for Overfeat-5 (34.13% to 32.87%) and 1.65 for Overfeat-7 (32.01% to 30.36%), with corresponding top-5 reductions.",
+      "location": "Section 3.1.2, Table 2 (parsed/tables/table_3.json)",
+      "supporting_tables": [
+        "Table 2"
+      ],
+      "supporting_stats": [
+        "ZF-5 top-1 35.99 -> 34.98 (gain 1.01), top-5 14.76 -> 14.14 (0.62)",
+        "Convnet*-5 top-1 34.93 -> 34.38 (0.55), top-5 13.92 -> 13.54 (0.38)",
+        "Overfeat-5 top-1 34.13 -> 32.87 (1.26), top-5 13.52 -> 12.80 (0.72)",
+        "Overfeat-7 top-1 32.01 -> 30.36 (1.65), top-5 11.97 -> 11.12 (0.85)",
+        "30-bin ZF-5 control (fewer parameters than no-SPP): top-1/top-5 35.06/14.04 vs no-SPP 35.99/14.76"
+      ],
+      "exact_quote": "the largest gain of top-1 error (1.65%) is given by the"
+    },
+    {
+      "claim_id": "C2",
+      "text": "Multi-size training (alternating 224x224 and 180x180 epochs with shared parameters, tested at 224 with 10 views) further improves ImageNet 2012 validation accuracy over single-size SPP training for all four architectures; for the best architecture (Overfeat-7) top-1 error drops to 29.68%, i.e. 2.33 points better than its no-SPP counterpart and 0.68 points better than single-size SPP training, with top-5 error 10.95%.",
+      "location": "Section 3.1.3, Table 2 (parsed/tables/table_3.json); multi-view extension in Section 3.1.5-3.1.6, Table 4",
+      "supporting_tables": [
+        "Table 2",
+        "Table 4"
+      ],
+      "supporting_stats": [
+        "Multi-size top-1: ZF-5 34.60 (1.39 gain), Convnet*-5 33.94 (0.99), Overfeat-5 32.26 (1.87), Overfeat-7 29.68 (2.33)",
+        "Multi-size top-5: ZF-5 13.64 (1.12), Convnet*-5 13.33 (0.59), Overfeat-5 12.33 (1.19), Overfeat-7 10.95 (1.02)",
+        "Overfeat-7 single-size to multi-size top-1: 30.36 -> 29.68 (0.68 points)",
+        "Random-size [180,224] variant Overfeat-7 top-1/top-5 30.06/10.96, still better than single-size",
+        "96+2full multi-view testing: top-1 val 27.86, top-5 val 9.14, top-5 test 9.08 (Table 4)"
+      ],
+      "exact_quote": "drops to 29.68%, which is 2.33% better than its no-"
+    },
+    {
+      "claim_id": "C3",
+      "text": "A single full-image SPP representation (image resized so min(w,h)=256, aspect ratio preserved) beats a single center-crop view on ImageNet 2012 validation for both single-size and multi-size trained ZF-5 and Overfeat-7, showing that arbitrary-size/full-content testing helps even though training used square crops only.",
+      "location": "Section 3.1.4, Table 3 (parsed/tables/table_2.json)",
+      "supporting_tables": [
+        "Table 3"
+      ],
+      "supporting_stats": [
+        "ZF-5 single-size: 1 crop top-1 38.01 vs 1 full 37.55",
+        "ZF-5 multi-size: 1 crop 37.57 vs 1 full 37.07",
+        "Overfeat-7 single-size: 1 crop 33.18 vs 1 full 32.72",
+        "Overfeat-7 multi-size: 1 crop 32.57 vs 1 full 31.25"
+      ],
+      "exact_quote": "error rates are all reduced by the full-view representation. This shows the importance of maintaining the"
+    },
+    {
+      "claim_id": "C4",
+      "text": "Using ImageNet pre-trained SPP-net features as a single full-image representation with retrained SVMs and no fine-tuning or multi-view augmentation (l2-normalized features) achieves state-of-the-art transfer classification on Pascal VOC 2007 (82.44% mAP with SPP Overfeat-7 at scale 364) and Caltech101 (93.42% accuracy, exceeding the previous 88.54% record by 4.88 points); on both datasets SPP and full-view features beat crop/no-SPP ZF-5 baselines.",
+      "location": "Sections 3.2-3.3, Tables 6, 7, 8 (parsed/tables/table_6.json, table_7.json, table_8.json)",
+      "supporting_tables": [
+        "Table 6",
+        "Table 7",
+        "Table 8"
+      ],
+      "supporting_stats": [
+        "VOC 2007 fc7/9 mAP: no-SPP ZF-5 crop 75.90, SPP ZF-5 crop 76.45, SPP ZF-5 full 224 78.39, SPP ZF-5 full 392 80.10, SPP Overfeat-7 full 364 82.44",
+        "Caltech101 SPP pool5/7 accuracy: SPP ZF-5 crop 89.47, SPP ZF-5 full 91.44, SPP Overfeat-7 full 93.42 (Table 8: 93.42 +/-0.5 vs Chatfield et al. 88.54 +/-0.3)",
+        "VOC 2007 Table 8: ours 82.44 vs Chatfield et al. 82.42 (fine-tuned, multi-view) and Oquab et al. 77.7",
+        "Caltech101 warping control: 89.91% warped vs 91.44% undistorted full-image SPP ZF-5"
+      ],
+      "exact_quote": "(93.42%) exceeds the previous record (88.54%) by a"
+    },
+    {
+      "claim_id": "C5",
+      "text": "SPP-net object detection on Pascal VOC 2007, which computes convolutional feature maps once for the whole image and pools SPP features in ~2,000 selective-search windows, achieves detection accuracy comparable to or better than R-CNN while being 24-102x faster in test feature computation (GPU): e.g. with the same ZF-5 pre-training, 5-scale SPP reaches 59.2% mAP (ftfc7+bounding-box regression) vs 59.2% for R-CNN at 38x total speedup (0.382s vs 14.46s per image), and 1-scale reaches 58.0% at 102x speedup.",
+      "location": "Sections 4.1-4.3, Tables 9 and 10 (parsed/tables/table_9.json, table_10.json); per-category Table 11 and model combination Table 12",
+      "supporting_tables": [
+        "Table 9",
+        "Table 10",
+        "Table 11",
+        "Table 12"
+      ],
+      "supporting_stats": [
+        "Table 10 same ZF-5 pre-training, ftfc7+bb mAP: SPP 1-scale 58.0, SPP 5-scale 59.2, R-CNN (ZF-5) 59.2",
+        "Table 10 total GPU time: SPP 1-scale 0.142s, SPP 5-scale 0.382s, R-CNN 14.46s; speedups 102x and 38x",
+        "Table 9 vs R-CNN AlexNet: ftfc7+bb SPP 5-scale 59.2 vs R-CNN 58.5 mAP; total time 0.382s vs 9.03s, 24x (1-scale 64x)",
+        "Convolution-only speedup (Sec 4.3): 1-scale 0.053s vs R-CNN 14.37s = 270x; 5-scale 0.293s = 49x",
+        "Two-model combination (Table 12): mAP 60.9 vs 59.2/59.1 individual"
+      ],
+      "exact_quote": "24-102× faster than the R-CNN method, while achieving better or comparable accuracy on Pascal VOC 2007."
+    }
+  ],
+  "tables_summary": "14 parsed tables (paper Tables 1-13, parser numbering offset at the end: parsed table_2.json is paper Table 3, table_3.json is paper Table 2, table_11.json is a spurious text-extraction fragment, table_12.json is paper Table 11, table_13.json is paper Table 12, table_14.json is paper Table 13). Table 1: ZF-5, Convnet*-5 and Overfeat-5/7 architectures (filter sizes/strides/pooling, feature-map sizes). Table 2: ImageNet 2012 validation top-1/top-5 errors for no-SPP baselines vs single-size and multi-size SPP training across the four architectures. Table 3: single-view crop vs full-image top-1 errors for ZF-5/Overfeat-7. Table 4: ImageNet single-network comparison with prior art and SPP multi-view/multi-scale testing (96+2full views, 9.14% top-5 val). Table 5: ILSVRC 2014 classification competition ranking (ours 8.06% top-5 test, rank 3 of 38). Table 6: VOC 2007 classification mAP by layer for no-SPP vs SPP ZF-5 crop/full at scales 224/392 and SPP Overfeat-7 (up to 82.44%). Table 7: Caltech101 accuracy by layer for the analogous models (up to 93.42%). Table 8: VOC/Caltech101 comparison with prior state of the art. Table 9: VOC 2007 detection mAP (pool5 through ftfc7+bb) and GPU conv/fc/total times for SPP 1-/5-scale vs R-CNN AlexNet. Table 10: same detection comparison with R-CNN using the identical ZF-5 pre-training (59.2% mAP both, 38x/102x speedup). Table 11: per-category VOC detection AP for DPM, SS, Regionlet, DetNet and R-CNN/SPP variants. Table 12: two-model combination detection results (60.9% mAP). Table 13: ILSVRC 2014 detection competition ranking (ours 35.11% mAP combined, 31.84% single model, rank 2).",
+  "replication_notes": "No replication files are present in the workspace (replication_files: [], 0 files; no replication/ directory or manifest in the packet), so none of the results can be re-run from the packet alone. The paper states code was released externally (Microsoft Research project page, Introduction) and that implementations build on the publicly available cuda-convnet and Caffe codebases, with networks trained on a single GTX Titan (6 GB) in two to four weeks (Sec 3.1), 70-90 training epochs. Downstream reviewers should treat reproducibility/speed claims (especially the 24-102x detection timings on 100 random VOC images, Table 10/Sec 4.3) as non-replicable from the packet; forensics.json reports 0 flags across statcheck/grim/table_math/sample_drift/p_density/retractions/prompt_injection/seeded_rng/matrix_sem.",
+  "recommended_subpackets": [
+    {
+      "scope_label": "imagenet_classification",
+      "description": "SPP pooling and multi-size training gains on ImageNet 2012 across ZF-5, Convnet*-5, Overfeat-5/7, full-image and multi-view testing, and the ILSVRC 2014 classification entry. Covers claims C1-C3.",
+      "target_sections": [
+        "3.1 Experiments on ImageNet 2012 Classification",
+        "3.1.6 Summary and Results for ILSVRC 2014"
+      ],
+      "target_tables": [
+        "Table 1",
+        "Table 2",
+        "Table 3",
+        "Table 4",
+        "Table 5"
+      ],
+      "target_claims": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "transfer_classification",
+      "description": "Transfer of ImageNet pre-trained SPP features (single full-image representation, SVM retrained, no fine-tuning) to Pascal VOC 2007 classification and Caltech101. Covers claim C4.",
+      "target_sections": [
+        "3.2 Experiments on VOC 2007 Classification",
+        "3.3 Experiments on Caltech101"
+      ],
+      "target_tables": [
+        "Table 6",
+        "Table 7",
+        "Table 8"
+      ],
+      "target_claims": [
+        "C4"
+      ],
+      "priority": 2
+    },
+    {
+      "scope_label": "voc_detection_speed",
+      "description": "SPP-net object detection on VOC 2007: window pooling on whole-image feature maps, fine-tuning, bounding-box regression, per-category results, model combination, and the 24-102x speed claims vs R-CNN. Covers claim C5.",
+      "target_sections": [
+        "4 SPP-NET FOR OBJECT DETECTION",
+        "4.1 Detection Algorithm",
+        "4.2 Detection Results",
+        "4.3 Complexity and Running Time",
+        "4.4 Model Combination for Detection"
+      ],
+      "target_tables": [
+        "Table 9",
+        "Table 10",
+        "Table 11",
+        "Table 12"
+      ],
+      "target_claims": [
+        "C5"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "ilsvrc2014_detection",
+      "description": "ILSVRC 2014 provided-data-only detection track: 499-subcategory pre-training on DET data, scale handling, single-model 31.84% mAP and six-model combination 35.11% mAP ranking second.",
+      "target_sections": [
+        "4.5 ILSVRC 2014 Detection"
+      ],
+      "target_tables": [
+        "Table 13"
+      ],
+      "target_claims": [],
+      "priority": 3
+    }
+  ]
+}

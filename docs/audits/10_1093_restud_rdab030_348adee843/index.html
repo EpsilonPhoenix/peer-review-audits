@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quasi-Experimental Shift-Share Research Designs — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Quasi-Experimental Shift-Share Research Designs</h1>
+      <p class="article-submeta">Борусяк Кирилл Константинович, Peter Hull, Xavier Jaravel · The Review of Economic Studies (2021) · DOI: <a href="https://doi.org/10.1093/restud/rdab030" target="_blank" rel="noopener">10.1093/restud/rdab030</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">1,693 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. non significant spin</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2021_10_1093_restud_rdab030_348adee843/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2021_10_1093_restud_rdab030_348adee843/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/econometrics/2021_10_1093_restud_rdab030_348adee843/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>1. The main test rejects a true null far too often in its own benchmark simulation</h2>
+        <p class="prose-p j-prose">In Table C7 the main exposure-robust shift-share test (not imposing the null) rejects a true null 7.6% of the time at a nominal 5% level with normal shocks and 8.0% in the wild-bootstrap benchmark, and 7.3% even at the stressed concentration 1/HHI=20 described as performing well. Appendix A.11 states 10,000 benchmark simulations, so the Monte Carlo standard error at 5% is only 0.218 percentage points: 7.6% is 2.6 points (+52% relative, z=+11.93) and 8.0% is 3.0 points (+60%, z=+13.76) above nominal, not simulation noise. The text nevertheless calls the 7.6% rate close to nominal and the abstract/Section 5.3 summarize the simulations as confirming accuracy. The version that imposes the null is near 5% in the benchmark (5.2% and 4.9%), so the finite-sample reassurance holds for that variant, not for the headline non-imposed test; descriptively that headline test also reaches 9.7% at 100 regions and 10.4% at 25 regions in Table C7 rows (h)-(i), where the text says rejection rates are not significantly affected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.11 discussion of Table C7 row (a)</span>
+          “to the nominal rate of 5% for both SSIV and conventional IV (7.6% and 6.8%, respectively), and in”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “Monte-Carlo simulations confirm the accuracy of our asymptotic approximations in moderately-sized”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.11 discussion of Table C7 row (b)</span>
+          “better: the rejection rate is 8.0% vs. 14.2% for conventional IV.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of Table C7 benchmark rejection rates.</span>
+<span class="tok-com"># Numbers hardcoded from the paper&#x27;s Table C7:</span>
+<span class="tok-com"># row (a) Normal shocks: SSIV exposure-robust 7.6%, SSIV null-imposed 5.2%,</span>
+<span class="tok-com">#         conventional robust 6.8%, conventional null-imposed 5.0%.</span>
+<span class="tok-com"># row (b) Wild bootstrap (benchmark): SSIV 8.0%, SSIV null-imposed 4.9%,</span>
+<span class="tok-com">#         conventional robust 14.2%, conventional null-imposed 4.0%.</span>
+<span class="tok-com"># row (d) 1/HHI=20: SSIV 7.3%, SSIV null-imposed 5.5%.</span>
+<span class="tok-com"># rows (h)/(i): SSIV at L=100 is 9.7%, at L=25 is 10.4% (descriptive only below).</span>
+<span class="tok-com"># Appendix A.11 states 10,000 simulations for the benchmark rows (a) and (b).</span>
+<span class="tok-kw">import</span> math
+
+n = <span class="tok-num">10000</span>
+p0 = <span class="tok-num">0.05</span>
+se = math.sqrt(p0 * (<span class="tok-num">1</span> - p0) / n)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;simulations n={n}, nominal rate={p0:.1%}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Monte Carlo SE under the nominal rate = {se*100:.3f} percentage points&quot;</span>)
+rates = {
+    <span class="tok-str">&quot;row (a) SSIV exposure-robust&quot;</span>: <span class="tok-num">0.076</span>,
+    <span class="tok-str">&quot;row (a) SSIV null-imposed&quot;</span>: <span class="tok-num">0.052</span>,
+    <span class="tok-str">&quot;row (a) conventional robust&quot;</span>: <span class="tok-num">0.068</span>,
+    <span class="tok-str">&quot;row (a) conventional null-imposed&quot;</span>: <span class="tok-num">0.050</span>,
+    <span class="tok-str">&quot;row (b) SSIV exposure-robust&quot;</span>: <span class="tok-num">0.080</span>,
+    <span class="tok-str">&quot;row (b) SSIV null-imposed&quot;</span>: <span class="tok-num">0.049</span>,
+    <span class="tok-str">&quot;row (b) conventional robust&quot;</span>: <span class="tok-num">0.142</span>,
+    <span class="tok-str">&quot;row (b) conventional null-imposed&quot;</span>: <span class="tok-num">0.040</span>,
+}
+<span class="tok-kw">for</span> label, p <span class="tok-kw">in</span> rates.items():
+    z = (p - p0) / se
+    excess = (p - p0) * <span class="tok-num">100</span>
+    rel = (p / p0 - <span class="tok-num">1</span>) * <span class="tok-num">100</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: {p*100:.1f}%, excess {excess:+.1f} pp ({rel:+.0f}% relative), z={z:+.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;row (d) SSIV exposure-robust descriptive: 7.3% vs 5.0% nominal = +2.3 pp (+46% relative)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;row (h) SSIV descriptive: 9.7% vs 5.0% nominal = +4.7 pp (+94% relative)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;row (i) SSIV descriptive: 10.4% vs 5.0% nominal = +5.4 pp (+108% relative)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: the non-null-imposed benchmark rates are many Monte Carlo SEs above 5%; the null-imposed SSIV rates are near 5%.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">simulations n=10000, nominal rate=5.0%
+Monte Carlo SE under the nominal rate = 0.218 percentage points
+row (a) SSIV exposure-robust: 7.6%, excess +2.6 pp (+52% relative), z=+11.93
+row (a) SSIV null-imposed: 5.2%, excess +0.2 pp (+4% relative), z=+0.92
+row (a) conventional robust: 6.8%, excess +1.8 pp (+36% relative), z=+8.26
+row (a) conventional null-imposed: 5.0%, excess +0.0 pp (+0% relative), z=+0.00
+row (b) SSIV exposure-robust: 8.0%, excess +3.0 pp (+60% relative), z=+13.76
+row (b) SSIV null-imposed: 4.9%, excess -0.1 pp (-2% relative), z=-0.46
+row (b) conventional robust: 14.2%, excess +9.2 pp (+184% relative), z=+42.21
+row (b) conventional null-imposed: 4.0%, excess -1.0 pp (-20% relative), z=-4.59
+row (d) SSIV exposure-robust descriptive: 7.3% vs 5.0% nominal = +2.3 pp (+46% relative)
+row (h) SSIV descriptive: 9.7% vs 5.0% nominal = +4.7 pp (+94% relative)
+row (i) SSIV descriptive: 10.4% vs 5.0% nominal = +5.4 pp (+108% relative)
+Conclusion: the non-null-imposed benchmark rates are many Monte Carlo SEs above 5%; the null-imposed SSIV rates are near 5%.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table C7 the main exposure-robust shift-share test (not imposing the null) rejects a true null 7.6% of the time at a nominal 5% level with normal shocks and 8.0% in the wild-bootstrap benchmark, and 7.3% even at the stressed concentration 1/HHI=20 described as performing well. Appendix A.11 states 10,000 benchmark simulations, so the M…" data-full="In Table C7 the main exposure-robust shift-share test (not imposing the null) rejects a true null 7.6% of the time at a nominal 5% level with normal shocks and 8.0% in the wild-bootstrap benchmark, and 7.3% even at the stressed concentration 1/HHI=20 described as performing well. Appendix A.11 states 10,000 benchmark simulations, so the Monte Carlo standard error at 5% is only 0.218 percentage points: 7.6% is 2.6 points (+52% relative, z=+11.93) and 8.0% is 3.0 points (+60%, z=+13.76) above nominal, not simulation noise. The text nevertheless calls the 7.6% rate close to nominal and the abstract/Section 5.3 summarize the simulations as confirming accuracy. The version that imposes the null is near 5% in the benchmark (5.2% and 4.9%), so the finite-sample reassurance holds for that variant, not for the headline non-imposed test; descriptively that headline test also reaches 9.7% at 100 regions and 10.4% at 25 regions in Table C7 rows (h)-(i), where the text says rejection rates are not significantly affected." data-expanded="0">In Table C7 the main exposure-robust shift-share test (not imposing the null) rejects a true null 7.6% of the time at a nominal 5% level with normal shocks and 8.0% in the wild-bootstrap benchmark, and 7.3% even at the stressed concentration 1/HHI=20 described as performing well. Appendix A.11 states 10,000 benchmark simulations, so the M…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from Table C7 and Appendix A.11: the benchmark design uses 10,000 simulations, giving a Monte Carlo SE of sqrt(0.05*0.95/10000)=0.218pp at the nominal 5% rate. The headline exposure-robust (null-not-imposed) SSIV test rejects 7.6% with normal shocks (+2.6pp, +52% relative, z=+11.93) and 8.0% in the wild-bootstrap be…" data-full="Independently verified from Table C7 and Appendix A.11: the benchmark design uses 10,000 simulations, giving a Monte Carlo SE of sqrt(0.05*0.95/10000)=0.218pp at the nominal 5% rate. The headline exposure-robust (null-not-imposed) SSIV test rejects 7.6% with normal shocks (+2.6pp, +52% relative, z=+11.93) and 8.0% in the wild-bootstrap benchmark (+3.0pp, +60%, z=+13.76); at 1/HHI=20 it is still 7.3% (+46% relative). I checked the authors&#x27; defenses: they print the exact rates, note the null-imposed variant is closer (5.2%/4.9% in rows (a)/(b), which are calibrated), and call the roughly 7% rate at 1/HHI=20 &#x27;satisfactory&#x27;. That transparency does not cure the unqualified prose that the 7.6% rate is &#x27;close to the nominal rate of 5%&#x27;, that Section 5.3 says the asymptotic approximation &#x27;performs well&#x27; at 1/HHI=20, and that the abstract says the simulations &#x27;confirm the accuracy&#x27; - those statements are about the headline non-imposed test used for the Table 4 standard errors, whose systematic over-rejection in the authors&#x27; own benchmark is many Monte Carlo SEs from nominal, not simulation noise. Rows (h)-(i) (9.7% at L=100, 10.4% at L=25 vs 8.0% benchmark) are supporting descriptive evidence for the &#x27;not significantly affected&#x27; sentence; the consensus rests on rows (a)-(b) where the 10,000-simulation design is explicit. This weakens the finite-sample reassurance in C5/C3; it does not overturn the asymptotic theory." data-expanded="0">Independently verified from Table C7 and Appendix A.11: the benchmark design uses 10,000 simulations, giving a Monte Carlo SE of sqrt(0.05*0.95/10000)=0.218pp at the nominal 5% rate. The headline exposure-robust (null-not-imposed) SSIV test rejects 7.6% with normal shocks (+2.6pp, +52% relative, z=+11.93) and 8.0% in the wild-bootstrap be…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The strength measure rises at 50 instruments while bias keeps getting worse</h2>
+        <p class="prose-p j-prose">Table C8 is described in Appendix A.11 as showing bias growing with the number of instruments at the same time as the first-stage F-statistic declines, after adjusting the conventional panel so the two panels&#x27; F-statistics approximately match. The table does not show either statement cleanly. Median F falls from J=1 to J=25, then rises at J=50 in both panels (SSIV panel: 6.4 to 7.7; conventional panel: 10.0 to 11.2) while median bias rises further (SSIV: 43.2% to 72.1% of a standard deviation; conventional: 57.0% to 80.2%) and rejection rates rise (15.0% to 23.0%; 17.7% to 22.0%). The conventional-to-SSIV median-F ratios are 1.09, 1.31, 1.45, 1.56 and 1.45 for J=1,5,10,25,50, so the panels are approximately matched only at J=1. F above the conventional 10 also coexists with large bias in the table (for example conventional J=10: F=13.2, bias 27.1%, rejection 14.9%). The broad fall in F from J=1 to J=25 is real, so this is a localized misdescription of the last step and of panel comparability, not a reversal of the whole many-weak-instrument pattern.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.11, Many Weak Instruments discussion of Table C8</span>
+          “now non-trivial and grows with J, at the same time as the F-statistic declines. However, the level of”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.11, Many Weak Instruments discussion of Table C8</span>
+          “make the F-statistics approximately match between the two panels. We find that the median bias is”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table C8, Panel A (SSIV), median first-stage F row</span>
+          “Median first-stage F | 54.3 14.8 9.1 6.4 | 7.7”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of Table C8 (many-instrument simulation).</span>
+<span class="tok-com"># Numbers hardcoded from the paper&#x27;s Table C8, columns J = 1, 5, 10, 25, 50.</span>
+<span class="tok-com"># Panel A is SSIV; Panel B is conventional shock-level IV.</span>
+<span class="tok-kw">import</span> math
+
+J = [<span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-num">10</span>, <span class="tok-num">25</span>, <span class="tok-num">50</span>]
+F_A = [<span class="tok-num">54.3</span>, <span class="tok-num">14.8</span>, <span class="tok-num">9.1</span>, <span class="tok-num">6.4</span>, <span class="tok-num">7.7</span>]        <span class="tok-com"># Panel A median first-stage F</span>
+F_B = [<span class="tok-num">59.4</span>, <span class="tok-num">19.4</span>, <span class="tok-num">13.2</span>, <span class="tok-num">10.0</span>, <span class="tok-num">11.2</span>]     <span class="tok-com"># Panel B median first-stage F</span>
+bias_A = [<span class="tok-num">0.3</span>, <span class="tok-num">14.6</span>, <span class="tok-num">28.3</span>, <span class="tok-num">43.2</span>, <span class="tok-num">72.1</span>]   <span class="tok-com"># Panel A median bias, % of SD</span>
+bias_B = [-<span class="tok-num">0.3</span>, <span class="tok-num">10.1</span>, <span class="tok-num">27.1</span>, <span class="tok-num">57.0</span>, <span class="tok-num">80.2</span>]  <span class="tok-com"># Panel B median bias, % of SD</span>
+rej_A = [<span class="tok-num">8.0</span>, <span class="tok-num">8.9</span>, <span class="tok-num">11.5</span>, <span class="tok-num">15.0</span>, <span class="tok-num">23.0</span>]     <span class="tok-com"># Panel A 5% rejection rate, %</span>
+rej_B = [<span class="tok-num">13.6</span>, <span class="tok-num">13.9</span>, <span class="tok-num">14.9</span>, <span class="tok-num">17.7</span>, <span class="tok-num">22.0</span>]   <span class="tok-com"># Panel B 5% rejection rate, %</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Panel A median F changes step to step:&quot;</span>, [<span class="tok-bi">round</span>(F_A[i+<span class="tok-num">1</span>]-F_A[i], <span class="tok-num">1</span>) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-bi">len</span>(J)-<span class="tok-num">1</span>)])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Panel B median F changes step to step:&quot;</span>, [<span class="tok-bi">round</span>(F_B[i+<span class="tok-num">1</span>]-F_B[i], <span class="tok-num">1</span>) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-bi">len</span>(J)-<span class="tok-num">1</span>)])
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Last step J=25 to 50: Panel A F {F_A[3]} -&gt; {F_A[4]} (+{F_A[4]-F_A[3]:.1f}), bias {bias_A[3]}% -&gt; {bias_A[4]}%, rejection {rej_A[3]}% -&gt; {rej_A[4]}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Last step J=25 to 50: Panel B F {F_B[3]} -&gt; {F_B[4]} (+{F_B[4]-F_B[3]:.1f}), bias {bias_B[3]}% -&gt; {bias_B[4]}%, rejection {rej_B[3]}% -&gt; {rej_B[4]}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Panel B / Panel A median F ratios by J:&quot;</span>, [<span class="tok-bi">round</span>(b/a, <span class="tok-num">3</span>) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(F_A, F_B)])
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;At J=10 Panel B: F={F_B[2]} (&gt;10) yet bias={bias_B[2]}% of SD and rejection={rej_B[2]}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;At J=5 Panel A: F={F_A[1]} (&gt;10) yet bias={bias_A[1]}% of SD and rejection={rej_A[1]}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: median F does not decline at the last step in either panel, the two panels&#x27; F values are not approximately matched beyond J=1, and F above 10 coexists with large bias in the many-instrument cases shown.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Panel A median F changes step to step: [-39.5, -5.7, -2.7, 1.3]
+Panel B median F changes step to step: [-40.0, -6.2, -3.2, 1.2]
+Last step J=25 to 50: Panel A F 6.4 -&gt; 7.7 (+1.3), bias 43.2% -&gt; 72.1%, rejection 15.0% -&gt; 23.0%
+Last step J=25 to 50: Panel B F 10.0 -&gt; 11.2 (+1.2), bias 57.0% -&gt; 80.2%, rejection 17.7% -&gt; 22.0%
+Panel B / Panel A median F ratios by J: [1.094, 1.311, 1.451, 1.562, 1.455]
+At J=10 Panel B: F=13.2 (&gt;10) yet bias=27.1% of SD and rejection=14.9%
+At J=5 Panel A: F=14.8 (&gt;10) yet bias=14.6% of SD and rejection=8.9%
+Conclusion: median F does not decline at the last step in either panel, the two panels&#x27; F values are not approximately matched beyond J=1, and F above 10 coexists with large bias in the many-instrument cases shown.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table C8 is described in Appendix A.11 as showing bias growing with the number of instruments at the same time as the first-stage F-statistic declines, after adjusting the conventional panel so the two panels&#x27; F-statistics approximately match. The table does not show either statement cleanly. Median F falls from J=1 to J=25, then rises at…" data-full="Table C8 is described in Appendix A.11 as showing bias growing with the number of instruments at the same time as the first-stage F-statistic declines, after adjusting the conventional panel so the two panels&#x27; F-statistics approximately match. The table does not show either statement cleanly. Median F falls from J=1 to J=25, then rises at J=50 in both panels (SSIV panel: 6.4 to 7.7; conventional panel: 10.0 to 11.2) while median bias rises further (SSIV: 43.2% to 72.1% of a standard deviation; conventional: 57.0% to 80.2%) and rejection rates rise (15.0% to 23.0%; 17.7% to 22.0%). The conventional-to-SSIV median-F ratios are 1.09, 1.31, 1.45, 1.56 and 1.45 for J=1,5,10,25,50, so the panels are approximately matched only at J=1. F above the conventional 10 also coexists with large bias in the table (for example conventional J=10: F=13.2, bias 27.1%, rejection 14.9%). The broad fall in F from J=1 to J=25 is real, so this is a localized misdescription of the last step and of panel comparability, not a reversal of the whole many-weak-instrument pattern." data-expanded="0">Table C8 is described in Appendix A.11 as showing bias growing with the number of instruments at the same time as the first-stage F-statistic declines, after adjusting the conventional panel so the two panels&#x27; F-statistics approximately match. The table does not show either statement cleanly. Median F falls from J=1 to J=25, then rises at…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from Table C8 (J=1,5,10,25,50): median first-stage F falls from J=1 to J=25 then rises at J=50 in both panels (Panel A SSIV 6.4 to 7.7; Panel B conventional 10.0 to 11.2) while median bias rises further (Panel A 43.2% to 72.1% of SD; Panel B 57.0% to 80.2%) and rejection rates rise (15.0% to 23.0%; 17.7% to 22.0%).…" data-full="Independently verified from Table C8 (J=1,5,10,25,50): median first-stage F falls from J=1 to J=25 then rises at J=50 in both panels (Panel A SSIV 6.4 to 7.7; Panel B conventional 10.0 to 11.2) while median bias rises further (Panel A 43.2% to 72.1% of SD; Panel B 57.0% to 80.2%) and rejection rates rise (15.0% to 23.0%; 17.7% to 22.0%). Step changes are Panel A [-39.5,-5.7,-2.7,+1.3] and Panel B [-40.0,-6.2,-3.2,+1.2]. Panel B/Panel A median-F ratios are [1.094,1.311,1.451,1.562,1.455], so after the stated adjustment of the conventional first-stage coefficient the panels are approximately matched only at J=1, not up to 56% apart at J=25. I checked for a defense in Appendix A.11/Section 5.3: the text states the adjustment was made &#x27;in order to make the F-statistics approximately match&#x27; and that bias grows &#x27;at the same time as the F-statistic declines&#x27;, with no qualification of the final-step reversal or of the imperfect matching (smaller simulation counts at high J, 500 at J=25 and 300 at J=50 in the table, are not discussed as explaining it). F above 10 also coexists with large bias in the same table (e.g. Panel B J=10: F=13.2, bias 27.1%, rejection 14.9%). As the ticket itself notes, the broad J=1-to-25 decline is real, so this is a localized but genuine misdescription of the last step and of panel comparability, weakening the clean F-as-rule-of-thumb presentation in C5 at minor tier." data-expanded="0">Independently verified from Table C8 (J=1,5,10,25,50): median first-stage F falls from J=1 to J=25 then rises at J=50 in both panels (Panel A SSIV 6.4 to 7.7; Panel B conventional 10.0 to 11.2) while median bias rises further (Panel A 43.2% to 72.1% of SD; Panel B 57.0% to 80.2%) and rejection rates rise (15.0% to 23.0%; 17.7% to 22.0%).…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>3. Two sensitivity results are quoted with different numbers in the text and in Table 4</h2>
+        <p class="prose-p j-prose">In the discussion of Table 4, the column without the original regional controls is quoted with a standard error of 0.134, whereas Table 4 reports 0.107 for that column. The column adding production controls is quoted in the text as -0.293 with a standard error of 0.125, whereas Table 4 reports -0.290 with a standard error of 0.129. The text values for that column match a different appendix specification (Table C4, column 2) that combines two sets of controls. The sign and the 5% significance conclusion are unchanged under either set of numbers, and the preferred specification is reported correctly, so this is a localized reporting error rather than a result-changing one.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.2.4, discussion of Table 4 column 4 (no regional controls)</span>
+          “with a point estimate of -0.314 and an exposure-robust standard error of 0.134”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.2.4, discussion of Table 4 column 6 (production controls)</span>
+          “regression coefficient of -0.293 and an exposure-robust standard error of 0.125”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, coefficient row, columns 1-7</span>
+          “| Coefficient | -0.596 | -0.489 | -0.267 | -0.314 | -0.310 | -0.290 | -0.432 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Table 4: Shift-Share IV Estimates of the Effect of Chinese Imports on</span>
+<span class="tok-com"># Manufacturing Employment (columns 4 and 6), Section 6.2.4 text vs Table 4.</span>
+<span class="tok-com"># Numbers hardcoded from the paper:</span>
+<span class="tok-com">#  - Table 4, column 4: coefficient -0.314, standard error (0.107)</span>
+<span class="tok-com">#  - Section 6.2.4 text on column 4: -0.314, standard error 0.134</span>
+<span class="tok-com">#  - Table 4, column 6: coefficient -0.290, standard error (0.129)</span>
+<span class="tok-com">#  - Section 6.2.4 text on column 6: -0.293, standard error 0.125</span>
+<span class="tok-com">#  - Appendix Table C4, column 2 (a different specification combining</span>
+<span class="tok-com">#    10-sector and production controls): -0.293, standard error (0.125)</span>
+<span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> norm
+
+<span class="tok-kw">def</span> t_and_p(coef, se):
+    t = coef / se
+    p = <span class="tok-num">2</span> * (<span class="tok-num">1</span> - norm.cdf(<span class="tok-bi">abs</span>(t)))
+    <span class="tok-kw">return</span> t, p
+
+<span class="tok-com"># Column 4</span>
+t_table4, p_table4 = t_and_p(-<span class="tok-num">0.314</span>, <span class="tok-num">0.107</span>)
+t_text4, p_text4 = t_and_p(-<span class="tok-num">0.314</span>, <span class="tok-num">0.134</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Column 4:&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  Table 4 SE = 0.107, text SE = 0.134, difference = {0.134-0.107:.3f} &quot;</span>
+      <span class="tok-str">f&quot;({(0.134-0.107)/0.107*100:.1f}% larger in text)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  t using Table 4 SE = {t_table4:.3f}, p = {p_table4:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  t using text SE    = {t_text4:.3f}, p = {p_text4:.4f}&quot;</span>)
+
+<span class="tok-com"># Column 6</span>
+t_table6, p_table6 = t_and_p(-<span class="tok-num">0.290</span>, <span class="tok-num">0.129</span>)
+t_text6, p_text6 = t_and_p(-<span class="tok-num">0.293</span>, <span class="tok-num">0.125</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Column 6:&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  Table 4 = -0.290 (0.129), text = -0.293 (0.125)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  coefficient difference = {-0.293 - (-0.290):.3f}, &quot;</span>
+      <span class="tok-str">f&quot;SE difference = {0.125-0.129:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  t using Table 4 values = {t_table6:.3f}, p = {p_table6:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  t using text values    = {t_text6:.3f}, p = {p_text6:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;  Text column-6 values -0.293 (0.125) match Appendix Table C4 column 2.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: both mismatches are real; sign and 5% significance are unchanged.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Column 4:
+  Table 4 SE = 0.107, text SE = 0.134, difference = 0.027 (25.2% larger in text)
+  t using Table 4 SE = -2.935, p = 0.0033
+  t using text SE    = -2.343, p = 0.0191
+Column 6:
+  Table 4 = -0.290 (0.129), text = -0.293 (0.125)
+  coefficient difference = -0.003, SE difference = -0.004
+  t using Table 4 values = -2.248, p = 0.0246
+  t using text values    = -2.344, p = 0.0191
+  Text column-6 values -0.293 (0.125) match Appendix Table C4 column 2.
+Conclusion: both mismatches are real; sign and 5% significance are unchanged.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the discussion of Table 4, the column without the original regional controls is quoted with a standard error of 0.134, whereas Table 4 reports 0.107 for that column. The column adding production controls is quoted in the text as -0.293 with a standard error of 0.125, whereas Table 4 reports -0.290 with a standard error of 0.129. The te…" data-full="In the discussion of Table 4, the column without the original regional controls is quoted with a standard error of 0.134, whereas Table 4 reports 0.107 for that column. The column adding production controls is quoted in the text as -0.293 with a standard error of 0.125, whereas Table 4 reports -0.290 with a standard error of 0.129. The text values for that column match a different appendix specification (Table C4, column 2) that combines two sets of controls. The sign and the 5% significance conclusion are unchanged under either set of numbers, and the preferred specification is reported correctly, so this is a localized reporting error rather than a result-changing one." data-expanded="0">In the discussion of Table 4, the column without the original regional controls is quoted with a standard error of 0.134, whereas Table 4 reports 0.107 for that column. The column adding production controls is quoted in the text as -0.293 with a standard error of 0.125, whereas Table 4 reports -0.290 with a standard error of 0.129. The te…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against Section 6.2.4, Table 4 and Appendix Table C4, with no correction in the Discussion, footnotes or appendices. Table 4 column 4 is -0.314 (0.107), t=-2.935, whereas the text quotes the same point estimate with standard error 0.134 (t=-2.343); 0.134 is the Table 4 standard error for column 5. Table 4 column 6 i…" data-full="Independently verified against Section 6.2.4, Table 4 and Appendix Table C4, with no correction in the Discussion, footnotes or appendices. Table 4 column 4 is -0.314 (0.107), t=-2.935, whereas the text quotes the same point estimate with standard error 0.134 (t=-2.343); 0.134 is the Table 4 standard error for column 5. Table 4 column 6 is -0.290 (0.129), t=-2.248, whereas the text quotes -0.293 (0.125), t=-2.344, which exactly matches the different combined-control specification in Appendix Table C4 column 2. Both pairs keep the same sign and 5% significance and the preferred column 3 is reported correctly, so this is a genuine but minor, localized reporting error as the ticket states." data-expanded="0">Independently verified against Section 6.2.4, Table 4 and Appendix Table C4, with no correction in the Discussion, footnotes or appendices. Table 4 column 4 is -0.314 (0.107), t=-2.935, whereas the text quotes the same point estimate with standard error 0.134 (t=-2.343); 0.134 is the Table 4 standard error for column 5. Table 4 column 6 i…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Series Forecasting With Deep Learning: A Survey — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Time Series Forecasting With Deep Learning: A Survey</h1>
+      <p class="article-submeta">Bryan Lim, Stefan Zohren · Philosophical Transactions of the Royal Society A Mathematical Physical and Engineering Sciences (2020) · DOI: <a href="https://doi.org/10.1098/rsta.2020.0209" target="_blank" rel="noopener">10.1098/rsta.2020.0209</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">3,114 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. citation misrepresentation</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2004_13408_25c18469e8/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2004_13408_25c18469e8/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_arxiv_2004_13408_25c18469e8/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Looking only at attention weights can point to the wrong past moment</h2>
+        <p class="prose-p j-prose">The interpretability section says attention weights constrained to sum to one can be read as relative importance, and that larger weights indicate which past time points were most significant. That reading ignores the size of the values being averaged and any later processing. A past moment receiving 90% of the attention but carrying a tiny value can affect the output far less than a moment receiving 10% of the attention with a large value, and quite different attention patterns can produce the same output when values are similar. The size of an attention weight alone therefore does not establish how important that moment was for the prediction.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Interpretability With Time Series Data, paragraph on inherent interpretability with attention weights</span>
+          “An analysis of attention weights can then be used to understand the relative importance of features at each time step.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Interpretability With Time Series Data, discussion of instance-wise attention studies</span>
+          “where the authors used specific examples to show how the magnitudes of $\alpha(t, \tau)$ can indicate which time points were most significant for predictions.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Attention Mechanisms, equation defining the attention output as a sum of weights times values</span>
+          “\bm{h}_t = \sum_{\tau=0}^k\alpha(\bm{\kappa}_t, \bm{q}_\tau) \bm{v}_{t-\tau},”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Paper&#x27;s attention equation: h_t = sum_tau alpha(t,tau) * v_(t-tau)</span>
+<span class="tok-com"># Case 1: the values being averaged have very different sizes.</span>
+alpha = np.array([<span class="tok-num">0.9</span>, <span class="tok-num">0.1</span>])
+values = np.array([<span class="tok-num">0.1</span>, <span class="tok-num">10.0</span>])
+contributions = alpha * values
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;alpha:&quot;</span>, alpha.tolist())
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;values:&quot;</span>, values.tolist())
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;alpha_times_value:&quot;</span>, [<span class="tok-bi">round</span>(<span class="tok-bi">float</span>(x), <span class="tok-num">10</span>) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> contributions])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;largest_alpha_index:&quot;</span>, <span class="tok-bi">int</span>(np.argmax(alpha)))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;largest_contribution_index:&quot;</span>, <span class="tok-bi">int</span>(np.argmax(contributions)))
+
+<span class="tok-com"># Case 2: identical values, opposite attention patterns, same output.</span>
+same_values = np.array([<span class="tok-num">5.0</span>, <span class="tok-num">5.0</span>])
+alt_alpha = np.array([<span class="tok-num">0.1</span>, <span class="tok-num">0.9</span>])
+out1 = <span class="tok-bi">float</span>(np.<span class="tok-bi">sum</span>(alpha * same_values))
+out2 = <span class="tok-bi">float</span>(np.<span class="tok-bi">sum</span>(alt_alpha * same_values))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;identical_values_output_alpha_0.9_0.1:&quot;</span>, out1)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;identical_values_output_alpha_0.1_0.9:&quot;</span>, out2)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;outputs_equal:&quot;</span>, out1 == out2)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">alpha: [0.9, 0.1]
+values: [0.1, 10.0]
+alpha_times_value: [0.09, 1.0]
+largest_alpha_index: 0
+largest_contribution_index: 1
+identical_values_output_alpha_0.9_0.1: 5.0
+identical_values_output_alpha_0.1_0.9: 5.0
+outputs_equal: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The interpretability section says attention weights constrained to sum to one can be read as relative importance, and that larger weights indicate which past time points were most significant. That reading ignores the size of the values being averaged and any later processing. A past moment receiving 90% of the attention but carrying a ti…" data-full="The interpretability section says attention weights constrained to sum to one can be read as relative importance, and that larger weights indicate which past time points were most significant. That reading ignores the size of the values being averaged and any later processing. A past moment receiving 90% of the attention but carrying a tiny value can affect the output far less than a moment receiving 10% of the attention with a large value, and quite different attention patterns can produce the same output when values are similar. The size of an attention weight alone therefore does not establish how important that moment was for the prediction." data-expanded="0">The interpretability section says attention weights constrained to sum to one can be read as relative importance, and that larger weights indicate which past time points were most significant. That reading ignores the size of the values being averaged and any later processing. A past moment receiving 90% of the attention but carrying a ti…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The full decision-support section (and Conclusions) contains no caveat that attention magnitude must be read together with value magnitudes and downstream processing. The paper presents sum-to-one weights as licensing a relative-importance/significance reading, while its own equation defines the output as a weighte…" data-full="Independently verified. The full decision-support section (and Conclusions) contains no caveat that attention magnitude must be read together with value magnitudes and downstream processing. The paper presents sum-to-one weights as licensing a relative-importance/significance reading, while its own equation defines the output as a weighted sum of values. I reran the reviewer&#x27;s standalone counterexample: alpha=[0.9,0.1] with values=[0.1,10.0] gives contributions [0.09,1.0], so the largest weight has the smallest contribution, and with identical values opposite weight patterns give the same output 5.0. The hedged wording &#x27;can&#x27; does not cure the general inference drawn from summing to one. Consensus flaw, major." data-expanded="0">Independently verified. The full decision-support section (and Conclusions) contains no caveat that attention magnitude must be read together with value magnitudes and downstream processing. The paper presents sum-to-one weights as licensing a relative-importance/significance reading, while its own equation defines the output as a weighte…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. Causal forecasts are presented as unbiased without stating when that is true</h2>
+        <p class="prose-p j-prose">The counterfactual section describes a weighting method as learning unbiased predictions and presents model-based and balanced-representation methods as ways to adjust for time-dependent confounding, while never stating the conditions those methods need: all confounders must be measured over time, every treatment path considered must actually be possible for cases like the one being predicted, and the fitted models must be adequate. If an unmeasured factor such as disease severity affects both treatment and outcome, weighting or modelling the observed history alone can remain badly biased. Readers are invited to compare actions for decision-making without being warned when the comparison is not identified.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Counterfactual Predictions &amp; Causal Inference Over Time, description of the weighting approach</span>
+          “using one set of networks to estimate treatment application probabilities, and a sequence-to-sequence model to learn unbiased predictions.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Counterfactual Predictions &amp; Causal Inference Over Time, opening of the methods discussion</span>
+          “Recently, several methods have emerged to train deep neural networks while adjusting for time-dependent confounding, based on extensions of statistical techniques and the design of new loss functions.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Counterfactual Predictions &amp; Causal Inference Over Time, introductory paragraph on scenario analysis</span>
+          “allowing users to evaluate how different sets of actions can impact target trajectories.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">from</span> fractions <span class="tok-kw">import</span> Fraction
+
+<span class="tok-com"># Exact enumeration, no sampling. U is an unmeasured confounder.</span>
+<span class="tok-com"># P(U=1)=1/2; P(A=1|U=1)=9/10; P(A=1|U=0)=1/10; Y = A + 5*U.</span>
+<span class="tok-com"># Potential-outcome effect of A is therefore exactly 1.</span>
+p_u = {<span class="tok-num">1</span>: Fraction(<span class="tok-num">1</span>, <span class="tok-num">2</span>), <span class="tok-num">0</span>: Fraction(<span class="tok-num">1</span>, <span class="tok-num">2</span>)}
+p_a1_given_u = {<span class="tok-num">1</span>: Fraction(<span class="tok-num">9</span>, <span class="tok-num">10</span>), <span class="tok-num">0</span>: Fraction(<span class="tok-num">1</span>, <span class="tok-num">10</span>)}
+
+<span class="tok-kw">def</span> y_value(a, u):
+    <span class="tok-kw">return</span> Fraction(a + <span class="tok-num">5</span> * u)
+
+<span class="tok-com"># True effect</span>
+true_effect = <span class="tok-bi">sum</span>(p_u[u] * (y_value(<span class="tok-num">1</span>, u) - y_value(<span class="tok-num">0</span>, u)) <span class="tok-kw">for</span> u <span class="tok-kw">in</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>))
+
+<span class="tok-com"># Observed conditional means</span>
+num1 = Fraction(<span class="tok-num">0</span>); den1 = Fraction(<span class="tok-num">0</span>)
+num0 = Fraction(<span class="tok-num">0</span>); den0 = Fraction(<span class="tok-num">0</span>)
+<span class="tok-kw">for</span> u <span class="tok-kw">in</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>):
+    <span class="tok-kw">for</span> a <span class="tok-kw">in</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>):
+        p_a = p_a1_given_u[u] <span class="tok-kw">if</span> a == <span class="tok-num">1</span> <span class="tok-kw">else</span> <span class="tok-num">1</span> - p_a1_given_u[u]
+        prob = p_u[u] * p_a
+        y = y_value(a, u)
+        <span class="tok-kw">if</span> a == <span class="tok-num">1</span>:
+            num1 += prob * y; den1 += prob
+        <span class="tok-kw">else</span>:
+            num0 += prob * y; den0 += prob
+observed_diff = num1 / den1 - num0 / den0
+
+<span class="tok-com"># IPTW when U is unmeasured: the only observed propensity is constant</span>
+<span class="tok-com"># P(A=1)=1/2, so weights are constant and cannot remove the bias.</span>
+e = Fraction(<span class="tok-num">1</span>, <span class="tok-num">2</span>)
+<span class="tok-kw">for</span> label <span class="tok-kw">in</span> (<span class="tok-str">&quot;check&quot;</span>,):
+    <span class="tok-kw">pass</span>
+w_num1 = Fraction(<span class="tok-num">0</span>); w_den1 = Fraction(<span class="tok-num">0</span>)
+w_num0 = Fraction(<span class="tok-num">0</span>); w_den0 = Fraction(<span class="tok-num">0</span>)
+<span class="tok-kw">for</span> u <span class="tok-kw">in</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>):
+    <span class="tok-kw">for</span> a <span class="tok-kw">in</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>):
+        p_a = p_a1_given_u[u] <span class="tok-kw">if</span> a == <span class="tok-num">1</span> <span class="tok-kw">else</span> <span class="tok-num">1</span> - p_a1_given_u[u]
+        prob = p_u[u] * p_a
+        y = y_value(a, u)
+        <span class="tok-kw">if</span> a == <span class="tok-num">1</span>:
+            w = prob / e
+            w_num1 += w * y; w_den1 += w
+        <span class="tok-kw">else</span>:
+            w = prob / (<span class="tok-num">1</span> - e)
+            w_num0 += w * y; w_den0 += w
+iptw_estimate = w_num1 / w_den1 - w_num0 / w_den0
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;true_effect:&quot;</span>, <span class="tok-bi">float</span>(true_effect))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;P(U1_given_A1):&quot;</span>, <span class="tok-bi">float</span>(Fraction(<span class="tok-num">9</span>, <span class="tok-num">10</span>)))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;P(U1_given_A0):&quot;</span>, <span class="tok-bi">float</span>(Fraction(<span class="tok-num">1</span>, <span class="tok-num">10</span>)))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;E[Y_given_A1]:&quot;</span>, <span class="tok-bi">float</span>(num1 / den1))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;E[Y_given_A0]:&quot;</span>, <span class="tok-bi">float</span>(num0 / den0))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;unadjusted_difference:&quot;</span>, <span class="tok-bi">float</span>(observed_diff))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;iptw_constant_observed_propensity_estimate:&quot;</span>, <span class="tok-bi">float</span>(iptw_estimate))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;bias:&quot;</span>, <span class="tok-bi">float</span>(iptw_estimate - true_effect))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">true_effect: 1.0
+P(U1_given_A1): 0.9
+P(U1_given_A0): 0.1
+E[Y_given_A1]: 5.5
+E[Y_given_A0]: 0.5
+unadjusted_difference: 5.0
+iptw_constant_observed_propensity_estimate: 5.0
+bias: 4.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The counterfactual section describes a weighting method as learning unbiased predictions and presents model-based and balanced-representation methods as ways to adjust for time-dependent confounding, while never stating the conditions those methods need: all confounders must be measured over time, every treatment path considered must actu…" data-full="The counterfactual section describes a weighting method as learning unbiased predictions and presents model-based and balanced-representation methods as ways to adjust for time-dependent confounding, while never stating the conditions those methods need: all confounders must be measured over time, every treatment path considered must actually be possible for cases like the one being predicted, and the fitted models must be adequate. If an unmeasured factor such as disease severity affects both treatment and outcome, weighting or modelling the observed history alone can remain badly biased. Readers are invited to compare actions for decision-making without being warned when the comparison is not identified." data-expanded="0">The counterfactual section describes a weighting method as learning unbiased predictions and presents model-based and balanced-representation methods as ways to adjust for time-dependent confounding, while never stating the conditions those methods need: all confounders must be measured over time, every treatment path considered must actu…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified after checking the whole counterfactual section and Conclusions for any qualifications. The paper warns only that failing to adjust for time-dependent confounders can bias results and describes methods as adjusting for such confounding and learning &#x27;unbiased predictions&#x27;, but never states the identifying conditions:…" data-full="Independently verified after checking the whole counterfactual section and Conclusions for any qualifications. The paper warns only that failing to adjust for time-dependent confounders can bias results and describes methods as adjusting for such confounding and learning &#x27;unbiased predictions&#x27;, but never states the identifying conditions: sequential exchangeability given measured history (no unmeasured confounding), positivity for the compared treatment paths, consistency, and adequate modelling. I reran the exact-enumeration counterexample: with unmeasured U (P=0.5 each), P(A=1|U=1)=0.9, P(A=1|U=0)=0.1 and Y=A+5U, the true effect is 1.0 while the only observable (constant) propensity gives an IPTW estimate of 5.0, bias 4.0. Unbiasedness as stated is therefore conditional on omitted assumptions. Consensus flaw, major." data-expanded="0">Independently verified after checking the whole counterfactual section and Conclusions for any qualifications. The paper warns only that failing to adjust for time-dependent confounders can bias results and describes methods as adjusting for such confounding and learning &#x27;unbiased predictions&#x27;, but never states the identifying conditions:…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>3. A method for judging training examples is described as judging input features</h2>
+        <p class="prose-p j-prose">The interpretability section groups saliency maps and influence functions together as gradient methods that determine which input features have the greatest impact on loss functions. Saliency maps do score input features, but influence functions score training examples: they estimate how upweighting or removing a particular training case would change the fitted parameters or a test loss. Treating an influence score as a feature-importance score misdirects anyone trying to explain a single prediction in terms of its inputs.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Interpretability With Time Series Data, paragraph on post-hoc interpretability techniques</span>
+          “Next, gradient-based method -- such as saliency maps \cite{saliency_maps, saliency_ts} and influence functions \cite{influence_functions} -- have been proposed, which analyse network gradients to determine which input features have the greatest impact on loss functions.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Toy definitions that separate the two units being scored.</span>
+<span class="tok-com"># Saliency for prediction f(x)=theta*x at a test input: df/dx = theta (per input feature).</span>
+<span class="tok-com"># Influence of training point i on test loss: -g_test * H^-1 * g_i (per training example),</span>
+<span class="tok-com"># where g is the loss gradient with respect to theta and H is the loss Hessian.</span>
+theta = <span class="tok-num">0.5</span>
+<span class="tok-com"># Two training points with the SAME input x=1 but different labels.</span>
+train = [(<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>), (<span class="tok-num">1.0</span>, -<span class="tok-num">2.0</span>)]  <span class="tok-com"># (x, y)</span>
+test = (<span class="tok-num">1.0</span>, <span class="tok-num">1.0</span>)
+H = <span class="tok-bi">sum</span>(x * x <span class="tok-kw">for</span> x, y <span class="tok-kw">in</span> train)
+g_test = theta * test[<span class="tok-num">0</span>] - test[<span class="tok-num">1</span>]
+grads_train = [theta * x - y <span class="tok-kw">for</span> x, y <span class="tok-kw">in</span> train]
+influences = [-g_test * (g / H) <span class="tok-kw">for</span> g <span class="tok-kw">in</span> grads_train]
+saliency_df_dx = theta
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;theta:&quot;</span>, theta)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Hessian_H:&quot;</span>, H)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;test_loss_gradient_g_test:&quot;</span>, <span class="tok-bi">round</span>(g_test, <span class="tok-num">10</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;training_loss_gradients:&quot;</span>, [<span class="tok-bi">round</span>(g, <span class="tok-num">10</span>) <span class="tok-kw">for</span> g <span class="tok-kw">in</span> grads_train])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;influence_per_training_example:&quot;</span>, [<span class="tok-bi">round</span>(v, <span class="tok-num">10</span>) <span class="tok-kw">for</span> v <span class="tok-kw">in</span> influences])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;saliency_df_dx_per_input_feature:&quot;</span>, <span class="tok-bi">round</span>(saliency_df_dx, <span class="tok-num">10</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;num_training_examples_scored:&quot;</span>, <span class="tok-bi">len</span>(influences))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;num_input_features_scored:&quot;</span>, <span class="tok-num">1</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">theta: 0.5
+Hessian_H: 2.0
+test_loss_gradient_g_test: -0.5
+training_loss_gradients: [-1.5, 2.5]
+influence_per_training_example: [-0.375, 0.625]
+saliency_df_dx_per_input_feature: 0.5
+num_training_examples_scored: 2
+num_input_features_scored: 1</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The interpretability section groups saliency maps and influence functions together as gradient methods that determine which input features have the greatest impact on loss functions. Saliency maps do score input features, but influence functions score training examples: they estimate how upweighting or removing a particular training case…" data-full="The interpretability section groups saliency maps and influence functions together as gradient methods that determine which input features have the greatest impact on loss functions. Saliency maps do score input features, but influence functions score training examples: they estimate how upweighting or removing a particular training case would change the fitted parameters or a test loss. Treating an influence score as a feature-importance score misdirects anyone trying to explain a single prediction in terms of its inputs." data-expanded="0">The interpretability section groups saliency maps and influence functions together as gradient methods that determine which input features have the greatest impact on loss functions. Saliency maps do score input features, but influence functions score training examples: they estimate how upweighting or removing a particular training case…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The sentence groups saliency maps and influence functions as gradient methods that determine which input features have the greatest impact. Saliency scores input features of a prediction, whereas an influence function scores a training example by its effect (via parameter gradients and the Hessian) on fitted parame…" data-full="Independently verified. The sentence groups saliency maps and influence functions as gradient methods that determine which input features have the greatest impact. Saliency scores input features of a prediction, whereas an influence function scores a training example by its effect (via parameter gradients and the Hessian) on fitted parameters or a test loss. The broader earlier phrase about &#x27;features or examples&#x27; does not correct this specific sentence. I reran the toy calculation: saliency df/dx is the single per-feature value 0.5, while two training points with the same input x=1 but labels 2 and -2 receive different per-example influences -0.375 and 0.625. Consensus flaw, minor." data-expanded="0">Independently verified. The sentence groups saliency maps and influence functions as gradient methods that determine which input features have the greatest impact. Saliency scores input features of a prediction, whereas an influence function scores a training example by its effect (via parameter gradients and the Hessian) on fitted parame…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

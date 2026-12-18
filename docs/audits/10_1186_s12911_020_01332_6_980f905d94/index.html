@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainability for artificial intelligence in healthcare: a multidisciplinary perspective — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Explainability for artificial intelligence in healthcare: a multidisciplinary perspective</h1>
+      <p class="article-submeta">Julia Amann, Alessandro Blasimme, Effy Vayena, Dietmar Frey, Vince I. Madai · BMC Medical Informatics and Decision Making (2020) · DOI: <a href="https://doi.org/10.1186/s12911-020-01332-6" target="_blank" rel="noopener">10.1186/s12911-020-01332-6</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">3,266 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. citation misrepresentation</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. citation misrepresentation</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1186_s12911_020_01332_6_980f905d94/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1186_s12911_020_01332_6_980f905d94/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_10_1186_s12911_020_01332_6_980f905d94/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>1. The flagship chest X-ray example has the wrong task, wrong mechanism, and overstated failure</h2>
+        <p class="prose-p j-prose">In the technological perspective section, the paper retells the cited Zech et al. study (reference 11) as a Mount Sinai model that sorted high-risk from non-high-risk patients, learned no clinically relevant information from the images, and relied only on hardware metadata from a machine used exclusively for high-risk ICU patients at Mount Sinai. Zech et al. actually studied pneumonia detection on chest radiographs across three hospital systems. Their models could exploit hospital and department cues visible in the images, and pooled training at sites with very different pneumonia rates inflated internal scores, but the models still discriminated pneumonia at external sites (for example, AUC 0.815 for the jointly trained model at the external site, and AUC 0.732 externally when site prevalence was balanced). The retelling therefore changes the task, the mechanism, and the extent of the failure, even though the corrected study still warns that site cues can inflate internal performance.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The technological perspective</span>
+          “An example is the model developed by researchers from Mount Sinai hospital which performed very well in distinguishing high-risk patients from non-high-risk patients based on x-ray imaging.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The technological perspective</span>
+          “However, when the tool was applied outside of Mount Sinai, the performance plummeted.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The technological perspective</span>
+          “As it turned out the AI model did not learn clinically relevant information from the images.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-str">&quot;&quot;&quot;Standalone check of the Zech et al. (2018) pneumonia-model numbers.
+
+All numbers below are hardcoded from Zech JR et al., PLoS Med 2018
+(doi:10.1371/journal.pmed.1002683), the study cited as reference 11
+for the Mount Sinai chest X-ray example. No files are read.
+AUC = area under the ROC curve; 0.5 is chance-level discrimination.
+&quot;&quot;&quot;</span>
+chance = <span class="tok-num">0.5</span>
+
+<span class="tok-com"># Joint NIH+Mount Sinai model: internal (joint test) vs external (Indiana, IU)</span>
+joint_internal_auc = <span class="tok-num">0.931</span>
+joint_external_iu_auc = <span class="tok-num">0.815</span>
+
+<span class="tok-com"># Model trained only on Mount Sinai (MSH) data</span>
+msh_internal_auc = <span class="tok-num">0.802</span>
+msh_external_iu_auc = <span class="tok-num">0.756</span>
+msh_external_nih_auc = <span class="tok-num">0.717</span>
+
+<span class="tok-com"># Balanced-prevalence experiment (site pneumonia rates equalised):</span>
+<span class="tok-com"># internal joint test vs external IU test</span>
+balanced_internal_auc = <span class="tok-num">0.739</span>
+balanced_external_iu_auc = <span class="tok-num">0.732</span>
+
+<span class="tok-com"># Trivial predictor that ranks cases only by hospital-system prevalence</span>
+trivial_site_sorting_auc = <span class="tok-num">0.861</span>
+
+joint_drop = joint_internal_auc - joint_external_iu_auc
+msh_to_iu_drop = msh_internal_auc - msh_external_iu_auc
+msh_to_nih_drop = msh_internal_auc - msh_external_nih_auc
+balanced_drop = balanced_internal_auc - balanced_external_iu_auc
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;joint internal-to-external AUC drop: {joint_drop:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Mount Sinai-trained to IU AUC drop: {msh_to_iu_drop:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Mount Sinai-trained to NIH AUC drop: {msh_to_nih_drop:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;joint external IU AUC above chance (0.500): {joint_external_iu_auc - chance:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Mount Sinai-trained external IU AUC above chance (0.500): {msh_external_iu_auc - chance:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;balanced-prevalence internal-to-external AUC drop: {balanced_drop:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;joint internal AUC minus trivial site-sorting AUC: {joint_internal_auc - trivial_site_sorting_auc:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Within a single external site (IU), a predictor using only the&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Mount-Sinai-exclusive machine cue would be constant and score&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;at chance (AUC 0.500); the observed external AUCs are far above it.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">joint internal-to-external AUC drop: 0.116
+Mount Sinai-trained to IU AUC drop: 0.046
+Mount Sinai-trained to NIH AUC drop: 0.085
+joint external IU AUC above chance (0.500): 0.315
+Mount Sinai-trained external IU AUC above chance (0.500): 0.256
+balanced-prevalence internal-to-external AUC drop: 0.007
+joint internal AUC minus trivial site-sorting AUC: 0.070
+Within a single external site (IU), a predictor using only the
+Mount-Sinai-exclusive machine cue would be constant and score
+at chance (AUC 0.500); the observed external AUCs are far above it.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the technological perspective section, the paper retells the cited Zech et al. study (reference 11) as a Mount Sinai model that sorted high-risk from non-high-risk patients, learned no clinically relevant information from the images, and relied only on hardware metadata from a machine used exclusively for high-risk ICU patients at Moun…" data-full="In the technological perspective section, the paper retells the cited Zech et al. study (reference 11) as a Mount Sinai model that sorted high-risk from non-high-risk patients, learned no clinically relevant information from the images, and relied only on hardware metadata from a machine used exclusively for high-risk ICU patients at Mount Sinai. Zech et al. actually studied pneumonia detection on chest radiographs across three hospital systems. Their models could exploit hospital and department cues visible in the images, and pooled training at sites with very different pneumonia rates inflated internal scores, but the models still discriminated pneumonia at external sites (for example, AUC 0.815 for the jointly trained model at the external site, and AUC 0.732 externally when site prevalence was balanced). The retelling therefore changes the task, the mechanism, and the extent of the failure, even though the corrected study still warns that site cues can inflate internal performance." data-expanded="0">In the technological perspective section, the paper retells the cited Zech et al. study (reference 11) as a Mount Sinai model that sorted high-risk from non-high-risk patients, learned no clinically relevant information from the images, and relied only on hardware metadata from a machine used exclusively for high-risk ICU patients at Moun…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the full paper and the cited source. The technological-perspective paragraph is the only account of this example: I found no correction, hedge, or alternative explanation in the Discussion/Conclusion, footnotes (publisher&#x27;s note only), abbreviations, references, tables (none), or replication files (none). Th…" data-full="Independently verified against the full paper and the cited source. The technological-perspective paragraph is the only account of this example: I found no correction, hedge, or alternative explanation in the Discussion/Conclusion, footnotes (publisher&#x27;s note only), abbreviations, references, tables (none), or replication files (none). The paper&#x27;s own bibliography entry for reference 11 titles Zech et al. as a model &#x27;to detect pneumonia in chest radiographs&#x27;, contradicting the retelling&#x27;s &#x27;high-risk versus non-high-risk&#x27; task. Zech et al. (PLOS Med 2018, doi:10.1371/journal.pmed.1002683) studied pneumonia detection across NIH, Mount Sinai (MSH) and Indiana (IU): pneumonia prevalence was 34.2% at MSH versus 1.2% at NIH and 1.0% at IU, sorting only by hospital system gave AUC 0.861 on the pooled test set, and networks identified hospital system from image features in 99.95% (NIH) and 99.98% (MSH) of radiographs and MSH department (inpatient vs emergency department) at 100%, exploiting cues such as laterality tokens and manufacturer/protocol differences (Konica Minolta inpatient vs Fujifilm emergency department). That is not hardware metadata from a single machine used exclusively for high-risk ICU patients, and the networks took images, not such metadata, as input. The absolutes are also numerically contradicted: the joint model fell from 0.931 internal to 0.815 at external IU (0.315 above the 0.500 chance level), the MSH-trained model fell only from 0.802 internal to 0.756 at IU, and with site prevalence balanced the model scored 0.739 internal versus 0.732 external IU. A cue exclusive to Mount Sinai would be constant within the single IU test set and could not yield that within-site discrimination. The corrected study still warns that site cues and unequal prevalence can inflate pooled internal performance, so the distortion weakens but does not wholly destroy the technological caution: major, as ticketed." data-expanded="0">Independently verified against the full paper and the cited source. The technological-perspective paragraph is the only account of this example: I found no correction, hedge, or alternative explanation in the Discussion/Conclusion, footnotes (publisher&#x27;s note only), abbreviations, references, tables (none), or replication files (none). Th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Permission to use patient data and permission for treatment are treated as if they were the same thing</h2>
+        <p class="prose-p j-prose">The legal section opens its informed-consent field by stating that personal health data may only be processed after the individual consents, that in the absence of general laws this consent is the standard basis for using patient data in AI, and that for diagnostic procedures the underlying algorithms must therefore be explained to the patient. That premise is wrong for the European regime the paper itself invokes: under the General Data Protection Regulation (GDPR), consent is only one of six lawful bases in Article 6(1), and Article 9(2) permits health-data processing for medical diagnosis and the provision of health care without relying on consent. The paragraph also slides between two different legal questions — a lawful basis for processing data, with a purpose specified in advance, and a patient’s authorization for a diagnostic procedure or intervention — as if the second followed from the first. No cited rule is given for that step, and the paper itself then admits that the required extent of information is highly difficult to define and needs clarification from legislative bodies.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The legal perspective</span>
+          “Personal health data may be only processed by law after the individual consents to its use.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The legal perspective</span>
+          “In the absence of general laws facilitating the use of personal data and information, this informed consent is the standard for today’s use of patient data in AI applications [14].”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The legal perspective</span>
+          “For obtaining informed consent for diagnostic procedures or interventions the law requires individual and comprehensive information about and understanding of these processes.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone verification for legal-perspective ticket 1.</span>
+<span class="tok-com"># Primary-law facts hardcoded from GDPR Regulation (EU) 2016/679:</span>
+<span class="tok-com"># Article 6(1) lists six lawful bases (a)-(f); consent is only point (a).</span>
+<span class="tok-com"># Article 9(2) lists exceptions to the Article 9(1) prohibition on health data,</span>
+<span class="tok-com"># including point (h) for medical diagnosis / provision of health care.</span>
+paper_claim = <span class="tok-str">&quot;Personal health data may be only processed by law after the individual consents to its use.&quot;</span>
+art6_bases = [
+    <span class="tok-str">&quot;(a) consent&quot;</span>,
+    <span class="tok-str">&quot;(b) contract&quot;</span>,
+    <span class="tok-str">&quot;(c) legal obligation&quot;</span>,
+    <span class="tok-str">&quot;(d) vital interests&quot;</span>,
+    <span class="tok-str">&quot;(e) public task / official authority&quot;</span>,
+    <span class="tok-str">&quot;(f) legitimate interests&quot;</span>,
+]
+art9_nonconsent_exceptions = [
+    <span class="tok-str">&quot;(b) employment and social security law&quot;</span>,
+    <span class="tok-str">&quot;(c) vital interests where the person cannot consent&quot;</span>,
+    <span class="tok-str">&quot;(f) establishment, exercise or defence of legal claims&quot;</span>,
+    <span class="tok-str">&quot;(g) substantial public interest&quot;</span>,
+    <span class="tok-str">&quot;(h) medical diagnosis or provision of health or social care or treatment&quot;</span>,
+    <span class="tok-str">&quot;(i) public interest in the area of public health&quot;</span>,
+    <span class="tok-str">&quot;(j) archiving, scientific or historical research, statistics&quot;</span>,
+]
+consent_objects_in_paper_paragraph = [
+    <span class="tok-str">&quot;consent to the use/processing of personal data&quot;</span>,
+    <span class="tok-str">&quot;consent for a diagnostic procedure or intervention&quot;</span>,
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper claim: &quot;</span> + paper_claim)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Article 6(1) lawful bases hardcoded: {len(art6_bases)}; consent is 1 of {len(art6_bases)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Non-consent Article 6(1) bases: {len(art6_bases) - 1}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Article 9(2) non-consent exceptions listed: {len(art9_nonconsent_exceptions)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Distinct consent objects in the paragraph: {len(consent_objects_in_paper_paragraph)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Result: health data can be processed without a consent basis where another Article 6 basis plus an Article 9(2) exception applies; the paper premise is false, and the two consent objects are distinct.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Paper claim: Personal health data may be only processed by law after the individual consents to its use.
+Article 6(1) lawful bases hardcoded: 6; consent is 1 of 6
+Non-consent Article 6(1) bases: 5
+Article 9(2) non-consent exceptions listed: 7
+Distinct consent objects in the paragraph: 2
+Result: health data can be processed without a consent basis where another Article 6 basis plus an Article 9(2) exception applies; the paper premise is false, and the two consent objects are distinct.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The legal section opens its informed-consent field by stating that personal health data may only be processed after the individual consents, that in the absence of general laws this consent is the standard basis for using patient data in AI, and that for diagnostic procedures the underlying algorithms must therefore be explained to the pa…" data-full="The legal section opens its informed-consent field by stating that personal health data may only be processed after the individual consents, that in the absence of general laws this consent is the standard basis for using patient data in AI, and that for diagnostic procedures the underlying algorithms must therefore be explained to the patient. That premise is wrong for the European regime the paper itself invokes: under the General Data Protection Regulation (GDPR), consent is only one of six lawful bases in Article 6(1), and Article 9(2) permits health-data processing for medical diagnosis and the provision of health care without relying on consent. The paragraph also slides between two different legal questions — a lawful basis for processing data, with a purpose specified in advance, and a patient’s authorization for a diagnostic procedure or intervention — as if the second followed from the first. No cited rule is given for that step, and the paper itself then admits that the required extent of information is highly difficult to define and needs clarification from legislative bodies." data-expanded="0">The legal section opens its informed-consent field by stating that personal health data may only be processed after the individual consents, that in the absence of general laws this consent is the standard basis for using patient data in AI, and that for diagnostic procedures the underlying algorithms must therefore be explained to the pa…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the full legal-perspective paragraph and checked the rest of the paper (ethical implications, conclusion, footnotes and references; there are no tables, appendices or replication files) for a defense. The authors&#x27; hedge that the extent of information is highly difficult to define and needs legislative clarificati…" data-full="Independently verified in the full legal-perspective paragraph and checked the rest of the paper (ethical implications, conclusion, footnotes and references; there are no tables, appendices or replication files) for a defense. The authors&#x27; hedge that the extent of information is highly difficult to define and needs legislative clarification, and the ethics section&#x27;s admission that no consensus has emerged on mandatory disclosure of opaque AI, qualify how much must be explained but do not cure the two defects. First, the consent-only premise is false for the regime the paper itself invokes: GDPR Article 6(1) provides six lawful bases of which consent is only one, and Article 9(2) lifts the health-data prohibition on non-consent grounds including (h) medical diagnosis and provision of health care, so health data can be processed without a consent basis. That also contradicts the claim of an absence of general laws, given the paper&#x27;s own later reliance on the GDPR and the MDR. Second, the paragraph slides from consent as a lawful basis for data use with a purpose specified in advance to consent for a diagnostic procedure or intervention, and then infers with &#x27;therefore&#x27; that algorithms must be explained to the patient, without a cited rule bridging those distinct doctrines. No footnote or later passage supplies that bridge or corrects the premise. The flaw distorts the stated current-law foundation for field (1), while informed consent remains a plausible touchpoint on other grounds, consistent with the reviewer&#x27;s major rating." data-expanded="0">Independently verified in the full legal-perspective paragraph and checked the rest of the paper (ethical implications, conclusion, footnotes and references; there are no tables, appendices or replication files) for a defense. The authors&#x27; hedge that the extent of information is highly difficult to define and needs legislative clarificati…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>3. A proposal that never mentions explainability is presented as a current requirement to provide it</h2>
+        <p class="prose-p j-prose">For certification and approval, the paper correctly reports that the regulators have been slow to introduce explainability requirements, that explainability is not mentioned in the cited United States Food and Drug Administration (FDA) discussion paper, and that the European Medical Device Regulation (MDR) does not specifically regulate explainability for AI and machine-learning devices. The cited FDA document is a proposed framework issued as a discussion paper requesting feedback; its transparency wording concerns clarity of the output and algorithm for users, mainly around software functions and modifications over time. The section then concludes that both the FDA and the MDR are currently, if vaguely, requiring explainability of model development. That upgrades silence in an FDA proposal and silence in the MDR into a present legal requirement, and extends a user-facing transparency expectation into mandated insight into training, testing and development data. The prospective relevance of certification remains, but the present-tense legal status is overstated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The legal perspective</span>
+          “With regard to certification and approval as medical devices, the respective bodies have been slow to introduce requirements for explainable AI and its implications on the development and marketing of products.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The legal perspective</span>
+          “In a recent discussion paper, the FDA facilitates in its total product lifecycle approach (TPLC) the constant development and improvement of AI-based medical products.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - The legal perspective</span>
+          “Explainability is not mentioned but an “Appropriate level of transparency (clarity) of the output and the algorithm aimed at users” is required [16].”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone verification for legal-perspective ticket 2.</span>
+<span class="tok-com"># FDA source facts hardcoded: the cited FDA document is titled</span>
+<span class="tok-com"># &quot;Proposed Regulatory Framework for Modifications to AI/ML-Based Software as a</span>
+<span class="tok-com"># Medical Device (SaMD) - Discussion Paper and Request for Feedback&quot;.</span>
+<span class="tok-com"># Full-text counts from that discussion paper: explainab* 0 hits, interpretab* 0 hits.</span>
+fda_explainability_mentions = <span class="tok-num">0</span>
+fda_interpretability_mentions = <span class="tok-num">0</span>
+paper_admissions = [
+    <span class="tok-str">&quot;Explainability is not mentioned (FDA discussion paper, paper wording)&quot;</span>,
+    <span class="tok-str">&quot;The MDR does not specifically regulate the need for explainability (paper wording)&quot;</span>,
+]
+paper_conclusion = <span class="tok-str">&quot;both FDA and MDR are currently rather vaguely requiring explainability&quot;</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FDA discussion paper explainability mentions: {fda_explainability_mentions}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FDA discussion paper interpretability mentions: {fda_interpretability_mentions}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Paper no-specific-requirement admissions hardcoded: {len(paper_admissions)}&quot;</span>)
+<span class="tok-kw">for</span> s <span class="tok-kw">in</span> paper_admissions:
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot; - &quot;</span> + s)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper conclusion: &quot;</span> + paper_conclusion)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Result: silence in a discussion-paper proposal plus MDR silence do not amount to a current explainability requirement; the conclusion upgrades the paper&#x27;s own admissions.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">FDA discussion paper explainability mentions: 0
+FDA discussion paper interpretability mentions: 0
+Paper no-specific-requirement admissions hardcoded: 2
+ - Explainability is not mentioned (FDA discussion paper, paper wording)
+ - The MDR does not specifically regulate the need for explainability (paper wording)
+Paper conclusion: both FDA and MDR are currently rather vaguely requiring explainability
+Result: silence in a discussion-paper proposal plus MDR silence do not amount to a current explainability requirement; the conclusion upgrades the paper&#x27;s own admissions.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For certification and approval, the paper correctly reports that the regulators have been slow to introduce explainability requirements, that explainability is not mentioned in the cited United States Food and Drug Administration (FDA) discussion paper, and that the European Medical Device Regulation (MDR) does not specifically regulate e…" data-full="For certification and approval, the paper correctly reports that the regulators have been slow to introduce explainability requirements, that explainability is not mentioned in the cited United States Food and Drug Administration (FDA) discussion paper, and that the European Medical Device Regulation (MDR) does not specifically regulate explainability for AI and machine-learning devices. The cited FDA document is a proposed framework issued as a discussion paper requesting feedback; its transparency wording concerns clarity of the output and algorithm for users, mainly around software functions and modifications over time. The section then concludes that both the FDA and the MDR are currently, if vaguely, requiring explainability of model development. That upgrades silence in an FDA proposal and silence in the MDR into a present legal requirement, and extends a user-facing transparency expectation into mandated insight into training, testing and development data. The prospective relevance of certification remains, but the present-tense legal status is overstated." data-expanded="0">For certification and approval, the paper correctly reports that the regulators have been slow to introduce explainability requirements, that explainability is not mentioned in the cited United States Food and Drug Administration (FDA) discussion paper, and that the European Medical Device Regulation (MDR) does not specifically regulate e…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the full certification passage, the bibliography entry for reference 16, and the rest of the paper; no footnote, appendix, table or replication material defends the conclusion sentence. The paper itself admits the regulators have been slow to introduce explainability requirements, that the FDA document is a…" data-full="Independently verified against the full certification passage, the bibliography entry for reference 16, and the rest of the paper; no footnote, appendix, table or replication material defends the conclusion sentence. The paper itself admits the regulators have been slow to introduce explainability requirements, that the FDA document is a recent discussion paper (reference 16 is a proposed regulatory framework published as a discussion paper and request for feedback, not a binding rule), that explainability is not mentioned in it, that its transparency wording is aimed at users and mainly at software functions and modifications over time, and that the MDR does not specifically regulate explainability for AI/ML devices. The concluding sentence then upgrades that silence to both bodies currently, if vaguely, requiring explainability of model development, equating traceability and transparency with explainability of development and asserting future mandates over training, testing and data with certainty. The word &#x27;vaguely&#x27; softens but does not cure the present-tense upgrade or the extension from user-facing clarity about functions and modifications to mandated insight into development processes. This is a localized overstatement of current legal status that leaves certification as a prospective touchpoint intact, consistent with the reviewer&#x27;s minor rating." data-expanded="0">Independently verified against the full certification passage, the bibliography entry for reference 16, and the rest of the paper; no footnote, appendix, table or replication material defends the conclusion sentence. The paper itself admits the regulators have been slow to introduce explainability requirements, that the FDA document is a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

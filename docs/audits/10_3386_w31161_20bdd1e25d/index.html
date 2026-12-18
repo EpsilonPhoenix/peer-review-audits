@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative AI at Work — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Generative AI at Work</h1>
+      <p class="article-submeta">Erik Brynjolfsson, Danielle Li, Lindsey Raymond · National Bureau of Economic Research (2023) · DOI: <a href="https://doi.org/10.3386/w31161" target="_blank" rel="noopener">10.3386/w31161</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">7 flaws</span><span class="meta-chip">1,794 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 7</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. identification flaw</a></li><li><a href="#flaw-3">3. non significant spin</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li><li><a href="#flaw-6">6. non significant spin</a></li><li><a href="#flaw-7">7. code table mismatch</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/labor-economics/2023_10_3386_w31161_20bdd1e25d/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/labor-economics/2023_10_3386_w31161_20bdd1e25d/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/labor-economics/2023_10_3386_w31161_20bdd1e25d/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The turnover drop may reflect who gets the tool and who stays long enough to get it, not the tool itself.</h2>
+        <p class="prose-p j-prose">Section 6.3 drops treated agents&#x27; pre-treatment months and estimates attrition with no agent comparison over time: in the remaining sample every treated-agent month is post-treatment and every never-treated month is untreated, so the -0.0868 estimate (Appendix Table A.11, column 1) is a between-agent comparison adjusted only for tenure, location, company and time. Treated agents by construction survived until they were onboarded, while the never-treated pool includes agents who left before they could be treated. The authors note the result may overstate the impact if the firm gives AI to agents deemed more likely to stay, but the introduction and conclusion still report a decrease in attrition. With no treated pre-period in the estimation sample there is also no way to check pre-trends or within-agent change for this outcome, so selection on staying can absorb part or all of the reported drop (30.1% of the 0.288 dependent-variable mean).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3 Attrition</span>
+          “with equal tenure. We drop observations for treated agents before treatment because they do not”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3 Attrition</span>
+          “experience attrition by construction (they must survive to be treated in the future), and control for”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3 Attrition</span>
+          “unable to include agent fixed effects because attrition only occurs once per worker. Our results may”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of attrition specification in Section 6.3 / Appendix Table A.11 / A.3.5.</span>
+<span class="tok-com"># Numbers hardcoded from the paper: Table A.11 col.1 -0.0868 (SE 0.0130), DV mean 0.288, N=17,902;</span>
+<span class="tok-com"># Table 4 col.3 N=21,839 for the fuller agent-month sample. No local files are read.</span>
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+coef = -<span class="tok-num">0.0868</span>
+se = <span class="tok-num">0.0130</span>
+dv_mean = <span class="tok-num">0.288</span>
+n_attrition = <span class="tok-num">17902</span>
+n_table4_manager = <span class="tok-num">21839</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;attrition coef / SE = {coef/se:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;relative effect vs DV mean = {coef/dv_mean*100:.2f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;N difference (Table 4 col.3 minus Table A.11) = {n_table4_manager-n_attrition} ({(n_table4_manager-n_attrition)/n_table4_manager*100:.2f}% lower)&quot;</span>)
+
+<span class="tok-com"># Structural rank check implied by Appendix A.3.5: after dropping treated agents&#x27; pre-treatment</span>
+<span class="tok-com"># months, every remaining treated-agent month has Post AI = 1 and every never-treated month has</span>
+<span class="tok-com"># Post AI = 0, so Post AI is constant within agent and coincides with that agent&#x27;s dummy.</span>
+<span class="tok-com"># Rows: treated agent months 1-2, then never-treated agent months 1-2.</span>
+X = np.array([
+    [<span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>],  <span class="tok-com"># treated agent, month 1: [agent A dummy, agent B dummy, Post AI]</span>
+    [<span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>],  <span class="tok-com"># treated agent, month 2</span>
+    [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>],  <span class="tok-com"># never-treated agent, month 1</span>
+    [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>],  <span class="tok-com"># never-treated agent, month 2</span>
+], dtype=<span class="tok-bi">float</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;columns = 3, rank(agent dummies + Post AI after dropping treated-pre) = {np.linalg.matrix_rank(X)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Post AI column equals treated-agent dummy column:&quot;</span>, np.array_equal(X[:, <span class="tok-num">2</span>], X[:, <span class="tok-num">0</span>]))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">attrition coef / SE = -6.6769
+relative effect vs DV mean = -30.14%
+N difference (Table 4 col.3 minus Table A.11) = 3937 (18.03% lower)
+columns = 3, rank(agent dummies + Post AI after dropping treated-pre) = 2
+Post AI column equals treated-agent dummy column: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 6.3 drops treated agents&#x27; pre-treatment months and estimates attrition with no agent comparison over time: in the remaining sample every treated-agent month is post-treatment and every never-treated month is untreated, so the -0.0868 estimate (Appendix Table A.11, column 1) is a between-agent comparison adjusted only for tenure, l…" data-full="Section 6.3 drops treated agents&#x27; pre-treatment months and estimates attrition with no agent comparison over time: in the remaining sample every treated-agent month is post-treatment and every never-treated month is untreated, so the -0.0868 estimate (Appendix Table A.11, column 1) is a between-agent comparison adjusted only for tenure, location, company and time. Treated agents by construction survived until they were onboarded, while the never-treated pool includes agents who left before they could be treated. The authors note the result may overstate the impact if the firm gives AI to agents deemed more likely to stay, but the introduction and conclusion still report a decrease in attrition. With no treated pre-period in the estimation sample there is also no way to check pre-trends or within-agent change for this outcome, so selection on staying can absorb part or all of the reported drop (30.1% of the 0.288 dependent-variable mean)." data-expanded="0">Section 6.3 drops treated agents&#x27; pre-treatment months and estimates attrition with no agent comparison over time: in the remaining sample every treated-agent month is post-treatment and every never-treated month is untreated, so the -0.0868 estimate (Appendix Table A.11, column 1) is a between-agent comparison adjusted only for tenure, l…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Section 6.3 and Appendix A.3.5: treated agents&#x27; pre-treatment months are dropped, so every remaining treated month is post-treatment and every never-treated month is untreated. Post AI is then constant within agent and collinear with agent dummies, leaving only a between-agent comparison at equal tenure (plus loc…" data-full="Independently verified in Section 6.3 and Appendix A.3.5: treated agents&#x27; pre-treatment months are dropped, so every remaining treated month is post-treatment and every never-treated month is untreated. Post AI is then constant within agent and collinear with agent dummies, leaving only a between-agent comparison at equal tenure (plus location, company and time controls) with no within-agent change or pre-trend check for attrition. Treated agents necessarily survived to onboarding, while the never-treated pool includes agents who left before treatment, so selection on propensity to stay can load onto the -0.0868 coefficient. The authors&#x27; own caution that results may overstate the impact if AI goes to agents deemed more likely to stay confirms the channel; it does not restore identification, and the introduction and conclusion still present a decrease/associated reduction in turnover as a finding. Consensus flaw, major." data-expanded="0">Independently verified in Section 6.3 and Appendix A.3.5: treated agents&#x27; pre-treatment months are dropped, so every remaining treated month is post-treatment and every never-treated month is untreated. Post AI is then constant within agent and collinear with agent dummies, leaving only a between-agent comparison at equal tenure (plus loc…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>2. Chats during outages already looked different before workers received the assistant</h2>
+        <p class="prose-p j-prose">The paper presents faster chats during later outages as evidence that workers durably learned from the assistant. But in Appendix Table A.8, the outage samples already differ from the baseline well before adoption: 7 of the 9 pre-adoption coefficients for all outage chats, and 8 of the 9 for the most receptive workers, are positive and statistically significant, averaging about +1.3 and +2.7 minutes. The comparable non-outage sample has no significant pre-adoption coefficients. The authors do note that outage chats may differ in type, but a systematic pre-period gap of this size means the outage comparison does not cleanly isolate learning after adoption.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.2 Worker Learning, opening discussion of outage evidence</span>
+          “leads to durable changes in worker skills. We find that workers exposed to AI recommendations”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.2 Worker Learning, outage-evidence summary</span>
+          “continue to perform better during outages, and this effect is greater after more exposure and for”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix Table A.8, lead9 row: non-outage, outage, high-receptivity and low-receptivity columns</span>
+          “| lead9 | 0.549 (0.529) | 2.126 ̊ ̊ ̊ (0.551) | 4.056 ̊ ̊ ̊ (0.890) | 1.003 (1.388) |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Appendix Table A.8: lead10-lead2 coefficients (minutes) and standard errors.</span>
+<span class="tok-com"># Numbers are transcribed directly from Appendix Table A.8; t = coefficient / standard error.</span>
+non_outage = [(<span class="tok-num">0.684</span>, <span class="tok-num">0.550</span>), (<span class="tok-num">0.549</span>, <span class="tok-num">0.529</span>), (-<span class="tok-num">0.222</span>, <span class="tok-num">0.479</span>), (-<span class="tok-num">0.302</span>, <span class="tok-num">0.470</span>), (<span class="tok-num">0.874</span>, <span class="tok-num">0.463</span>), (<span class="tok-num">0.439</span>, <span class="tok-num">0.389</span>), (<span class="tok-num">0.415</span>, <span class="tok-num">0.336</span>), (<span class="tok-num">0.135</span>, <span class="tok-num">0.305</span>), (-<span class="tok-num">0.146</span>, <span class="tok-num">0.248</span>)]
+outage = [(<span class="tok-num">2.085</span>, <span class="tok-num">0.581</span>), (<span class="tok-num">2.126</span>, <span class="tok-num">0.551</span>), (<span class="tok-num">1.410</span>, <span class="tok-num">0.504</span>), (<span class="tok-num">1.267</span>, <span class="tok-num">0.486</span>), (<span class="tok-num">2.204</span>, <span class="tok-num">0.468</span>), (<span class="tok-num">1.444</span>, <span class="tok-num">0.378</span>), (<span class="tok-num">1.052</span>, <span class="tok-num">0.321</span>), (<span class="tok-num">0.343</span>, <span class="tok-num">0.297</span>), (-<span class="tok-num">0.209</span>, <span class="tok-num">0.247</span>)]
+high_receptivity = [(<span class="tok-num">3.391</span>, <span class="tok-num">0.880</span>), (<span class="tok-num">4.056</span>, <span class="tok-num">0.890</span>), (<span class="tok-num">3.239</span>, <span class="tok-num">0.771</span>), (<span class="tok-num">2.354</span>, <span class="tok-num">0.798</span>), (<span class="tok-num">4.081</span>, <span class="tok-num">0.786</span>), (<span class="tok-num">2.953</span>, <span class="tok-num">0.591</span>), (<span class="tok-num">2.222</span>, <span class="tok-num">0.471</span>), (<span class="tok-num">1.314</span>, <span class="tok-num">0.482</span>), (<span class="tok-num">0.723</span>, <span class="tok-num">0.411</span>)]
+<span class="tok-kw">for</span> name, vals <span class="tok-kw">in</span> [(<span class="tok-str">&quot;non_outage&quot;</span>, non_outage), (<span class="tok-str">&quot;outage&quot;</span>, outage), (<span class="tok-str">&quot;high_receptivity&quot;</span>, high_receptivity)]:
+    ts = [b / se <span class="tok-kw">for</span> b, se <span class="tok-kw">in</span> vals]
+    sig = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> t <span class="tok-kw">in</span> ts <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(t) &gt; <span class="tok-num">1.96</span>)
+    mean_lead = <span class="tok-bi">sum</span>(b <span class="tok-kw">for</span> b, se <span class="tok-kw">in</span> vals) / <span class="tok-bi">len</span>(vals)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: significant_at_5pct={sig}/9 mean_lead_minutes={mean_lead:.3f} t_range=[{min(ts):.2f}, {max(ts):.2f}]&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">non_outage: significant_at_5pct=0/9 mean_lead_minutes=0.270 t_range=[-0.64, 1.89]
+outage: significant_at_5pct=7/9 mean_lead_minutes=1.302 t_range=[-0.85, 4.71]
+high_receptivity: significant_at_5pct=8/9 mean_lead_minutes=2.704 t_range=[1.76, 5.19]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper presents faster chats during later outages as evidence that workers durably learned from the assistant. But in Appendix Table A.8, the outage samples already differ from the baseline well before adoption: 7 of the 9 pre-adoption coefficients for all outage chats, and 8 of the 9 for the most receptive workers, are positive and st…" data-full="The paper presents faster chats during later outages as evidence that workers durably learned from the assistant. But in Appendix Table A.8, the outage samples already differ from the baseline well before adoption: 7 of the 9 pre-adoption coefficients for all outage chats, and 8 of the 9 for the most receptive workers, are positive and statistically significant, averaging about +1.3 and +2.7 minutes. The comparable non-outage sample has no significant pre-adoption coefficients. The authors do note that outage chats may differ in type, but a systematic pre-period gap of this size means the outage comparison does not cleanly isolate learning after adoption." data-expanded="0">The paper presents faster chats during later outages as evidence that workers durably learned from the assistant. But in Appendix Table A.8, the outage samples already differ from the baseline well before adoption: 7 of the 9 pre-adoption coefficients for all outage chats, and 8 of the 9 for the most receptive workers, are positive and st…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from Appendix Table A.8 (lead10-lead2, t=coefficient/SE): 0/9 significant at 5% for non-outage chats (mean lead +0.270 min), but 7/9 for all outage chats (mean +1.302 min, t up to 4.71) and 8/9 for high-receptivity outage chats (mean +2.704 min, t 1.76 to 5.19). The authors&#x27; caveat that outage estimates are noisy…" data-full="Independently recomputed from Appendix Table A.8 (lead10-lead2, t=coefficient/SE): 0/9 significant at 5% for non-outage chats (mean lead +0.270 min), but 7/9 for all outage chats (mean +1.302 min, t up to 4.71) and 8/9 for high-receptivity outage chats (mean +2.704 min, t 1.76 to 5.19). The authors&#x27; caveat that outage estimates are noisy and outage chats may differ in type is noted, but it does not explain or remove this systematic pre-adoption gap; the outage comparison therefore does not cleanly isolate post-adoption durable learning." data-expanded="0">Independently recomputed from Appendix Table A.8 (lead10-lead2, t=coefficient/SE): 0/9 significant at 5% for non-outage chats (mean lead +0.270 min), but 7/9 for all outage chats (mean +1.302 min, t up to 4.71) and 8/9 for high-receptivity outage chats (mean +2.704 min, t 1.76 to 5.19). The authors&#x27; caveat that outage estimates are noisy…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>3. The outage results do not steadily grow as the paper describes</h2>
+        <p class="prose-p j-prose">The text says workers handle chats faster once an outage occurs after about three months of exposure, that highly receptive workers see significant and rapid declines during outages, and that less receptive workers see no reduction even after prolonged access. Appendix Table A.8 does not show that clean pattern: at lags 3-5 for all outage chats the estimates are not significant at the 5% level and lag 5 is positive; 7 of the 13 high-receptivity lag estimates are not significant at 5%; and among low-receptivity workers lag 0 is significantly positive (+9.410 minutes, chats slower) while lags 8 and 12 are significantly negative. Lags 1-2 for that group are reported only as 0.000 with no standard error. The durable-learning timeline is therefore presented more steadily and more sharply than the table supports.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix discussion of Figure 6 Panel B, three-month outage claim</span>
+          “the chat much more quickly than their pre-adoption baseline. Yet, if an outage occurs after three”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix discussion of Figure 6 Panel C, high-receptivity claim</span>
+          “Panel C reveals that workers with high initial adherence to AI recommendations experience”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix discussion of Figure 6 Panel C, high-receptivity claim</span>
+          “significant and rapid declines in chat processing times, even during outages, relative to their pre-adoption baseline.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Appendix Table A.8: lag0-lag12 coefficients (minutes) and standard errors, transcribed directly from the table.</span>
+<span class="tok-com"># t = coefficient / standard error. Low receptivity lag1 and lag2 are reported as 0.000 (.) in the table.</span>
+outage = [(-<span class="tok-num">3.471</span>, <span class="tok-num">3.713</span>), (-<span class="tok-num">2.420</span>, <span class="tok-num">3.242</span>), (<span class="tok-num">0.767</span>, <span class="tok-num">3.112</span>), (-<span class="tok-num">2.851</span>, <span class="tok-num">2.663</span>), (-<span class="tok-num">2.423</span>, <span class="tok-num">1.442</span>), (<span class="tok-num">0.838</span>, <span class="tok-num">1.744</span>), (-<span class="tok-num">7.799</span>, <span class="tok-num">1.836</span>), (-<span class="tok-num">8.494</span>, <span class="tok-num">1.635</span>), (-<span class="tok-num">4.672</span>, <span class="tok-num">2.647</span>), (-<span class="tok-num">8.705</span>, <span class="tok-num">1.660</span>), (-<span class="tok-num">4.386</span>, <span class="tok-num">1.720</span>), (-<span class="tok-num">2.779</span>, <span class="tok-num">1.380</span>), (-<span class="tok-num">1.966</span>, <span class="tok-num">3.003</span>)]
+high = [(-<span class="tok-num">5.236</span>, <span class="tok-num">3.732</span>), (-<span class="tok-num">6.699</span>, <span class="tok-num">4.052</span>), (-<span class="tok-num">0.201</span>, <span class="tok-num">3.858</span>), (-<span class="tok-num">2.677</span>, <span class="tok-num">3.915</span>), (-<span class="tok-num">4.011</span>, <span class="tok-num">2.015</span>), (<span class="tok-num">0.695</span>, <span class="tok-num">2.042</span>), (-<span class="tok-num">8.574</span>, <span class="tok-num">2.168</span>), (-<span class="tok-num">9.532</span>, <span class="tok-num">1.687</span>), (-<span class="tok-num">2.163</span>, <span class="tok-num">2.471</span>), (-<span class="tok-num">8.842</span>, <span class="tok-num">1.930</span>), (-<span class="tok-num">4.486</span>, <span class="tok-num">2.040</span>), (-<span class="tok-num">6.857</span>, <span class="tok-num">3.252</span>), (-<span class="tok-num">4.630</span>, <span class="tok-num">4.248</span>)]
+low = [(<span class="tok-num">9.410</span>, <span class="tok-num">3.564</span>), <span class="tok-kw">None</span>, <span class="tok-kw">None</span>, (<span class="tok-num">6.005</span>, <span class="tok-num">4.099</span>), (<span class="tok-num">4.851</span>, <span class="tok-num">3.663</span>), (<span class="tok-num">7.871</span>, <span class="tok-num">5.904</span>), (-<span class="tok-num">2.303</span>, <span class="tok-num">3.167</span>), (-<span class="tok-num">2.161</span>, <span class="tok-num">3.209</span>), (-<span class="tok-num">8.059</span>, <span class="tok-num">3.023</span>), (<span class="tok-num">0.318</span>, <span class="tok-num">5.166</span>), (-<span class="tok-num">0.233</span>, <span class="tok-num">4.273</span>), (<span class="tok-num">0.539</span>, <span class="tok-num">4.003</span>), (-<span class="tok-num">8.939</span>, <span class="tok-num">3.510</span>)]
+<span class="tok-kw">def</span> t(pair):
+    <span class="tok-kw">return</span> pair[<span class="tok-num">0</span>] / pair[<span class="tok-num">1</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;outage lag3 t={t(outage[3]):.2f} lag4 t={t(outage[4]):.2f} lag5 t={t(outage[5]):.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;high_receptivity lags not significant at 5pct: {sum(1 for b, s in high if abs(b / s) &lt;= 1.96)}/13&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;low_receptivity lag0 t={t(low[0]):.2f} lag8 t={t(low[8]):.2f} lag12 t={t(low[12]):.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;low_receptivity lag1 and lag2 reported as: 0.000 (.)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">outage lag3 t=-1.07 lag4 t=-1.68 lag5 t=0.48
+high_receptivity lags not significant at 5pct: 7/13
+low_receptivity lag0 t=2.64 lag8 t=-2.67 lag12 t=-2.55
+low_receptivity lag1 and lag2 reported as: 0.000 (.)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The text says workers handle chats faster once an outage occurs after about three months of exposure, that highly receptive workers see significant and rapid declines during outages, and that less receptive workers see no reduction even after prolonged access. Appendix Table A.8 does not show that clean pattern: at lags 3-5 for all outage…" data-full="The text says workers handle chats faster once an outage occurs after about three months of exposure, that highly receptive workers see significant and rapid declines during outages, and that less receptive workers see no reduction even after prolonged access. Appendix Table A.8 does not show that clean pattern: at lags 3-5 for all outage chats the estimates are not significant at the 5% level and lag 5 is positive; 7 of the 13 high-receptivity lag estimates are not significant at 5%; and among low-receptivity workers lag 0 is significantly positive (+9.410 minutes, chats slower) while lags 8 and 12 are significantly negative. Lags 1-2 for that group are reported only as 0.000 with no standard error. The durable-learning timeline is therefore presented more steadily and more sharply than the table supports." data-expanded="0">The text says workers handle chats faster once an outage occurs after about three months of exposure, that highly receptive workers see significant and rapid declines during outages, and that less receptive workers see no reduction even after prolonged access. Appendix Table A.8 does not show that clean pattern: at lags 3-5 for all outage…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Recomputed t-ratios from Appendix Table A.8 confirm the mismatch: pooled outage lag3 t=-1.07, lag4 t=-1.68, lag5 t=+0.48 (positive), so the stated three-month benefit is not significant at 5% at lag3 and is not sustained at lag5; 7 of 13 high-receptivity lags are not significant at 5%; low-receptivity lag0 is +9.410 (t=+2.64, slower), whi…" data-full="Recomputed t-ratios from Appendix Table A.8 confirm the mismatch: pooled outage lag3 t=-1.07, lag4 t=-1.68, lag5 t=+0.48 (positive), so the stated three-month benefit is not significant at 5% at lag3 and is not sustained at lag5; 7 of 13 high-receptivity lags are not significant at 5%; low-receptivity lag0 is +9.410 (t=+2.64, slower), while lag8 (-8.059, t=-2.67) and lag12 (-8.939, t=-2.55) are significantly negative, contradicting the blanket &#x27;no reduction even after prolonged access&#x27; statement; low-receptivity lag1-lag2 are printed as 0.000 with no standard error. The general noisy-estimates caveat does not support the sharper &#x27;significant and rapid&#x27; and &#x27;no reduction&#x27; wording." data-expanded="0">Recomputed t-ratios from Appendix Table A.8 confirm the mismatch: pooled outage lag3 t=-1.07, lag4 t=-1.68, lag5 t=+0.48 (positive), so the stated three-month benefit is not significant at 5% at lag3 and is not sustained at lag5; 7 of 13 high-receptivity lags are not significant at 5%; low-receptivity lag0 is +9.410 (t=+2.64, slower), whi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. The paper states two different shares of chats assigned to a topic</h2>
+        <p class="prose-p j-prose">Appendix A.2.6 first says conversations were classified into one of 53 main topics for over 98% of chats, using a list of no more than 50 categories. A few paragraphs later the same appendix says 85% of all conversations were classified into a topic category. Those cannot both describe the final topic assignment used for the topic-rarity results, and the 13-percentage-point gap is large: applied to the stated 3,006,395 conversations it is roughly 391,000 chats whose inclusion status is unclear. Chats classed as unsure or other are dropped from the topic regressions, so readers cannot tell from the text whether about 2% or about 15% were excluded on that basis.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.6 Conversation Topic, topic-category construction</span>
+          “topics into no more than 50 categories that describe the subject matter of the conversation.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.6 Conversation Topic, coverage statement</span>
+          “we classify over 98% of conversations into one of 53 main topics.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.6 Conversation Topic, later coverage statement</span>
+          “All together, we are able to classify 85% of all conversations into a topic category.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Appendix A.2.6 gives two coverage statements for the same topic assignment: over 98% into 53 topics,</span>
+<span class="tok-com"># and 85% into a topic category (with 50 categories named elsewhere in the same passage).</span>
+<span class="tok-com"># Total conversations stated in Appendix A.1: 3,006,395.</span>
+total_chats = <span class="tok-num">3006395</span>
+at_98pct = <span class="tok-num">0.98</span> * total_chats
+at_85pct = <span class="tok-num">0.85</span> * total_chats
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;chats_at_98pct={at_98pct:.0f} chats_at_85pct={at_85pct:.0f} difference={at_98pct - at_85pct:.0f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;percentage_point_gap={98 - 85} category_count_difference={53 - 50}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">chats_at_98pct=2946267 chats_at_85pct=2555436 difference=390831
+percentage_point_gap=13 category_count_difference=3</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Appendix A.2.6 first says conversations were classified into one of 53 main topics for over 98% of chats, using a list of no more than 50 categories. A few paragraphs later the same appendix says 85% of all conversations were classified into a topic category. Those cannot both describe the final topic assignment used for the topic-rarity…" data-full="Appendix A.2.6 first says conversations were classified into one of 53 main topics for over 98% of chats, using a list of no more than 50 categories. A few paragraphs later the same appendix says 85% of all conversations were classified into a topic category. Those cannot both describe the final topic assignment used for the topic-rarity results, and the 13-percentage-point gap is large: applied to the stated 3,006,395 conversations it is roughly 391,000 chats whose inclusion status is unclear. Chats classed as unsure or other are dropped from the topic regressions, so readers cannot tell from the text whether about 2% or about 15% were excluded on that basis." data-expanded="0">Appendix A.2.6 first says conversations were classified into one of 53 main topics for over 98% of chats, using a list of no more than 50 categories. A few paragraphs later the same appendix says 85% of all conversations were classified into a topic category. Those cannot both describe the final topic assignment used for the topic-rarity…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified in Appendix A.2.6: the same topic-assignment passage states classification into 53 main topics for over 98% of conversations, a list of no more than 50 categories, and later classification of 85% of all conversations into a topic category, with no reconciling stage or denominator in the text. On the stated 3,006,395 conversations…" data-full="Verified in Appendix A.2.6: the same topic-assignment passage states classification into 53 main topics for over 98% of conversations, a list of no more than 50 categories, and later classification of 85% of all conversations into a topic category, with no reconciling stage or denominator in the text. On the stated 3,006,395 conversations, 98% is 2,946,267 chats and 85% is 2,555,436 chats, a gap of 390,831 chats; because unsure/other chats are dropped for Table A.9, the excluded share is left undefined. This is a reporting inconsistency only; it does not by itself show the Table A.9 coefficients are wrong." data-expanded="0">Verified in Appendix A.2.6: the same topic-assignment passage states classification into 53 main topics for over 98% of conversations, a list of no more than 50 categories, and later classification of 85% of all conversations into a topic category, with no reconciling stage or denominator in the text. On the stated 3,006,395 conversations…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. The writing-quality scores were checked only by their averages</h2>
+        <p class="prose-p j-prose">For the machine-scored English fluency and comprehensibility measures, Appendix A.2.5 validates the scorer by comparing average scores on 100 chats: 4.29 versus 4.22 for native fluency (p=0.22) and 4.31 versus 4.40 for comprehensibility (p=0.12). No chat-by-chat agreement, correlation, typical error size, or human-versus-human agreement is reported for these scores. Equal averages do not establish that the scorer is accurate for individual conversations, so the reported check cannot by itself support treating the machine scores as reliable measures of each worker&#x27;s writing.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5 introduction, language-skills summary</span>
+          “we also show that AI assistance improves workers’ English language skills, with the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.5 Language Comprehensibility and Fluency, validation exercise</span>
+          “To validate the LLM’s scores, we had two independent human reviewers evaluate 100 randomly”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix A.2.5, native-fluency validation means</span>
+          “The mean score given by the LLM was 4.29, while the average score from the human”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Appendix A.2.5 language-score validation: only the two sample means and a p-value for their difference are reported (n=100 chats each).</span>
+checks = [(<span class="tok-str">&quot;native_fluency&quot;</span>, <span class="tok-num">4.29</span>, <span class="tok-num">4.22</span>, <span class="tok-num">0.22</span>), (<span class="tok-str">&quot;comprehensibility&quot;</span>, <span class="tok-num">4.31</span>, <span class="tok-num">4.40</span>, <span class="tok-num">0.12</span>)]
+<span class="tok-kw">for</span> name, llm_mean, human_mean, p_value <span class="tok-kw">in</span> checks:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: llm_mean={llm_mean} human_mean={human_mean} mean_difference={llm_mean - human_mean:.2f} reported_p={p_value} n=100&quot;</span>)
+<span class="tok-com"># Illustrative arithmetic only (not the paper&#x27;s data): equal means can coexist with large chat-by-chat disagreement.</span>
+human_scores = [<span class="tok-num">1</span>, <span class="tok-num">5</span>]
+llm_scores = [<span class="tok-num">5</span>, <span class="tok-num">1</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;illustrative_equal_mean_example: human_mean={sum(human_scores)/2} llm_mean={sum(llm_scores)/2} mean_absolute_chat_difference={sum(abs(a-b) for a, b in zip(llm_scores, human_scores))/2}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">native_fluency: llm_mean=4.29 human_mean=4.22 mean_difference=0.07 reported_p=0.22 n=100
+comprehensibility: llm_mean=4.31 human_mean=4.4 mean_difference=-0.09 reported_p=0.12 n=100
+illustrative_equal_mean_example: human_mean=3.0 llm_mean=3.0 mean_absolute_chat_difference=4.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For the machine-scored English fluency and comprehensibility measures, Appendix A.2.5 validates the scorer by comparing average scores on 100 chats: 4.29 versus 4.22 for native fluency (p=0.22) and 4.31 versus 4.40 for comprehensibility (p=0.12). No chat-by-chat agreement, correlation, typical error size, or human-versus-human agreement i…" data-full="For the machine-scored English fluency and comprehensibility measures, Appendix A.2.5 validates the scorer by comparing average scores on 100 chats: 4.29 versus 4.22 for native fluency (p=0.22) and 4.31 versus 4.40 for comprehensibility (p=0.12). No chat-by-chat agreement, correlation, typical error size, or human-versus-human agreement is reported for these scores. Equal averages do not establish that the scorer is accurate for individual conversations, so the reported check cannot by itself support treating the machine scores as reliable measures of each worker&#x27;s writing." data-expanded="0">For the machine-scored English fluency and comprehensibility measures, Appendix A.2.5 validates the scorer by comparing average scores on 100 chats: 4.29 versus 4.22 for native fluency (p=0.22) and 4.31 versus 4.40 for comprehensibility (p=0.12). No chat-by-chat agreement, correlation, typical error size, or human-versus-human agreement i…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified in Appendix A.2.5: the validation reports only mean differences on n=100 chats (native fluency 4.29 vs 4.22, difference +0.07, p=0.22; comprehensibility 4.31 vs 4.40, difference -0.09, p=0.12) and no chat-by-chat agreement, correlation, typical absolute error, or human-versus-human agreement for these scores. Reviewer blinding do…" data-full="Verified in Appendix A.2.5: the validation reports only mean differences on n=100 chats (native fluency 4.29 vs 4.22, difference +0.07, p=0.22; comprehensibility 4.31 vs 4.40, difference -0.09, p=0.12) and no chat-by-chat agreement, correlation, typical absolute error, or human-versus-human agreement for these scores. Reviewer blinding does not substitute for an agreement statistic, and equal averages are compatible with large per-chat disagreement. The ticket is sustained narrowly as a sufficiency flaw in the reported validation, not as a claim that the scorer&#x27;s averages are wrong." data-expanded="0">Verified in Appendix A.2.5: the validation reports only mean differences on n=100 chats (native fluency 4.29 vs 4.22, difference +0.07, p=0.22; comprehensibility 4.31 vs 4.40, difference -0.09, p=0.12) and no chat-by-chat agreement, correlation, typical absolute error, or human-versus-human agreement for these scores. Reviewer blinding do…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>6. Agent sentiment rose measurably, even though the text says no effect was detected.</h2>
+        <p class="prose-p j-prose">Section 6.1 says there is no detectable effect for agent sentiment, yet Table 4, column 2 reports 0.0198 with standard error 0.00599 and three stars (t = 3.31, two-sided normal p = 0.0009). The same paragraph calls the increase about 1% of a standard deviation. For a variable bounded between -1 and 1 with mean 0.896, the largest possible standard deviation is 0.444, so 0.0198 is at least 4.46% of a standard deviation; the stated 1% would imply a standard deviation of 1.98, which is impossible on this scale. The 0.0198 effect is 0.99% of the full two-point scale range, suggesting scale range and standard deviation were confused. The effect remains small in absolute terms, so the practical claim of a tiny change survives, but the significance description and the standard-deviation statement are wrong.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1 Customer Sentiment</span>
+          “deviation. In Panel B, we see no detectable effect for agent sentiment, which is already very high”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1 Customer Sentiment</span>
+          “at baseline. Column 2 of Table 4 indicates that agent sentiments increase by only 0.02 points or”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.1 Customer Sentiment</span>
+          “about 1% of a standard deviation.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Standalone check of agent-sentiment statements in Section 6.1 and Table 4, column 2.</span>
+<span class="tok-com"># Hardcoded: coef 0.0198, SE 0.00599, DV mean 0.896 (Table 4). Sentiment scale is -1 to 1</span>
+<span class="tok-com"># (Sections 6.1 and A.2.7), i.e. a 2-point range.</span>
+<span class="tok-kw">import</span> math
+
+coef = <span class="tok-num">0.0198</span>
+se = <span class="tok-num">0.00599</span>
+dv_mean = <span class="tok-num">0.896</span>
+
+t = coef / se
+p_two_sided = math.erfc(<span class="tok-bi">abs</span>(t) / math.sqrt(<span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;t = {coef}/{se} = {t:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;two-sided normal p-value = {p_two_sided:.6f}&quot;</span>)
+
+<span class="tok-com"># Bhatia-Davis bound for a variable in [-1, 1] with mean mu: Var &lt;= (1-mu)(mu+1).</span>
+var_max = (<span class="tok-num">1</span> - dv_mean) * (dv_mean + <span class="tok-num">1</span>)
+sd_max = math.sqrt(var_max)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;max possible SD given mean {dv_mean} on [-1,1] = sqrt({var_max:.6f}) = {sd_max:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;coef as % of that maximum SD = {coef/sd_max*100:.2f}% (minimum possible % of an SD)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;SD implied by &#x27;1% of a standard deviation&#x27; = {coef/0.01:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;coef as % of full 2-point scale range = {coef/2*100:.2f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">t = 0.0198/0.00599 = 3.3055
+two-sided normal p-value = 0.000948
+max possible SD given mean 0.896 on [-1,1] = sqrt(0.197184) = 0.4441
+coef as % of that maximum SD = 4.46% (minimum possible % of an SD)
+SD implied by &#x27;1% of a standard deviation&#x27; = 1.9800
+coef as % of full 2-point scale range = 0.99%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 6.1 says there is no detectable effect for agent sentiment, yet Table 4, column 2 reports 0.0198 with standard error 0.00599 and three stars (t = 3.31, two-sided normal p = 0.0009). The same paragraph calls the increase about 1% of a standard deviation. For a variable bounded between -1 and 1 with mean 0.896, the largest possible…" data-full="Section 6.1 says there is no detectable effect for agent sentiment, yet Table 4, column 2 reports 0.0198 with standard error 0.00599 and three stars (t = 3.31, two-sided normal p = 0.0009). The same paragraph calls the increase about 1% of a standard deviation. For a variable bounded between -1 and 1 with mean 0.896, the largest possible standard deviation is 0.444, so 0.0198 is at least 4.46% of a standard deviation; the stated 1% would imply a standard deviation of 1.98, which is impossible on this scale. The 0.0198 effect is 0.99% of the full two-point scale range, suggesting scale range and standard deviation were confused. The effect remains small in absolute terms, so the practical claim of a tiny change survives, but the significance description and the standard-deviation statement are wrong." data-expanded="0">Section 6.1 says there is no detectable effect for agent sentiment, yet Table 4, column 2 reports 0.0198 with standard error 0.00599 and three stars (t = 3.31, two-sided normal p = 0.0009). The same paragraph calls the increase about 1% of a standard deviation. For a variable bounded between -1 and 1 with mean 0.896, the largest possible…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified against Table 4 column 2: the agent-sentiment coefficient is 0.0198*** with standard error 0.00599 (t = 3.31, two-sided normal p about 0.0009), which contradicts the text statement of no detectable effect. The standard-deviation statement is also impossible: agent sentiment is bounded in [-1, 1] with Table 4 mean 0.896, so by the…" data-full="Verified against Table 4 column 2: the agent-sentiment coefficient is 0.0198*** with standard error 0.00599 (t = 3.31, two-sided normal p about 0.0009), which contradicts the text statement of no detectable effect. The standard-deviation statement is also impossible: agent sentiment is bounded in [-1, 1] with Table 4 mean 0.896, so by the Bhatia-Davis bound the standard deviation cannot exceed 0.444 and 0.0198 is at least 4.46% of a standard deviation, whereas &#x27;about 1% of a standard deviation&#x27; implies a standard deviation of 1.98. The noisy Figure 10 Panel B event points do not rescue either the pooled significance or the scale claim; 0.0198 is about 0.99% of the full two-point range, not of a standard deviation. The absolute effect remains small, so this is a minor flaw. Consensus flaw." data-expanded="0">Verified against Table 4 column 2: the agent-sentiment coefficient is 0.0198*** with standard error 0.00599 (t = 3.31, two-sided normal p about 0.0009), which contradicts the text statement of no detectable effect. The standard-deviation statement is also impossible: agent sentiment is bounded in [-1, 1] with Table 4 mean 0.896, so by the…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-7">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>7. The attrition table&#x27;s notes describe a different outcome and comparison than the table itself.</h2>
+        <p class="prose-p j-prose">The notes under Appendix Table A.11 describe the outcome as resolutions per hour, say Columns 2 and 3 include agent-level fixed effects, and call Column 3 the preferred specification from Equation 1. The table itself is headed &#x27;Leaves this Month&#x27; and lists only year-month, location, agent-tenure and agent-company fixed effects, with no agent fixed-effect row. Appendix A.3.5 instead gives the attrition specification as Equation 7, states that agent fixed effects cannot be included, and states that treated agents&#x27; pre-treatment observations are dropped. The notes therefore misdescribe both the dependent variable and the identification, apparently copied from the main productivity table, for any reader who relies on the table notes.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix Table A.11 column headings</span>
+          “Leaves this Month”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix Table A.11 notes</span>
+          “deployment on our main measure of productivity, resolutions per hour, the number of technical support problems”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix Table A.11 notes</span>
+          “on resolutions per hour. Column 1 includes agent geographic location and year-by-month fixed effects. Columns 2 and”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_7.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="7">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-7"><span class="tok-com"># Standalone text-vs-table check for Appendix Table A.11 notes.</span>
+<span class="tok-com"># Hardcoded strings/rows transcribed from the paper (no local files read).</span>
+notes_claims = {
+    <span class="tok-str">&quot;outcome&quot;</span>: <span class="tok-str">&quot;resolutions per hour&quot;</span>,
+    <span class="tok-str">&quot;columns_2_3_agent_FE&quot;</span>: <span class="tok-kw">True</span>,
+    <span class="tok-str">&quot;preferred_spec&quot;</span>: <span class="tok-str">&quot;Equation 1&quot;</span>,
+}
+table_rows = {
+    <span class="tok-str">&quot;outcome_header&quot;</span>: <span class="tok-str">&quot;Leaves this Month&quot;</span>,
+    <span class="tok-str">&quot;fixed_effect_rows&quot;</span>: [<span class="tok-str">&quot;Year Month FE&quot;</span>, <span class="tok-str">&quot;Location FE&quot;</span>, <span class="tok-str">&quot;Agent Tenure FE&quot;</span>, <span class="tok-str">&quot;Agent Company FE&quot;</span>],
+    <span class="tok-str">&quot;has_agent_FE_row&quot;</span>: <span class="tok-kw">False</span>,
+}
+appendix_a35_spec = {
+    <span class="tok-str">&quot;equation&quot;</span>: <span class="tok-num">7</span>,
+    <span class="tok-str">&quot;agent_FE&quot;</span>: <span class="tok-kw">False</span>,  <span class="tok-com"># &quot;We cannot include ... agent-fixed effects&quot;</span>
+    <span class="tok-str">&quot;drops_treated_pre&quot;</span>: <span class="tok-kw">True</span>,
+}
+
+mismatches = []
+<span class="tok-kw">if</span> notes_claims[<span class="tok-str">&quot;outcome&quot;</span>] != table_rows[<span class="tok-str">&quot;outcome_header&quot;</span>].lower():
+    mismatches.append(<span class="tok-str">f&quot;outcome: notes say &#x27;{notes_claims[&#x27;outcome&#x27;]}&#x27; but table header is &#x27;{table_rows[&#x27;outcome_header&#x27;]}&#x27;&quot;</span>)
+<span class="tok-kw">if</span> notes_claims[<span class="tok-str">&quot;columns_2_3_agent_FE&quot;</span>] != table_rows[<span class="tok-str">&quot;has_agent_FE_row&quot;</span>]:
+    mismatches.append(<span class="tok-str">&quot;agent FE: notes say Columns 2-3 include agent-level fixed effects but table has no Agent FE row&quot;</span>)
+<span class="tok-kw">if</span> notes_claims[<span class="tok-str">&quot;preferred_spec&quot;</span>] != <span class="tok-str">f&quot;Equation {appendix_a35_spec[&#x27;equation&#x27;]}&quot;</span>:
+    mismatches.append(<span class="tok-str">f&quot;equation: notes say &#x27;{notes_claims[&#x27;preferred_spec&#x27;]}&#x27; but attrition spec in A.3.5 is Equation {appendix_a35_spec[&#x27;equation&#x27;]}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;mismatch count = {len(mismatches)}&quot;</span>)
+<span class="tok-kw">for</span> m <span class="tok-kw">in</span> mismatches:
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;-&quot;</span>, m)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">mismatch count = 3
+- outcome: notes say &#x27;resolutions per hour&#x27; but table header is &#x27;Leaves this Month&#x27;
+- agent FE: notes say Columns 2-3 include agent-level fixed effects but table has no Agent FE row
+- equation: notes say &#x27;Equation 1&#x27; but attrition spec in A.3.5 is Equation 7</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The notes under Appendix Table A.11 describe the outcome as resolutions per hour, say Columns 2 and 3 include agent-level fixed effects, and call Column 3 the preferred specification from Equation 1. The table itself is headed &#x27;Leaves this Month&#x27; and lists only year-month, location, agent-tenure and agent-company fixed effects, with no ag…" data-full="The notes under Appendix Table A.11 describe the outcome as resolutions per hour, say Columns 2 and 3 include agent-level fixed effects, and call Column 3 the preferred specification from Equation 1. The table itself is headed &#x27;Leaves this Month&#x27; and lists only year-month, location, agent-tenure and agent-company fixed effects, with no agent fixed-effect row. Appendix A.3.5 instead gives the attrition specification as Equation 7, states that agent fixed effects cannot be included, and states that treated agents&#x27; pre-treatment observations are dropped. The notes therefore misdescribe both the dependent variable and the identification, apparently copied from the main productivity table, for any reader who relies on the table notes." data-expanded="0">The notes under Appendix Table A.11 describe the outcome as resolutions per hour, say Columns 2 and 3 include agent-level fixed effects, and call Column 3 the preferred specification from Equation 1. The table itself is headed &#x27;Leaves this Month&#x27; and lists only year-month, location, agent-tenure and agent-company fixed effects, with no ag…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified directly: Appendix Table A.11 is headed &#x27;Leaves this Month&#x27; with Year Month, Location, Agent Tenure and Agent Company fixed-effect rows and no Agent FE row, matching Appendix A.3.5 Equation 7 where agent fixed effects cannot be included and treated pre-treatment observations are dropped. The notes under the same table instead des…" data-full="Verified directly: Appendix Table A.11 is headed &#x27;Leaves this Month&#x27; with Year Month, Location, Agent Tenure and Agent Company fixed-effect rows and no Agent FE row, matching Appendix A.3.5 Equation 7 where agent fixed effects cannot be included and treated pre-treatment observations are dropped. The notes under the same table instead describe resolutions per hour, claim Columns 2 and 3 include agent-level fixed effects, and call Column 3 the preferred Equation 1 specification. Those are three direct contradictions between the notes and the table/appendix specification, apparently copied from the main productivity table. Minor flaw, but unambiguous for any reader relying on the table notes. Consensus flaw." data-expanded="0">Verified directly: Appendix Table A.11 is headed &#x27;Leaves this Month&#x27; with Year Month, Location, Agent Tenure and Agent Company fixed-effect rows and no Agent FE row, matching Appendix A.3.5 Equation 7 where agent fixed effects cannot be included and treated pre-treatment observations are dropped. The notes under the same table instead des…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

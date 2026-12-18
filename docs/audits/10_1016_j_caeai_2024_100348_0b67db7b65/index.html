@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative AI in higher education: A global perspective of institutional adoption policies and guidelines — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Generative AI in higher education: A global perspective of institutional adoption policies and guidelines</h1>
+      <p class="article-submeta">Yueqiao Jin, Lixiang Yan, Vanessa Echeverría, Dragan Gašević, Roberto Martínez‐Maldonado · Computers and Education: Artificial Intelligence (2024) · DOI: <a href="https://doi.org/10.1016/j.caeai.2024.100348" target="_blank" rel="noopener">10.1016/j.caeai.2024.100348</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">1,135 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. code table mismatch</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2024_10_1016_j_caeai_2024_100348_0b67db7b65/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2024_10_1016_j_caeai_2024_100348_0b67db7b65/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2024_10_1016_j_caeai_2024_100348_0b67db7b65/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. The reported agreement scores cannot come from coding only ten documents.</h2>
+        <p class="prose-p j-prose">Section 3.2 states the researchers independently coded ten policy documents and measured Cohen&#x27;s kappa for each theme. For a theme coded present/absent by two coders on ten documents, only a limited set of kappa values is mathematically possible. Enumerating every possible agreement table for ten documents shows that 10 of the 13 Table 3 themes have reported kappa values that cannot occur (including 0.90, 0.84, 0.88, 0.64, 0.94, 0.75, 0.77, 0.91 and 0.95); only 0.78 and 0.80 are attainable. Those same values are attainable when 40 documents are coded, so either the ten-document description, the coding unit, or the reported kappa computation is misreported. The inter-rater reliability evidence behind the Table 3 role counts therefore cannot be taken at face value as described, although this alone does not prove the consensus counts themselves are wrong.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2. Analysis</span>
+          “Utilising this codebook, the researchers proceeded to independently code the ten policy”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2. Analysis</span>
+          “documents. Inter-rater reliability was measured using Cohen’s Kappa for each identified theme. Themes with a Cohen’s”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Faculty Integrating GAI into Curriculum and Assessment</span>
+          “| Faculty | Integrating GAI into Cur- | This theme involves faculties incorporating Generative Artificial Intelligence | 20 | 0.90 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table 3 kappa values hard-coded from the paper (theme, N, reported kappa):</span>
+table3 = [
+    (<span class="tok-str">&quot;Faculty Integrating GAI into Curriculum and Assessment&quot;</span>, <span class="tok-num">20</span>, <span class="tok-num">0.90</span>),
+    (<span class="tok-str">&quot;Faculty Communication and Education on GAI Use&quot;</span>, <span class="tok-num">17</span>, <span class="tok-num">0.84</span>),
+    (<span class="tok-str">&quot;Faculty Setting Guidelines and Policies&quot;</span>, <span class="tok-num">9</span>, <span class="tok-num">0.78</span>),
+    (<span class="tok-str">&quot;Faculty Enhancing Critical Thinking&quot;</span>, <span class="tok-num">4</span>, <span class="tok-num">0.88</span>),
+    (<span class="tok-str">&quot;Faculty Reviewing Ethical and Security Concerns&quot;</span>, <span class="tok-num">3</span>, <span class="tok-num">0.64</span>),
+    (<span class="tok-str">&quot;Student Ethical Use and Academic Integrity&quot;</span>, <span class="tok-num">27</span>, <span class="tok-num">0.94</span>),
+    (<span class="tok-str">&quot;Student Understanding capabilities and limitations of GAI&quot;</span>, <span class="tok-num">6</span>, <span class="tok-num">0.75</span>),
+    (<span class="tok-str">&quot;Student Engagement and Communication&quot;</span>, <span class="tok-num">6</span>, <span class="tok-num">0.77</span>),
+    (<span class="tok-str">&quot;Student Learning Enhancement&quot;</span>, <span class="tok-num">4</span>, <span class="tok-num">0.91</span>),
+    (<span class="tok-str">&quot;Administrator Policy Development and Implementation&quot;</span>, <span class="tok-num">16</span>, <span class="tok-num">0.95</span>),
+    (<span class="tok-str">&quot;Administrator Support and Resources&quot;</span>, <span class="tok-num">16</span>, <span class="tok-num">0.80</span>),
+    (<span class="tok-str">&quot;Administrator Academic Integrity and Ethical Use&quot;</span>, <span class="tok-num">7</span>, <span class="tok-num">0.78</span>),
+    (<span class="tok-str">&quot;Administrator Supervision in Procurement Process of GAI Services&quot;</span>, <span class="tok-num">3</span>, <span class="tok-num">0.84</span>),
+]
+
+<span class="tok-kw">def</span> attainable_kappas(n):
+    values = <span class="tok-bi">set</span>()
+    <span class="tok-kw">for</span> a <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n + <span class="tok-num">1</span>):
+        <span class="tok-kw">for</span> b <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n + <span class="tok-num">1</span> - a):
+            <span class="tok-kw">for</span> c <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n + <span class="tok-num">1</span> - a - b):
+                d = n - a - b - c
+                po = (a + d) / n
+                pe = ((a + b) / n) * ((a + c) / n) + ((c + d) / n) * ((b + d) / n)
+                <span class="tok-kw">if</span> pe &gt;= <span class="tok-num">1.0</span>:
+                    <span class="tok-kw">continue</span>
+                values.add(<span class="tok-bi">round</span>((po - pe) / (<span class="tok-num">1.0</span> - pe), <span class="tok-num">2</span>))
+    <span class="tok-kw">return</span> values
+
+attainable_10 = attainable_kappas(<span class="tok-num">10</span>)
+attainable_40 = attainable_kappas(<span class="tok-num">40</span>)
+impossible_10 = []
+<span class="tok-kw">for</span> theme, n_count, kappa <span class="tok-kw">in</span> table3:
+    ok10 = kappa <span class="tok-kw">in</span> attainable_10
+    ok40 = kappa <span class="tok-kw">in</span> attainable_40
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> ok10:
+        impossible_10.append((theme, kappa))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{theme}: kappa={kappa:.2f} attainable_with_10_documents={ok10} attainable_with_40_documents={ok40}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 3 themes with kappa unattainable on 10 binary-coded documents: {len(impossible_10)} of {len(table3)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Unattainable on 10:&quot;</span>, impossible_10)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Faculty Integrating GAI into Curriculum and Assessment: kappa=0.90 attainable_with_10_documents=False attainable_with_40_documents=True
+Faculty Communication and Education on GAI Use: kappa=0.84 attainable_with_10_documents=False attainable_with_40_documents=True
+Faculty Setting Guidelines and Policies: kappa=0.78 attainable_with_10_documents=True attainable_with_40_documents=True
+Faculty Enhancing Critical Thinking: kappa=0.88 attainable_with_10_documents=False attainable_with_40_documents=True
+Faculty Reviewing Ethical and Security Concerns: kappa=0.64 attainable_with_10_documents=False attainable_with_40_documents=True
+Student Ethical Use and Academic Integrity: kappa=0.94 attainable_with_10_documents=False attainable_with_40_documents=True
+Student Understanding capabilities and limitations of GAI: kappa=0.75 attainable_with_10_documents=False attainable_with_40_documents=True
+Student Engagement and Communication: kappa=0.77 attainable_with_10_documents=False attainable_with_40_documents=True
+Student Learning Enhancement: kappa=0.91 attainable_with_10_documents=False attainable_with_40_documents=True
+Administrator Policy Development and Implementation: kappa=0.95 attainable_with_10_documents=False attainable_with_40_documents=True
+Administrator Support and Resources: kappa=0.80 attainable_with_10_documents=True attainable_with_40_documents=True
+Administrator Academic Integrity and Ethical Use: kappa=0.78 attainable_with_10_documents=True attainable_with_40_documents=True
+Administrator Supervision in Procurement Process of GAI Services: kappa=0.84 attainable_with_10_documents=False attainable_with_40_documents=True
+Table 3 themes with kappa unattainable on 10 binary-coded documents: 10 of 13
+Unattainable on 10: [(&#x27;Faculty Integrating GAI into Curriculum and Assessment&#x27;, 0.9), (&#x27;Faculty Communication and Education on GAI Use&#x27;, 0.84), (&#x27;Faculty Enhancing Critical Thinking&#x27;, 0.88), (&#x27;Faculty Reviewing Ethical and Security Concerns&#x27;, 0.64), (&#x27;Student Ethical Use and Academic Integrity&#x27;, 0.94), (&#x27;Student Understanding capabilities and limitations of GAI&#x27;, 0.75), (&#x27;Student Engagement and Communication&#x27;, 0.77), (&#x27;Student Learning Enhancement&#x27;, 0.91), (&#x27;Administrator Policy Development and Implementation&#x27;, 0.95), (&#x27;Administrator Supervision in Procurement Process of GAI Services&#x27;, 0.84)]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.2 states the researchers independently coded ten policy documents and measured Cohen&#x27;s kappa for each theme. For a theme coded present/absent by two coders on ten documents, only a limited set of kappa values is mathematically possible. Enumerating every possible agreement table for ten documents shows that 10 of the 13 Table 3…" data-full="Section 3.2 states the researchers independently coded ten policy documents and measured Cohen&#x27;s kappa for each theme. For a theme coded present/absent by two coders on ten documents, only a limited set of kappa values is mathematically possible. Enumerating every possible agreement table for ten documents shows that 10 of the 13 Table 3 themes have reported kappa values that cannot occur (including 0.90, 0.84, 0.88, 0.64, 0.94, 0.75, 0.77, 0.91 and 0.95); only 0.78 and 0.80 are attainable. Those same values are attainable when 40 documents are coded, so either the ten-document description, the coding unit, or the reported kappa computation is misreported. The inter-rater reliability evidence behind the Table 3 role counts therefore cannot be taken at face value as described, although this alone does not prove the consensus counts themselves are wrong." data-expanded="0">Section 3.2 states the researchers independently coded ten policy documents and measured Cohen&#x27;s kappa for each theme. For a theme coded present/absent by two coders on ten documents, only a limited set of kappa values is mathematically possible. Enumerating every possible agreement table for ten documents shows that 10 of the 13 Table 3…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently re-enumerated every binary two-coder agreement table for n=10 documents (a=both present, b/c=disagreements, d=both absent). The only rounded Cohen&#x27;s kappa values above 0.60 attainable on 10 documents are 0.62, 0.74, 0.78, 0.80 and 1.00. Table 3 reports 0.78 (twice) and 0.80, which are attainable, but 10 of its 13 themes repo…" data-full="Independently re-enumerated every binary two-coder agreement table for n=10 documents (a=both present, b/c=disagreements, d=both absent). The only rounded Cohen&#x27;s kappa values above 0.60 attainable on 10 documents are 0.62, 0.74, 0.78, 0.80 and 1.00. Table 3 reports 0.78 (twice) and 0.80, which are attainable, but 10 of its 13 themes report unattainable values: 0.64, 0.75, 0.77, 0.84 (twice), 0.88, 0.90, 0.91, 0.94 and 0.95. Repeating the enumeration for n=40 makes every Table 3 value attainable, confirming the inconsistency is specifically with the stated ten-document procedure. A full-text check of the Discussion, Limitations and tables found no alternative coding unit (such as segments) or other explanation that would rescue the reported values, so as described either the ten-document description, the coding unit, or the kappa computation is misreported. This undermines the Table 3 inter-rater reliability evidence as presented, without by itself proving the underlying role counts are wrong." data-expanded="0">Independently re-enumerated every binary two-coder agreement table for n=10 documents (a=both present, b/c=disagreements, d=both absent). The only rounded Cohen&#x27;s kappa values above 0.60 attainable on 10 documents are 0.62, 0.74, 0.78, 0.80 and 1.00. Table 3 reports 0.78 (twice) and 0.80, which are attainable, but 10 of its 13 themes repo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. The paper calls communication-channel use a minority practice even though its own count is a majority.</h2>
+        <p class="prose-p j-prose">Section 4.4 reports that 22 of the 40 analysed universities specified communication channels for GAI updates and dialogue, which is 55% — a majority. The Discussion later states that less than half of the universities implemented these channels and uses that premise to argue for a critical need for more focused dissemination efforts. That statement reverses the direction of the paper&#x27;s own RQ2 coverage finding: 22 is greater than half of 40 (20), not less than half. The channel-by-channel counts themselves are not changed, but the coverage conclusion drawn from them is misstated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.4, RQ2-Communication Channels</span>
+          “(22/40 universities) aimed at conveying updates and stimulating conversations about GAI adoption among”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5, Discussion, paragraph on RQ2 communication channels</span>
+          “the fact that less than half of the universities”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5, Discussion, paragraph on RQ2 communication channels</span>
+          “implemented these channels indicated a critical need for more focused efforts in disseminating and communicating GAI”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone verification: numbers hardcoded from the paper.</span>
+<span class="tok-com"># Section 4.4 (RQ2) reports 22 of 40 universities specified communication channels.</span>
+<span class="tok-com"># The Discussion claims &quot;less than half&quot; implemented these channels.</span>
+specified = <span class="tok-num">22</span>
+total = <span class="tok-num">40</span>
+proportion = specified / total
+half = total / <span class="tok-num">2</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;{specified}/{total} = {proportion:.2f} = {proportion*100:.1f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Half of {total} is {half:.1f}; {specified} &gt; {half:.1f}, so {specified}/{total} is more than half, not less than half.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">22/40 = 0.55 = 55.0%
+Half of 40 is 20.0; 22 &gt; 20.0, so 22/40 is more than half, not less than half.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 4.4 reports that 22 of the 40 analysed universities specified communication channels for GAI updates and dialogue, which is 55% — a majority. The Discussion later states that less than half of the universities implemented these channels and uses that premise to argue for a critical need for more focused dissemination efforts. That…" data-full="Section 4.4 reports that 22 of the 40 analysed universities specified communication channels for GAI updates and dialogue, which is 55% — a majority. The Discussion later states that less than half of the universities implemented these channels and uses that premise to argue for a critical need for more focused dissemination efforts. That statement reverses the direction of the paper&#x27;s own RQ2 coverage finding: 22 is greater than half of 40 (20), not less than half. The channel-by-channel counts themselves are not changed, but the coverage conclusion drawn from them is misstated." data-expanded="0">Section 4.4 reports that 22 of the 40 analysed universities specified communication channels for GAI updates and dialogue, which is 55% — a majority. The Discussion later states that less than half of the universities implemented these channels and uses that premise to argue for a critical need for more focused dissemination efforts. That…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the full text. Section 4.4 reports 22 of 40 analysed universities specified communication channels, i.e. 22/40 = 55%, which is more than half (half of 40 is 20). The Discussion states the opposite, that less than half implemented these channels, and uses that premise to argue a critical need for more focused…" data-full="Independently verified against the full text. Section 4.4 reports 22 of 40 analysed universities specified communication channels, i.e. 22/40 = 55%, which is more than half (half of 40 is 20). The Discussion states the opposite, that less than half implemented these channels, and uses that premise to argue a critical need for more focused dissemination. I checked Methods, Limitations, footnotes and Table 2 for a defence: Methods confirms the analysed denominator is the remaining 40 universities after excluding the National University of Singapore (and 22/41 would still be a majority), Table 2 channel counts (15, 9, 7, 3, 3) match Section 4.4, and the Limitations paragraph gives no correction or alternative denominator. The nearby phrase &#x27;approximately a half&#x27; is loose but does not rescue the explicit &#x27;less than half&#x27; reversal. The flaw is therefore confirmed: the Discussion reverses the paper&#x27;s own majority finding." data-expanded="0">Independently verified against the full text. Section 4.4 reports 22 of 40 analysed universities specified communication channels, i.e. 22/40 = 55%, which is more than half (half of 40 is 20). The Discussion states the opposite, that less than half implemented these channels, and uses that premise to argue a critical need for more focused…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>3. Two student role counts are swapped between the text and Table 3.</h2>
+        <p class="prose-p j-prose">In Section 4.5.2 the paper states that learning enhancement occurred in 6 universities and engagement and communication in 4 universities. Table 3 lists the reverse: Engagement and Communication N=6 and Learning Enhancement N=4. One of the two places has the two counts transposed, so the secondary student-role ranking is ambiguous. The main student finding (ethical use and academic integrity, 27 of 40) is unaffected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.5.2. Students</span>
+          “learning enhancement (n=6) and engagement and communication (n=4) reflected a proactive stance towards the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Student Engagement and Communication</span>
+          “| Engagement and Com- | This theme highlights the importance for students to actively participate in | 6 | 0.77 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Student Learning Enhancement</span>
+          “| Learning Enhancement | Students are expected to actively adopt GAI tools and leverage its power in | 4 | 0.91 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Numbers hard-coded from the paper:</span>
+<span class="tok-com"># Section 4.5.2 text: learning enhancement (n=6), engagement and communication (n=4)</span>
+<span class="tok-com"># Table 3: Engagement and Communication N=6, Learning Enhancement N=4</span>
+text_counts = {<span class="tok-str">&quot;Learning Enhancement&quot;</span>: <span class="tok-num">6</span>, <span class="tok-str">&quot;Engagement and Communication&quot;</span>: <span class="tok-num">4</span>}
+table3_counts = {<span class="tok-str">&quot;Learning Enhancement&quot;</span>: <span class="tok-num">4</span>, <span class="tok-str">&quot;Engagement and Communication&quot;</span>: <span class="tok-num">6</span>}
+<span class="tok-kw">for</span> theme <span class="tok-kw">in</span> <span class="tok-bi">sorted</span>(text_counts):
+    <span class="tok-bi">print</span>(theme, <span class="tok-str">&quot;text=&quot;</span>, text_counts[theme], <span class="tok-str">&quot;Table3=&quot;</span>, table3_counts[theme], <span class="tok-str">&quot;match=&quot;</span>, text_counts[theme] == table3_counts[theme])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;mismatched themes:&quot;</span>, [t <span class="tok-kw">for</span> t <span class="tok-kw">in</span> <span class="tok-bi">sorted</span>(text_counts) <span class="tok-kw">if</span> text_counts[t] != table3_counts[t]])</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Engagement and Communication text= 4 Table3= 6 match= False
+Learning Enhancement text= 6 Table3= 4 match= False
+mismatched themes: [&#x27;Engagement and Communication&#x27;, &#x27;Learning Enhancement&#x27;]</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Section 4.5.2 the paper states that learning enhancement occurred in 6 universities and engagement and communication in 4 universities. Table 3 lists the reverse: Engagement and Communication N=6 and Learning Enhancement N=4. One of the two places has the two counts transposed, so the secondary student-role ranking is ambiguous. The ma…" data-full="In Section 4.5.2 the paper states that learning enhancement occurred in 6 universities and engagement and communication in 4 universities. Table 3 lists the reverse: Engagement and Communication N=6 and Learning Enhancement N=4. One of the two places has the two counts transposed, so the secondary student-role ranking is ambiguous. The main student finding (ethical use and academic integrity, 27 of 40) is unaffected." data-expanded="0">In Section 4.5.2 the paper states that learning enhancement occurred in 6 universities and engagement and communication in 4 universities. Table 3 lists the reverse: Engagement and Communication N=6 and Learning Enhancement N=4. One of the two places has the two counts transposed, so the secondary student-role ranking is ambiguous. The ma…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the paper. Section 4.5.2 states learning enhancement (n=6) and engagement and communication (n=4), while Table 3 lists Engagement and Communication N=6 and Learning Enhancement N=4. The two counts are transposed between text and table, leaving the secondary student-role ranking ambiguous. No correction appears in…" data-full="Independently verified in the paper. Section 4.5.2 states learning enhancement (n=6) and engagement and communication (n=4), while Table 3 lists Engagement and Communication N=6 and Learning Enhancement N=4. The two counts are transposed between text and table, leaving the secondary student-role ranking ambiguous. No correction appears in the Discussion or elsewhere in the paper, and all other student counts match (ethical use 27, understanding capabilities and limitations 6), so this is a genuine but minor inconsistency that does not affect the main student finding of ethical use/academic integrity in 27 of 40 universities." data-expanded="0">Independently verified in the paper. Section 4.5.2 states learning enhancement (n=6) and engagement and communication (n=4), while Table 3 lists Engagement and Communication N=6 and Learning Enhancement N=4. The two counts are transposed between text and table, leaving the secondary student-role ranking ambiguous. No correction appears in…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

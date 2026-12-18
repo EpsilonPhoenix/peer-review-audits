@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNN Features Off-the-Shelf: An Astounding Baseline for Recognition — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>CNN Features Off-the-Shelf: An Astounding Baseline for Recognition</h1>
+      <p class="article-submeta">Ali Sharif Razavian, Hossein Azizpour, Josephine Sullivan, Stefan Carlsson · IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW) (2014) · DOI: <a href="https://doi.org/10.1109/cvprw.2014.131" target="_blank" rel="noopener">10.1109/cvprw.2014.131</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">5 flaws</span><span class="meta-chip">5,231 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 5</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. identification flaw</a></li><li><a href="#flaw-5">5. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_10_1109_cvprw_2014_131_62102735b0/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_10_1109_cvprw_2014_131_62102735b0/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2014_10_1109_cvprw_2014_131_62102735b0/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. The claim to beat compact methods everywhere except sculptures misses Oxford, where three compact methods score higher</h2>
+        <p class="prose-p j-prose">The abstract states that for instance retrieval the method consistently outperforms low-memory-footprint methods except for the sculptures dataset, and the introduction repeats that it is superior on all retrieval benchmarks except sculptures. Table 7 shows a further exception on Oxford5k. The proposed CNNaug-ss result on Oxford5k is 68.0, while Fine vocab scores 74.2, ASMK*+MA scores 80.4 and ASMK+MA scores 81.7, all listed at 64k in the same table. The Table 7 caption presents ASMK+MA and Fine vocab as methods that reduce their memory footprint to 64k, and Section 4.3 says only low-memory-footprint results were reported, so these are part of the comparison the claim covers. The sculptures exception itself is correctly disclosed, because BoB scores 45.4 there against 42.3, and CNNaug-ss does top the reported entries on Paris6k, Holidays and UKBench. The universal wording is therefore wrong for Oxford5k even though the broader finding that the method is competitive remains supported on the other datasets.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “For instance retrieval it consistently outperforms low memory footprint methods except for”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 1, Introduction</span>
+          “performance compared to low memory footprint methods”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 1, Introduction</span>
+          “on all retrieval benchmarks except for the sculptures dataset.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Values hardcoded from Table 7 in Section 4.3 of the paper (Oxford5k column).</span>
+<span class="tok-com"># The caption describes ASMK+MA and Fine vocab at 64k, reduced with binarization,</span>
+<span class="tok-com"># as low-memory-footprint methods, together with the 64k ASMK*+MA variant.</span>
+cnnaug_ss_oxford = <span class="tok-num">68.0</span>
+methods_64k_oxford = {
+    <span class="tok-str">&quot;Fine vocab[26]&quot;</span>: <span class="tok-num">74.2</span>,
+    <span class="tok-str">&quot;ASMK*+MA[42]&quot;</span>: <span class="tok-num">80.4</span>,
+    <span class="tok-str">&quot;ASMK+MA[42]&quot;</span>: <span class="tok-num">81.7</span>,
+}
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;CNNaug-ss Oxford5k score: {cnnaug_ss_oxford:.1f}&quot;</span>)
+beaters = []
+<span class="tok-kw">for</span> name, score <span class="tok-kw">in</span> methods_64k_oxford.items():
+    <span class="tok-kw">if</span> score &gt; cnnaug_ss_oxford:
+        gap = score - cnnaug_ss_oxford
+        beaters.append(name)
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name} (64k): {score:.1f} - beats CNNaug-ss by {gap:.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Number of 64k methods above CNNaug-ss on Oxford5k: {len(beaters)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Claim &#x27;consistently outperforms low memory footprint methods except for sculptures dataset&#x27; is contradicted on Oxford5k&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">CNNaug-ss Oxford5k score: 68.0
+Fine vocab[26] (64k): 74.2 - beats CNNaug-ss by 6.2 points
+ASMK*+MA[42] (64k): 80.4 - beats CNNaug-ss by 12.4 points
+ASMK+MA[42] (64k): 81.7 - beats CNNaug-ss by 13.7 points
+Number of 64k methods above CNNaug-ss on Oxford5k: 3
+Claim &#x27;consistently outperforms low memory footprint methods except for sculptures dataset&#x27; is contradicted on Oxford5k</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract states that for instance retrieval the method consistently outperforms low-memory-footprint methods except for the sculptures dataset, and the introduction repeats that it is superior on all retrieval benchmarks except sculptures. Table 7 shows a further exception on Oxford5k. The proposed CNNaug-ss result on Oxford5k is 68.0…" data-full="The abstract states that for instance retrieval the method consistently outperforms low-memory-footprint methods except for the sculptures dataset, and the introduction repeats that it is superior on all retrieval benchmarks except sculptures. Table 7 shows a further exception on Oxford5k. The proposed CNNaug-ss result on Oxford5k is 68.0, while Fine vocab scores 74.2, ASMK*+MA scores 80.4 and ASMK+MA scores 81.7, all listed at 64k in the same table. The Table 7 caption presents ASMK+MA and Fine vocab as methods that reduce their memory footprint to 64k, and Section 4.3 says only low-memory-footprint results were reported, so these are part of the comparison the claim covers. The sculptures exception itself is correctly disclosed, because BoB scores 45.4 there against 42.3, and CNNaug-ss does top the reported entries on Paris6k, Holidays and UKBench. The universal wording is therefore wrong for Oxford5k even though the broader finding that the method is competitive remains supported on the other datasets." data-expanded="0">The abstract states that for instance retrieval the method consistently outperforms low-memory-footprint methods except for the sculptures dataset, and the introduction repeats that it is superior on all retrieval benchmarks except sculptures. Table 7 shows a further exception on Oxford5k. The proposed CNNaug-ss result on Oxford5k is 68.0…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed after independently checking the abstract, introduction, Table 7 caption and rows, Section 4.3, the conclusion, and footnotes (there is no appendix or replication code in the workspace). The abstract claim allows only the sculptures dataset as an exception, and the introduction repeats that wording. The Table 7 caption explains…" data-full="Confirmed after independently checking the abstract, introduction, Table 7 caption and rows, Section 4.3, the conclusion, and footnotes (there is no appendix or replication code in the workspace). The abstract claim allows only the sculptures dataset as an exception, and the introduction repeats that wording. The Table 7 caption explains that ASMK+MA and Fine vocab reduce their memory footprint to 64k, and Section 4.3 says only low-memory-footprint results were reported, so those 64k rows are part of the comparison set covered by the claim. On Oxford5k, CNNaug-ss scores 68.0, while Fine vocab scores 74.2 (6.2 points higher), ASMK*+MA scores 80.4 (12.4 points higher), and ASMK+MA scores 81.7 (13.7 points higher). No footnote, discussion passage, or conclusion passage qualifies the abstract or introduction claim or removes those rows from the comparison set. The sculptures exception is correctly disclosed (BoB 45.4 versus 42.3), and CNNaug-ss does top the reported rows on Paris6k, Holidays, and UKBench, so the narrower conclusion that the method is competitive remains supported. The universal scope stated in the abstract and introduction is nevertheless wrong for Oxford5k." data-expanded="0">Confirmed after independently checking the abstract, introduction, Table 7 caption and rows, Section 4.3, the conclusion, and footnotes (there is no appendix or replication code in the workspace). The abstract claim allows only the sculptures dataset as an exception, and the introduction repeats that wording. The Table 7 caption explains…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. The claim of wins on every task is contradicted by the paper&#x27;s own result tables</h2>
+        <p class="prose-p j-prose">The abstract states that the authors report consistent superior results compared with highly tuned state-of-the-art systems in all the visual classification tasks. Their own Section 3 tables do not support that universal wording. The plain CNN-SVM (no added training copies) scores 58.4 on MIT-67 in Table 2, below MLrep at 64.0, and 74.7 without segmentation on Oxford 102 Flowers in Table 4, below the segmentation-based Seg+Dense HOG result of 80.7. Even the stronger augmented CNNaug-SVM still loses on CUB-200-2011 in Table 3, scoring 61.8 against DPD+CNN at 65.0, and on the UIUC 64 across-category measure in Table 5, scoring 84.9 against Sparse Representation at 90.2. The body text is more careful in places (for MIT-67 it claims only a majority of baselines), but the abstract&#x27;s &#x27;all tasks&#x27; claim overstates what the tables show. The narrower finding that these features are strong on several tasks remains, so this distorts the scope of the conclusion rather than overturning every result.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “we report consistent superior results compared to the highly tuned state-of-the-art systems in all the visual classification tasks on various datasets.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, Table 3 (CUB-200-2011 rows)</span>
+          “CNNaug-SVM  61.8 DPD+CNN(DeCaf)+LogReg[10] ✓ 65.0”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.5, Table 5 (UIUC 64, Sparse Representation row)</span>
+          “| Sparse Representation[44] | 89.6 | 90.2 | - |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Values hardcoded from the paper tables in Section 3.</span>
+<span class="tok-com"># Table 2 (MIT-67), Table 4 (Flowers), Table 3 (CUB) and Table 5 (UIUC 64, across-category column).</span>
+checks = [
+    (<span class="tok-str">&quot;MIT-67 Table 2: CNN-SVM vs MLrep&quot;</span>, <span class="tok-num">58.4</span>, <span class="tok-num">64.0</span>),
+    (<span class="tok-str">&quot;Flowers Table 4: CNN-SVM w/o seg vs Seg+Dense HOG&quot;</span>, <span class="tok-num">74.7</span>, <span class="tok-num">80.7</span>),
+    (<span class="tok-str">&quot;CUB Table 3: CNNaug-SVM vs DPD+CNN&quot;</span>, <span class="tok-num">61.8</span>, <span class="tok-num">65.0</span>),
+    (<span class="tok-str">&quot;UIUC Table 5 across-category: CNNaug-SVM vs Sparse Representation&quot;</span>, <span class="tok-num">84.9</span>, <span class="tok-num">90.2</span>),
+]
+<span class="tok-kw">for</span> name, ours, rival <span class="tok-kw">in</span> checks:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: ours={ours:.1f} rival={rival:.1f} difference={ours-rival:+.1f} ours_is_lower={ours &lt; rival}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Even the augmented CNNaug-SVM is lower on CUB and on UIUC across-category, so a claim of superior results in all visual classification tasks is not supported as written.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">MIT-67 Table 2: CNN-SVM vs MLrep: ours=58.4 rival=64.0 difference=-5.6 ours_is_lower=True
+Flowers Table 4: CNN-SVM w/o seg vs Seg+Dense HOG: ours=74.7 rival=80.7 difference=-6.0 ours_is_lower=True
+CUB Table 3: CNNaug-SVM vs DPD+CNN: ours=61.8 rival=65.0 difference=-3.2 ours_is_lower=True
+UIUC Table 5 across-category: CNNaug-SVM vs Sparse Representation: ours=84.9 rival=90.2 difference=-5.3 ours_is_lower=True
+Even the augmented CNNaug-SVM is lower on CUB and on UIUC across-category, so a claim of superior results in all visual classification tasks is not supported as written.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract states that the authors report consistent superior results compared with highly tuned state-of-the-art systems in all the visual classification tasks. Their own Section 3 tables do not support that universal wording. The plain CNN-SVM (no added training copies) scores 58.4 on MIT-67 in Table 2, below MLrep at 64.0, and 74.7 w…" data-full="The abstract states that the authors report consistent superior results compared with highly tuned state-of-the-art systems in all the visual classification tasks. Their own Section 3 tables do not support that universal wording. The plain CNN-SVM (no added training copies) scores 58.4 on MIT-67 in Table 2, below MLrep at 64.0, and 74.7 without segmentation on Oxford 102 Flowers in Table 4, below the segmentation-based Seg+Dense HOG result of 80.7. Even the stronger augmented CNNaug-SVM still loses on CUB-200-2011 in Table 3, scoring 61.8 against DPD+CNN at 65.0, and on the UIUC 64 across-category measure in Table 5, scoring 84.9 against Sparse Representation at 90.2. The body text is more careful in places (for MIT-67 it claims only a majority of baselines), but the abstract&#x27;s &#x27;all tasks&#x27; claim overstates what the tables show. The narrower finding that these features are strong on several tasks remains, so this distorts the scope of the conclusion rather than overturning every result." data-expanded="0">The abstract states that the authors report consistent superior results compared with highly tuned state-of-the-art systems in all the visual classification tasks. Their own Section 3 tables do not support that universal wording. The plain CNN-SVM (no added training copies) scores 58.4 on MIT-67 in Table 2, below MLrep at 64.0, and 74.7 w…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The abstract makes a universal claim of consistent superior results in all visual classification tasks, and the paper&#x27;s own tables falsify that wording even for the strongest reported variant. On CUB-200-2011 (Table 3, same mean-accuracy metric for all rows) CNNaug-SVM scores 61.8 against DPD+CNN at 65.0, a -3.2 point loss; that single co…" data-full="The abstract makes a universal claim of consistent superior results in all visual classification tasks, and the paper&#x27;s own tables falsify that wording even for the strongest reported variant. On CUB-200-2011 (Table 3, same mean-accuracy metric for all rows) CNNaug-SVM scores 61.8 against DPD+CNN at 65.0, a -3.2 point loss; that single counterexample is sufficient against an &#x27;all tasks&#x27; claim. UIUC 64 across-category (Table 5) corroborates it: CNNaug-SVM 84.9 versus Sparse Representation 90.2 (-5.3). The plain CNN-SVM also trails MLrep on MIT-67 (58.4 vs 64.0) and the segmentation baseline on Flowers (74.7 vs 80.7). The body is more careful in places (MIT-67 is framed as outperforming a majority, and the conclusion calls the method a strong competitor), but nowhere in the text, captions, footnotes or conclusion is the abstract&#x27;s universal wording retracted or qualified away, so the ticket stands. It overstates scope rather than overturning the narrower finding that the features are strong on several tasks, hence major as rated." data-expanded="0">The abstract makes a universal claim of consistent superior results in all visual classification tasks, and the paper&#x27;s own tables falsify that wording even for the strongest reported variant. On CUB-200-2011 (Table 3, same mean-accuracy metric for all rows) CNNaug-SVM scores 61.8 against DPD+CNN at 65.0, a -3.2 point loss; that single co…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. The explanations for the bird and flower comparisons name the wrong rival methods</h2>
+        <p class="prose-p j-prose">Section 3.4.2 introduces Table 3 by saying the first two entries only use bounding-box annotations and the rest use part annotations. Table 3&#x27;s own Part info column shows the opposite pattern in two places: the second entry, Pose pooling kernel, is marked as using part information (28.2), while the CNN-SVM (53.3) and CNNaug-SVM (61.8) rows further down are marked as not using part information. In the same section, the text says all flower methods except CNN-SVM use segmentation, but Table 4 lists Dense HOG+Coding+Pooling without segmentation at 76.7 (as well as CNNaug-SVM without segmentation at 86.8), and Table 4&#x27;s caption correctly says segmentation is used &#x27;unless stated otherwise&#x27;. The like-for-like point matters for Flowers: the no-segmentation Dense HOG result (76.7) actually beats the no-segmentation CNN-SVM (74.7) by 2.0 points, even though the augmented CNNaug-SVM result (86.8) beats every listed flower baseline. The tables themselves contain the correct flags, so the scores are unaffected; only the written description of who used extra annotations is wrong.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4.2, Results (text introducing Table 3)</span>
+          “The first two entries of the table represent the methods which only use bounding box annotations. The rest of baselines use part annotations for training and sometimes for evaluation as well.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, Table 3 (CUB-200-2011, Part info column)</span>
+          “Sift+Color+SVM[45]  17.3 Pose pooling kernel[49] ✓ 28.2 RF[47] ✓ 19.2 DPD[50] ✓ 51.0 Poof[5] ✓ 56.8 CNN-SVM  53.3 CNNaug-SVM  61.8 DPD+CNN(DeCaf)+LogReg[10] ✓ 65.0”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4.2, Results (text introducing Table 4)</span>
+          “All methods, bar the CNN- SVM, use the segmentation of the flower from the background. It can be seen that CNN-SVM outperforms all basic representations and their multiple kernel combination even without using segmentation.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Flags and scores hardcoded from Table 3 (CUB, Part info column) and Table 4 (Flowers) in Section 3.4.</span>
+<span class="tok-com"># Part info True means the table marks the method with a tick (uses part annotations); False means the cross/no-part mark.</span>
+cub = [
+    (<span class="tok-str">&quot;Sift+Color+SVM[45]&quot;</span>, <span class="tok-kw">False</span>, <span class="tok-num">17.3</span>),
+    (<span class="tok-str">&quot;Pose pooling kernel[49]&quot;</span>, <span class="tok-kw">True</span>, <span class="tok-num">28.2</span>),
+    (<span class="tok-str">&quot;RF[47]&quot;</span>, <span class="tok-kw">True</span>, <span class="tok-num">19.2</span>),
+    (<span class="tok-str">&quot;DPD[50]&quot;</span>, <span class="tok-kw">True</span>, <span class="tok-num">51.0</span>),
+    (<span class="tok-str">&quot;Poof[5]&quot;</span>, <span class="tok-kw">True</span>, <span class="tok-num">56.8</span>),
+    (<span class="tok-str">&quot;CNN-SVM&quot;</span>, <span class="tok-kw">False</span>, <span class="tok-num">53.3</span>),
+    (<span class="tok-str">&quot;CNNaug-SVM&quot;</span>, <span class="tok-kw">False</span>, <span class="tok-num">61.8</span>),
+    (<span class="tok-str">&quot;DPD+CNN(DeCaf)+LogReg[10]&quot;</span>, <span class="tok-kw">True</span>, <span class="tok-num">65.0</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;CUB first two entries part-info flags: {[p for _, p, _ in cub[:2]]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;CUB entries after the first two with part-info=False: {[n for n, p, _ in cub[2:] if not p]}&quot;</span>)
+flowers_no_seg = [
+    (<span class="tok-str">&quot;Dense HOG+Coding+Pooling[2] w/o seg&quot;</span>, <span class="tok-num">76.7</span>),
+    (<span class="tok-str">&quot;CNN-SVM w/o seg&quot;</span>, <span class="tok-num">74.7</span>),
+    (<span class="tok-str">&quot;CNNaug-SVM w/o seg&quot;</span>, <span class="tok-num">86.8</span>),
+]
+<span class="tok-kw">for</span> name, score <span class="tok-kw">in</span> flowers_no_seg:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;Flowers Table 4 no-segmentation entry: {name} = {score:.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Dense HOG w/o seg minus CNN-SVM w/o seg = {76.7 - 74.7:+.1f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;So the second CUB entry does use part information, later CNN rows do not, and Table 4 contains no-segmentation rivals besides CNN-SVM.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">CUB first two entries part-info flags: [False, True]
+CUB entries after the first two with part-info=False: [&#x27;CNN-SVM&#x27;, &#x27;CNNaug-SVM&#x27;]
+Flowers Table 4 no-segmentation entry: Dense HOG+Coding+Pooling[2] w/o seg = 76.7
+Flowers Table 4 no-segmentation entry: CNN-SVM w/o seg = 74.7
+Flowers Table 4 no-segmentation entry: CNNaug-SVM w/o seg = 86.8
+Dense HOG w/o seg minus CNN-SVM w/o seg = +2.0 points
+So the second CUB entry does use part information, later CNN rows do not, and Table 4 contains no-segmentation rivals besides CNN-SVM.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.4.2 introduces Table 3 by saying the first two entries only use bounding-box annotations and the rest use part annotations. Table 3&#x27;s own Part info column shows the opposite pattern in two places: the second entry, Pose pooling kernel, is marked as using part information (28.2), while the CNN-SVM (53.3) and CNNaug-SVM (61.8) row…" data-full="Section 3.4.2 introduces Table 3 by saying the first two entries only use bounding-box annotations and the rest use part annotations. Table 3&#x27;s own Part info column shows the opposite pattern in two places: the second entry, Pose pooling kernel, is marked as using part information (28.2), while the CNN-SVM (53.3) and CNNaug-SVM (61.8) rows further down are marked as not using part information. In the same section, the text says all flower methods except CNN-SVM use segmentation, but Table 4 lists Dense HOG+Coding+Pooling without segmentation at 76.7 (as well as CNNaug-SVM without segmentation at 86.8), and Table 4&#x27;s caption correctly says segmentation is used &#x27;unless stated otherwise&#x27;. The like-for-like point matters for Flowers: the no-segmentation Dense HOG result (76.7) actually beats the no-segmentation CNN-SVM (74.7) by 2.0 points, even though the augmented CNNaug-SVM result (86.8) beats every listed flower baseline. The tables themselves contain the correct flags, so the scores are unaffected; only the written description of who used extra annotations is wrong." data-expanded="0">Section 3.4.2 introduces Table 3 by saying the first two entries only use bounding-box annotations and the rest use part annotations. Table 3&#x27;s own Part info column shows the opposite pattern in two places: the second entry, Pose pooling kernel, is marked as using part information (28.2), while the CNN-SVM (53.3) and CNNaug-SVM (61.8) row…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Both halves of the ticket verify against the tables the prose introduces. (1) CUB: Section 3.4.2 says the first two Table 3 entries only use bounding-box annotations, but the Part info column marks the second entry, Pose pooling kernel (28.2), with a tick for part information, while CNN-SVM (53.3) and CNNaug-SVM (61.8) further down are ma…" data-full="Both halves of the ticket verify against the tables the prose introduces. (1) CUB: Section 3.4.2 says the first two Table 3 entries only use bounding-box annotations, but the Part info column marks the second entry, Pose pooling kernel (28.2), with a tick for part information, while CNN-SVM (53.3) and CNNaug-SVM (61.8) further down are marked with the no-part symbol. Even a charitable reading of &#x27;the rest of baselines&#x27; as excluding the authors&#x27; own rows cannot rescue the &#x27;first two entries&#x27; clause. (2) Flowers: the text says all methods bar CNN-SVM use segmentation, but Table 4 lists Dense HOG+Coding+Pooling w/o seg at 76.7 (and CNNaug-SVM w/o seg at 86.8); Table 4&#x27;s own caption (&#x27;unless stated otherwise&#x27;) agrees with the rows, not with the sentence. The like-for-like consequence is real: the no-segmentation Dense HOG baseline beats no-segmentation CNN-SVM by 76.7 - 74.7 = +2.0 points. The tables&#x27; flags and scores themselves are readable and stand, so the flaw is confined to the prose description, hence minor as rated. No footnote, caption or later discussion corrects these sentences." data-expanded="0">Both halves of the ticket verify against the tables the prose introduces. (1) CUB: Section 3.4.2 says the first two Table 3 entries only use bounding-box annotations, but the Part info column marks the second entry, Pose pooling kernel (28.2), with a tick for part information, while CNN-SVM (53.3) and CNNaug-SVM (61.8) further down are ma…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>4. The improved scores mix several changes at once, so the cause of the gain is unclear</h2>
+        <p class="prose-p j-prose">The paper compares a plain method, CNN-SVM (a 4096-dimensional feature vector with a linear SVM), against CNNaug-SVM, and frames the improvement as the effect of augmentation: the abstract says the representations are further modified using simple augmentation techniques such as jittering, and Figure 1 labels the stronger system &#x27;CNN off-the-shelf + augmentation&#x27;. But Sections 3.1 and 3.6 show CNNaug-SVM changes at least two substantive things at once relative to CNN-SVM: the training set is expanded to 16 representations per sample (original image, five crops, two rotations and their mirrors), and every feature dimension is raised to the power of 2 by a signed component-wise power transform, which is a nonlinear change of representation rather than extra training images. The implementation also switches from libsvm with precomputed linear kernels for CNN-SVM to the liblinear primal solver for CNNaug-SVM, and Section 3.6 describes summing responses over multiple test-time representations without reporting a separate comparison for that choice. No table or experiment switches these changes one at a time, so the gains over CNN-SVM (for example +3.3 mAP on VOC 2007, +10.6 accuracy points on MIT-67 and +12.1 on Flowers) cannot be credited to augmentation or jittering alone. The bundled pipeline&#x27;s scores may well be accurate; it is the attribution of the gain that the reported comparisons cannot identify.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “The representations are further modified using simple augmentation techniques e.g. jittering.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1, Method</span>
+          “We further augment the training set by adding cropped and rotated samples and doing componentwise power transform and report separate results (CN- Naug+SVM).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.6, Implementation Details</span>
+          “We have used precomputed linear kernels with libsvm for the CNN-SVM experiments and liblinear for the CNNaug- SVM with the primal solver (#samples ≫#dim). Data augmentation is done by making 16 representations for each sample (original image, 5 crops, 2 rotation and their mirrors).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Protocol changes hardcoded from the paper text (Sections 3.1 and 3.6); scores from Tables 1-4 and 6.</span>
+changes = [
+    <span class="tok-str">&quot;training set expanded to 16 representations per sample (original, 5 crops, 2 rotations and their mirrors)&quot;</span>,
+    <span class="tok-str">&quot;signed component-wise power transform applied for CNNaug-SVM (each dimension raised to power 2)&quot;</span>,
+    <span class="tok-str">&quot;solver implementation switched from libsvm with precomputed linear kernels (CNN-SVM) to liblinear primal solver (CNNaug-SVM)&quot;</span>,
+]
+<span class="tok-kw">for</span> c <span class="tok-kw">in</span> changes:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;- {c}&quot;</span>)
+gains = [
+    (<span class="tok-str">&quot;VOC 2007 mAP, Table 1&quot;</span>, <span class="tok-num">73.9</span>, <span class="tok-num">77.2</span>),
+    (<span class="tok-str">&quot;MIT-67 accuracy, Table 2&quot;</span>, <span class="tok-num">58.4</span>, <span class="tok-num">69.0</span>),
+    (<span class="tok-str">&quot;CUB accuracy, Table 3&quot;</span>, <span class="tok-num">53.3</span>, <span class="tok-num">61.8</span>),
+    (<span class="tok-str">&quot;Flowers accuracy, Table 4&quot;</span>, <span class="tok-num">74.7</span>, <span class="tok-num">86.8</span>),
+    (<span class="tok-str">&quot;H3D mAP, Table 6&quot;</span>, <span class="tok-num">70.8</span>, <span class="tok-num">73.0</span>),
+]
+<span class="tok-kw">for</span> name, base, aug <span class="tok-kw">in</span> gains:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: CNN-SVM={base:.1f} CNNaug-SVM={aug:.1f} gain={aug-base:+.1f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;No reported row switches only the training expansion or only the power transform, so these gains cannot be attributed to augmentation alone from the reported comparisons.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">- training set expanded to 16 representations per sample (original, 5 crops, 2 rotations and their mirrors)
+- signed component-wise power transform applied for CNNaug-SVM (each dimension raised to power 2)
+- solver implementation switched from libsvm with precomputed linear kernels (CNN-SVM) to liblinear primal solver (CNNaug-SVM)
+VOC 2007 mAP, Table 1: CNN-SVM=73.9 CNNaug-SVM=77.2 gain=+3.3
+MIT-67 accuracy, Table 2: CNN-SVM=58.4 CNNaug-SVM=69.0 gain=+10.6
+CUB accuracy, Table 3: CNN-SVM=53.3 CNNaug-SVM=61.8 gain=+8.5
+Flowers accuracy, Table 4: CNN-SVM=74.7 CNNaug-SVM=86.8 gain=+12.1
+H3D mAP, Table 6: CNN-SVM=70.8 CNNaug-SVM=73.0 gain=+2.2
+No reported row switches only the training expansion or only the power transform, so these gains cannot be attributed to augmentation alone from the reported comparisons.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper compares a plain method, CNN-SVM (a 4096-dimensional feature vector with a linear SVM), against CNNaug-SVM, and frames the improvement as the effect of augmentation: the abstract says the representations are further modified using simple augmentation techniques such as jittering, and Figure 1 labels the stronger system &#x27;CNN off-…" data-full="The paper compares a plain method, CNN-SVM (a 4096-dimensional feature vector with a linear SVM), against CNNaug-SVM, and frames the improvement as the effect of augmentation: the abstract says the representations are further modified using simple augmentation techniques such as jittering, and Figure 1 labels the stronger system &#x27;CNN off-the-shelf + augmentation&#x27;. But Sections 3.1 and 3.6 show CNNaug-SVM changes at least two substantive things at once relative to CNN-SVM: the training set is expanded to 16 representations per sample (original image, five crops, two rotations and their mirrors), and every feature dimension is raised to the power of 2 by a signed component-wise power transform, which is a nonlinear change of representation rather than extra training images. The implementation also switches from libsvm with precomputed linear kernels for CNN-SVM to the liblinear primal solver for CNNaug-SVM, and Section 3.6 describes summing responses over multiple test-time representations without reporting a separate comparison for that choice. No table or experiment switches these changes one at a time, so the gains over CNN-SVM (for example +3.3 mAP on VOC 2007, +10.6 accuracy points on MIT-67 and +12.1 on Flowers) cannot be credited to augmentation or jittering alone. The bundled pipeline&#x27;s scores may well be accurate; it is the attribution of the gain that the reported comparisons cannot identify." data-expanded="0">The paper compares a plain method, CNN-SVM (a 4096-dimensional feature vector with a linear SVM), against CNNaug-SVM, and frames the improvement as the effect of augmentation: the abstract says the representations are further modified using simple augmentation techniques such as jittering, and Figure 1 labels the stronger system &#x27;CNN off-…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The bundling is confirmed by the paper&#x27;s own method and implementation text, and disclosure does not cure the identification problem the ticket raises. Section 3.1 defines the stronger condition as training-set augmentation (cropped and rotated samples) PLUS a component-wise power transform in the same step, and Section 3.6 specifies 16 r…" data-full="The bundling is confirmed by the paper&#x27;s own method and implementation text, and disclosure does not cure the identification problem the ticket raises. Section 3.1 defines the stronger condition as training-set augmentation (cropped and rotated samples) PLUS a component-wise power transform in the same step, and Section 3.6 specifies 16 representations per training sample, raising each dimension to the power of 2 for CNNaug-SVM, and a solver switch from libsvm precomputed linear kernels (CNN-SVM) to the liblinear primal solver (CNNaug-SVM), with test-time summing over multiple representations described without a separate comparison. A squared-coordinate linear SVM is a different decision rule from a linear SVM on the original coordinates, so the power transform is a substantive representation change, not merely more training images. I searched the full text (methods, results, captions, footnotes, implementation details): no table or experiment switches only the training expansion or only the power transform, so the bundled gains (+3.3 VOC mAP, +10.6 MIT-67, +8.5 CUB, +12.1 Flowers, +2.2 H3D) cannot be credited to augmentation/jittering alone as the abstract and Figure 1 framing (&#x27;CNN off-the-shelf + augmentation&#x27;) suggests. The practical reason given for the solver switch is noted, but no equivalence check is reported. This weakens mechanistic attribution, not the existence of the bundled pipeline&#x27;s higher scores, hence major as rated." data-expanded="0">The bundling is confirmed by the paper&#x27;s own method and implementation text, and disclosure does not cure the identification problem the ticket raises. Section 3.1 defines the stronger condition as training-set augmentation (cropped and rotated samples) PLUS a component-wise power transform in the same step, and Section 3.6 specifies 16 r…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>5. One rival score in the VOC table does not add up</h2>
+        <p class="prose-p j-prose">In Table 1 (Pascal VOC 2007, Section 3.2.2) the NUS row lists 20 per-class AP scores and a reported mAP of 70.5. Averaging the 20 printed per-class scores gives 70.03, which rounds to 70.0, not 70.5. The other four rows in the same table (GHM, AGS, CNN-SVM and CNNaug-SVM) all match their reported mAP after rounding to one decimal place, which isolates the problem to the NUS row. This is a localized arithmetic or transcription inconsistency in a baseline row: correcting it would not change the ranking, because both CNN-SVM (73.9) and CNNaug-SVM (77.2) remain above either 70.5 or the corrected 70.0.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.2.2, Table 1 (NUS row)</span>
+          “| NUS[39] | 82.5 | 79.6 | 64.8 | 73.4 | 54.2 | 75.0 | 77.5 | 79.2 | 46.2 | 62.7 | 41.4 | 74.6 | 85.0 | 76.8 | 91.1 | 53.9 | 61.0 | 67.5 | 83.6 | 70.6 | 70.5 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Values hardcoded from Table 1 (Section 3.2.2): 20 per-class AP values per row, then reported mAP.</span>
+rows = {
+    <span class="tok-str">&quot;GHM[8]&quot;</span>: ([<span class="tok-num">76.7</span>,<span class="tok-num">74.7</span>,<span class="tok-num">53.8</span>,<span class="tok-num">72.1</span>,<span class="tok-num">40.4</span>,<span class="tok-num">71.7</span>,<span class="tok-num">83.6</span>,<span class="tok-num">66.5</span>,<span class="tok-num">52.5</span>,<span class="tok-num">57.5</span>,<span class="tok-num">62.8</span>,<span class="tok-num">51.1</span>,<span class="tok-num">81.4</span>,<span class="tok-num">71.5</span>,<span class="tok-num">86.5</span>,<span class="tok-num">36.4</span>,<span class="tok-num">55.3</span>,<span class="tok-num">60.6</span>,<span class="tok-num">80.6</span>,<span class="tok-num">57.8</span>], <span class="tok-num">64.7</span>),
+    <span class="tok-str">&quot;AGS[11]&quot;</span>: ([<span class="tok-num">82.2</span>,<span class="tok-num">83.0</span>,<span class="tok-num">58.4</span>,<span class="tok-num">76.1</span>,<span class="tok-num">56.4</span>,<span class="tok-num">77.5</span>,<span class="tok-num">88.8</span>,<span class="tok-num">69.1</span>,<span class="tok-num">62.2</span>,<span class="tok-num">61.8</span>,<span class="tok-num">64.2</span>,<span class="tok-num">51.3</span>,<span class="tok-num">85.4</span>,<span class="tok-num">80.2</span>,<span class="tok-num">91.1</span>,<span class="tok-num">48.1</span>,<span class="tok-num">61.7</span>,<span class="tok-num">67.7</span>,<span class="tok-num">86.3</span>,<span class="tok-num">70.9</span>], <span class="tok-num">71.1</span>),
+    <span class="tok-str">&quot;NUS[39]&quot;</span>: ([<span class="tok-num">82.5</span>,<span class="tok-num">79.6</span>,<span class="tok-num">64.8</span>,<span class="tok-num">73.4</span>,<span class="tok-num">54.2</span>,<span class="tok-num">75.0</span>,<span class="tok-num">77.5</span>,<span class="tok-num">79.2</span>,<span class="tok-num">46.2</span>,<span class="tok-num">62.7</span>,<span class="tok-num">41.4</span>,<span class="tok-num">74.6</span>,<span class="tok-num">85.0</span>,<span class="tok-num">76.8</span>,<span class="tok-num">91.1</span>,<span class="tok-num">53.9</span>,<span class="tok-num">61.0</span>,<span class="tok-num">67.5</span>,<span class="tok-num">83.6</span>,<span class="tok-num">70.6</span>], <span class="tok-num">70.5</span>),
+    <span class="tok-str">&quot;CNN-SVM&quot;</span>: ([<span class="tok-num">88.5</span>,<span class="tok-num">81.0</span>,<span class="tok-num">83.5</span>,<span class="tok-num">82.0</span>,<span class="tok-num">42.0</span>,<span class="tok-num">72.5</span>,<span class="tok-num">85.3</span>,<span class="tok-num">81.6</span>,<span class="tok-num">59.9</span>,<span class="tok-num">58.5</span>,<span class="tok-num">66.5</span>,<span class="tok-num">77.8</span>,<span class="tok-num">81.8</span>,<span class="tok-num">78.8</span>,<span class="tok-num">90.2</span>,<span class="tok-num">54.8</span>,<span class="tok-num">71.1</span>,<span class="tok-num">62.6</span>,<span class="tok-num">87.2</span>,<span class="tok-num">71.8</span>], <span class="tok-num">73.9</span>),
+    <span class="tok-str">&quot;CNNaug-SVM&quot;</span>: ([<span class="tok-num">90.1</span>,<span class="tok-num">84.4</span>,<span class="tok-num">86.5</span>,<span class="tok-num">84.1</span>,<span class="tok-num">48.4</span>,<span class="tok-num">73.4</span>,<span class="tok-num">86.7</span>,<span class="tok-num">85.4</span>,<span class="tok-num">61.3</span>,<span class="tok-num">67.6</span>,<span class="tok-num">69.6</span>,<span class="tok-num">84.0</span>,<span class="tok-num">85.4</span>,<span class="tok-num">80.0</span>,<span class="tok-num">92.0</span>,<span class="tok-num">56.9</span>,<span class="tok-num">76.7</span>,<span class="tok-num">67.3</span>,<span class="tok-num">89.1</span>,<span class="tok-num">74.9</span>], <span class="tok-num">77.2</span>),
+}
+<span class="tok-kw">for</span> name, (vals, reported) <span class="tok-kw">in</span> rows.items():
+    mean = <span class="tok-bi">sum</span>(vals) / <span class="tok-bi">len</span>(vals)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: n={len(vals)} mean_of_printed={mean:.2f} rounded_to_1dp={round(mean,1):.1f} reported_mAP={reported:.1f} difference={mean-reported:+.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Each printed AP is given to 1 decimal place, so rounding alone can move the mean of 20 values by at most 0.05.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;NUS[39] difference is about -0.47, far outside that 0.05 rounding bound, while the other four rows match after rounding.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">GHM[8]: n=20 mean_of_printed=64.67 rounded_to_1dp=64.7 reported_mAP=64.7 difference=-0.03
+AGS[11]: n=20 mean_of_printed=71.12 rounded_to_1dp=71.1 reported_mAP=71.1 difference=+0.02
+NUS[39]: n=20 mean_of_printed=70.03 rounded_to_1dp=70.0 reported_mAP=70.5 difference=-0.47
+CNN-SVM: n=20 mean_of_printed=73.87 rounded_to_1dp=73.9 reported_mAP=73.9 difference=-0.03
+CNNaug-SVM: n=20 mean_of_printed=77.19 rounded_to_1dp=77.2 reported_mAP=77.2 difference=-0.01
+Each printed AP is given to 1 decimal place, so rounding alone can move the mean of 20 values by at most 0.05.
+NUS[39] difference is about -0.47, far outside that 0.05 rounding bound, while the other four rows match after rounding.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 1 (Pascal VOC 2007, Section 3.2.2) the NUS row lists 20 per-class AP scores and a reported mAP of 70.5. Averaging the 20 printed per-class scores gives 70.03, which rounds to 70.0, not 70.5. The other four rows in the same table (GHM, AGS, CNN-SVM and CNNaug-SVM) all match their reported mAP after rounding to one decimal place, w…" data-full="In Table 1 (Pascal VOC 2007, Section 3.2.2) the NUS row lists 20 per-class AP scores and a reported mAP of 70.5. Averaging the 20 printed per-class scores gives 70.03, which rounds to 70.0, not 70.5. The other four rows in the same table (GHM, AGS, CNN-SVM and CNNaug-SVM) all match their reported mAP after rounding to one decimal place, which isolates the problem to the NUS row. This is a localized arithmetic or transcription inconsistency in a baseline row: correcting it would not change the ranking, because both CNN-SVM (73.9) and CNNaug-SVM (77.2) remain above either 70.5 or the corrected 70.0." data-expanded="0">In Table 1 (Pascal VOC 2007, Section 3.2.2) the NUS row lists 20 per-class AP scores and a reported mAP of 70.5. Averaging the 20 printed per-class scores gives 70.03, which rounds to 70.0, not 70.5. The other four rows in the same table (GHM, AGS, CNN-SVM and CNNaug-SVM) all match their reported mAP after rounding to one decimal place, w…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed Table 1 from the 20 printed per-class AP values in the NUS row: sum = 1400.6, mean = 70.03, which rounds to 70.0 at one decimal place, not the printed 70.5 (difference -0.47). The same recomputation matches the other four rows after rounding (GHM 64.675 -&gt; 64.7, AGS 71.12 -&gt; 71.1, CNN-SVM 73.87 -&gt; 73.9, CNNaug-SVM…" data-full="Independently recomputed Table 1 from the 20 printed per-class AP values in the NUS row: sum = 1400.6, mean = 70.03, which rounds to 70.0 at one decimal place, not the printed 70.5 (difference -0.47). The same recomputation matches the other four rows after rounding (GHM 64.675 -&gt; 64.7, AGS 71.12 -&gt; 71.1, CNN-SVM 73.87 -&gt; 73.9, CNNaug-SVM 77.19 -&gt; 77.2), and rounding of the printed APs to 0.1 can move a 20-class mean by at most 0.05, so the gap cannot be explained by rounding. I checked the Table 1 caption, Section 3.2.2 text, footnotes and implementation details: nothing states a different weighting or denominator for NUS, so there is no valid defence. The error is confined to this baseline row: both CNN-SVM (73.9) and CNNaug-SVM (77.2) remain above either 70.5 or the corrected 70.0, so the ranking conclusion is unchanged and the impact is minor, as the ticket states." data-expanded="0">Independently recomputed Table 1 from the 20 printed per-class AP values in the NUS row: sum = 1400.6, mean = 70.03, which rounds to 70.0 at one decimal place, not the printed 70.5 (difference -0.47). The same recomputation matches the other four rows after rounding (GHM 64.675 -&gt; 64.7, AGS 71.12 -&gt; 71.1, CNN-SVM 73.87 -&gt; 73.9, CNNaug-SVM…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

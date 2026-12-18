@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Large Language Model Influence on Diagnostic Reasoning: A Randomized Clinical Trial — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biomedical &amp; Health</span></nav>
+    <header class="article-header">
+      <h1>Large Language Model Influence on Diagnostic Reasoning: A Randomized Clinical Trial</h1>
+      <p class="article-submeta">Ethan Goh, Robert J. Gallo, Jason Hom, Eric Strong, Yingjie Weng, Hannah M. Kerman, Joséphine A. Cool, Zahir Kanjee et al. (16 authors) · JAMA Network Open (2024) · DOI: <a href="https://doi.org/10.1001/jamanetworkopen.2024.40969" target="_blank" rel="noopener">10.1001/jamanetworkopen.2024.40969</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">1,218 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li><li><a href="#flaw-2">2. impossible statistic</a></li><li><a href="#flaw-3">3. impossible statistic</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2024_10_1001_jamanetworkopen_2024_40969_d7febe6c0c/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2024_10_1001_jamanetworkopen_2024_40969_d7febe6c0c/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/health-sciences/general/2024_10_1001_jamanetworkopen_2024_40969_d7febe6c0c/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. The computer-only win is based on one participant repeated three times, so its margin is far less certain than reported</h2>
+        <p class="prose-p j-prose">The claim that GPT-4 alone significantly beat physicians with conventional resources (15.5 percentage points, p=0.03) comes from only three runs of the same system analysed as though they were a group of participants. The methods describe these runs as 3 attempts under a single participant, so there is effectively one GPT-4-alone participant compared with 25 physicians in the control group. The runs also used a few-shot prompt developed by the study team, while physicians were given GPT-4 with no prompt training, a difference the authors themselves note could explain the superior GPT-4-alone score.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods - Statistical Analysis</span>
+          “structure of 3 attempts under a single participant. These were compared to cases from real participants”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - GPT-4 alone</span>
+          “of 15.5 percentage points (95% CI 1.5 to 29.5 percentage points; p=0.03) favoring GPT-4 alone”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - GPT-4 alone</span>
+          “In the three runs of GPT-4 alone, the median score per case was 92.1 percentage points (IQR 82.2 to”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from the paper: Methods state GPT-4-alone cases were</span>
+<span class="tok-com"># &quot;3 attempts under a single participant&quot;; three runs were scored.</span>
+gpt_alone_participants = <span class="tok-num">1</span>
+runs = <span class="tok-num">3</span>
+cases_per_run = <span class="tok-num">6</span>
+gpt_case_scores = runs * cases_per_run
+control_participants = <span class="tok-num">25</span>
+reported_difference = <span class="tok-num">15.5</span>
+reported_ci = (<span class="tok-num">1.5</span>, <span class="tok-num">29.5</span>)
+reported_p = <span class="tok-num">0.03</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;GPT-4-alone participants (clusters): {gpt_alone_participants}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;GPT-4-alone runs: {runs}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Cases per run: {cases_per_run}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;GPT-4-alone case scores: {gpt_case_scores}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Conventional-resources participants (clusters): {control_participants}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Between-participant degrees of freedom in GPT-4-alone arm: {gpt_alone_participants - 1}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Participant-level variance within GPT-4-alone arm: not estimable (0 df)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Reported GPT-4-alone difference: {reported_difference} (95% CI {reported_ci[0]} to {reported_ci[1]}; p={reported_p})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">GPT-4-alone participants (clusters): 1
+GPT-4-alone runs: 3
+Cases per run: 6
+GPT-4-alone case scores: 18
+Conventional-resources participants (clusters): 25
+Between-participant degrees of freedom in GPT-4-alone arm: 0
+Participant-level variance within GPT-4-alone arm: not estimable (0 df)
+Reported GPT-4-alone difference: 15.5 (95% CI 1.5 to 29.5; p=0.03)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The claim that GPT-4 alone significantly beat physicians with conventional resources (15.5 percentage points, p=0.03) comes from only three runs of the same system analysed as though they were a group of participants. The methods describe these runs as 3 attempts under a single participant, so there is effectively one GPT-4-alone particip…" data-full="The claim that GPT-4 alone significantly beat physicians with conventional resources (15.5 percentage points, p=0.03) comes from only three runs of the same system analysed as though they were a group of participants. The methods describe these runs as 3 attempts under a single participant, so there is effectively one GPT-4-alone participant compared with 25 physicians in the control group. The runs also used a few-shot prompt developed by the study team, while physicians were given GPT-4 with no prompt training, a difference the authors themselves note could explain the superior GPT-4-alone score." data-expanded="0">The claim that GPT-4 alone significantly beat physicians with conventional resources (15.5 percentage points, p=0.03) comes from only three runs of the same system analysed as though they were a group of participants. The methods describe these runs as 3 attempts under a single participant, so there is effectively one GPT-4-alone particip…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Methods, Results, Discussion, Limitations and Conclusion. The GPT-4-alone comparison rests on 3 attempts under a single participant (one system, one study-team prompt, the same six vignettes) versus 25 control participants, so the arm effect is aliased with that sole participant/prompt instance and between-partic…" data-full="Independently verified in Methods, Results, Discussion, Limitations and Conclusion. The GPT-4-alone comparison rests on 3 attempts under a single participant (one system, one study-team prompt, the same six vignettes) versus 25 control participants, so the arm effect is aliased with that sole participant/prompt instance and between-participant variance in the GPT-4-alone arm has 0 degrees of freedom; the 18 case scores are repeated runs, not independent participant replication behind the reported 15.5 percentage points (95% CI 1.5 to 29.5; p=0.03). The prompt confound is conceded by the authors themselves: study-team prompt engineering could explain the superior performance, while physicians received GPT-4 with no prompt training. Disclosing the nested structure in Methods and noting the prompt issue in Discussion do not cure the Abstract and Conclusion, which still assert significant GPT-4-alone superiority without those qualifications. At most the result describes these optimised-prompt runs on these six cases, not a general participant-level claim." data-expanded="0">Independently verified in Methods, Results, Discussion, Limitations and Conclusion. The GPT-4-alone comparison rests on 3 attempts under a single participant (one system, one study-team prompt, the same six vignettes) versus 25 control participants, so the arm effect is aliased with that sole participant/prompt instance and between-partic…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>2. The same time result is reported with two different p-values, and only one matches its confidence interval</h2>
+        <p class="prose-p j-prose">For time per case, the abstract and results text report -82 seconds (95% CI -195 to 31; p=0.20), while Table 3 reports the same result as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating from either confidence interval gives p approximately 0.16, matching Table 3 but not the text/abstract p=0.20. Both values are non-significant, so this does not change the conclusion, but the paper is internally inconsistent and one p-value is wrong.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Secondary Outcomes</span>
+          “effects model resulted in an adjusted difference of -82 seconds (95% CI -195 seconds to 31 seconds;”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Secondary Outcomes</span>
+          “p=0.20).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3: Time Spent Per Case</span>
+          “Participants | 519 (371, 668) | 565 (456, 788) | -81.9 (-195.1, 31.3) | 0.15 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+<span class="tok-kw">def</span> p_from_ci(estimate, lower, upper):
+    se = (upper - lower) / (<span class="tok-num">2</span> * <span class="tok-num">1.959964</span>)
+    z = estimate / se
+    p = math.erfc(<span class="tok-bi">abs</span>(z) / math.sqrt(<span class="tok-num">2</span>))
+    <span class="tok-kw">return</span> se, z, p
+rows = [
+    (<span class="tok-str">&quot;Abstract/Text, rounded&quot;</span>, -<span class="tok-num">82.0</span>, -<span class="tok-num">195.0</span>, <span class="tok-num">31.0</span>, <span class="tok-num">0.20</span>),
+    (<span class="tok-str">&quot;Table 3&quot;</span>, -<span class="tok-num">81.9</span>, -<span class="tok-num">195.1</span>, <span class="tok-num">31.3</span>, <span class="tok-num">0.15</span>),
+]
+<span class="tok-kw">for</span> label, est, lo, hi, reported <span class="tok-kw">in</span> rows:
+    se, z, p = p_from_ci(est, lo, hi)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: estimate={est}, 95% CI ({lo}, {hi}), SE={se:.3f}, z={z:.3f}, recalculated p={p:.3f}, reported p={reported}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Both reported CIs imply p approximately 0.16, matching Table 3 (0.15) but not the text/abstract (0.20).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Abstract/Text, rounded: estimate=-82.0, 95% CI (-195.0, 31.0), SE=57.654, z=-1.422, recalculated p=0.155, reported p=0.2
+Table 3: estimate=-81.9, 95% CI (-195.1, 31.3), SE=57.756, z=-1.418, recalculated p=0.156, reported p=0.15
+Both reported CIs imply p approximately 0.16, matching Table 3 (0.15) but not the text/abstract (0.20).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For time per case, the abstract and results text report -82 seconds (95% CI -195 to 31; p=0.20), while Table 3 reports the same result as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating from either confidence interval gives p approximately 0.16, matching Table 3 but not the text/abstract p=0.20. Both values are non-significan…" data-full="For time per case, the abstract and results text report -82 seconds (95% CI -195 to 31; p=0.20), while Table 3 reports the same result as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating from either confidence interval gives p approximately 0.16, matching Table 3 but not the text/abstract p=0.20. Both values are non-significant, so this does not change the conclusion, but the paper is internally inconsistent and one p-value is wrong." data-expanded="0">For time per case, the abstract and results text report -82 seconds (95% CI -195 to 31; p=0.20), while Table 3 reports the same result as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating from either confidence interval gives p approximately 0.16, matching Table 3 but not the text/abstract p=0.20. Both values are non-significan…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The same time-per-case result is reported in the Abstract/Results text as -82 seconds (95% CI -195 to 31; p=0.20) and in Table 3 as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating a Wald p-value from either confidence interval gives p approximately 0.155-0.156 (SE about 57.7, z about -1.42), matching T…" data-full="Independently verified. The same time-per-case result is reported in the Abstract/Results text as -82 seconds (95% CI -195 to 31; p=0.20) and in Table 3 as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating a Wald p-value from either confidence interval gives p approximately 0.155-0.156 (SE about 57.7, z about -1.42), matching Table 3 (0.15) and not the text/abstract (0.20). No footnote or method note explains two different p-values for the same estimate and interval, so one is wrong; both are non-significant, hence a minor internal inconsistency that does not change the conclusion." data-expanded="0">Independently verified. The same time-per-case result is reported in the Abstract/Results text as -82 seconds (95% CI -195 to 31; p=0.20) and in Table 3 as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating a Wald p-value from either confidence interval gives p approximately 0.155-0.156 (SE about 57.7, z about -1.42), matching T…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>3. A reported median of 5.2 cases cannot happen when everyone completed a whole number of cases</h2>
+        <p class="prose-p j-prose">The results describe 5.2 as the median number of completed cases, but each participant completed a whole number of cases (at most six), so with 50 participants the median must be a whole number or exactly half a case. The abstract correctly calls 5.2 the average (mean), indicating the results section mislabels the mean as the median. This does not affect the treatment comparisons, but the reported statistic is impossible as stated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Primary Outcome: Diagnostic performance</span>
+          “Median number of completed cases was 5.2. The median score per case was 76.3 (IQR 65.8 to 86.8) for”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract - Results</span>
+          “Results: 50 physicians (26 attendings, 24 residents) participated, with an average of 5.2 cases completed”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Participants could complete an integer number of cases, from 0 to 6.</span>
+<span class="tok-com"># With 50 participants, the median is the average of the 25th and 26th</span>
+<span class="tok-com"># ordered counts, so it can only be a whole number or half a number.</span>
+possible_medians = <span class="tok-bi">sorted</span>({(a + b) / <span class="tok-num">2</span> <span class="tok-kw">for</span> a <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">7</span>) <span class="tok-kw">for</span> b <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">7</span>)})
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Participants: 50&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Completed cases per participant: integers from 0 to 6&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Possible medians for n=50: {possible_medians}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;5.2 is a possible median: {5.2 in possible_medians}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Reported in Results: median number of completed cases = 5.2&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Reported in Abstract: average (mean) cases completed = 5.2&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Participants: 50
+Completed cases per participant: integers from 0 to 6
+Possible medians for n=50: [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0]
+5.2 is a possible median: False
+Reported in Results: median number of completed cases = 5.2
+Reported in Abstract: average (mean) cases completed = 5.2</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The results describe 5.2 as the median number of completed cases, but each participant completed a whole number of cases (at most six), so with 50 participants the median must be a whole number or exactly half a case. The abstract correctly calls 5.2 the average (mean), indicating the results section mislabels the mean as the median. This…" data-full="The results describe 5.2 as the median number of completed cases, but each participant completed a whole number of cases (at most six), so with 50 participants the median must be a whole number or exactly half a case. The abstract correctly calls 5.2 the average (mean), indicating the results section mislabels the mean as the median. This does not affect the treatment comparisons, but the reported statistic is impossible as stated." data-expanded="0">The results describe 5.2 as the median number of completed cases, but each participant completed a whole number of cases (at most six), so with 50 participants the median must be a whole number or exactly half a case. The abstract correctly calls 5.2 the average (mean), indicating the results section mislabels the mean as the median. This…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Each participant completed a whole number of cases (0 to 6), and with n=50 the median is the average of the 25th and 26th ordered integer counts, so it can only be a whole number or exactly half a case (0.0, 0.5, ..., 6.0); 5.2 is impossible as a median. The Abstract calls the same 5.2 the average number of cases c…" data-full="Independently verified. Each participant completed a whole number of cases (0 to 6), and with n=50 the median is the average of the 25th and 26th ordered integer counts, so it can only be a whole number or exactly half a case (0.0, 0.5, ..., 6.0); 5.2 is impossible as a median. The Abstract calls the same 5.2 the average number of cases completed, confirming the mean was mislabelled as a median in Results. This does not affect the treatment comparisons, so it is a minor reporting error." data-expanded="0">Independently verified. Each participant completed a whole number of cases (0 to 6), and with n=50 the median is the average of the 25th and 26th ordered integer counts, so it can only be a whole number or exactly half a case (0.0, 0.5, ..., 6.0); 5.2 is impossible as a median. The Abstract calls the same 5.2 the average number of cases c…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

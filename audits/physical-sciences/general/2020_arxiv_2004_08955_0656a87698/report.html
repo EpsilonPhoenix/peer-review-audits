@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: ResNeSt: Split-Attention Networks</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: ResNeSt: Split-Attention Networks</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_2004_08955_0656a87698</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Hang Zhang, Chongruo Wu, Zhongyue Zhang, Yi Zhu, Haibin Lin, Zhi Zhang, Yue Sun, Tong He, Jonas Mueller, R. Manmatha, Mu Li, Alexander Smola</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/cvprw56347.2022.00309</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2004.08955</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Experimental benchmarking: controlled training and evaluation comparisons of the proposed ResNeSt architecture against baseline architectures (e.g., EfficientNet) on public image-classification and transfer-learning benchmarks, with architectural ablations; no quasi-experimental causal identification strategy (DiD/IV/RDD/RCT) applies.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 00:18:57 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract]</span>: ResNeSt is a modularized architecture that applies channel-wise attention on different network branches to capture cross-feature interactions and learn diverse representations.<blockquote>we present a modularized architecture, which applies the channel-wise attention on different network branches to leverage their success in capturing cross-feature interactions and learning diverse representations</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract]</span>: The ResNeSt design is a simple, unified computation block parameterized using only a few variables.<blockquote>Our design results in a simple and unified computation block, which can be parameterized using only a few variables.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract]</span>: ResNeSt outperforms EfficientNet on the accuracy and latency trade-off for image classification.<blockquote>Our model, named ResNeSt, outperforms EfficientNet in accuracy and latency trade-off on image classification.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract]</span>: ResNeSt achieves superior transfer-learning results on several public benchmarks when used as a backbone, and was adopted by the winning entries of the COCO-LVIS challenge.<blockquote>ResNeSt has achieved superior transfer learning results on several public benchmarks serving as the backbone, and has been adopted by the winning entries of COCO-LVIS challenge.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract]</span>: The complete ResNeSt system source code and pretrained models are publicly available.<blockquote>The source code for complete system and pretrained models are publicly available.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">ResNeSt-101 accuracy differs between Figure 1 and Table 2 at the same speed</h3></div><div class="ticket-meta">ID: <code>tkt_30d49bcef6fd</code> &middot; Violation: <code>code_table_mismatch</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Table 2 lists ResNeSt-101 at 83.0% top-1 accuracy, crop 256 and 291.3 images per second, level on accuracy with EfficientNet-B4 while running about twice as fast. The Figure 1 point for ResNeSt-101 has the same speed (3.4328 ms per image, which is 291.3 images per second) but an accuracy of 82.832%, which rounds to 82.8%, not 83.0%. For the five other models that appear in both displays, the chart accuracy rounds exactly to the table accuracy, so the ResNeSt-101 gap of about 0.17 points is not a rounding difference. On the chart values, ResNeSt-101 trails EfficientNet-B4 slightly on accuracy instead of tying it, although it remains much faster, and the broader speed-accuracy advantage is still supported by the ResNeSt-200 and ResNeSt-269 rows.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 2, ResNeSt-101 row (ImageNet classification state-of-the-art table)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/img_cls_sota.tex</code>)</div><blockquote>ResNeSt-101(\TextRed{\small ours}) &amp; 48M %&amp; 20 
+			&amp; 256 &amp; \best 291.3 &amp; \best 83.0 \\</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, EfficientNet-B4 row</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/img_cls_sota.tex</code>)</div><blockquote>EfficientNet-B4~\cite{efficientnet} &amp; 19M %&amp; 4.2 
+			&amp; 380 &amp;  149.3 &amp;  83.0 \\</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 1 plotted data, ResNeSt-101 point (latency in ms, accuracy %, model)</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/tables/tabstract_tab.tex</code>)</div><blockquote>3.4328,82.832,101</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 1, horizontal axis label</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/tables/tabstract_tab.tex</code>)</div><blockquote>xlabel={avg latency (ms)},</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Throughput in images/sec equals 1000 divided by latency in ms. For ResNeSt-101, 1000/3.4328 = 291.34, matching Table 2&#x27;s 291.3 images/sec, yet round(82.832, 1) = 82.8, not Table 2&#x27;s 83.0; the 0.168-point gap exceeds the 0.05-point maximum possible from one-decimal rounding. The remaining overlapping models pair up within rounding: ResNeSt-200 (1000/9.496 = 105.3 images/sec, 83.9 vs 83.9), ResNeSt-269 (1000/19.5 = 51.3 vs 51.2, round(84.54,1) = 84.5), EfficientNet-B4 (149.3, 83.0), EfficientNet-B5 (84.3, 83.7) and EfficientNet-B7 (34.9, 84.4). Five of six pairings match, identifying a single shared measurement series with one inconsistent accuracy.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Table 2 lists ResNeSt-101 at 83.0% top-1 accuracy, crop 256 and 291.3 images per second, level on accuracy with EfficientNet-B4 while running about twice as fast. The Figure 1 point for ResNeSt-101 has the same speed (3.4328 ms per image, which is 291.3 images per second) but an accuracy of 82.832%, which rounds to 82.8%, not 83.0%. For the five other models that appear in both displays, the chart accuracy rounds exactly to the table accuracy, so the ResNeSt-101 gap of about 0.17 points is not a rounding difference. On the chart values, ResNeSt-101 trails EfficientNet-B4 slightly on accuracy instead of tying it, although it remains much faster, and the broader speed-accuracy advantage is still supported by the ResNeSt-200 and ResNeSt-269 rows.</p><div class="anchor-block"><div class="muted"><strong>Table 2, ResNeSt-101 row (ImageNet classification state-of-the-art table)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/img_cls_sota.tex</code>)</div><blockquote>ResNeSt-101(\TextRed{\small ours}) &amp; 48M %&amp; 20 
+			&amp; 256 &amp; \best 291.3 &amp; \best 83.0 \\</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, EfficientNet-B4 row</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/img_cls_sota.tex</code>)</div><blockquote>EfficientNet-B4~\cite{efficientnet} &amp; 19M %&amp; 4.2 
+			&amp; 380 &amp;  149.3 &amp;  83.0 \\</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 1 plotted data, ResNeSt-101 point (latency in ms, accuracy %, model)</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/tables/tabstract_tab.tex</code>)</div><blockquote>3.4328,82.832,101</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 1, horizontal axis label</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/tables/tabstract_tab.tex</code>)</div><blockquote>xlabel={avg latency (ms)},</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in the source files and found no defense in captions, text, appendix or footnotes. Figure 1 data give ResNeSt-101 at 3.4328 ms per image; 1000/3.4328 = 291.34 images/sec, matching Table 2&#x27;s 291.3 images/sec for the same model. Yet the figure accuracy is 82.832%, which rounds to 82.8% at one decimal, not Table 2&#x27;s 83.0% at crop 256. The gap is 0.168 points, exceeding the 0.05-point maximum possible from one-decimal rounding. The five other models appearing in both displays (ResNeSt-200, ResNeSt-269, EfficientNet-B4/B5/B7) match within rounding, so this is not a systematic rounding or units difference, and no text explains a different crop or configuration for the figure point at identical speed. On figure values ResNeSt-101 trails rather than ties EfficientNet-B4 (83.0%) on accuracy, though it remains much faster and the broader trade-off claim is still supported by ResNeSt-200/-269.</p><div class="anchor-block"><div class="muted"><strong>Table 2, ResNeSt-101 row (ImageNet classification state-of-the-art table)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/img_cls_sota.tex</code>)</div><blockquote>ResNeSt-101(\TextRed{\small ours}) &amp; 48M %&amp; 20 
+			&amp; 256 &amp; \best 291.3 &amp; \best 83.0 \\</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, EfficientNet-B4 row</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/img_cls_sota.tex</code>)</div><blockquote>EfficientNet-B4~\cite{efficientnet} &amp; 19M %&amp; 4.2 
+			&amp; 380 &amp;  149.3 &amp;  83.0 \\</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 1 plotted data, ResNeSt-101 point (latency in ms, accuracy %, model)</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/tables/tabstract_tab.tex</code>)</div><blockquote>3.4328,82.832,101</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 1, horizontal axis label</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/tables/tabstract_tab.tex</code>)</div><blockquote>xlabel={avg latency (ms)},</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Mask R-CNN ResNeSt-101 box gain overstated by 0.06 points</h3></div><div class="ticket-meta">ID: <code>tkt_443ed6dd12b8</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The text describing Table 4 says that, for Mask R-CNN, the ResNeSt-101 backbone improves box mAP over the ResNet-101 baseline by 4.03 points. Table 4 itself gives 45.75 for ResNeSt-101 and 41.78 for the baseline, a difference of 3.97 points. Allowing each two-decimal table value its full rounding range, the true difference must lie between 3.96 and 3.98, so 4.03 cannot be reached by rounding. The other seven gains quoted in the same paragraph agree with the table within rounding, and the ranking of models is unchanged; only this one gain is overstated, by 0.06 points.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 6.2, paragraph reporting Mask R-CNN gains from Table 4</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>ResNeSt101 exhibits even better improvement of 4.03\%/3.14\%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Mask R-CNN ResNet101 baseline row (box and mask mAP)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/instance_segmentation.tex</code>)</div><blockquote>ResNet101~\cite{wu2019detectron2} &amp; 41.78  &amp; 37.51</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Mask R-CNN ResNeSt101 row (box and mask mAP)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/instance_segmentation.tex</code>)</div><blockquote>ResNeSt101 (\TextRed{\small ours}) &amp; \best 45.75 &amp; \best 40.65</blockquote></div><h4>Math / Logic Trace</h4><pre><code>45.75 - 41.78 = 3.97, not the stated 4.03. With two-decimal rounding, ResNeSt-101 lies in [45.745, 45.755) and the baseline in [41.775, 41.785), so their difference lies in (3.96, 3.98]; 4.03 is outside this interval by 0.05-0.07. The script recomputes all eight quoted gains: the other seven (including ResNeSt-50 box, 42.81 - 39.97 = 2.84 vs stated 2.85, whose rounding range reaches 2.85) are rounding-compatible, isolating this single arithmetic error.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The text describing Table 4 says that, for Mask R-CNN, the ResNeSt-101 backbone improves box mAP over the ResNet-101 baseline by 4.03 points. Table 4 itself gives 45.75 for ResNeSt-101 and 41.78 for the baseline, a difference of 3.97 points. Allowing each two-decimal table value its full rounding range, the true difference must lie between 3.96 and 3.98, so 4.03 cannot be reached by rounding. The other seven gains quoted in the same paragraph agree with the table within rounding, and the ranking of models is unchanged; only this one gain is overstated, by 0.06 points.</p><div class="anchor-block"><div class="muted"><strong>Section 6.2, paragraph reporting Mask R-CNN gains from Table 4</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>ResNeSt101 exhibits even better improvement of 4.03\%/3.14\%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Mask R-CNN ResNet101 baseline row (box and mask mAP)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/instance_segmentation.tex</code>)</div><blockquote>ResNet101~\cite{wu2019detectron2} &amp; 41.78  &amp; 37.51</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Mask R-CNN ResNeSt101 row (box and mask mAP)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/instance_segmentation.tex</code>)</div><blockquote>ResNeSt101 (\TextRed{\small ours}) &amp; \best 45.75 &amp; \best 40.65</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently recomputed from Table 4: Mask R-CNN ResNeSt101 box mAP 45.75 minus ResNet101 baseline 41.78 equals 3.97, not the 4.03 stated in the results text. Allowing full two-decimal rounding for both inputs, the true difference lies in (3.96, 3.98], so 4.03 is unreachable by rounding (overstatement 0.06 points). The supplementary instance-segmentation table repeats the same 41.78 baseline, and no footnote or alternative baseline in the text, appendix or tables supports 4.03. The other seven gains quoted in the same paragraph are rounding-compatible, isolating this single arithmetic error; model rankings are unchanged, consistent with a minor impact.</p><div class="anchor-block"><div class="muted"><strong>Section 6.2, paragraph reporting Mask R-CNN gains from Table 4</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>ResNeSt101 exhibits even better improvement of 4.03\%/3.14\%</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Mask R-CNN ResNet101 baseline row (box and mask mAP)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/instance_segmentation.tex</code>)</div><blockquote>ResNet101~\cite{wu2019detectron2} &amp; 41.78  &amp; 37.51</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Mask R-CNN ResNeSt101 row (box and mask mAP)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/instance_segmentation.tex</code>)</div><blockquote>ResNeSt101 (\TextRed{\small ours}) &amp; \best 45.75 &amp; \best 40.65</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Citations for the ADE20K and COCO detection tables point to the wrong tables</h3></div><div class="ticket-meta">ID: <code>tkt_7911ce269f7e</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The ADE20K paragraph cites the table intended for ADE20K and says it shows pixel accuracy and mean intersection-over-union, but that citation label is attached to the following Cityscapes table, which reports only mean intersection-over-union; the ADE20K table with the pixel-accuracy column (and the quoted 82.07% pixel accuracy and 46.91% score) is the preceding table. Separately, one citation label is reused for three different COCO tables: the validation-set detection table, the appendix test-dev detection table and the appendix test-dev instance-segmentation table. Citations meant for the first two therefore resolve to the last of the three. The numbers inside the tables are themselves consistent with the text, so this misdirects readers rather than changing any result.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 6.3, ADE20K paragraph citing its results table</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>Table~\ref{tab:ade20k} shows the resulting pixel accuracy (pixAcc) and mean intersection-of-union (mIoU).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Cityscapes semantic-segmentation table caption and its label</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/semantic_segmentation.tex</code>)</div><blockquote>\caption{Semantic segmentation results on validation set of Citscapes. Models are trained without coarse labels or extra data.  
+}
+\vspace{-1em}
+\label{tab:ade20k}</blockquote></div><div class="anchor-block"><div class="muted"><strong>ADE20K semantic-segmentation table caption (preceding table)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/semantic_segmentation.tex</code>)</div><blockquote>\caption{Semantic segmentation results on validation set of: ADE20K.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.1, opening sentence citing the COCO detection results table</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>We report our detection result on MS-COCO\cite{lin2014microsoft} in Table~\ref{tab:mscoco_det}.</blockquote></div><div class="anchor-block"><div class="muted"><strong>COCO validation object-detection table caption and its label</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/object_detection.tex</code>)</div><blockquote>\caption{Object detection results on the MS-COCO validation set. Both Faster-RCNN and Cascade-RCNN are significantly improved by our ResNeSt backbone. }
+\vspace{-2em}
+\label{tab:mscoco_det}</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix COCO test-dev instance-segmentation table caption and its label (last reuse of the same label)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/appendix.tex</code>)</div><blockquote>\caption{Instance Segmentation results on the MS-COCO test-dev set. * denote multi-scale inference.}
+%\vspace{-2em}
+\label{tab:mscoco_det}</blockquote></div><h4>Math / Logic Trace</h4><pre><code>In document order the semantic-segmentation tables are: (1) ADE20K table with pixAcc and mIoU columns and no citation label, then (2) Cityscapes table with mIoU only, carrying the ADE20K label. A reference to that label therefore lands on table (2), contradicting the sentence that promises pixAcc and mIoU. For detection, the identical label is attached in order to the validation detection table, the test-dev detection table and the test-dev instance-segmentation table; when a label is defined more than once, the last definition is the one references resolve to, so citations intended for the first two tables land on the third (Table 9 in the rendered numbering, in place of Tables 3 and 8). The script replays this label resolution and prints each intended-versus-actual target.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The ADE20K paragraph cites the table intended for ADE20K and says it shows pixel accuracy and mean intersection-over-union, but that citation label is attached to the following Cityscapes table, which reports only mean intersection-over-union; the ADE20K table with the pixel-accuracy column (and the quoted 82.07% pixel accuracy and 46.91% score) is the preceding table. Separately, one citation label is reused for three different COCO tables: the validation-set detection table, the appendix test-dev detection table and the appendix test-dev instance-segmentation table. Citations meant for the first two therefore resolve to the last of the three. The numbers inside the tables are themselves consistent with the text, so this misdirects readers rather than changing any result.</p><div class="anchor-block"><div class="muted"><strong>Section 6.3, ADE20K paragraph citing its results table</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>Table~\ref{tab:ade20k} shows the resulting pixel accuracy (pixAcc) and mean intersection-of-union (mIoU).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Cityscapes semantic-segmentation table caption and its label</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/semantic_segmentation.tex</code>)</div><blockquote>\caption{Semantic segmentation results on validation set of Citscapes. Models are trained without coarse labels or extra data.  
+}
+\vspace{-1em}
+\label{tab:ade20k}</blockquote></div><div class="anchor-block"><div class="muted"><strong>ADE20K semantic-segmentation table caption (preceding table)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/semantic_segmentation.tex</code>)</div><blockquote>\caption{Semantic segmentation results on validation set of: ADE20K.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.1, opening sentence citing the COCO detection results table</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>We report our detection result on MS-COCO\cite{lin2014microsoft} in Table~\ref{tab:mscoco_det}.</blockquote></div><div class="anchor-block"><div class="muted"><strong>COCO validation object-detection table caption and its label</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/object_detection.tex</code>)</div><blockquote>\caption{Object detection results on the MS-COCO validation set. Both Faster-RCNN and Cascade-RCNN are significantly improved by our ResNeSt backbone. }
+\vspace{-2em}
+\label{tab:mscoco_det}</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix COCO test-dev instance-segmentation table caption and its label (last reuse of the same label)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/appendix.tex</code>)</div><blockquote>\caption{Instance Segmentation results on the MS-COCO test-dev set. * denote multi-scale inference.}
+%\vspace{-2em}
+\label{tab:mscoco_det}</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified label placement in document order. In semantic_segmentation.tex the ADE20K table (caption &#x27;Semantic segmentation results on validation set of: ADE20K.&#x27;, with pixAcc and mIoU columns) carries no label, while the following Cityscapes table (mIoU only) carries \label{tab:ade20k}; the ADE20K paragraph citing tab:ade20k therefore resolves to the Cityscapes table, contradicting its own promise of pixAcc and mIoU and the quoted 82.07% pixAcc / 46.91% mIoU values which are in the preceding ADE20K table. Separately, \label{tab:mscoco_det} is attached in order to the COCO validation object-detection table, the appendix COCO test-dev object-detection table, and the appendix COCO test-dev instance-segmentation table; with repeated labels the last definition wins, so references intended for the first two resolve to the third. No footnote or appendix note corrects these labels. The underlying numbers are consistent, so this is a minor misdirection flaw as described.</p><div class="anchor-block"><div class="muted"><strong>Section 6.3, ADE20K paragraph citing its results table</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>Table~\ref{tab:ade20k} shows the resulting pixel accuracy (pixAcc) and mean intersection-of-union (mIoU).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Cityscapes semantic-segmentation table caption and its label</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/semantic_segmentation.tex</code>)</div><blockquote>\caption{Semantic segmentation results on validation set of Citscapes. Models are trained without coarse labels or extra data.  
+}
+\vspace{-1em}
+\label{tab:ade20k}</blockquote></div><div class="anchor-block"><div class="muted"><strong>ADE20K semantic-segmentation table caption (preceding table)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/semantic_segmentation.tex</code>)</div><blockquote>\caption{Semantic segmentation results on validation set of: ADE20K.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.1, opening sentence citing the COCO detection results table</strong> (<code>text</code> &middot; <code>raw/latex/eccv2020kit/results.tex</code>)</div><blockquote>We report our detection result on MS-COCO\cite{lin2014microsoft} in Table~\ref{tab:mscoco_det}.</blockquote></div><div class="anchor-block"><div class="muted"><strong>COCO validation object-detection table caption and its label</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/tables/object_detection.tex</code>)</div><blockquote>\caption{Object detection results on the MS-COCO validation set. Both Faster-RCNN and Cascade-RCNN are significantly improved by our ResNeSt backbone. }
+\vspace{-2em}
+\label{tab:mscoco_det}</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix COCO test-dev instance-segmentation table caption and its label (last reuse of the same label)</strong> (<code>table</code> &middot; <code>raw/latex/eccv2020kit/appendix.tex</code>)</div><blockquote>\caption{Instance Segmentation results on the MS-COCO test-dev set. * denote multi-scale inference.}
+%\vspace{-2em}
+\label{tab:mscoco_det}</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResNeSt: Split-Attention Networks — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>ResNeSt: Split-Attention Networks</h1>
+      <p class="article-submeta">Hang Zhang, Chongruo Wu, Zhongyue Zhang, Yi Zhu, Haibin Lin, Zhi Zhang, Yue Sun, Tong He et al. (12 authors) · IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW) (2020) · DOI: <a href="https://doi.org/10.1109/cvprw56347.2022.00309" target="_blank" rel="noopener">10.1109/cvprw56347.2022.00309</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">2,300 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. code table mismatch</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2004_08955_0656a87698/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2004_08955_0656a87698/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_arxiv_2004_08955_0656a87698/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>1. ResNeSt-101&#x27;s headline ImageNet accuracy is listed differently in the main table and the accuracy-latency chart.</h2>
+        <p class="prose-p j-prose">Table 2 lists ResNeSt-101 at 83.0% top-1 accuracy, crop 256 and 291.3 images per second, level on accuracy with EfficientNet-B4 while running about twice as fast. The Figure 1 point for ResNeSt-101 has the same speed (3.4328 ms per image, which is 291.3 images per second) but an accuracy of 82.832%, which rounds to 82.8%, not 83.0%. For the five other models that appear in both displays, the chart accuracy rounds exactly to the table accuracy, so the ResNeSt-101 gap of about 0.17 points is not a rounding difference. On the chart values, ResNeSt-101 trails EfficientNet-B4 slightly on accuracy instead of tying it, although it remains much faster, and the broader speed-accuracy advantage is still supported by the ResNeSt-200 and ResNeSt-269 rows.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, ResNeSt-101 row (ImageNet classification state-of-the-art table)</span>
+          “ResNeSt-101(\TextRed{\small ours}) &amp; 48M %&amp; 20 &amp; 256 &amp; \best 291.3 &amp; \best 83.0 \\”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, EfficientNet-B4 row</span>
+          “EfficientNet-B4~\cite{efficientnet} &amp; 19M %&amp; 4.2 &amp; 380 &amp; 149.3 &amp; 83.0 \\”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 1 plotted data, ResNeSt-101 point (latency in ms, accuracy %, model)</span>
+          “3.4328,82.832,101”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># ResNeSt-101: Figure 1 plotted point vs Table 2 (image-classification</span>
+<span class="tok-com"># state-of-the-art table). Numbers hardcoded from the paper:</span>
+<span class="tok-com"># Figure 1 data give (avg latency ms, acc %); Table 2 gives (img/sec, acc %).</span>
+pairs = [
+    <span class="tok-com"># model, figure latency (ms), figure acc, table img/sec, table acc</span>
+    (<span class="tok-str">&quot;ResNeSt-101&quot;</span>,     <span class="tok-num">3.4328</span>, <span class="tok-num">82.832</span>, <span class="tok-num">291.3</span>, <span class="tok-num">83.0</span>),
+    (<span class="tok-str">&quot;ResNeSt-200&quot;</span>,     <span class="tok-num">9.496</span>,  <span class="tok-num">83.9</span>,   <span class="tok-num">105.3</span>, <span class="tok-num">83.9</span>),
+    (<span class="tok-str">&quot;ResNeSt-269&quot;</span>,     <span class="tok-num">19.5</span>,   <span class="tok-num">84.54</span>,   <span class="tok-num">51.2</span>, <span class="tok-num">84.5</span>),
+    (<span class="tok-str">&quot;EfficientNet-B4&quot;</span>, <span class="tok-num">6.697</span>,  <span class="tok-num">83.0</span>,   <span class="tok-num">149.3</span>, <span class="tok-num">83.0</span>),
+    (<span class="tok-str">&quot;EfficientNet-B5&quot;</span>, <span class="tok-num">11.86</span>,  <span class="tok-num">83.7</span>,    <span class="tok-num">84.3</span>, <span class="tok-num">83.7</span>),
+    (<span class="tok-str">&quot;EfficientNet-B7&quot;</span>, <span class="tok-num">28.64</span>,  <span class="tok-num">84.4</span>,    <span class="tok-num">34.9</span>, <span class="tok-num">84.4</span>),
+]
+<span class="tok-kw">for</span> name, lat_ms, fig_acc, tab_thru, tab_acc <span class="tok-kw">in</span> pairs:
+    fig_thru = <span class="tok-num">1000.0</span> / lat_ms
+    thru_gap = fig_thru - tab_thru
+    acc_gap = tab_acc - fig_acc
+    rounds_match = <span class="tok-bi">round</span>(fig_acc, <span class="tok-num">1</span>) == tab_acc
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: 1000/{lat_ms} = {fig_thru:.2f} img/sec &quot;</span>
+          <span class="tok-str">f&quot;(table {tab_thru}, gap {thru_gap:+.2f}); &quot;</span>
+          <span class="tok-str">f&quot;round(figure acc {fig_acc},1)={round(fig_acc,1)} vs table {tab_acc} &quot;</span>
+          <span class="tok-str">f&quot;(gap {acc_gap:+.3f} pp, rounds_match={rounds_match})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;ResNeSt-101 gap 0.168 pp exceeds the 0.05 pp maximum from rounding &quot;</span>
+      <span class="tok-str">&quot;to one decimal place, unlike the other five models.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ResNeSt-101: 1000/3.4328 = 291.31 img/sec (table 291.3, gap +0.01); round(figure acc 82.832,1)=82.8 vs table 83.0 (gap +0.168 pp, rounds_match=False)
+ResNeSt-200: 1000/9.496 = 105.31 img/sec (table 105.3, gap +0.01); round(figure acc 83.9,1)=83.9 vs table 83.9 (gap +0.000 pp, rounds_match=True)
+ResNeSt-269: 1000/19.5 = 51.28 img/sec (table 51.2, gap +0.08); round(figure acc 84.54,1)=84.5 vs table 84.5 (gap -0.040 pp, rounds_match=True)
+EfficientNet-B4: 1000/6.697 = 149.32 img/sec (table 149.3, gap +0.02); round(figure acc 83.0,1)=83.0 vs table 83.0 (gap +0.000 pp, rounds_match=True)
+EfficientNet-B5: 1000/11.86 = 84.32 img/sec (table 84.3, gap +0.02); round(figure acc 83.7,1)=83.7 vs table 83.7 (gap +0.000 pp, rounds_match=True)
+EfficientNet-B7: 1000/28.64 = 34.92 img/sec (table 34.9, gap +0.02); round(figure acc 84.4,1)=84.4 vs table 84.4 (gap +0.000 pp, rounds_match=True)
+ResNeSt-101 gap 0.168 pp exceeds the 0.05 pp maximum from rounding to one decimal place, unlike the other five models.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 2 lists ResNeSt-101 at 83.0% top-1 accuracy, crop 256 and 291.3 images per second, level on accuracy with EfficientNet-B4 while running about twice as fast. The Figure 1 point for ResNeSt-101 has the same speed (3.4328 ms per image, which is 291.3 images per second) but an accuracy of 82.832%, which rounds to 82.8%, not 83.0%. For t…" data-full="Table 2 lists ResNeSt-101 at 83.0% top-1 accuracy, crop 256 and 291.3 images per second, level on accuracy with EfficientNet-B4 while running about twice as fast. The Figure 1 point for ResNeSt-101 has the same speed (3.4328 ms per image, which is 291.3 images per second) but an accuracy of 82.832%, which rounds to 82.8%, not 83.0%. For the five other models that appear in both displays, the chart accuracy rounds exactly to the table accuracy, so the ResNeSt-101 gap of about 0.17 points is not a rounding difference. On the chart values, ResNeSt-101 trails EfficientNet-B4 slightly on accuracy instead of tying it, although it remains much faster, and the broader speed-accuracy advantage is still supported by the ResNeSt-200 and ResNeSt-269 rows." data-expanded="0">Table 2 lists ResNeSt-101 at 83.0% top-1 accuracy, crop 256 and 291.3 images per second, level on accuracy with EfficientNet-B4 while running about twice as fast. The Figure 1 point for ResNeSt-101 has the same speed (3.4328 ms per image, which is 291.3 images per second) but an accuracy of 82.832%, which rounds to 82.8%, not 83.0%. For t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the source files and found no defense in captions, text, appendix or footnotes. Figure 1 data give ResNeSt-101 at 3.4328 ms per image; 1000/3.4328 = 291.34 images/sec, matching Table 2&#x27;s 291.3 images/sec for the same model. Yet the figure accuracy is 82.832%, which rounds to 82.8% at one decimal, not Table 2&#x27;s 83…" data-full="Independently verified in the source files and found no defense in captions, text, appendix or footnotes. Figure 1 data give ResNeSt-101 at 3.4328 ms per image; 1000/3.4328 = 291.34 images/sec, matching Table 2&#x27;s 291.3 images/sec for the same model. Yet the figure accuracy is 82.832%, which rounds to 82.8% at one decimal, not Table 2&#x27;s 83.0% at crop 256. The gap is 0.168 points, exceeding the 0.05-point maximum possible from one-decimal rounding. The five other models appearing in both displays (ResNeSt-200, ResNeSt-269, EfficientNet-B4/B5/B7) match within rounding, so this is not a systematic rounding or units difference, and no text explains a different crop or configuration for the figure point at identical speed. On figure values ResNeSt-101 trails rather than ties EfficientNet-B4 (83.0%) on accuracy, though it remains much faster and the broader trade-off claim is still supported by ResNeSt-200/-269." data-expanded="0">Independently verified in the source files and found no defense in captions, text, appendix or footnotes. Figure 1 data give ResNeSt-101 at 3.4328 ms per image; 1000/3.4328 = 291.34 images/sec, matching Table 2&#x27;s 291.3 images/sec for the same model. Yet the figure accuracy is 82.832%, which rounds to 82.8% at one decimal, not Table 2&#x27;s 83…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. One reported instance-segmentation improvement is 0.06 points higher than the table values support.</h2>
+        <p class="prose-p j-prose">The text describing Table 4 says that, for Mask R-CNN, the ResNeSt-101 backbone improves box mAP over the ResNet-101 baseline by 4.03 points. Table 4 itself gives 45.75 for ResNeSt-101 and 41.78 for the baseline, a difference of 3.97 points. Allowing each two-decimal table value its full rounding range, the true difference must lie between 3.96 and 3.98, so 4.03 cannot be reached by rounding. The other seven gains quoted in the same paragraph agree with the table within rounding, and the ranking of models is unchanged; only this one gain is overstated, by 0.06 points.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.2, paragraph reporting Mask R-CNN gains from Table 4</span>
+          “ResNeSt101 exhibits even better improvement of 4.03\%/3.14\%”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Mask R-CNN ResNet101 baseline row (box and mask mAP)</span>
+          “ResNet101~\cite{wu2019detectron2} &amp; 41.78 &amp; 37.51”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Mask R-CNN ResNeSt101 row (box and mask mAP)</span>
+          “ResNeSt101 (\TextRed{\small ours}) &amp; \best 45.75 &amp; \best 40.65”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Instance segmentation (Table 4): recompute every gain stated in the</span>
+<span class="tok-com"># accompanying text from the table&#x27;s box/mask mAP values (hardcoded).</span>
+<span class="tok-com"># Each table value is given to two decimals, so a stated gain can differ</span>
+<span class="tok-com"># from the difference of the rounded values by at most 0.01 (rounding).</span>
+rows = [
+    <span class="tok-com"># label, ours, baseline, stated gain</span>
+    (<span class="tok-str">&quot;Mask-RCNN ResNeSt50 box&quot;</span>,        <span class="tok-num">42.81</span>, <span class="tok-num">39.97</span>, <span class="tok-num">2.85</span>),
+    (<span class="tok-str">&quot;Mask-RCNN ResNeSt50 mask&quot;</span>,       <span class="tok-num">38.14</span>, <span class="tok-num">36.05</span>, <span class="tok-num">2.09</span>),
+    (<span class="tok-str">&quot;Mask-RCNN ResNeSt101 box&quot;</span>,       <span class="tok-num">45.75</span>, <span class="tok-num">41.78</span>, <span class="tok-num">4.03</span>),
+    (<span class="tok-str">&quot;Mask-RCNN ResNeSt101 mask&quot;</span>,      <span class="tok-num">40.65</span>, <span class="tok-num">37.51</span>, <span class="tok-num">3.14</span>),
+    (<span class="tok-str">&quot;Cascade-Mask ResNeSt50 box&quot;</span>,     <span class="tok-num">46.19</span>, <span class="tok-num">43.06</span>, <span class="tok-num">3.13</span>),
+    (<span class="tok-str">&quot;Cascade-Mask ResNeSt50 mask&quot;</span>,    <span class="tok-num">39.55</span>, <span class="tok-num">37.19</span>, <span class="tok-num">2.36</span>),
+    (<span class="tok-str">&quot;Cascade-Mask ResNeSt101 box&quot;</span>,    <span class="tok-num">48.30</span>, <span class="tok-num">44.79</span>, <span class="tok-num">3.51</span>),
+    (<span class="tok-str">&quot;Cascade-Mask ResNeSt101 mask&quot;</span>,   <span class="tok-num">41.56</span>, <span class="tok-num">38.52</span>, <span class="tok-num">3.04</span>),
+]
+<span class="tok-kw">for</span> label, ours, base, stated <span class="tok-kw">in</span> rows:
+    diff = ours - base
+    lo = (ours - <span class="tok-num">0.005</span>) - (base + <span class="tok-num">0.005</span>)
+    hi = (ours + <span class="tok-num">0.005</span>) - (base - <span class="tok-num">0.005</span>)
+    inside = lo - <span class="tok-num">1e-9</span> &lt;= stated &lt;= hi + <span class="tok-num">1e-9</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: {ours} - {base} = {diff:.2f}; stated {stated}; &quot;</span>
+          <span class="tok-str">f&quot;rounding-plausible range [{lo:.2f}, {hi:.2f}]; inside={inside}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Only Mask-RCNN ResNeSt101 box (stated 4.03) lies outside its &quot;</span>
+      <span class="tok-str">&quot;rounding range [3.96, 3.98]; the overstatement is 0.06 points.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Mask-RCNN ResNeSt50 box: 42.81 - 39.97 = 2.84; stated 2.85; rounding-plausible range [2.83, 2.85]; inside=True
+Mask-RCNN ResNeSt50 mask: 38.14 - 36.05 = 2.09; stated 2.09; rounding-plausible range [2.08, 2.10]; inside=True
+Mask-RCNN ResNeSt101 box: 45.75 - 41.78 = 3.97; stated 4.03; rounding-plausible range [3.96, 3.98]; inside=False
+Mask-RCNN ResNeSt101 mask: 40.65 - 37.51 = 3.14; stated 3.14; rounding-plausible range [3.13, 3.15]; inside=True
+Cascade-Mask ResNeSt50 box: 46.19 - 43.06 = 3.13; stated 3.13; rounding-plausible range [3.12, 3.14]; inside=True
+Cascade-Mask ResNeSt50 mask: 39.55 - 37.19 = 2.36; stated 2.36; rounding-plausible range [2.35, 2.37]; inside=True
+Cascade-Mask ResNeSt101 box: 48.3 - 44.79 = 3.51; stated 3.51; rounding-plausible range [3.50, 3.52]; inside=True
+Cascade-Mask ResNeSt101 mask: 41.56 - 38.52 = 3.04; stated 3.04; rounding-plausible range [3.03, 3.05]; inside=True
+Only Mask-RCNN ResNeSt101 box (stated 4.03) lies outside its rounding range [3.96, 3.98]; the overstatement is 0.06 points.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The text describing Table 4 says that, for Mask R-CNN, the ResNeSt-101 backbone improves box mAP over the ResNet-101 baseline by 4.03 points. Table 4 itself gives 45.75 for ResNeSt-101 and 41.78 for the baseline, a difference of 3.97 points. Allowing each two-decimal table value its full rounding range, the true difference must lie betwee…" data-full="The text describing Table 4 says that, for Mask R-CNN, the ResNeSt-101 backbone improves box mAP over the ResNet-101 baseline by 4.03 points. Table 4 itself gives 45.75 for ResNeSt-101 and 41.78 for the baseline, a difference of 3.97 points. Allowing each two-decimal table value its full rounding range, the true difference must lie between 3.96 and 3.98, so 4.03 cannot be reached by rounding. The other seven gains quoted in the same paragraph agree with the table within rounding, and the ranking of models is unchanged; only this one gain is overstated, by 0.06 points." data-expanded="0">The text describing Table 4 says that, for Mask R-CNN, the ResNeSt-101 backbone improves box mAP over the ResNet-101 baseline by 4.03 points. Table 4 itself gives 45.75 for ResNeSt-101 and 41.78 for the baseline, a difference of 3.97 points. Allowing each two-decimal table value its full rounding range, the true difference must lie betwee…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from Table 4: Mask R-CNN ResNeSt101 box mAP 45.75 minus ResNet101 baseline 41.78 equals 3.97, not the 4.03 stated in the results text. Allowing full two-decimal rounding for both inputs, the true difference lies in (3.96, 3.98], so 4.03 is unreachable by rounding (overstatement 0.06 points). The supplementary inst…" data-full="Independently recomputed from Table 4: Mask R-CNN ResNeSt101 box mAP 45.75 minus ResNet101 baseline 41.78 equals 3.97, not the 4.03 stated in the results text. Allowing full two-decimal rounding for both inputs, the true difference lies in (3.96, 3.98], so 4.03 is unreachable by rounding (overstatement 0.06 points). The supplementary instance-segmentation table repeats the same 41.78 baseline, and no footnote or alternative baseline in the text, appendix or tables supports 4.03. The other seven gains quoted in the same paragraph are rounding-compatible, isolating this single arithmetic error; model rankings are unchanged, consistent with a minor impact." data-expanded="0">Independently recomputed from Table 4: Mask R-CNN ResNeSt101 box mAP 45.75 minus ResNet101 baseline 41.78 equals 3.97, not the 4.03 stated in the results text. Allowing full two-decimal rounding for both inputs, the true difference lies in (3.96, 3.98], so 4.03 is unreachable by rounding (overstatement 0.06 points). The supplementary inst…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. Two transfer-learning citations send readers to the wrong tables.</h2>
+        <p class="prose-p j-prose">The ADE20K paragraph cites the table intended for ADE20K and says it shows pixel accuracy and mean intersection-over-union, but that citation label is attached to the following Cityscapes table, which reports only mean intersection-over-union; the ADE20K table with the pixel-accuracy column (and the quoted 82.07% pixel accuracy and 46.91% score) is the preceding table. Separately, one citation label is reused for three different COCO tables: the validation-set detection table, the appendix test-dev detection table and the appendix test-dev instance-segmentation table. Citations meant for the first two therefore resolve to the last of the three. The numbers inside the tables are themselves consistent with the text, so this misdirects readers rather than changing any result.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6.3, ADE20K paragraph citing its results table</span>
+          “Table~\ref{tab:ade20k} shows the resulting pixel accuracy (pixAcc) and mean intersection-of-union (mIoU).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Cityscapes semantic-segmentation table caption and its label</span>
+          “\caption{Semantic segmentation results on validation set of Citscapes. Models are trained without coarse labels or extra data. } \vspace{-1em} \label{tab:ade20k}”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · ADE20K semantic-segmentation table caption (preceding table)</span>
+          “\caption{Semantic segmentation results on validation set of: ADE20K.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Cross-reference audit (hardcoded label placement in document order).</span>
+<span class="tok-com"># LaTeX keeps the LAST definition when one label is reused, and a</span>
+<span class="tok-com"># reference resolves to the table carrying that label.</span>
+semantic_tables = [
+    <span class="tok-com"># (label attached, caption dataset, reported columns)</span>
+    (<span class="tok-kw">None</span>,          <span class="tok-str">&quot;ADE20K&quot;</span>,     [<span class="tok-str">&quot;pixAcc&quot;</span>, <span class="tok-str">&quot;mIoU&quot;</span>]),
+    (<span class="tok-str">&quot;tab:ade20k&quot;</span>,  <span class="tok-str">&quot;Citscapes&quot;</span>,  [<span class="tok-str">&quot;mIoU&quot;</span>]),
+]
+ade_ref_target = [t <span class="tok-kw">for</span> t <span class="tok-kw">in</span> semantic_tables <span class="tok-kw">if</span> t[<span class="tok-num">0</span>] == <span class="tok-str">&quot;tab:ade20k&quot;</span>][<span class="tok-num">0</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;ADE20K paragraph cites the ADE20K label and promises pixAcc + mIoU.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  Label is attached to: dataset={ade_ref_target[1]}, columns={ade_ref_target[2]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  MISMATCH: cited table is the {ade_ref_target[1]} table (mIoU only), &quot;</span>
+      <span class="tok-str">&quot;not the ADE20K table (pixAcc + mIoU), which carries no label.&quot;</span>)
+
+det_labels_in_order = [
+    (<span class="tok-str">&quot;tab:mscoco_det&quot;</span>, <span class="tok-str">&quot;MS-COCO validation object detection&quot;</span>),
+    (<span class="tok-str">&quot;tab:mscoco_det&quot;</span>, <span class="tok-str">&quot;MS-COCO test-dev object detection (appendix)&quot;</span>),
+    (<span class="tok-str">&quot;tab:mscoco_det&quot;</span>, <span class="tok-str">&quot;MS-COCO test-dev instance segmentation (appendix)&quot;</span>),
+]
+resolved = {}
+<span class="tok-kw">for</span> lab, caption <span class="tok-kw">in</span> det_labels_in_order:
+    resolved[lab] = caption  <span class="tok-com"># last definition wins</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Detection label reused for three different tables; last definition wins:&quot;</span>)
+<span class="tok-kw">for</span> lab, caption <span class="tok-kw">in</span> det_labels_in_order:
+    intended = caption
+    target = resolved[lab]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  intended: {intended!r} -&gt; resolves to: {target!r}  match={intended == target}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Only the last of the three intended tables is actually reached.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ADE20K paragraph cites the ADE20K label and promises pixAcc + mIoU.
+  Label is attached to: dataset=Citscapes, columns=[&#x27;mIoU&#x27;]
+  MISMATCH: cited table is the Citscapes table (mIoU only), not the ADE20K table (pixAcc + mIoU), which carries no label.
+Detection label reused for three different tables; last definition wins:
+  intended: &#x27;MS-COCO validation object detection&#x27; -&gt; resolves to: &#x27;MS-COCO test-dev instance segmentation (appendix)&#x27;  match=False
+  intended: &#x27;MS-COCO test-dev object detection (appendix)&#x27; -&gt; resolves to: &#x27;MS-COCO test-dev instance segmentation (appendix)&#x27;  match=False
+  intended: &#x27;MS-COCO test-dev instance segmentation (appendix)&#x27; -&gt; resolves to: &#x27;MS-COCO test-dev instance segmentation (appendix)&#x27;  match=True
+Only the last of the three intended tables is actually reached.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The ADE20K paragraph cites the table intended for ADE20K and says it shows pixel accuracy and mean intersection-over-union, but that citation label is attached to the following Cityscapes table, which reports only mean intersection-over-union; the ADE20K table with the pixel-accuracy column (and the quoted 82.07% pixel accuracy and 46.91%…" data-full="The ADE20K paragraph cites the table intended for ADE20K and says it shows pixel accuracy and mean intersection-over-union, but that citation label is attached to the following Cityscapes table, which reports only mean intersection-over-union; the ADE20K table with the pixel-accuracy column (and the quoted 82.07% pixel accuracy and 46.91% score) is the preceding table. Separately, one citation label is reused for three different COCO tables: the validation-set detection table, the appendix test-dev detection table and the appendix test-dev instance-segmentation table. Citations meant for the first two therefore resolve to the last of the three. The numbers inside the tables are themselves consistent with the text, so this misdirects readers rather than changing any result." data-expanded="0">The ADE20K paragraph cites the table intended for ADE20K and says it shows pixel accuracy and mean intersection-over-union, but that citation label is attached to the following Cityscapes table, which reports only mean intersection-over-union; the ADE20K table with the pixel-accuracy column (and the quoted 82.07% pixel accuracy and 46.91%…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified label placement in document order. In semantic_segmentation.tex the ADE20K table (caption &#x27;Semantic segmentation results on validation set of: ADE20K.&#x27;, with pixAcc and mIoU columns) carries no label, while the following Cityscapes table (mIoU only) carries \label{tab:ade20k}; the ADE20K paragraph citing tab:ade20k…" data-full="Independently verified label placement in document order. In semantic_segmentation.tex the ADE20K table (caption &#x27;Semantic segmentation results on validation set of: ADE20K.&#x27;, with pixAcc and mIoU columns) carries no label, while the following Cityscapes table (mIoU only) carries \label{tab:ade20k}; the ADE20K paragraph citing tab:ade20k therefore resolves to the Cityscapes table, contradicting its own promise of pixAcc and mIoU and the quoted 82.07% pixAcc / 46.91% mIoU values which are in the preceding ADE20K table. Separately, \label{tab:mscoco_det} is attached in order to the COCO validation object-detection table, the appendix COCO test-dev object-detection table, and the appendix COCO test-dev instance-segmentation table; with repeated labels the last definition wins, so references intended for the first two resolve to the third. No footnote or appendix note corrects these labels. The underlying numbers are consistent, so this is a minor misdirection flaw as described." data-expanded="0">Independently verified label placement in document order. In semantic_segmentation.tex the ADE20K table (caption &#x27;Semantic segmentation results on validation set of: ADE20K.&#x27;, with pixAcc and mIoU columns) carries no label, while the following Cityscapes table (mIoU only) carries \label{tab:ade20k}; the ADE20K paragraph citing tab:ade20k…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

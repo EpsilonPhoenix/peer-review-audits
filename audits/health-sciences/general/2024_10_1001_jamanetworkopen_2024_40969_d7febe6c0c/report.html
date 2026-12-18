@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Large Language Model Influence on Diagnostic Reasoning: A Randomized Clinical Trial</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Large Language Model Influence on Diagnostic Reasoning: A Randomized Clinical Trial</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1001_jamanetworkopen_2024_40969_d7febe6c0c</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Ethan Goh, Robert J. Gallo, Jason Hom, Eric Strong, Yingjie Weng, Hannah M. Kerman, Joséphine A. Cool, Zahir Kanjee, Andrew S. Parsons, Neera K. Ahuja, Eric Horvitz, Daniel Xiao Yang, Arnold S. Milstein, Andrew P. J. Olson, Adam M. Rodman, Jonathan H. Chen</div><div class="meta-item"><span class="meta-label">Year</span>2024</div><div class="meta-item"><span class="meta-label">Venue</span>JAMA Network Open</div><div class="meta-item"><span class="meta-label">Discipline</span>Health Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1001/jamanetworkopen.2024.40969</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC11519755</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Randomized controlled trial: multi-center randomized clinical vignette study randomizing physicians to GPT-4 plus conventional resources vs conventional resources only; generalized mixed-effects models at the case level clustered by participant with random effects for participant and case</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (4 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 00:12:25 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Results - Primary Outcome: Diagnostic performance; Table 2]</span>: Access to GPT-4 in addition to conventional resources did not significantly improve primary diagnostic performance versus conventional resources alone: median score 76.3 vs 73.7, adjusted difference 1.6 percentage points (95% CI -4.4 to 7.6; p=0.60).<blockquote>adjusted difference of 1.6 percentage points (95% CI -4.4 to 7.6; p=0.60)</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Results - Secondary Outcomes; Table 3]</span>: Time spent per case was not significantly different with GPT-4 access: median 519 seconds vs 565 seconds, adjusted difference -82 seconds (95% CI -195 to 31; p=0.20 in text/abstract, p=0.15 in Table 3).<blockquote>effects model resulted in an adjusted difference of -82 seconds (95% CI -195 seconds to 31 seconds;</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract; Results - GPT-4 alone; Supplementary 4, eTable 4]</span>: GPT-4 alone (three runs, median 92.1) scored significantly higher than physicians with conventional resources alone, by 15.5 percentage points (95% CI 1.5 to 29.5; p=0.03).<blockquote>of 15.5 percentage points (95% CI 1.5 to 29.5 percentage points; p=0.03) favoring GPT-4 alone</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Results - Secondary Outcomes; Supplementary 3, eTable 3]</span>: Final diagnosis accuracy did not significantly improve with GPT-4 access on ordinal (OR 1.4, 95% CI 0.67 to 2.8; p=0.39) or binary (OR 1.9, 95% CI 0.9 to 4.0; p=0.10) scales.<blockquote>ordinal scale, the GPT-4 group had a 1.4 higher odds (95% CI 0.67 to 2.8; p=0.39) of a more correct</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Results - Assessment Tool Validation; Supplementary 6, eTable 6]</span>: The structured-reflection assessment tool showed substantial grader agreement and acceptable internal reliability: weighted Cohen&#x27;s kappa 0.66 and Cronbach&#x27;s alpha 0.64 (0.67 excluding Final Diagnosis).<blockquote>The overall Cronbach’s alpha was 0.64.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_6fbccf4332cb</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:results</td><td>max_N=50</td><td>min_analysis_N=25 (-25, -50.0%)</td><td>Unexplained sample size drop from 50 (sec:introduction) to 25 (sec:results): drop of 25 observations (50.0%) with no nearby exclusion/attrition explanation. (50 participants (sec:introduction) -&gt; n=25 (sec:results))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">GPT-4-alone superiority rests on a single simulated participant</h3></div><div class="ticket-meta">ID: <code>tkt_2fd3447027fb</code> &middot; Violation: <code>identification_flaw</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The claim that GPT-4 alone significantly beat physicians with conventional resources (15.5 percentage points, p=0.03) comes from only three runs of the same system analysed as though they were a group of participants. The methods describe these runs as 3 attempts under a single participant, so there is effectively one GPT-4-alone participant compared with 25 physicians in the control group. The runs also used a few-shot prompt developed by the study team, while physicians were given GPT-4 with no prompt training, a difference the authors themselves note could explain the superior GPT-4-alone score.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Methods - Statistical Analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>structure of 3 attempts under a single participant. These were compared to cases from real participants</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - GPT-4 alone</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>of 15.5 percentage points (95% CI 1.5 to 29.5 percentage points; p=0.03) favoring GPT-4 alone</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - GPT-4 alone</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the three runs of GPT-4 alone, the median score per case was 92.1 percentage points (IQR 82.2 to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>prompts, and therefore prompt engineering by the study team could explain the superior performance of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Limitations</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>access to the GPT-4 chatbot without explicit training in prompt engineering techniques that could have</blockquote></div><h4>Math / Logic Trace</h4><pre><code>The GPT-4-alone arm has 1 participant-level cluster: 3 attempts x 6 cases = 18 case scores from one system, one prompt and the same six vignettes, versus 25 participant clusters in the conventional-resources arm. Between-participant variance inside the GPT-4-alone arm has 1 - 1 = 0 degrees of freedom and cannot be estimated, so the 18 repeated scores do not provide 18 independent participant-level observations behind the reported 15.5 percentage points (95% CI 1.5 to 29.5; p=0.03). The comparison is additionally confounded because the GPT-4-alone runs used an iteratively developed few-shot prompt while physicians received no prompt training. At most the result describes these optimised-prompt runs on these six cases; it does not support a general participant-level claim that GPT-4 alone significantly outperforms physicians.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The claim that GPT-4 alone significantly beat physicians with conventional resources (15.5 percentage points, p=0.03) comes from only three runs of the same system analysed as though they were a group of participants. The methods describe these runs as 3 attempts under a single participant, so there is effectively one GPT-4-alone participant compared with 25 physicians in the control group. The runs also used a few-shot prompt developed by the study team, while physicians were given GPT-4 with no prompt training, a difference the authors themselves note could explain the superior GPT-4-alone score.</p><div class="anchor-block"><div class="muted"><strong>Methods - Statistical Analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>structure of 3 attempts under a single participant. These were compared to cases from real participants</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - GPT-4 alone</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>of 15.5 percentage points (95% CI 1.5 to 29.5 percentage points; p=0.03) favoring GPT-4 alone</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - GPT-4 alone</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the three runs of GPT-4 alone, the median score per case was 92.1 percentage points (IQR 82.2 to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>prompts, and therefore prompt engineering by the study team could explain the superior performance of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Limitations</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>access to the GPT-4 chatbot without explicit training in prompt engineering techniques that could have</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in Methods, Results, Discussion, Limitations and Conclusion. The GPT-4-alone comparison rests on 3 attempts under a single participant (one system, one study-team prompt, the same six vignettes) versus 25 control participants, so the arm effect is aliased with that sole participant/prompt instance and between-participant variance in the GPT-4-alone arm has 0 degrees of freedom; the 18 case scores are repeated runs, not independent participant replication behind the reported 15.5 percentage points (95% CI 1.5 to 29.5; p=0.03). The prompt confound is conceded by the authors themselves: study-team prompt engineering could explain the superior performance, while physicians received GPT-4 with no prompt training. Disclosing the nested structure in Methods and noting the prompt issue in Discussion do not cure the Abstract and Conclusion, which still assert significant GPT-4-alone superiority without those qualifications. At most the result describes these optimised-prompt runs on these six cases, not a general participant-level claim.</p><div class="anchor-block"><div class="muted"><strong>Methods - Statistical Analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>structure of 3 attempts under a single participant. These were compared to cases from real participants</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - GPT-4 alone</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>of 15.5 percentage points (95% CI 1.5 to 29.5 percentage points; p=0.03) favoring GPT-4 alone</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - GPT-4 alone</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the three runs of GPT-4 alone, the median score per case was 92.1 percentage points (IQR 82.2 to</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>prompts, and therefore prompt engineering by the study team could explain the superior performance of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Limitations</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>access to the GPT-4 chatbot without explicit training in prompt engineering techniques that could have</blockquote></div><div class="anchor-block"><div class="muted"><strong>Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Despite GPT-4 alone significantly outscoring human physicians on a complex diagnostic reasoning</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Time-per-case result reported with two different p-values</h3></div><div class="ticket-meta">ID: <code>tkt_c10197609e72</code> &middot; Violation: <code>impossible_statistic</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> For time per case, the abstract and results text report -82 seconds (95% CI -195 to 31; p=0.20), while Table 3 reports the same result as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating from either confidence interval gives p approximately 0.16, matching Table 3 but not the text/abstract p=0.20. Both values are non-significant, so this does not change the conclusion, but the paper is internally inconsistent and one p-value is wrong.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results - Secondary Outcomes</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>effects model resulted in an adjusted difference of -82 seconds (95% CI -195 seconds to 31 seconds;</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Secondary Outcomes</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>p=0.20).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3: Time Spent Per Case</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Participants | 519 (371, 668) | 565 (456, 788) | -81.9 (-195.1, 31.3) | 0.15 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>From a Wald 95% CI, SE = (upper - lower) / (2 x 1.959964) and z = estimate / SE. Text/abstract: SE = (31 - (-195)) / 3.919928 = 57.654, z = -82 / 57.654 = -1.422, two-sided p = 0.155. Table 3: SE = (31.3 - (-195.1)) / 3.919928 = 57.756, z = -81.9 / 57.756 = -1.418, p = 0.156. Both round to about 0.16 (Table 3 reports 0.15), neither rounds to 0.20. The same estimate and CI cannot have both p=0.20 and p=0.15.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>For time per case, the abstract and results text report -82 seconds (95% CI -195 to 31; p=0.20), while Table 3 reports the same result as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating from either confidence interval gives p approximately 0.16, matching Table 3 but not the text/abstract p=0.20. Both values are non-significant, so this does not change the conclusion, but the paper is internally inconsistent and one p-value is wrong.</p><div class="anchor-block"><div class="muted"><strong>Results - Secondary Outcomes</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>effects model resulted in an adjusted difference of -82 seconds (95% CI -195 seconds to 31 seconds;</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Secondary Outcomes</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>p=0.20).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3: Time Spent Per Case</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Participants | 519 (371, 668) | 565 (456, 788) | -81.9 (-195.1, 31.3) | 0.15 |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified. The same time-per-case result is reported in the Abstract/Results text as -82 seconds (95% CI -195 to 31; p=0.20) and in Table 3 as -81.9 seconds (95% CI -195.1 to 31.3; p=0.15). Recalculating a Wald p-value from either confidence interval gives p approximately 0.155-0.156 (SE about 57.7, z about -1.42), matching Table 3 (0.15) and not the text/abstract (0.20). No footnote or method note explains two different p-values for the same estimate and interval, so one is wrong; both are non-significant, hence a minor internal inconsistency that does not change the conclusion.</p><div class="anchor-block"><div class="muted"><strong>Results - Secondary Outcomes</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>effects model resulted in an adjusted difference of -82 seconds (95% CI -195 seconds to 31 seconds;</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results - Secondary Outcomes</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>p=0.20).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3: Time Spent Per Case</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Participants | 519 (371, 668) | 565 (456, 788) | -81.9 (-195.1, 31.3) | 0.15 |</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Median number of completed cases reported as 5.2</h3></div><div class="ticket-meta">ID: <code>tkt_47fdd9989b7b</code> &middot; Violation: <code>impossible_statistic</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The results describe 5.2 as the median number of completed cases, but each participant completed a whole number of cases (at most six), so with 50 participants the median must be a whole number or exactly half a case. The abstract correctly calls 5.2 the average (mean), indicating the results section mislabels the mean as the median. This does not affect the treatment comparisons, but the reported statistic is impossible as stated.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results - Primary Outcome: Diagnostic performance</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Median number of completed cases was 5.2. The median score per case was 76.3 (IQR 65.8 to 86.8) for</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract - Results</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Results: 50 physicians (26 attendings, 24 residents) participated, with an average of 5.2 cases completed</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Completed cases per participant are integers from 0 to 6. With n=50 participants, the median is the average of the 25th and 26th ordered integer counts, (a+b)/2 with integers a,b, so its fractional part can only be 0.0 or 0.5. The possible medians are 0.0, 0.5, 1.0, ..., 6.0; 5.2 is not among them. The abstract describes the same 5.2 as an average, so 5.2 is the mean mislabelled as a median in Results.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The results describe 5.2 as the median number of completed cases, but each participant completed a whole number of cases (at most six), so with 50 participants the median must be a whole number or exactly half a case. The abstract correctly calls 5.2 the average (mean), indicating the results section mislabels the mean as the median. This does not affect the treatment comparisons, but the reported statistic is impossible as stated.</p><div class="anchor-block"><div class="muted"><strong>Results - Primary Outcome: Diagnostic performance</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Median number of completed cases was 5.2. The median score per case was 76.3 (IQR 65.8 to 86.8) for</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract - Results</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Results: 50 physicians (26 attendings, 24 residents) participated, with an average of 5.2 cases completed</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified. Each participant completed a whole number of cases (0 to 6), and with n=50 the median is the average of the 25th and 26th ordered integer counts, so it can only be a whole number or exactly half a case (0.0, 0.5, ..., 6.0); 5.2 is impossible as a median. The Abstract calls the same 5.2 the average number of cases completed, confirming the mean was mislabelled as a median in Results. This does not affect the treatment comparisons, so it is a minor reporting error.</p><div class="anchor-block"><div class="muted"><strong>Results - Primary Outcome: Diagnostic performance</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Median number of completed cases was 5.2. The median score per case was 76.3 (IQR 65.8 to 86.8) for</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract - Results</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Results: 50 physicians (26 attendings, 24 residents) participated, with an average of 5.2 cases completed</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">Non-significant secondary outcomes presented as potential benefits</h3></div><div class="ticket-meta">ID: <code>tkt_4824a60ba415</code> &middot; Violation: <code>non_significant_spin</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The abstract conclusion and discussion suggest GPT-4 may improve efficiency and final-diagnosis correctness, highlighting that cases took almost a minute less overall, over two minutes less in the more experienced subgroup, and that final-diagnosis accuracy included a meaningful benefit. Every one of those secondary results is non-significant and its confidence interval includes no effect or the harmful direction (slower cases or lower odds of a correct diagnosis), so foregrounding the point estimates as possible benefits overstates what the study showed, even though the discussion also notes the results did not reach significance.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Abstract - Conclusions and Relevance</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>although it may improve components of clinical reasoning such as efficiency. GPT-4 alone demonstrated</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>spent on cases for those randomized to the GPT-4 arm was almost a minute less per case and over two</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>significance despite suggesting a potentially relevant difference. Final diagnosis accuracy also potentially</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>included a meaningful benefit, but this outcome did not reach statistical significance either.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the correctness of final diagnosis and efficiency of diagnostic reasoning, further development is needed to</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Time overall: -81.9 seconds (95% CI -195.1 to 31.3; Table 3 p=0.15), which includes 0 and up to 31.3 seconds slower. Time in the more-than-monthly subgroup: -140 seconds (95% CI -294 to 13; p=0.07), which includes 0 and up to 13 seconds slower despite the &#x27;over two minutes less&#x27; point estimate. Final diagnosis ordinal: OR 1.4 (95% CI 0.67 to 2.8; p=0.39), which includes OR=1 and odds below 1. Final diagnosis binary: OR 1.9 (95% CI 0.9 to 4.0; p=0.10), which also includes OR=1. All four are non-significant (p&gt;0.05), so presenting them as potential efficiency/diagnosis gains in the abstract conclusion and discussion is spin toward benefit that the intervals do not support.</code></pre><details><summary>Deliberation Transcript (3 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The abstract conclusion and discussion suggest GPT-4 may improve efficiency and final-diagnosis correctness, highlighting that cases took almost a minute less overall, over two minutes less in the more experienced subgroup, and that final-diagnosis accuracy included a meaningful benefit. Every one of those secondary results is non-significant and its confidence interval includes no effect or the harmful direction (slower cases or lower odds of a correct diagnosis), so foregrounding the point estimates as possible benefits overstates what the study showed, even though the discussion also notes the results did not reach significance.</p><div class="anchor-block"><div class="muted"><strong>Abstract - Conclusions and Relevance</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>although it may improve components of clinical reasoning such as efficiency. GPT-4 alone demonstrated</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>spent on cases for those randomized to the GPT-4 arm was almost a minute less per case and over two</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>significance despite suggesting a potentially relevant difference. Final diagnosis accuracy also potentially</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>included a meaningful benefit, but this outcome did not reach statistical significance either.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the correctness of final diagnosis and efficiency of diagnostic reasoning, further development is needed to</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>Overstated as a major spin flaw. The Abstract leads with the correct non-significant primary conclusion, and every highlighted secondary trend in the Discussion is paired in the same sentence or paragraph with explicit qualifiers: the time result &#x27;did not reach statistical significance&#x27;, final-diagnosis accuracy &#x27;potentially&#x27; included a benefit but &#x27;did not reach statistical significance either&#x27;, and any efficiency/diagnosis gain is conditional on &#x27;If confirmed with additional studies&#x27;. That is hedged hypothesis generation about non-significant secondary outcomes whose confidence intervals include a possible benefit, not presentation of demonstrated benefits. The ticket strips those qualifiers away, so it fails on full-context inspection.</p><div class="anchor-block"><div class="muted"><strong>Abstract - Conclusions and Relevance</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>a diagnostic aid did not significantly improve clinical reasoning compared to conventional resources,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>significance despite suggesting a potentially relevant difference. Final diagnosis accuracy also potentially</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>included a meaningful benefit, but this outcome did not reach statistical significance either.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>If confirmed with additional studies, improvement in diagnostic efficiency and final diagnosis accuracy</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>CHALLENGED</code> &rarr; <code>WITHDRAWN</code></div><p>Withdrawn because the Meta-Reviewer&#x27;s full-context anchors genuinely invalidate the ticket as framed as a major spin flaw, though the underlying numbers are conceded. I re-checked the same Discussion paragraph: the time trend is immediately followed by the statement that the results for time spent per case did not reach statistical significance, final-diagnosis accuracy also potentially included a meaningful benefit but did not reach statistical significance either, and any efficiency or final-diagnosis gain is expressly conditional on confirmation with additional studies. The Abstract likewise leads its conclusion with a diagnostic aid did not significantly improve clinical reasoning compared to conventional resources, before the modal may-improve efficiency clause, and the Conclusion pairs may improve with further development is needed. The standalone check confirms the conceded arithmetic: all four secondary intervals include the no-effect value (the time intervals include 0 and the odds-ratio intervals include 1), so the estimates are non-significant. But explicit did-not-reach, potentially, may and if-confirmed wording is hedged hypothesis generation, not presentation of demonstrated benefits. At most the Abstract efficiency clause could be worded tighter; that does not sustain the original major non-significant-spin ticket, so I withdraw it rather than repeat the R1 reading with those qualifiers stripped out.</p><div class="anchor-block"><div class="muted"><strong>Abstract - Conclusions and Relevance</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>a diagnostic aid did not significantly improve clinical reasoning compared to conventional resources,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the results for time spent per case did not reach statistical</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>significance despite suggesting a potentially relevant difference. Final diagnosis accuracy also potentially</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>included a meaningful benefit, but this outcome did not reach statistical significance either.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>If confirmed with additional studies, improvement in diagnostic efficiency and final diagnosis accuracy</blockquote></div><div class="anchor-block"><div class="muted"><strong>Conclusion</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the correctness of final diagnosis and efficiency of diagnostic reasoning, further development is needed to</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &#x27;rows=[(&quot;time overall s&quot;,-81.9,-195.1,31.3,0),(&quot;time more-than-monthly s&quot;,-140.0,-294.0,13.0,0),(&quot;final diagnosis ordinal OR&quot;,1.4,0.67,2.8,1),(&quot;final diagnosis binary OR&quot;,1.9,0.9,4.0,1)]; [print(f&quot;{n}: est={e} CI=({lo},{hi}) includes_no_effect={lo&lt;=z&lt;=hi}&quot;) for n,e,lo,hi,z in rows]&#x27;</code></pre><p><strong>Observed summary:</strong> time overall s: est=-81.9 CI=(-195.1,31.3) includes_no_effect=True; time more-than-monthly s: est=-140.0 CI=(-294.0,13.0) includes_no_effect=True; final diagnosis ordinal OR: est=1.4 CI=(0.67,2.8) includes_no_effect=True; final diagnosis binary OR: est=1.9 CI=(0.9,4.0) includes_no_effect=True</p></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

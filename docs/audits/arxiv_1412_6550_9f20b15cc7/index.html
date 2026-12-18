@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitNets: Hints for Thin Deep Nets — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>FitNets: Hints for Thin Deep Nets</h1>
+      <p class="article-submeta">Adriana Romero, Nicolas Ballas, Samira Ebrahimi Kahou, Antoine Chassang, Carlo Gatta, Yoshua Bengio · arXiv (2014) · DOI: <a href="https://doi.org/10.48550/arxiv.1412.6550" target="_blank" rel="noopener">10.48550/arxiv.1412.6550</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">6 flaws</span><span class="meta-chip">5,242 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. code table mismatch</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. code table mismatch</a></li><li><a href="#flaw-5">5. identification flaw</a></li><li><a href="#flaw-6">6. identification flaw</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_arxiv_1412_6550_9f20b15cc7/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2014_arxiv_1412_6550_9f20b15cc7/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2014_arxiv_1412_6550_9f20b15cc7/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>1. The SVHN result does not say which smaller network was actually used</h2>
+        <p class="prose-p j-prose">The SVHN section describes a 13-layer FitNet (11 convolutional layers plus fully-connected and softmax) with about 1.5M parameters, which is close to the 13-layer FitNet 3 in Table 1 (about 1.6M parameters, about 32.65% of the 4.9M-parameter SVHN teacher). The appendix twice says instead that the SVHN result uses the FitNet 4 architecture, which Table 1 defines as 19 layers and about 2.5M parameters (about 51.02% of the SVHN teacher). A reader therefore cannot tell which architecture or capacity produced the reported 2.42% SVHN error, or whether the stated 32% capacity figure refers to that model.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results on Benchmark Datasets &gt; SVHN</span>
+          “We trained a 13-layer FitNet composed of 11 maxout convolutional layers, a fully-connected layer and a softmax layer.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplementary Material &gt; CIFAR-10/CIFAR-100 &gt; FitNets</span>
+          “The results reported in Table \ref{tab:cifar10}, Table \ref{tab:cifar100} and Table \ref{tab:svhn} correspond to the FitNet 4 architecture.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplementary Material &gt; SVHN</span>
+          “We used the FitNet 4 architecture outlined in Table \ref{tab:cifar100_fitnet}, initializing the network parameters randomly in U(-0.005,0.005) and training with the same hyper-parameters as in CIFAR-10.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from the paper&#x27;s SVHN section and Table 1.</span>
+<span class="tok-com"># SVHN results text: 13-layer FitNet = 11 conv + 1 fc + 1 softmax.</span>
+<span class="tok-com"># Appendix: SVHN results &quot;correspond to the FitNet 4 architecture&quot;.</span>
+<span class="tok-com"># Table 1: FitNet 3 = 13 layers, ~1.6M params; FitNet 4 = 19 layers, ~2.5M params.</span>
+<span class="tok-com"># SVHN inline table: FitNet ~1.5M params; teacher ~4.9M params.</span>
+svhn_main_layers = <span class="tok-num">11</span> + <span class="tok-num">1</span> + <span class="tok-num">1</span>
+fitnet4_layers = <span class="tok-num">19</span>
+fitnet3_layers = <span class="tok-num">13</span>
+fitnet3_params_m = <span class="tok-num">1.6</span>
+fitnet4_params_m = <span class="tok-num">2.5</span>
+svhn_table_params_m = <span class="tok-num">1.5</span>
+svhn_teacher_params_m = <span class="tok-num">4.9</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;SVHN main-text layers: {svhn_main_layers}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Appendix FitNet 4 layers: {fitnet4_layers}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Layer mismatch: {fitnet4_layers} != {svhn_main_layers}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FitNet 3 layers in Table 1: {fitnet3_layers} (matches SVHN main text: {fitnet3_layers == svhn_main_layers})&quot;</span>)
+<span class="tok-kw">for</span> name, params <span class="tok-kw">in</span> [(<span class="tok-str">&quot;SVHN table FitNet&quot;</span>, svhn_table_params_m), (<span class="tok-str">&quot;FitNet 3&quot;</span>, fitnet3_params_m), (<span class="tok-str">&quot;FitNet 4&quot;</span>, fitnet4_params_m)]:
+    pct = <span class="tok-num">100</span> * params / svhn_teacher_params_m
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: {params}M / {svhn_teacher_params_m}M = {pct:.2f}% of SVHN teacher&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper text claim for SVHN capacity: 32%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: 13 layers / ~32% matches FitNet 3, not the appendix&#x27;s FitNet 4.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">SVHN main-text layers: 13
+Appendix FitNet 4 layers: 19
+Layer mismatch: 19 != 13
+FitNet 3 layers in Table 1: 13 (matches SVHN main text: True)
+SVHN table FitNet: 1.5M / 4.9M = 30.61% of SVHN teacher
+FitNet 3: 1.6M / 4.9M = 32.65% of SVHN teacher
+FitNet 4: 2.5M / 4.9M = 51.02% of SVHN teacher
+Paper text claim for SVHN capacity: 32%
+Conclusion: 13 layers / ~32% matches FitNet 3, not the appendix&#x27;s FitNet 4.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The SVHN section describes a 13-layer FitNet (11 convolutional layers plus fully-connected and softmax) with about 1.5M parameters, which is close to the 13-layer FitNet 3 in Table 1 (about 1.6M parameters, about 32.65% of the 4.9M-parameter SVHN teacher). The appendix twice says instead that the SVHN result uses the FitNet 4 architecture…" data-full="The SVHN section describes a 13-layer FitNet (11 convolutional layers plus fully-connected and softmax) with about 1.5M parameters, which is close to the 13-layer FitNet 3 in Table 1 (about 1.6M parameters, about 32.65% of the 4.9M-parameter SVHN teacher). The appendix twice says instead that the SVHN result uses the FitNet 4 architecture, which Table 1 defines as 19 layers and about 2.5M parameters (about 51.02% of the SVHN teacher). A reader therefore cannot tell which architecture or capacity produced the reported 2.42% SVHN error, or whether the stated 32% capacity figure refers to that model." data-expanded="0">The SVHN section describes a 13-layer FitNet (11 convolutional layers plus fully-connected and softmax) with about 1.5M parameters, which is close to the 13-layer FitNet 3 in Table 1 (about 1.6M parameters, about 32.65% of the 4.9M-parameter SVHN teacher). The appendix twice says instead that the SVHN result uses the FitNet 4 architecture…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the main SVHN text, the appendix, and Table 1, with no resolving explanation anywhere in the paper. The main text describes 11 convolutional layers plus a fully-connected layer and a softmax layer, which is 13 layers and matches the 13-layer FitNet 3 row. The appendix twice identifies the SVHN result as FitNet 4,…" data-full="Independently verified in the main SVHN text, the appendix, and Table 1, with no resolving explanation anywhere in the paper. The main text describes 11 convolutional layers plus a fully-connected layer and a softmax layer, which is 13 layers and matches the 13-layer FitNet 3 row. The appendix twice identifies the SVHN result as FitNet 4, which Table 1 defines as 19 layers with about 2.5M parameters. The SVHN table size of about 1.5M and the claimed 32% of the 4.9M teacher also align with a FitNet-3-sized model (1.6/4.9 = 32.65%), not FitNet 4 (2.5/4.9 = 51.02%). Both datasets use 32x32 colour inputs with 10 classes, and no footnote or appendix passage explains an adapted FitNet 4 that would shrink to 13 layers or about 1.5M parameters, so a reader cannot tell which architecture produced the reported 2.42% SVHN error." data-expanded="0">Independently verified in the main SVHN text, the appendix, and Table 1, with no resolving explanation anywhere in the paper. The main text describes 11 convolutional layers plus a fully-connected layer and a softmax layer, which is 13 layers and matches the 13-layer FitNet 3 row. The appendix twice identifies the SVHN result as FitNet 4,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. FitNet 3 is listed as using about 392 million multiplications, but its own listed layers add up to only about 324 million.</h2>
+        <p class="prose-p j-prose">Recomputing multiplications from the appendix FitNet architectures (32x32 input, zero-padded 3x3 convolutions, two filters per listed maxout unit, pooling 32 to 16 to 8 to 1) reproduces Table 1 for FitNet 1 (30.15M computed vs about 30M listed), FitNet 2 (107.78M vs about 108M) and FitNet 4 (381.75M vs about 382M), but gives only 323.95M for FitNet 3 versus about 392M listed, a 68.05M gap. The fully-connected and softmax layers add less than 0.14M multiplications, so they cannot explain the gap. The same counting, with a 1000-filter fully-connected layer that reproduces FitNet 1 at 249,576 parameters versus about 250K and FitNet 2 at 861,928 versus about 862K, predicts 1,503,304 parameters for FitNet 3 rather than about 1.6M. Table 1 also reverses the ordering: the architectures give FitNet 3 below FitNet 4, while Table 1 lists FitNet 3 above FitNet 4. This distorts the middle point of the speed and size trade-off, although the FitNet 1, 2 and 4 rows that support the main conclusion check out.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Trade-off Between Model Performance and Efficiency, Table 1, FitNet 3 row</span>
+          “| FitNet 3 | 13 | $\sim$1.6M | $\sim$392M | $91.10%$ | 1.37 | 5.62 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Trade-off Between Model Performance and Efficiency, Table 1, FitNet 4 row</span>
+          “| FitNet 4 | 19 | $\sim$2.5M | $\sim$382M | $\mathbf{91.61%}$ | 1.52 | 3.60 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix, FitNets description of convolution and maxout layers</span>
+          “kernel size $3 \times 3$, followed by a maxout non-linearity with two linear”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check: Table 1 multiplications/params vs appendix FitNet architectures.</span>
+<span class="tok-com"># Counting: zero-padded 3x3 conv, spatial size unchanged by conv; pool 2x2 halves</span>
+<span class="tok-com"># spatial size after blocks 1 and 2; final pool 8x8 after block 3 (32 -&gt; 16 -&gt; 8 -&gt; 1).</span>
+<span class="tok-com"># Listed channel counts are maxout units; each unit has 2 filters (two linear pieces),</span>
+<span class="tok-com"># so a conv from Cin units (3 for the image) to Cout units uses Cin * (2*Cout) * 9</span>
+<span class="tok-com"># weights/multiplications per output position. FC assumed 1000 filters feeding</span>
+<span class="tok-com"># 500 softmax inputs (128*1000 etc.); FC is &lt;0.14M mults, so the FitNet 3 gap</span>
+<span class="tok-com"># in convolution mults alone cannot be explained by the FC/softmax layers.</span>
+networks = {
+    <span class="tok-str">&quot;FitNet 1&quot;</span>: ([<span class="tok-num">16</span>, <span class="tok-num">16</span>, <span class="tok-num">16</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">48</span>, <span class="tok-num">48</span>, <span class="tok-num">64</span>], [<span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-num">3</span>], <span class="tok-num">250000</span>, <span class="tok-num">30.0</span>),
+    <span class="tok-str">&quot;FitNet 2&quot;</span>: ([<span class="tok-num">16</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">48</span>, <span class="tok-num">64</span>, <span class="tok-num">80</span>, <span class="tok-num">96</span>, <span class="tok-num">96</span>, <span class="tok-num">128</span>], [<span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-num">3</span>], <span class="tok-num">862000</span>, <span class="tok-num">108.0</span>),
+    <span class="tok-str">&quot;FitNet 3&quot;</span>: ([<span class="tok-num">32</span>, <span class="tok-num">48</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">128</span>, <span class="tok-num">128</span>, <span class="tok-num">128</span>], [<span class="tok-num">4</span>, <span class="tok-num">4</span>, <span class="tok-num">3</span>], <span class="tok-num">1600000</span>, <span class="tok-num">392.0</span>),
+    <span class="tok-str">&quot;FitNet 4&quot;</span>: ([<span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">48</span>, <span class="tok-num">48</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">128</span>, <span class="tok-num">128</span>, <span class="tok-num">128</span>, <span class="tok-num">128</span>, <span class="tok-num">128</span>, <span class="tok-num">128</span>], [<span class="tok-num">5</span>, <span class="tok-num">6</span>, <span class="tok-num">6</span>], <span class="tok-num">2500000</span>, <span class="tok-num">382.0</span>),
+}
+<span class="tok-kw">for</span> name, (channels, blocks, claimed_params, claimed_mult_m) <span class="tok-kw">in</span> networks.items():
+    spatial = [<span class="tok-num">32</span>, <span class="tok-num">16</span>, <span class="tok-num">8</span>]
+    conv_mult = <span class="tok-num">0</span>
+    conv_params = <span class="tok-num">0</span>
+    cin = <span class="tok-num">3</span>
+    idx = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> block_i, block_len <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(blocks):
+        h = spatial[block_i]
+        <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(block_len):
+            cout = channels[idx]
+            idx += <span class="tok-num">1</span>
+            weight_count = cin * (<span class="tok-num">2</span> * cout) * <span class="tok-num">9</span>
+            conv_params += weight_count
+            conv_mult += weight_count * h * h
+            cin = cout
+    fc_params = channels[-<span class="tok-num">1</span>] * <span class="tok-num">1000</span> + <span class="tok-num">500</span> * <span class="tok-num">10</span>
+    total_params = conv_params + fc_params
+    total_mult_m = (conv_mult + fc_params) / <span class="tok-num">1e6</span>
+    <span class="tok-bi">print</span>(
+        <span class="tok-str">f&quot;{name}: conv_mult={conv_mult/1e6:.2f}M total_mult_with_fc={total_mult_m:.2f}M &quot;</span>
+        <span class="tok-str">f&quot;claimed_mult={claimed_mult_m:.0f}M diff={total_mult_m-claimed_mult_m:+.2f}M &quot;</span>
+        <span class="tok-str">f&quot;pred_params={total_params} claimed_params~{claimed_params} &quot;</span>
+        <span class="tok-str">f&quot;param_diff={total_params-claimed_params:+d}&quot;</span>
+    )
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;FitNet 3 claimed total mults exceed its architecture total by about 68M,&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;and the ordering vs FitNet 4 reverses: architecture gives FitNet3 &lt; FitNet4,&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;but Table 1 lists FitNet 3 (~392M) above FitNet 4 (~382M).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">FitNet 1: conv_mult=30.08M total_mult_with_fc=30.15M claimed_mult=30M diff=+0.15M pred_params=249576 claimed_params~250000 param_diff=-424
+FitNet 2: conv_mult=107.64M total_mult_with_fc=107.78M claimed_mult=108M diff=-0.22M pred_params=861928 claimed_params~862000 param_diff=-72
+FitNet 3: conv_mult=323.81M total_mult_with_fc=323.95M claimed_mult=392M diff=-68.05M pred_params=1503304 claimed_params~1600000 param_diff=-96696
+FitNet 4: conv_mult=381.62M total_mult_with_fc=381.75M claimed_mult=382M diff=-0.25M pred_params=2544712 claimed_params~2500000 param_diff=+44712
+FitNet 3 claimed total mults exceed its architecture total by about 68M,
+and the ordering vs FitNet 4 reverses: architecture gives FitNet3 &lt; FitNet4,
+but Table 1 lists FitNet 3 (~392M) above FitNet 4 (~382M).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Recomputing multiplications from the appendix FitNet architectures (32x32 input, zero-padded 3x3 convolutions, two filters per listed maxout unit, pooling 32 to 16 to 8 to 1) reproduces Table 1 for FitNet 1 (30.15M computed vs about 30M listed), FitNet 2 (107.78M vs about 108M) and FitNet 4 (381.75M vs about 382M), but gives only 323.95M…" data-full="Recomputing multiplications from the appendix FitNet architectures (32x32 input, zero-padded 3x3 convolutions, two filters per listed maxout unit, pooling 32 to 16 to 8 to 1) reproduces Table 1 for FitNet 1 (30.15M computed vs about 30M listed), FitNet 2 (107.78M vs about 108M) and FitNet 4 (381.75M vs about 382M), but gives only 323.95M for FitNet 3 versus about 392M listed, a 68.05M gap. The fully-connected and softmax layers add less than 0.14M multiplications, so they cannot explain the gap. The same counting, with a 1000-filter fully-connected layer that reproduces FitNet 1 at 249,576 parameters versus about 250K and FitNet 2 at 861,928 versus about 862K, predicts 1,503,304 parameters for FitNet 3 rather than about 1.6M. Table 1 also reverses the ordering: the architectures give FitNet 3 below FitNet 4, while Table 1 lists FitNet 3 above FitNet 4. This distorts the middle point of the speed and size trade-off, although the FitNet 1, 2 and 4 rows that support the main conclusion check out." data-expanded="0">Recomputing multiplications from the appendix FitNet architectures (32x32 input, zero-padded 3x3 convolutions, two filters per listed maxout unit, pooling 32 to 16 to 8 to 1) reproduces Table 1 for FitNet 1 (30.15M computed vs about 30M listed), FitNet 2 (107.78M vs about 108M) and FitNet 4 (381.75M vs about 382M), but gives only 323.95M…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed multiplications from the appendix architectures (zero-padded 3x3 convolutions, listed channels as maxout units with two filters each, spatial sizes 32/16/8 across the three blocks, plus a 1000-filter fully-connected layer and 500x10 softmax). This counting reproduces Table 1 almost exactly for FitNet 1 (30.15M com…" data-full="Independently recomputed multiplications from the appendix architectures (zero-padded 3x3 convolutions, listed channels as maxout units with two filters each, spatial sizes 32/16/8 across the three blocks, plus a 1000-filter fully-connected layer and 500x10 softmax). This counting reproduces Table 1 almost exactly for FitNet 1 (30.15M computed vs ~30M listed), FitNet 2 (107.78M vs ~108M) and FitNet 4 (381.75M vs ~382M), and reproduces parameter counts for FitNet 1 (249,576 vs ~250K) and FitNet 2 (861,928 vs ~862K), confirming the counting convention. The alternative reading of listed channels as filters directly gives roughly half these totals and fails for every network. For FitNet 3 the same counting gives 323.95M versus ~392M listed, a 68.05M (~21%) gap, and 1,503,304 parameters versus ~1.6M listed. The fully-connected/softmax layers add under 0.14M multiplications and the hint regressor is evidently not counted for the other three networks (which match without it), so neither explains the gap; no footnote or appendix defends it. Table 1 also reverses the ordering versus FitNet 4. The flaw is confirmed as major for the middle point of the trade-off, while the FitNet 1, 2 and 4 rows supporting the main conclusion check out." data-expanded="0">Independently recomputed multiplications from the appendix architectures (zero-padded 3x3 convolutions, listed channels as maxout units with two filters each, spatial sizes 32/16/8 across the three blocks, plus a 1000-filter fully-connected layer and 500x10 softmax). This counting reproduces Table 1 almost exactly for FitNet 1 (30.15M com…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. The depth study as described stops at 11 layers, yet the text claims hint training trained a 13-layer network at the smallest budget.</h2>
+        <p class="prose-p j-prose">The depth experiment is described as training networks with 3, 5, 7 and 9 convolutional layers followed by a fully-connected layer and a softmax layer, i.e. 5, 7, 9 and 11 layers in total, and its architecture table is headed 5, 7, 9 and 11 layers. The same section nevertheless states that hint-based training is able to train 13-layer networks of 30M multiplications. A 13-layer network in this counting would need 11 convolutional layers, which appears neither in the stated design nor in the architecture table; the 13-layer FitNet elsewhere in the paper uses hundreds of millions of multiplications, not 30M. The depth actually demonstrated at the 30M budget is therefore overstated by two layers, although training up to 11 layers still exceeds the stated limits for standard backpropagation (5 layers) and knowledge distillation (7 layers).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Assisting the training of deep networks, description of the depth experiment design</span>
+          “For each computational budget, we train networks composed of 3, 5, 7 and 9”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Assisting the training of deep networks, description of the depth experiment design</span>
+          “convolutional layers, followed by a fully-connected layer and a softmax layer.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Assisting the training of deep networks, discussion of hint-based training limits</span>
+          “HT tends to ease these optimization issues and is able to train 13-layer networks of 30M multiplications.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone check: stated depth-experiment design vs the 13-layer claim.</span>
+<span class="tok-com"># Text: networks have 3, 5, 7 or 9 convolutional layers, followed by a fully-connected</span>
+<span class="tok-com"># layer and a softmax layer (2 further layers). Architecture table headers are</span>
+<span class="tok-com"># 5, 7, 9 and 11 layers. The text also claims HT trains 13-layer networks at 30M.</span>
+conv_layers_in_design = [<span class="tok-num">3</span>, <span class="tok-num">5</span>, <span class="tok-num">7</span>, <span class="tok-num">9</span>]
+extra_layers_fc_softmax = <span class="tok-num">2</span>
+total_layers_in_design = [c + extra_layers_fc_softmax <span class="tok-kw">for</span> c <span class="tok-kw">in</span> conv_layers_in_design]
+claimed_ht_layers_at_30m = <span class="tok-num">13</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;conv layers in stated design: {conv_layers_in_design}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;total layers (conv + fc + softmax): {total_layers_in_design}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;maximum total layers in design: {max(total_layers_in_design)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;claimed HT layers at 30M: {claimed_ht_layers_at_30m}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;excess of claim over design maximum: {claimed_ht_layers_at_30m - max(total_layers_in_design)} layers&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">conv layers in stated design: [3, 5, 7, 9]
+total layers (conv + fc + softmax): [5, 7, 9, 11]
+maximum total layers in design: 11
+claimed HT layers at 30M: 13
+excess of claim over design maximum: 2 layers</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The depth experiment is described as training networks with 3, 5, 7 and 9 convolutional layers followed by a fully-connected layer and a softmax layer, i.e. 5, 7, 9 and 11 layers in total, and its architecture table is headed 5, 7, 9 and 11 layers. The same section nevertheless states that hint-based training is able to train 13-layer net…" data-full="The depth experiment is described as training networks with 3, 5, 7 and 9 convolutional layers followed by a fully-connected layer and a softmax layer, i.e. 5, 7, 9 and 11 layers in total, and its architecture table is headed 5, 7, 9 and 11 layers. The same section nevertheless states that hint-based training is able to train 13-layer networks of 30M multiplications. A 13-layer network in this counting would need 11 convolutional layers, which appears neither in the stated design nor in the architecture table; the 13-layer FitNet elsewhere in the paper uses hundreds of millions of multiplications, not 30M. The depth actually demonstrated at the 30M budget is therefore overstated by two layers, although training up to 11 layers still exceeds the stated limits for standard backpropagation (5 layers) and knowledge distillation (7 layers)." data-expanded="0">The depth experiment is described as training networks with 3, 5, 7 and 9 convolutional layers followed by a fully-connected layer and a softmax layer, i.e. 5, 7, 9 and 11 layers in total, and its architecture table is headed 5, 7, 9 and 11 layers. The same section nevertheless states that hint-based training is able to train 13-layer net…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The stated depth-experiment design is 3, 5, 7 and 9 convolutional layers followed by a fully-connected and a softmax layer, i.e. 5, 7, 9 and 11 layers total, and the architecture table is headed 5, 7, 9 and 11 layers. The same section later treats the 11-layer network as the deepest hint-trained network in the fixed-budget gain claim, yet…" data-full="The stated depth-experiment design is 3, 5, 7 and 9 convolutional layers followed by a fully-connected and a softmax layer, i.e. 5, 7, 9 and 11 layers total, and the architecture table is headed 5, 7, 9 and 11 layers. The same section later treats the 11-layer network as the deepest hint-trained network in the fixed-budget gain claim, yet also states that hint-based training is able to train 13-layer networks of 30M multiplications. A 13-layer network in this counting would need 11 convolutional layers, which appears in neither the stated design nor the architecture table, and no footnote or appendix describes such a 30M architecture; the other 13-layer FitNet in the paper uses hundreds of millions of multiplications. The demonstrated 30M depth is therefore overstated by two layers, although 11 layers still exceeds the stated standard-backpropagation (5) and KD (7) limits, so the qualitative ordering survives." data-expanded="0">The stated depth-experiment design is 3, 5, 7 and 9 convolutional layers followed by a fully-connected and a softmax layer, i.e. 5, 7, 9 and 11 layers total, and the architecture table is headed 5, 7, 9 and 11 layers. The same section later treats the 11-layer network as the deepest hint-trained network in the fixed-budget gain claim, yet…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>4. The face-detection experiment cannot be rebuilt exactly as written</h2>
+        <p class="prose-p j-prose">For the AFLW face-detection experiment the paper says each FitNet has 7 convolutional layers, but the appendix then lists 8 layer widths for FitNet 1 (16-32-32-32-32-32-32-32) and 8 widths for FitNet 2 (32-64-64-64-64-64-64-64). The same appendix says the learning rate was initialized to 0.001 and decayed until reaching 0.01, which is a tenfold increase, not a decay. Because of these conflicting specifications, a reader cannot reconstruct the exact AFLW architectures or training schedule that produced the reported errors.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results on Benchmark Datasets &gt; AFLW</span>
+          “Both FitNets have 7 ReLU convolutional layers and a sigmoid output layer.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplementary Material &gt; AFLW</span>
+          “We designed two FitNets of 7 ReLU convolutional layers. Fitnet 1&#x27;s layers have 16-32-32-32-32-32-32-32 units, respectively, followed by a sigmoid layer. Fitnet 2&#x27;s layers have 32-64-64-64-64-64-64-64 units, respectively, followed by a sigmoid layer.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplementary Material &gt; AFLW</span>
+          “initialized the learning rate to 0.001 and decayed it for the first 100 epochs until reaching 0.01”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Numbers hardcoded from the paper&#x27;s AFLW appendix description.</span>
+<span class="tok-com"># The text claims 7 convolutional layers for each FitNet, then lists widths.</span>
+<span class="tok-com"># It also describes the learning rate as &quot;decayed&quot; from 0.001 to 0.01.</span>
+claimed_conv_layers = <span class="tok-num">7</span>
+fitnet1_widths = [<span class="tok-num">16</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>]
+fitnet2_widths = [<span class="tok-num">32</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>]
+lr_initial = <span class="tok-num">0.001</span>
+lr_final = <span class="tok-num">0.01</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Claimed convolutional layers: {claimed_conv_layers}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FitNet 1 widths listed: {fitnet1_widths} -&gt; count {len(fitnet1_widths)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FitNet 2 widths listed: {fitnet2_widths} -&gt; count {len(fitnet2_widths)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Width-count mismatch: {len(fitnet1_widths)} != {claimed_conv_layers} and {len(fitnet2_widths)} != {claimed_conv_layers}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Learning rate initial: {lr_initial}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Learning rate after described &#x27;decay&#x27;: {lr_final}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Final/initial ratio: {lr_final/lr_initial:.1f} (increase, not decay)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Claimed convolutional layers: 7
+FitNet 1 widths listed: [16, 32, 32, 32, 32, 32, 32, 32] -&gt; count 8
+FitNet 2 widths listed: [32, 64, 64, 64, 64, 64, 64, 64] -&gt; count 8
+Width-count mismatch: 8 != 7 and 8 != 7
+Learning rate initial: 0.001
+Learning rate after described &#x27;decay&#x27;: 0.01
+Final/initial ratio: 10.0 (increase, not decay)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="For the AFLW face-detection experiment the paper says each FitNet has 7 convolutional layers, but the appendix then lists 8 layer widths for FitNet 1 (16-32-32-32-32-32-32-32) and 8 widths for FitNet 2 (32-64-64-64-64-64-64-64). The same appendix says the learning rate was initialized to 0.001 and decayed until reaching 0.01, which is a t…" data-full="For the AFLW face-detection experiment the paper says each FitNet has 7 convolutional layers, but the appendix then lists 8 layer widths for FitNet 1 (16-32-32-32-32-32-32-32) and 8 widths for FitNet 2 (32-64-64-64-64-64-64-64). The same appendix says the learning rate was initialized to 0.001 and decayed until reaching 0.01, which is a tenfold increase, not a decay. Because of these conflicting specifications, a reader cannot reconstruct the exact AFLW architectures or training schedule that produced the reported errors." data-expanded="0">For the AFLW face-detection experiment the paper says each FitNet has 7 convolutional layers, but the appendix then lists 8 layer widths for FitNet 1 (16-32-32-32-32-32-32-32) and 8 widths for FitNet 2 (32-64-64-64-64-64-64-64). The same appendix says the learning rate was initialized to 0.001 and decayed until reaching 0.01, which is a t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the main AFLW text and the AFLW appendix, with no later correction in the paper. Both FitNets are said to have 7 convolutional layers followed by a separate sigmoid layer, yet the appendix lists 8 widths for each model (16-32-32-32-32-32-32-32 and 32-64-64-64-64-64-64-64), so the extra width cannot be the output…" data-full="Independently verified in the main AFLW text and the AFLW appendix, with no later correction in the paper. Both FitNets are said to have 7 convolutional layers followed by a separate sigmoid layer, yet the appendix lists 8 widths for each model (16-32-32-32-32-32-32-32 and 32-64-64-64-64-64-64-64), so the extra width cannot be the output layer that is separately mentioned. The same appendix says the learning rate was initialized to 0.001 and decayed until reaching 0.01, but 0.01/0.001 = 10, a tenfold increase rather than a decay. Because the paper does not say which of the conflicting layer counts, widths, or learning-rate values is wrong, the exact AFLW architectures and training schedule cannot be reconstructed from the text as written." data-expanded="0">Independently verified in the main AFLW text and the AFLW appendix, with no later correction in the paper. Both FitNets are said to have 7 convolutional layers followed by a separate sigmoid layer, yet the appendix lists 8 widths for each model (16-32-32-32-32-32-32-32 and 32-64-64-64-64-64-64-64), so the extra width cannot be the output…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>5. Face-detection scores were picked on the same data used to report them</h2>
+        <p class="prose-p j-prose">The AFLW experiment uses 90% of the extracted patches for training and describes no separate test set: the remaining 10% is the validation set, the teacher&#x27;s 4.21% error is reported on that validation set, and the appendix says the best validation value was picked after 500 epochs. Reporting the best validation error found during training, on the same slice used to pick it, gives optimistic errors rather than an estimate from untouched data, so the AFLW teacher-versus-student comparisons do not measure performance on unseen patches.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results on Benchmark Datasets &gt; AFLW</span>
+          “We used $90%$ of the extracted patches to train the network.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results on Benchmark Datasets &gt; AFLW</span>
+          “The teacher network achieved $4.21%$ misclassification error on the validation set.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplementary Material &gt; AFLW</span>
+          “We picked the best validation value after a 500 epochs.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Numbers hardcoded from the paper&#x27;s AFLW section and appendix.</span>
+<span class="tok-com"># AFLW section: 25K positive + 25K negative patches, 90% used for training.</span>
+<span class="tok-com"># Appendix: &quot;picked the best validation value after a 500 epochs&quot;.</span>
+positive_patches = <span class="tok-num">25000</span>
+negative_patches = <span class="tok-num">25000</span>
+total_patches = positive_patches + negative_patches
+train_fraction = <span class="tok-num">0.90</span>
+training_patches = <span class="tok-bi">round</span>(total_patches * train_fraction)
+remaining_patches = total_patches - training_patches
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Total patches stated: {total_patches}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Training patches at 90%: {training_patches}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Remaining patches: {remaining_patches} ({100*remaining_patches/total_patches:.0f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Training + remaining = {100*train_fraction:.0f}% + {100*remaining_patches/total_patches:.0f}% = 100%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Remaining slice is the validation set used for picking the best value (500 epochs searched).&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;No separate test fraction remains: 0% of patches are left for an untouched test set.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Total patches stated: 50000
+Training patches at 90%: 45000
+Remaining patches: 5000 (10%)
+Training + remaining = 90% + 10% = 100%
+Remaining slice is the validation set used for picking the best value (500 epochs searched).
+No separate test fraction remains: 0% of patches are left for an untouched test set.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The AFLW experiment uses 90% of the extracted patches for training and describes no separate test set: the remaining 10% is the validation set, the teacher&#x27;s 4.21% error is reported on that validation set, and the appendix says the best validation value was picked after 500 epochs. Reporting the best validation error found during training…" data-full="The AFLW experiment uses 90% of the extracted patches for training and describes no separate test set: the remaining 10% is the validation set, the teacher&#x27;s 4.21% error is reported on that validation set, and the appendix says the best validation value was picked after 500 epochs. Reporting the best validation error found during training, on the same slice used to pick it, gives optimistic errors rather than an estimate from untouched data, so the AFLW teacher-versus-student comparisons do not measure performance on unseen patches." data-expanded="0">The AFLW experiment uses 90% of the extracted patches for training and describes no separate test set: the remaining 10% is the validation set, the teacher&#x27;s 4.21% error is reported on that validation set, and the appendix says the best validation value was picked after 500 epochs. Reporting the best validation error found during training…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in the main AFLW text and appendix after checking the full AFLW sections for any separate test split: none is described. Ninety percent of patches are used for training, the teacher error is explicitly reported on the validation set, and the appendix says the best validation value was picked after 500 epochs, with t…" data-full="Independently verified in the main AFLW text and appendix after checking the full AFLW sections for any separate test split: none is described. Ninety percent of patches are used for training, the teacher error is explicitly reported on the validation set, and the appendix says the best validation value was picked after 500 epochs, with the same stopping criterion used for the second stage. The remaining 10% is therefore the validation slice used to select the reported result, leaving no untouched test slice for the AFLW errors. Validation patches were not used for gradient updates, but choosing the best epoch on the same slice that is then reported makes the errors optimistic rather than an unbiased estimate on untouched data, so the AFLW comparisons do not measure performance on unseen patches." data-expanded="0">Independently verified in the main AFLW text and appendix after checking the full AFLW sections for any separate test split: none is described. Ninety percent of patches are used for training, the teacher error is explicitly reported on the validation set, and the appendix says the best validation value was picked after 500 epochs, with t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>6. Networks compared as if they used the same computation actually differ by up to about 11 percent in multiplications.</h2>
+        <p class="prose-p j-prose">The paper frames the depth study as comparing deeper and shallower networks at a fixed computational budget, described as approximately 30M and 107M multiplications. Recomputing the listed architectures gives, at the nominal 30M budget, 27.20M multiplications for the 5-layer network, 29.27M for 7 layers, 29.86M for 9 layers and 30.15M for 11 layers; at the nominal 107M budget the totals are 101.58M, 104.53M, 106.30M and 107.78M. The 11-layer network therefore uses 10.8 percent more multiplications than the 5-layer network at the smaller budget and 6.1 percent more at the larger budget. The reported fixed-budget gains of deeper over shallower hint-trained networks are thus partly confounded by extra computation given to the deeper models, so attributing the whole gain to depth alone overstates how tightly the budgets were matched. The budgets are described as approximate and the accuracy gains are large, so this is a minor distortion rather than a reversal of the depth finding.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Analysis of empirical results, introduction to the depth comparison</span>
+          “We compare networks of increasing depth given a fixed computational”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Assisting the training of deep networks, budget description</span>
+          “consider two computational budgets of approximately 30M and 107M”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Assisting the training of deep networks, fixed-budget depth claim</span>
+          “than shallower ones given a fixed computational budget. Indeed, considering”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Standalone check: actual multiplications of the depth-experiment architectures.</span>
+<span class="tok-com"># Same counting as for the efficiency table: listed channels are maxout units</span>
+<span class="tok-com"># (2 filters each), 3x3 zero-padded conv, pool 2x2 after blocks 1-2, pool 8x8 last.</span>
+<span class="tok-com"># Spatial sizes per block are therefore 32, 16 and 8. FC (1000 filters) + softmax</span>
+<span class="tok-com"># (500x10) are added; they are below 0.14M and do not drive the differences.</span>
+<span class="tok-com"># Channels are the depth-experiment numbers outside parentheses (30M budget)</span>
+<span class="tok-com"># and inside parentheses (107M budget), transcribed from the architecture table.</span>
+arch = {
+    <span class="tok-str">&quot;5-layer (3 conv)&quot;</span>: ([<span class="tok-num">64</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>], [<span class="tok-num">128</span>, <span class="tok-num">128</span>, <span class="tok-num">128</span>], [<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]),
+    <span class="tok-str">&quot;7-layer (5 conv)&quot;</span>: ([<span class="tok-num">16</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>], [<span class="tok-num">32</span>, <span class="tok-num">64</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">128</span>], [<span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>]),
+    <span class="tok-str">&quot;9-layer (7 conv)&quot;</span>: ([<span class="tok-num">16</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">48</span>, <span class="tok-num">64</span>], [<span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">64</span>, <span class="tok-num">80</span>, <span class="tok-num">80</span>, <span class="tok-num">96</span>, <span class="tok-num">128</span>], [<span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">2</span>]),
+    <span class="tok-str">&quot;11-layer (9 conv)&quot;</span>: ([<span class="tok-num">16</span>, <span class="tok-num">16</span>, <span class="tok-num">16</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">48</span>, <span class="tok-num">48</span>, <span class="tok-num">64</span>], [<span class="tok-num">16</span>, <span class="tok-num">32</span>, <span class="tok-num">32</span>, <span class="tok-num">48</span>, <span class="tok-num">64</span>, <span class="tok-num">80</span>, <span class="tok-num">96</span>, <span class="tok-num">96</span>, <span class="tok-num">128</span>], [<span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-num">3</span>]),
+}
+<span class="tok-kw">def</span> total_mult_m(channels, blocks):
+    spatial = [<span class="tok-num">32</span>, <span class="tok-num">16</span>, <span class="tok-num">8</span>]
+    mult = <span class="tok-num">0</span>
+    cin = <span class="tok-num">3</span>
+    idx = <span class="tok-num">0</span>
+    <span class="tok-kw">for</span> block_i, block_len <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(blocks):
+        h = spatial[block_i]
+        <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(block_len):
+            cout = channels[idx]
+            idx += <span class="tok-num">1</span>
+            mult += cin * (<span class="tok-num">2</span> * cout) * <span class="tok-num">9</span> * h * h
+            cin = cout
+    mult += channels[-<span class="tok-num">1</span>] * <span class="tok-num">1000</span> + <span class="tok-num">500</span> * <span class="tok-num">10</span>
+    <span class="tok-kw">return</span> mult / <span class="tok-num">1e6</span>
+results_30 = {}
+results_107 = {}
+<span class="tok-kw">for</span> name, (ch30, ch107, blocks) <span class="tok-kw">in</span> arch.items():
+    results_30[name] = total_mult_m(ch30, blocks)
+    results_107[name] = total_mult_m(ch107, blocks)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: 30M budget architecture = {results_30[name]:.2f}M mults; 107M budget architecture = {results_107[name]:.2f}M mults&quot;</span>)
+<span class="tok-kw">for</span> label, res, nominal <span class="tok-kw">in</span> [(<span class="tok-str">&quot;30M&quot;</span>, results_30, <span class="tok-num">30.0</span>), (<span class="tok-str">&quot;107M&quot;</span>, results_107, <span class="tok-num">107.0</span>)]:
+    lo = <span class="tok-bi">min</span>(res.values())
+    hi = <span class="tok-bi">max</span>(res.values())
+    five = res[<span class="tok-str">&quot;5-layer (3 conv)&quot;</span>]
+    eleven = res[<span class="tok-str">&quot;11-layer (9 conv)&quot;</span>]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label} nominal budget: range {lo:.2f}M to {hi:.2f}M; 11-layer exceeds 5-layer by {eleven-five:.2f}M ({100*(eleven/five-1):.1f}%)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">5-layer (3 conv): 30M budget architecture = 27.20M mults; 107M budget architecture = 101.58M mults
+7-layer (5 conv): 30M budget architecture = 29.27M mults; 107M budget architecture = 104.53M mults
+9-layer (7 conv): 30M budget architecture = 29.86M mults; 107M budget architecture = 106.30M mults
+11-layer (9 conv): 30M budget architecture = 30.15M mults; 107M budget architecture = 107.78M mults
+30M nominal budget: range 27.20M to 30.15M; 11-layer exceeds 5-layer by 2.95M (10.8%)
+107M nominal budget: range 101.58M to 107.78M; 11-layer exceeds 5-layer by 6.19M (6.1%)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper frames the depth study as comparing deeper and shallower networks at a fixed computational budget, described as approximately 30M and 107M multiplications. Recomputing the listed architectures gives, at the nominal 30M budget, 27.20M multiplications for the 5-layer network, 29.27M for 7 layers, 29.86M for 9 layers and 30.15M for…" data-full="The paper frames the depth study as comparing deeper and shallower networks at a fixed computational budget, described as approximately 30M and 107M multiplications. Recomputing the listed architectures gives, at the nominal 30M budget, 27.20M multiplications for the 5-layer network, 29.27M for 7 layers, 29.86M for 9 layers and 30.15M for 11 layers; at the nominal 107M budget the totals are 101.58M, 104.53M, 106.30M and 107.78M. The 11-layer network therefore uses 10.8 percent more multiplications than the 5-layer network at the smaller budget and 6.1 percent more at the larger budget. The reported fixed-budget gains of deeper over shallower hint-trained networks are thus partly confounded by extra computation given to the deeper models, so attributing the whole gain to depth alone overstates how tightly the budgets were matched. The budgets are described as approximate and the accuracy gains are large, so this is a minor distortion rather than a reversal of the depth finding." data-expanded="0">The paper frames the depth study as comparing deeper and shallower networks at a fixed computational budget, described as approximately 30M and 107M multiplications. Recomputing the listed architectures gives, at the nominal 30M budget, 27.20M multiplications for the 5-layer network, 29.27M for 7 layers, 29.86M for 9 layers and 30.15M for…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed the depth-experiment architectures using the same counting validated against Table 1 for FitNets 1, 2 and 4. At the nominal 30M budget the totals are 27.20M (5-layer), 29.27M (7-layer), 29.86M (9-layer) and 30.15M (11-layer); at the nominal 107M budget they are 101.58M, 104.53M, 106.30M and 107.78M. The deepest ne…" data-full="Independently recomputed the depth-experiment architectures using the same counting validated against Table 1 for FitNets 1, 2 and 4. At the nominal 30M budget the totals are 27.20M (5-layer), 29.27M (7-layer), 29.86M (9-layer) and 30.15M (11-layer); at the nominal 107M budget they are 101.58M, 104.53M, 106.30M and 107.78M. The deepest network therefore uses 10.8% more multiplications than the shallowest at the smaller budget and 6.1% more at the larger budget, monotonically with depth, so the fixed-budget depth gains are partly confounded by unequal computation. The paper defines the budget as forward-propagation multiplications, matching this counting, and describes the budgets only as approximate without stating a tolerance, so this is correctly rated minor: it overstates how tightly budgets were matched but does not reverse the large reported depth gains." data-expanded="0">Independently recomputed the depth-experiment architectures using the same counting validated against Table 1 for FitNets 1, 2 and 4. At the nominal 30M budget the totals are 27.20M (5-layer), 29.27M (7-layer), 29.86M (9-layer) and 30.15M (11-layer); at the nominal 107M budget they are 101.58M, 104.53M, 106.30M and 107.78M. The deepest ne…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

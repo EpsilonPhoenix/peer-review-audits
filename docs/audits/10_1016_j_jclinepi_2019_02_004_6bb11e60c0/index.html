@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A systematic review shows no performance benefit of machine learning over logistic regression for clinical prediction models — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>A systematic review shows no performance benefit of machine learning over logistic regression for clinical prediction models</h1>
+      <p class="article-submeta">Evangelia Christodoulou, Jie Ma, Gary S. Collins, Ewout Willem Steyerberg, Jan Yvan Jos Verbakel, Ben VAN CALSTER · Journal of Clinical Epidemiology (2019) · DOI: <a href="https://doi.org/10.1016/j.jclinepi.2019.02.004" target="_blank" rel="noopener">10.1016/j.jclinepi.2019.02.004</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">4 flaws</span><span class="meta-chip">2,679 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. table arithmetic error</a></li><li><a href="#flaw-4">4. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_10_1016_j_jclinepi_2019_02_004_6bb11e60c0/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_10_1016_j_jclinepi_2019_02_004_6bb11e60c0/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2019_10_1016_j_jclinepi_2019_02_004_6bb11e60c0/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. One bias count does not match its percentage</h2>
+        <p class="prose-p j-prose">In Table A.17, the study-level entry for variable selection is reported as 24 studies (32%) out of 71. But 24 out of 71 is 33.8%, which rounds to 34%, not 32%. The printed 32% would match 23 studies, and a recount of the per-study bias listing in Table A.3 also gives 23 studies with this item unclear or present. At least one of the two printed numbers is therefore wrong. This is a small descriptive error: variable selection remains the second most common item either way, and the main validation finding (48 of 71 studies) is unchanged.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.17, bias items at study and comparison level</span>
+          “Variable selection 24 (32) 39 (14)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.17 header</span>
+          “(N=71) (N=282)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.3 caption, per-study bias listing</span>
+          “Table A.3. List of 71 papers”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table A.17, study level (N=71): Variable selection reported as 24 (32%)</span>
+n_reported = <span class="tok-num">24</span>
+pct_reported = <span class="tok-num">32</span>
+N = <span class="tok-num">71</span>
+pct_computed = n_reported / N * <span class="tok-num">100</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;24/71 = {pct_computed:.2f}% -&gt; rounds to {round(pct_computed)}%, not {pct_reported}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;23/71 = {23 / N * 100:.2f}% -&gt; rounds to {round(23 / N * 100)}% (matches reported 32%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Mismatch: reported count 24 and reported percentage 32 cannot both be correct for N=71&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">24/71 = 33.80% -&gt; rounds to 34%, not 32%
+23/71 = 32.39% -&gt; rounds to 32% (matches reported 32%)
+Mismatch: reported count 24 and reported percentage 32 cannot both be correct for N=71</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table A.17, the study-level entry for variable selection is reported as 24 studies (32%) out of 71. But 24 out of 71 is 33.8%, which rounds to 34%, not 32%. The printed 32% would match 23 studies, and a recount of the per-study bias listing in Table A.3 also gives 23 studies with this item unclear or present. At least one of the two pr…" data-full="In Table A.17, the study-level entry for variable selection is reported as 24 studies (32%) out of 71. But 24 out of 71 is 33.8%, which rounds to 34%, not 32%. The printed 32% would match 23 studies, and a recount of the per-study bias listing in Table A.3 also gives 23 studies with this item unclear or present. At least one of the two printed numbers is therefore wrong. This is a small descriptive error: variable selection remains the second most common item either way, and the main validation finding (48 of 71 studies) is unchanged." data-expanded="0">In Table A.17, the study-level entry for variable selection is reported as 24 studies (32%) out of 71. But 24 out of 71 is 33.8%, which rounds to 34%, not 32%. The printed 32% would match 23 studies, and a recount of the per-study bias listing in Table A.3 also gives 23 studies with this item unclear or present. At least one of the two pr…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. Table A.17 reports study-level variable selection as 24 (32) with denominator N=71, but 24/71 = 33.80%, which rounds to 34%, not 32% (23/71 = 32.39% would round to 32%). An independent recount of bias item 2 in the Table A.3 per-study listing gives 20 Yes + 3 Unclear = 23 studies, matching the printed percentage but not the pri…" data-full="Confirmed. Table A.17 reports study-level variable selection as 24 (32) with denominator N=71, but 24/71 = 33.80%, which rounds to 34%, not 32% (23/71 = 32.39% would round to 32%). An independent recount of bias item 2 in the Table A.3 per-study listing gives 20 Yes + 3 Unclear = 23 studies, matching the printed percentage but not the printed count; the other Table A.17 study-level counts (validation 48, continuous predictors 16, number of predictors 6, outcome imbalance 3) match the same recount. One of the two printed numbers in this cell is wrong. Impact is minor: variable selection remains the second most common item and the validation headline (48/71) is unchanged." data-expanded="0">Confirmed. Table A.17 reports study-level variable selection as 24 (32) with denominator N=71, but 24/71 = 33.80%, which rounds to 34%, not 32% (23/71 = 32.39% would round to 32%). An independent recount of bias item 2 in the Table A.3 per-study listing gives 20 Yes + 3 Unclear = 23 studies, matching the printed percentage but not the pri…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. The paper gives two different numbers for studies that did no validation</h2>
+        <p class="prose-p j-prose">Section 3.4 and Table 2 report 7 studies (10%) with no validation. Table A.13, which lists reasons for unclear or biased validation, reports 10 studies under &#x27;No validation of model performance&#x27;. Both cannot be the count of studies with no validation as presented, and the paper does not explain a different counting rule that would reconcile 7 and 10. The overall total of 48 studies with unclear or biased validation in Table 2 is internally consistent (23 with no bias plus 48 equals 71), so this discrepancy affects the breakdown of reasons, not the headline validation total.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, Model validation</span>
+          “studies (10%) did not validate performance, and for three studies (4%) the approach depended on”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, validation methods at study level</span>
+          “None 7 7 (10%)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.13, reasons for labeling validation as unclear or biased</span>
+          “No validation of model performance | 10”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Section 3.4 and Table 2: 7 studies with no validation</span>
+<span class="tok-com"># Table A.13: No validation of model performance = 10 studies</span>
+no_validation_text_table2 = <span class="tok-num">7</span>
+no_validation_table_A13 = <span class="tok-num">10</span>
+N = <span class="tok-num">71</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Section 3.4/Table 2 no-validation count = {no_validation_text_table2} ({no_validation_text_table2 / N * 100:.2f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table A.13 no-validation count = {no_validation_table_A13} ({no_validation_table_A13 / N * 100:.2f}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Difference = {no_validation_table_A13 - no_validation_text_table2} studies&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Mismatch: the two reported counts for studies with no validation differ&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Section 3.4/Table 2 no-validation count = 7 (9.86%)
+Table A.13 no-validation count = 10 (14.08%)
+Difference = 3 studies
+Mismatch: the two reported counts for studies with no validation differ</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.4 and Table 2 report 7 studies (10%) with no validation. Table A.13, which lists reasons for unclear or biased validation, reports 10 studies under &#x27;No validation of model performance&#x27;. Both cannot be the count of studies with no validation as presented, and the paper does not explain a different counting rule that would reconci…" data-full="Section 3.4 and Table 2 report 7 studies (10%) with no validation. Table A.13, which lists reasons for unclear or biased validation, reports 10 studies under &#x27;No validation of model performance&#x27;. Both cannot be the count of studies with no validation as presented, and the paper does not explain a different counting rule that would reconcile 7 and 10. The overall total of 48 studies with unclear or biased validation in Table 2 is internally consistent (23 with no bias plus 48 equals 71), so this discrepancy affects the breakdown of reasons, not the headline validation total." data-expanded="0">Section 3.4 and Table 2 report 7 studies (10%) with no validation. Table A.13, which lists reasons for unclear or biased validation, reports 10 studies under &#x27;No validation of model performance&#x27;. Both cannot be the count of studies with no validation as presented, and the paper does not explain a different counting rule that would reconci…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Challenged: the ticket treats two different counting units as the same count. Table 2 and Section 3.4 use a mutually exclusive paper-level validation-type classification (None 7 + single split 29 + resampling 25 + external 7 + type depends on algorithm 3 = 71), so 7 is the number of papers whose overall type is None. Table A.13 instead co…" data-full="Challenged: the ticket treats two different counting units as the same count. Table 2 and Section 3.4 use a mutually exclusive paper-level validation-type classification (None 7 + single split 29 + resampling 25 + external 7 + type depends on algorithm 3 = 71), so 7 is the number of papers whose overall type is None. Table A.13 instead counts reasons for a biased/unclear label, explicitly allowing multiple reasons per study, and the Methods state study-level items summarize the worst case across all comparisons in a study (bias flagged for one or more algorithms). Under that stated any-algorithm reason counting, the 7 None papers plus the 3 type-depends-on-algorithm papers give exactly the Table A.13 count of 10 (7 + 3 = 10). The two numbers are therefore compatible under the paper&#x27;s own definitions, and the ticket&#x27;s claim that both cannot be correct is not established." data-expanded="0">Challenged: the ticket treats two different counting units as the same count. Table 2 and Section 3.4 use a mutually exclusive paper-level validation-type classification (None 7 + single split 29 + resampling 25 + external 7 + type depends on algorithm 3 = 71), so 7 is the number of papers whose overall type is None. Table A.13 instead co…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Defended on new evidence answering the challenge directly: the meta-reply&#x27;s 7+3=10 step needs the unstated premise that every &#x27;type depends on algorithm&#x27; study had at least one algorithm with no validation at all. Section 3.4&#x27;s full sentence lists seven did-not-validate studies and, separately, three depended-on-algorithm studies, without…" data-full="Defended on new evidence answering the challenge directly: the meta-reply&#x27;s 7+3=10 step needs the unstated premise that every &#x27;type depends on algorithm&#x27; study had at least one algorithm with no validation at all. Section 3.4&#x27;s full sentence lists seven did-not-validate studies and, separately, three depended-on-algorithm studies, without saying dependence came from an unvalidated algorithm; cross-validation for one algorithm plus a single split for another is equally &#x27;depends&#x27; with no unvalidated algorithm. The new Methods anchor shows the worst-case quote concerns the five signaling items scored per comparison (no/unclear/yes), a tally distinct from Table 2 paper-level validation-type rows and from Table A.13 reason rows, and the Section 3.4 sentence linking the 48 studies to Table A.13 never bridges depends-type papers into the no-validation reason. Writing x for depends-type papers that had an unvalidated algorithm, the meta logic gives Table A.13 = 7+x in {7,8,9,10}; picking 10 forces x=3, exactly the missing link. As presented, 7 versus 10 therefore remains unexplained: the challenge supplies an upper-bound coincidence, not a paper-stated counting rule." data-expanded="0">Defended on new evidence answering the challenge directly: the meta-reply&#x27;s 7+3=10 step needs the unstated premise that every &#x27;type depends on algorithm&#x27; study had at least one algorithm with no validation at all. Section 3.4&#x27;s full sentence lists seven did-not-validate studies and, separately, three depended-on-algorithm studies, without…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Final decision: CONSENSUS_FLAW as a minor as-presented reporting inconsistency. Table 2 and Section 3.4 give 7 studies with no validation (None type / did not validate performance), while Table A.13 lists 10 studies under &#x27;No validation of model performance&#x27;. The round-2 reconciliation 7+3=10 is only possible, not stated in the paper: it…" data-full="Final decision: CONSENSUS_FLAW as a minor as-presented reporting inconsistency. Table 2 and Section 3.4 give 7 studies with no validation (None type / did not validate performance), while Table A.13 lists 10 studies under &#x27;No validation of model performance&#x27;. The round-2 reconciliation 7+3=10 is only possible, not stated in the paper: it requires that all 3 &#x27;type depends on algorithm&#x27; studies had at least one algorithm with no validation at all (x=3 in 7+x), yet &#x27;depends&#x27; could equally mean cross-validation for one algorithm and a single split for another, and no paper sentence gives the composition of the depends category. The multiple-reasons caption for Table A.13 and the per-comparison worst-case summary in the Methods describe other tallies and do not supply that premise. The verification shows the possible reconciled counts under the challenged logic are 7, 8, 9, 10, so the challenge supplies an upper-bound coincidence rather than a paper-stated counting rule. This does not overturn the 48-study unclear/biased total (23+48=71); it is a conclusive unexplained 7-versus-10 discrepancy in the breakdown of reasons, affecting only the minor presentation of the no-validation count." data-expanded="0">Final decision: CONSENSUS_FLAW as a minor as-presented reporting inconsistency. Table 2 and Section 3.4 give 7 studies with no validation (None type / did not validate performance), while Table A.13 lists 10 studies under &#x27;No validation of model performance&#x27;. The round-2 reconciliation 7+3=10 is only possible, not stated in the paper: it…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>3. The text and table disagree on the most common calibration method count</h2>
+        <p class="prose-p j-prose">Section 3.4 says grouped calibration plots were used in 7 studies. Table A.15 lists &#x27;Grouped calibration plot (or table)&#x27; in 8 studies. The total number of studies discussing calibration (15) and not discussing it (56) adds to 71 in both places, so only this method sub-count differs. Either way grouped plots or tables remain the most common calibration approach, so the main calibration message is unchanged.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.4, Model validation</span>
+          “calibration plots (n=7)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.15, calibration methods</span>
+          “Grouped calibration plot (or table) | 8”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Section 3.4 text: grouped calibration plots (n=7)</span>
+<span class="tok-com"># Table A.15: Grouped calibration plot (or table) = 8</span>
+text_n = <span class="tok-num">7</span>
+table_n = <span class="tok-num">8</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Section 3.4 text count = {text_n}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table A.15 count = {table_n}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Difference = {table_n - text_n} study&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Mismatch: text and Table A.15 give different counts for grouped calibration&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Section 3.4 text count = 7
+Table A.15 count = 8
+Difference = 1 study
+Mismatch: text and Table A.15 give different counts for grouped calibration</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.4 says grouped calibration plots were used in 7 studies. Table A.15 lists &#x27;Grouped calibration plot (or table)&#x27; in 8 studies. The total number of studies discussing calibration (15) and not discussing it (56) adds to 71 in both places, so only this method sub-count differs. Either way grouped plots or tables remain the most comm…" data-full="Section 3.4 says grouped calibration plots were used in 7 studies. Table A.15 lists &#x27;Grouped calibration plot (or table)&#x27; in 8 studies. The total number of studies discussing calibration (15) and not discussing it (56) adds to 71 in both places, so only this method sub-count differs. Either way grouped plots or tables remain the most common calibration approach, so the main calibration message is unchanged." data-expanded="0">Section 3.4 says grouped calibration plots were used in 7 studies. Table A.15 lists &#x27;Grouped calibration plot (or table)&#x27; in 8 studies. The total number of studies discussing calibration (15) and not discussing it (56) adds to 71 in both places, so only this method sub-count differs. Either way grouped plots or tables remain the most comm…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. Section 3.4, immediately after citing Table A.15 for calibration, states grouped calibration plots were used in n=7 studies, while Table A.15 lists the grouped calibration plot (or table) method in 8 studies. This is the same method category summarized in text and table; the Table A.15 footnote (some papers used more than one m…" data-full="Confirmed. Section 3.4, immediately after citing Table A.15 for calibration, states grouped calibration plots were used in n=7 studies, while Table A.15 lists the grouped calibration plot (or table) method in 8 studies. This is the same method category summarized in text and table; the Table A.15 footnote (some papers used more than one method, so sub-counts need not sum to 15) explains totals across methods but does not explain why the text and table differ for this row. Difference is 1 study. Impact is minor: grouped calibration remains the most common approach and the headline calibration totals (56 not discussed + 15 discussed = 71) are unchanged." data-expanded="0">Confirmed. Section 3.4, immediately after citing Table A.15 for calibration, states grouped calibration plots were used in n=7 studies, while Table A.15 lists the grouped calibration plot (or table) method in 8 studies. This is the same method category summarized in text and table; the Table A.15 footnote (some papers used more than one m…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>4. A missing-data percentage in the text does not match the study count</h2>
+        <p class="prose-p j-prose">Section 3.1 states that nine studies (11%) used single or multiple stochastic imputation for missing data. Nine out of 71 studies is 12.7%, which rounds to 13%, not 11%. Table A.7 correctly reports this group as 9 (13%). The underlying count of 9 studies is the same in both places; only the percentage in the text is wrong. This does not change the missing-data summary, where the four groups (32 + 16 + 14 + 9) add to 71 studies.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1, General study characteristics</span>
+          “and nine (11%) used single or multiple”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.7, missing-data approaches</span>
+          “see table S7 9 (13%)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Section 3.1 text: nine (11%) used single or multiple stochastic imputation</span>
+<span class="tok-com"># Table A.7: 9 (13%); denominator is 71 studies</span>
+n = <span class="tok-num">9</span>
+N = <span class="tok-num">71</span>
+claimed_pct = <span class="tok-num">11</span>
+pct = n / N * <span class="tok-num">100</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;9/71 = {pct:.2f}% -&gt; rounds to {round(pct)}%, not {claimed_pct}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table A.7 reports 9 (13%), which matches the computed rounding&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Mismatch: the percentage in the Section 3.1 text is wrong&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">9/71 = 12.68% -&gt; rounds to 13%, not 11%
+Table A.7 reports 9 (13%), which matches the computed rounding
+Mismatch: the percentage in the Section 3.1 text is wrong</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 3.1 states that nine studies (11%) used single or multiple stochastic imputation for missing data. Nine out of 71 studies is 12.7%, which rounds to 13%, not 11%. Table A.7 correctly reports this group as 9 (13%). The underlying count of 9 studies is the same in both places; only the percentage in the text is wrong. This does not c…" data-full="Section 3.1 states that nine studies (11%) used single or multiple stochastic imputation for missing data. Nine out of 71 studies is 12.7%, which rounds to 13%, not 11%. Table A.7 correctly reports this group as 9 (13%). The underlying count of 9 studies is the same in both places; only the percentage in the text is wrong. This does not change the missing-data summary, where the four groups (32 + 16 + 14 + 9) add to 71 studies." data-expanded="0">Section 3.1 states that nine studies (11%) used single or multiple stochastic imputation for missing data. Nine out of 71 studies is 12.7%, which rounds to 13%, not 11%. Table A.7 correctly reports this group as 9 (13%). The underlying count of 9 studies is the same in both places; only the percentage in the text is wrong. This does not c…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. Section 3.1 states nine studies (11%) used single or multiple stochastic imputation, but with the Section 3.1 denominator of 71 studies, 9/71 = 12.68%, which rounds to 13%, not 11%. Table A.7 correctly reports the same group as 9 (13%), and the neighboring Section 3.1 percentages (32 studies = 45%, 16 = 23%, 14 = 20%) all use t…" data-full="Confirmed. Section 3.1 states nine studies (11%) used single or multiple stochastic imputation, but with the Section 3.1 denominator of 71 studies, 9/71 = 12.68%, which rounds to 13%, not 11%. Table A.7 correctly reports the same group as 9 (13%), and the neighboring Section 3.1 percentages (32 studies = 45%, 16 = 23%, 14 = 20%) all use the same denominator correctly. Only the percentage in the text sentence is wrong; the count of 9 and the missing-data group total (32 + 16 + 14 + 9 = 71) are correct, so impact is minor." data-expanded="0">Confirmed. Section 3.1 states nine studies (11%) used single or multiple stochastic imputation, but with the Section 3.1 denominator of 71 studies, 9/71 = 12.68%, which rounds to 13%, not 11%. Table A.7 correctly reports the same group as 9 (13%), and the neighboring Section 3.1 percentages (32 studies = 45%, 16 = 23%, 14 = 20%) all use t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Two-way fixed effects, the two-way mundlak regression, and difference-in-differences estimators</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Two-way fixed effects, the two-way mundlak regression, and difference-in-differences estimators</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1007_s00181_025_02807_z_679784ac30</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Jeffrey M. Wooldridge</div><div class="meta-item"><span class="meta-label">Year</span>2025</div><div class="meta-item"><span class="meta-label">Venue</span>Empirical Economics</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1007/s00181-025-02807-z</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>theoretical_formal</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Formal algebraic equivalence results applied to staggered difference-in-differences under conditional no anticipation, conditional parallel trends, no bad controls, and linear conditional-mean assumptions (Section 4, Assumptions NA/CNA, NBC, CPT, LIN); the Section 9 illustration is an observational staggered-adoption DiD on a county panel, with cohort-specific linear trends used to relax parallel trends.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>5 total (5 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-17 23:22:04 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section 3, Theorem 3.1 and Corollary 3.2, equations (3.1)-(3.3); Appendix A proof]</span>: The two-way Mundlak pooled OLS regression (3.2), which adds unit-specific time averages and period-specific cross-sectional averages, reproduces the TWFE coefficients when the double-demeaned cross-product matrix in (3.3) is nonsingular; dropping time-constant or time-only controls does not change the coefficients on the two-way-varying regressors.<blockquote>Theorem 3.1 Let ˆβT W M be the K × 1 vector of coefficients on xit from the two-way Mundlak regression in (3.2), and let ˆβT W FE be the TWFE estimator from the</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 5.1, Proposition 5.2, equation (5.4); Sections 5.2-5.5, equations (5.6)-(5.16)]</span>: For staggered interventions with a balanced panel and time-constant covariates, cohort imputation, pooled OLS on cohort dummies, extended TWFE, random effects, and Borusyak-Jaravel-Spiess TWFE imputation are numerically identical estimators of the cohort-by-period ATTs tau_gt (Proposition 5.2, equation 5.16).<blockquote>ˆτgt = ̃τgt, g = q, . . . , T ; t = g, . . . , T .</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4, Assumptions NA/CNA, NBC, CPT, LIN, equations (4.10)-(4.20), Procedure 4.1]</span>: Under conditional no anticipation, no bad controls, conditional parallel trends, linear conditional means in the never-treated state, and random sampling across units, the cohort-by-period ATTs tau_gt are identified and the Procedure 4.1 cohort-imputation estimator is consistent (and conditionally unbiased) as N grows with fixed T.<blockquote>Under Assumptions CNA, NBC, CPT, LIN, and random sampling across i (which</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 6, equations (6.1)-(6.7); Section 6.1 on pre-trend testing]</span>: The leads-and-lags (event-study) version of the flexible regression (6.4) is equivalent across pooled OLS on cohort dummies, random effects, and extended TWFE (the Sun-Abraham estimator), and its coefficients are identical to the Callaway-Sant&#x27;Anna (2021) regression-adjustment long-difference estimators using never-treated units as controls.<blockquote>can also be viewed as a fully flexible extension of the Sun and Abraham (2021) TWFE</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section 9, Table 1 and Figures 1-2; equations (7.1)-(7.7) for aggregation]</span>: In the Walmart siting application, pre-treatment trends violate parallel trends, and allowing cohort-specific linear heterogeneous trends sharply reduces the estimated effects on log county retail employment: the exposure-weighted average ATT falls from 0.0935 (lags only) and 0.0728 (leads and lags) to 0.0260 (heterogeneous trends), about 2.6 percent.<blockquote>effect across all horizons is about 2.6% (t statistic ≈2.71).</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Long-difference main covariate coefficient is mislabeled as the moderating effect</h3></div><div class="ticket-meta">ID: <code>tkt_d3a2873ed4e2</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In Section 6, after presenting the long-difference regression (6.5), the paper states that the coefficients on the centered covariates in that regression are the same as the moderating effects in the long leads-and-lags regression (6.4). That is not correct for the main covariate coefficients as written. In (6.5) the main covariate coefficient is the never-treated group&#x27;s trend slope between the reference period and period s, whereas the moderating effect in (6.4) equals the coefficient on the treated-group interaction with the centered covariates in (6.5). The equivalence of the treatment-effect and pre-trend coefficients themselves is correct, so this is a localized mislabeling of one secondary coefficient mapping rather than a failure of the main event-study equivalence.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 6, discussion of equation (6.5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the coefficients on ̇xig in (6.5) are the same as the moderating effects on dgi · f st · ̇xig</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6, equation (6.5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>yis −yi,g−1 on 1, dgi, ̇xig, dgi · ̇xig using dgi = 1 or d∞i = 1.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For fixed cohort g and period s, write the (6.4) never-treated trend slope from reference period g-1 to s as pi_s - pi_{g-1} (with pi_1 = 0 normalization when g-1 = 1) and the moderating effect as delta_gs. In the long difference y_is - y_i,g-1, never-treated units have covariate slope pi_s - pi_{g-1}, while cohort-g units have slope (pi_s - pi_{g-1}) + delta_gs because their outcome additionally contains delta_gs * (x_i - xbar_g). Regression (6.5) regresses on 1, dg, xdot_ig, dg*xdot_ig, which is a reparameterization of separate intercepts and slopes by group. Hence the main xdot_ig coefficient equals pi_s - pi_{g-1}, while the dg*xdot_ig interaction coefficient equals the treated-minus-control slope difference delta_gs. The main coefficient therefore equals the moderating effect only in the special case pi_s = pi_{g-1}. The verification script builds data exactly in the (6.4) span with pi_t = 0.3*t and delta_4,5 = 0.8: the (6.4) moderating effect and the (6.5) interaction both equal 0.8000, while the (6.5) main covariate coefficient equals 0.6000 (= pi_5 - pi_3), a difference of -0.2000.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Section 6, after presenting the long-difference regression (6.5), the paper states that the coefficients on the centered covariates in that regression are the same as the moderating effects in the long leads-and-lags regression (6.4). That is not correct for the main covariate coefficients as written. In (6.5) the main covariate coefficient is the never-treated group&#x27;s trend slope between the reference period and period s, whereas the moderating effect in (6.4) equals the coefficient on the treated-group interaction with the centered covariates in (6.5). The equivalence of the treatment-effect and pre-trend coefficients themselves is correct, so this is a localized mislabeling of one secondary coefficient mapping rather than a failure of the main event-study equivalence.</p><div class="anchor-block"><div class="muted"><strong>Section 6, discussion of equation (6.5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the coefficients on ̇xig in (6.5) are the same as the moderating effects on dgi · f st · ̇xig</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6, equation (6.5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>yis −yi,g−1 on 1, dgi, ̇xig, dgi · ̇xig using dgi = 1 or d∞i = 1.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>I independently verified this in the full Section 6 context and found no valid defence in the surrounding text, Section 6.1, or Appendix A. For fixed cohort g and period s, regression (6.5) on 1, dg, xdot_ig, dg*xdot_ig is saturated by group: the main xdot_ig coefficient is the never-treated slope change pi_s - pi_{g-1} between the reference period and s, while the dg*xdot_ig interaction coefficient is the treated-minus-control slope difference, i.e. the (6.4) moderating effect delta_gs. The paper itself defines delta_gs as the coefficient on dgi*f_st*xdot_ig in (6.4), and Section 6.1 correctly links including dgi*f_st*xdot_ig in (6.4) to including dgi*xdot_ig in (6.5), which confirms the interaction (not the main effect) is the moderator mapping. Re-running the deterministic exact-model script independently gives (6.4) moderating effect 0.8000, (6.5) main xdot coefficient 0.6000 (= pi_5-pi_3 with pi_t=0.3t), and (6.5) interaction 0.8000. The main coefficient would equal the moderating effect only in the special case pi_s=pi_{g-1}. This is a minor localized mislabelling: the tau/theta equivalence between (6.4) and (6.5) is unaffected.</p><div class="anchor-block"><div class="muted"><strong>Section 6, discussion of equation (6.5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the coefficients on ̇xig in (6.5) are the same as the moderating effects on dgi · f st · ̇xig</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6, equation (6.5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>yis −yi,g−1 on 1, dgi, ̇xig, dgi · ̇xig using dgi = 1 or d∞i = 1.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6, paragraph following equation (6.5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Interestingly, the estimates ̆τgs and ̆δgs—the coefficients on dgi · f st · ̇xig for s = g,</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 6.1, discussion of including dgi*f_st*xdot_ig terms</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>dgi · ̇xig in (6.5).</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Worked one-year exposure weight uses the wrong cohort weight for the last cohort</h3></div><div class="ticket-meta">ID: <code>tkt_51e9835d564f</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Section 7 defines exposure-time weights that are positive and sum to one, with the e=1 weight for cohort g given by N_g divided by the total number of units in cohorts q through T-1. In the worked example for the one-year exposure effect, however, the final term is printed with the e=0 weight for cohort T-1, whose denominator includes cohort T. The correct subscript is the e=1 weight. The general formulas (7.5)-(7.6) stated just above are correct, so the aggregation method itself is sound; only the literal worked example is misprinted.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 7, worked exposure-time weights after equation (7.6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ˆτω,1 = ˆωq1 · ˆτq,q+1 + ˆωq+1,1 · ˆτq+1,q+2 + · · · + ˆωT −1,0 · ˆτT −1,T</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, definition of the e=1 weights</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ˆωg1 = Ng/</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, definition of the e=1 weights</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Nq + · · · + NT −1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, text following equation (7.6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>these are positive and sum to one for each exposure time. The first two weighted</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Let S_{T-1} = N_q + ... + N_{T-1} and S_T = S_{T-1} + N_T. The paper&#x27;s e=1 definition gives omega_{T-1,1} = N_{T-1}/S_{T-1}, whereas the e=0 weight used in the printed example is omega_{T-1,0} = N_{T-1}/S_T. The shortfall is omega_{T-1,1} - omega_{T-1,0} = N_{T-1}*N_T/(S_{T-1}*S_T) &gt; 0 whenever both cohorts are nonempty, so the printed example weights sum to 1 - N_{T-1}*N_T/(S_{T-1}*S_T) &lt; 1, contradicting the stated sum-to-one property. With four cohorts of 10 units each the correct e=1 weights are 1/3, 1/3, 1/3 (sum 1.0000), while using the printed e=0 weight 0.2500 for the last cohort gives a sum of 0.9167, as shown by the verification script.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 7 defines exposure-time weights that are positive and sum to one, with the e=1 weight for cohort g given by N_g divided by the total number of units in cohorts q through T-1. In the worked example for the one-year exposure effect, however, the final term is printed with the e=0 weight for cohort T-1, whose denominator includes cohort T. The correct subscript is the e=1 weight. The general formulas (7.5)-(7.6) stated just above are correct, so the aggregation method itself is sound; only the literal worked example is misprinted.</p><div class="anchor-block"><div class="muted"><strong>Section 7, worked exposure-time weights after equation (7.6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ˆτω,1 = ˆωq1 · ˆτq,q+1 + ˆωq+1,1 · ˆτq+1,q+2 + · · · + ˆωT −1,0 · ˆτT −1,T</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, definition of the e=1 weights</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ˆωg1 = Ng/</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, definition of the e=1 weights</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Nq + · · · + NT −1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, text following equation (7.6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>these are positive and sum to one for each exposure time. The first two weighted</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>I independently verified this against the Section 7 weight definitions and found no defence elsewhere in the text or appendix. The e=0 weights have denominator Nq+...+NT, whereas the e=1 weights omega_g1 have denominator Nq+...+N_{T-1}. The worked one-year exposure example nevertheless prints the last term with omega_{T-1,0} instead of omega_{T-1,1}. With cohort sizes Nq=N_{q+1}=N_{T-1}=NT=10, the correct e=1 weights are 1/3, 1/3, 1/3 (sum 1.0000), but substituting the printed e=0 weight 0.2500 for the last cohort gives a sum of 0.9167, contradicting the stated sum-to-one property; the shortfall is N_{T-1}*NT/((Nq+...+N_{T-1})*(Nq+...+NT)) &gt; 0 whenever both cohorts are nonempty. The general formulas (7.5)-(7.6) are correct, so this is a minor misprint confined to the literal worked example and does not undermine the aggregation method.</p><div class="anchor-block"><div class="muted"><strong>Section 7, worked exposure-time weights after equation (7.6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ˆτω,1 = ˆωq1 · ˆτq,q+1 + ˆωq+1,1 · ˆτq+1,q+2 + · · · + ˆωT −1,0 · ˆτT −1,T</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, definition of the e=0 weights</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ˆωg0 = Ng/</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, denominator of the e=0 weights</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Nq + · · · + NT</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, definition of the e=1 weights</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ˆωg1 = Ng/</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, denominator of the e=1 weights</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Nq + · · · + NT −1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 7, text following equation (7.6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>these are positive and sum to one for each exposure time. The first two weighted</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

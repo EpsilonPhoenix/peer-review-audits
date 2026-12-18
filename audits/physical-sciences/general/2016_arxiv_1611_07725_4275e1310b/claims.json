@@ -1,0 +1,74 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer vision and machine learning (deep class-incremental / continual learning)",
+  "identification_strategy": "Controlled class-incremental benchmark experiments on CIFAR-100 and ImageNet ILSVRC 2012: classes arrive in sequential batches, accuracy is evaluated after each batch on classes seen so far, and iCaRL is compared with finetuning, fixed-representation, LwF.MC and hybrid ablations. iCIFAR-100 is repeated 10 times with different class orders; no econometric causal identification strategy is used.",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "iCaRL clearly outperforms finetuning, fixed-representation and LwF.MC baselines in class-incremental learning on iCIFAR-100 and iILSVRC, and its advantage grows as the setting becomes more incremental (smaller class batches).",
+      "location": "Abstract; Results (sec:results); Figure fig:results",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "iCIFAR-100: 100 classes in batches of 2, 5, 10, 20 or 50 classes, 10 repeats with different class orders, mean and standard deviation shown in Figure fig:results",
+        "iILSVRC-small: 100 classes in batches of 10, top-5 accuracy; iILSVRC-full: 1000 classes in batches of 100, top-5 accuracy (Figure fig:results)",
+        "Finetuning achieves the worst results; LwF.MC is second best except on iILSVRC-full, where fixed representation after the first batch is better (Results text)"
+      ],
+      "exact_quote": "One can see that iCaRL clearly outperforms the other methods,"
+    },
+    {
+      "claim_id": "C2",
+      "text": "On iCIFAR-100 average incremental accuracy, iCaRL beats LwF.MC at every batch size and converges to the batch-trained level at 50 classes per batch, but hybrid2 (exemplars for classification without distillation) slightly beats iCaRL at the smallest batch size.",
+      "location": "Differential Analysis (sec:results_2); Table tab:details1, parsed as table_1",
+      "supporting_tables": [
+        "table_1"
+      ],
+      "supporting_stats": [
+        "2 classes per batch: iCaRL 57.0, hybrid1 36.6, hybrid2 57.6, hybrid3 57.0, LwF.MC 11.7",
+        "5 classes: iCaRL 61.2, hybrid1 50.9, hybrid2 57.9, hybrid3 56.7, LwF.MC 32.6",
+        "10 classes: iCaRL 64.1, hybrid1 59.3, hybrid2 59.9, hybrid3 58.1, LwF.MC 44.4",
+        "20 classes: iCaRL 67.2, hybrid1 65.6, hybrid2 63.2, hybrid3 60.5, LwF.MC 54.4",
+        "50 classes: iCaRL 68.6, hybrid1 68.2, hybrid2 65.3, hybrid3 61.5, LwF.MC 64.5"
+      ],
+      "exact_quote": "### table_1: Average multi-class accuracy on iCIFAR-100 for different modifications of iCaRL."
+    },
+    {
+      "claim_id": "C3",
+      "text": "All three iCaRL components (mean-of-exemplars classification, exemplars in representation learning, and distillation) contribute substantially; mean-of-exemplars helps most at small batch sizes, distillation can hurt at very small batch sizes but helps at larger ones, and exemplars (hybrid3 vs LwF.MC) are effective against catastrophic forgetting.",
+      "location": "Differential Analysis (sec:results_2); Table tab:details1, parsed as table_1",
+      "supporting_tables": [
+        "table_1"
+      ],
+      "supporting_stats": [
+        "Hybrid1 (iCaRL representation, network outputs for classification) trails iCaRL most at 2 classes: 36.6 vs 57.0",
+        "Hybrid2 (no distillation) beats iCaRL at 2 classes (57.6 vs 57.0) but trails at 20 classes (63.2 vs 67.2) and 50 classes (65.3 vs 68.6)",
+        "Hybrid3 (exemplars in representation learning only, no distillation, no exemplar classification) beats exemplar-free LwF.MC at every batch size, e.g. 57.0 vs 11.7 at 2 classes"
+      ],
+      "exact_quote": "contribute substantially to its good performance."
+    },
+    {
+      "claim_id": "C4",
+      "text": "Using mean-of-exemplars prototypes instead of true nearest-class-mean (NCM) prototypes loses only minor accuracy, confirming that herding-based exemplar selection reliably identifies representative exemplars; with at least 1000 prototypes iCaRL matches NCM while network-output classification is not competitive.",
+      "location": "Differential Analysis (sec:results_2); Table tab:details2 and Figure fig:K (presented as figures/text, not parsed tables)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "Table tab:details2: minor differences between iCaRL and NCM (numerical values in figure/text only, not in parsed table_1)",
+        "Figure fig:K: all methods benefit from larger memory budget K on iCIFAR-100 with 10 classes per batch; iCaRL similar to NCM given at least 1000 prototypes"
+      ],
+      "exact_quote": "minor differences between iCaRL and NCM, confirming"
+    },
+    {
+      "claim_id": "C5",
+      "text": "iCaRL still does not close the gap to non-incremental batch training: the same network trained with all data available achieves 68.6% multi-class accuracy, which the authors state remains above class-incremental performance.",
+      "location": "Figure fig:results caption; Conclusion (sec:conclusion)",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "Batch-trained comparison: 68.6% multi-class accuracy (Figure fig:results caption)",
+        "iCIFAR-100 with 50 classes per batch reaches average incremental accuracy 68.6 in table_1, equal numerically to the batch figure reported in the caption"
+      ],
+      "exact_quote": "For comparison, the same network trained with all data available achieves 68.6% multi-class accuracy."
+    }
+  ],
+  "tables_summary": "One parsed table: table_1 (original Table tab:details1), average multi-class (incremental) accuracy on iCIFAR-100 by batch size (2, 5, 10, 20, 50 classes) for iCaRL, hybrid1, hybrid2, hybrid3 and LwF.MC. The main iCIFAR-100 and iILSVRC accuracy curves, confusion matrices, the iCaRL-vs-NCM comparison (original Table tab:details2) and the memory-budget (K) plot appear only as figures/text in parsed/paper.md and were not extracted as tables; forensics.json reports num_tables=1 and 0 flags.",
+  "replication_notes": "No replication files are present in the workspace (replication_files is empty). The paper states: 'Our source code and further data are available at http://www.github.com/srebuffi/iCaRL'. Reported settings: iCIFAR-100 uses Theano, a 32-layer ResNet, up to K=2000 exemplars, 70 epochs per training step, learning rate 2.0 divided by 5 after 49 and 63 epochs; iILSVRC uses TensorFlow, an 18-layer ResNet, K=20000 exemplars, 60 epochs per class batch, learning rate 2.0 divided by 5 after 20, 30, 40 and 50 epochs; minibatch size 128 and weight decay 0.00001 for all methods.",
+  "recommended_subpackets": []
+}

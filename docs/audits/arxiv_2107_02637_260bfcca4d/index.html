@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difference-in-Differences with a Continuous Treatment — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Difference-in-Differences with a Continuous Treatment</h1>
+      <p class="article-submeta">Brantly Callaway, Andrew Goodman-Bacon, Pedro H. C. Sant&#x27;Anna · American Economic Review (2021) · DOI: <a href="https://doi.org/10.1257/aer.20240137" target="_blank" rel="noopener">10.1257/aer.20240137</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">1 flaw</span><span class="meta-chip">718 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2021_arxiv_2107_02637_260bfcca4d/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2021_arxiv_2107_02637_260bfcca4d/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/econometrics/2021_arxiv_2107_02637_260bfcca4d/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. A limited-group assumption is called weaker, but it need not hold when the full-group version does.</h2>
+        <p class="prose-p j-prose">In the extensions, the authors replace a condition about all treated units with a similar-looking condition about only the units inside a chosen dose range, and describe the second condition as weaker. Changing the group being averaged changes the condition itself: the all-treated condition can hold while the limited-range condition fails, and the limited-range condition can hold while the all-treated condition fails. The limited-range condition still supports comparisons inside that range when it is assumed directly, so the comparison formula under that assumed condition is not the problem. The problem is presenting it as a relaxation of the all-treated condition, which overstates how much is being given up and can mislead readers about what has actually been assumed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Identification under strong parallel trends, definition of strong parallel trends</span>
+          “\E[Y_{t=2}(d) - Y_{t=1}(0)|D&gt;0] = \E[Y_{t=2}(d) - Y_{t=1}(0) | D=d].”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Extensions, Relaxing Strong Parallel Trends, local strong parallel trends equation for a sub-region</span>
+          “\E[Y_{t=2}(d) - Y_{t=1}(0) | D \in \mathcal{D}_s] = \E[Y_{t=2}(d) - Y_{t=1}(0)|D=d]”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Extensions, Relaxing Strong Parallel Trends, paragraph following the local strong parallel trends equation</span>
+          “While the assumption in \Cref{eqn:local-spt} is weaker than SPT, the tradeoff is that now only comparisons within the set $\mathcal{D}_s$ have a causal interpretation.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-str">&quot;&quot;&quot;Standalone counterexample: local SPT on a sub-region is not implied by global SPT.
+
+Definitions hardcoded from the paper:
+- Global SPT: for each dose d, the mean of Y_{t=2}(d)-Y_{t=1}(0) over all treated
+  units D&gt;0 equals that mean for dose group D=d.
+- Local SPT on Ds={1,2}: for d in Ds, the mean over units with D in Ds equals
+  that mean for dose group D=d.
+
+M[d] lists, for potential dose d, the conditional means given actual dose
+groups 1, 2, 3 (in that order). The three treated groups have equal weight
+1/3. The untreated-group mean for d=0 is 0, and all treated-group means for
+d=0 are also 0 (so even ordinary parallel trends for untreated outcomes
+holds in both cases).
+&quot;&quot;&quot;</span>
+
+ZERO = [<span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>]
+
+<span class="tok-com"># Case A: global SPT holds for d=0,1,2,3, but local SPT fails for d=1 and d=2.</span>
+case_a = {
+    <span class="tok-num">0</span>: ZERO,
+    <span class="tok-num">1</span>: [<span class="tok-num">0.0</span>, <span class="tok-num">3.0</span>, -<span class="tok-num">3.0</span>],
+    <span class="tok-num">2</span>: [<span class="tok-num">3.0</span>, <span class="tok-num">0.0</span>, -<span class="tok-num">3.0</span>],
+    <span class="tok-num">3</span>: ZERO,
+}
+<span class="tok-com"># Case B: local SPT holds for d=1,2, but global SPT fails for d=1 and d=2.</span>
+case_b = {
+    <span class="tok-num">0</span>: ZERO,
+    <span class="tok-num">1</span>: [<span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>, <span class="tok-num">9.0</span>],
+    <span class="tok-num">2</span>: [<span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>, <span class="tok-num">9.0</span>],
+    <span class="tok-num">3</span>: ZERO,
+}
+UNTREATED_MEAN_D0 = <span class="tok-num">0.0</span>
+DS = (<span class="tok-num">1</span>, <span class="tok-num">2</span>)
+
+
+<span class="tok-kw">def</span> global_ok(M, d):
+    pooled_treated = <span class="tok-bi">sum</span>(M[d]) / <span class="tok-num">3.0</span>
+    own_group = UNTREATED_MEAN_D0 <span class="tok-kw">if</span> d == <span class="tok-num">0</span> <span class="tok-kw">else</span> M[d][d - <span class="tok-num">1</span>]
+    <span class="tok-kw">return</span> pooled_treated == own_group, pooled_treated, own_group
+
+
+<span class="tok-kw">def</span> local_ok(M, d):
+    pooled_ds = <span class="tok-bi">sum</span>(M[d][l - <span class="tok-num">1</span>] <span class="tok-kw">for</span> l <span class="tok-kw">in</span> DS) / <span class="tok-bi">len</span>(DS)
+    own_group = M[d][d - <span class="tok-num">1</span>]
+    <span class="tok-kw">return</span> pooled_ds == own_group, pooled_ds, own_group
+
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Case A: global SPT holds, local SPT fails&quot;</span>)
+<span class="tok-kw">for</span> d <span class="tok-kw">in</span> (<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>):
+    ok, pooled, own = global_ok(case_a, d)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  d={d}: global pooled-treated mean={pooled}, own-group mean={own}, holds={ok}&quot;</span>)
+<span class="tok-kw">for</span> d <span class="tok-kw">in</span> DS:
+    ok, pooled, own = local_ok(case_a, d)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  d={d}: local pooled-Ds mean={pooled}, own-group mean={own}, holds={ok}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Case B: local SPT holds, global SPT fails&quot;</span>)
+<span class="tok-kw">for</span> d <span class="tok-kw">in</span> DS:
+    ok, pooled, own = local_ok(case_b, d)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  d={d}: local pooled-Ds mean={pooled}, own-group mean={own}, holds={ok}&quot;</span>)
+<span class="tok-kw">for</span> d <span class="tok-kw">in</span> (<span class="tok-num">1</span>, <span class="tok-num">2</span>):
+    ok, pooled, own = global_ok(case_b, d)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  d={d}: global pooled-treated mean={pooled}, own-group mean={own}, holds={ok}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Conclusion: neither condition implies the other, so the local version is not weaker than the global version.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Case A: global SPT holds, local SPT fails
+  d=0: global pooled-treated mean=0.0, own-group mean=0.0, holds=True
+  d=1: global pooled-treated mean=0.0, own-group mean=0.0, holds=True
+  d=2: global pooled-treated mean=0.0, own-group mean=0.0, holds=True
+  d=3: global pooled-treated mean=0.0, own-group mean=0.0, holds=True
+  d=1: local pooled-Ds mean=1.5, own-group mean=0.0, holds=False
+  d=2: local pooled-Ds mean=1.5, own-group mean=0.0, holds=False
+Case B: local SPT holds, global SPT fails
+  d=1: local pooled-Ds mean=0.0, own-group mean=0.0, holds=True
+  d=2: local pooled-Ds mean=0.0, own-group mean=0.0, holds=True
+  d=1: global pooled-treated mean=3.0, own-group mean=0.0, holds=False
+  d=2: global pooled-treated mean=3.0, own-group mean=0.0, holds=False
+Conclusion: neither condition implies the other, so the local version is not weaker than the global version.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the extensions, the authors replace a condition about all treated units with a similar-looking condition about only the units inside a chosen dose range, and describe the second condition as weaker. Changing the group being averaged changes the condition itself: the all-treated condition can hold while the limited-range condition fails…" data-full="In the extensions, the authors replace a condition about all treated units with a similar-looking condition about only the units inside a chosen dose range, and describe the second condition as weaker. Changing the group being averaged changes the condition itself: the all-treated condition can hold while the limited-range condition fails, and the limited-range condition can hold while the all-treated condition fails. The limited-range condition still supports comparisons inside that range when it is assumed directly, so the comparison formula under that assumed condition is not the problem. The problem is presenting it as a relaxation of the all-treated condition, which overstates how much is being given up and can mislead readers about what has actually been assumed." data-expanded="0">In the extensions, the authors replace a condition about all treated units with a similar-looking condition about only the units inside a chosen dose range, and describe the second condition as weaker. Changing the group being averaged changes the condition itself: the all-treated condition can hold while the limited-range condition fails…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Global strong parallel trends (for all d in D) equates, for each dose d, the mean of Y_t2(d)-Y_t1(0) over all treated units (D&gt;0) with the mean for dose group D=d. The local version instead averages only over units with D in a sub-region D_s and equates that to the own-group mean for d in D_s. Because the averaging…" data-full="Independently verified. Global strong parallel trends (for all d in D) equates, for each dose d, the mean of Y_t2(d)-Y_t1(0) over all treated units (D&gt;0) with the mean for dose group D=d. The local version instead averages only over units with D in a sub-region D_s and equates that to the own-group mean for d in D_s. Because the averaging population changes, neither condition implies the other for a proper sub-region, so calling the local condition weaker than SPT is false in general. Counterexample with three equally sized treated groups 1,2,3 and D_s={1,2}, writing M[d] for conditional means given actual groups 1,2,3: Case A sets M[1]=[0,3,-3], M[2]=[3,0,-3], M[0]=M[3]=[0,0,0]. The D&gt;0 average is 0 and equals the own-group mean for every d (global holds, including d=0), while the D_s average is (0+3)/2=1.5, not the own-group mean 0 (local fails for d=1,2). Case B sets M[1]=M[2]=[0,0,9], M[0]=M[3]=[0,0,0]. The D_s average is 0 and equals the own-group mean (local holds), while the D&gt;0 average is 3, not 0 (global fails). In both cases untreated-outcome means are 0 for all groups, so ordinary parallel trends also holds and does not restore nesting. No footnote, appendix text, or surrounding discussion in the parsed paper imposes D_s equal to all positive doses or any extra condition that would restore nesting; the authors explicitly note non-nesting with ordinary parallel trends yet still assert the local condition is weaker than SPT. This flaw concerns only that weaker-than claim, not the comparison formula that follows when the local condition is assumed directly." data-expanded="0">Independently verified. Global strong parallel trends (for all d in D) equates, for each dose d, the mean of Y_t2(d)-Y_t1(0) over all treated units (D&gt;0) with the mean for dose group D=d. The local version instead averages only over units with D in a sub-region D_s and equates that to the own-group mean for d in D_s. Because the averaging…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

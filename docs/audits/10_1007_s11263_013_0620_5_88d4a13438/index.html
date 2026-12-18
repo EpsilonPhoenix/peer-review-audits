@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selective Search for Object Recognition — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Selective Search for Object Recognition</h1>
+      <p class="article-submeta">Jasper Uijlings, Koen E. A. van de Sande, Theo Gevers, Arnold W. M. Smeulders · International Journal of Computer Vision (2013) · DOI: <a href="https://doi.org/10.1007/s11263-013-0620-5" target="_blank" rel="noopener">10.1007/s11263-013-0620-5</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">7,025 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. non significant spin</a></li><li><a href="#flaw-4">4. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2013_10_1007_s11263_013_0620_5_88d4a13438/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2013_10_1007_s11263_013_0620_5_88d4a13438/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2013_10_1007_s11263_013_0620_5_88d4a13438/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. Perfect boxes alone score much higher, so &#x27;close to optimal&#x27; depends on keeping all the noisy boxes</h2>
+        <p class="prose-p j-prose">In the Pascal VOC 2007 upper-bound experiment, the paper calls ground-truth boxes alone (0.592 mean average precision, MAP) an upper bound for its recognition system. It then bases the &#x27;close to optimal&#x27; conclusion mainly on a different comparison: adding ground-truth boxes to the full selective-search set reaches 0.377 MAP, only 0.017 above selective search alone (0.360 MAP). That fixed-count comparison does not show the selective-search boxes are close to the best result the same recogniser achieves with perfect boxes: the gap to ground-truth alone is 0.232 MAP, and selective search reaches only 60.8% of that score. The near-optimality wording therefore needs the qualifier that it is close only to a ground-truth-augmented set that still contains roughly 10,000 candidate boxes.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;An upper bound of location quality&#x27;, selective-search-only result</span>
+          “a MABO of 0.855, and then ends at 0.360 MAP using all 10,097”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;An upper bound of location quality&#x27;, ground-truth-only result</span>
+          “are used a MAP of 0.592 is achieved, which is an upper bound”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;An upper bound of location quality&#x27;, ground-truth-augmented result</span>
+          “to 0.377 MAP, only 0.017 MAP more than when not including the”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hard-coded from the Figure 9 upper-bound experiment:</span>
+<span class="tok-com"># selective search only 0.360 MAP, selective search plus ground truth 0.377 MAP,</span>
+<span class="tok-com"># ground-truth boxes alone 0.592 MAP.</span>
+ss_map = <span class="tok-num">0.360</span>
+gt_augmented_map = <span class="tok-num">0.377</span>
+gt_only_map = <span class="tok-num">0.592</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ground-truth-augmented minus selective-search MAP: {round(gt_augmented_map - ss_map, 3)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ground-truth-only minus selective-search MAP: {round(gt_only_map - ss_map, 3)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ground-truth-only minus ground-truth-augmented MAP: {round(gt_only_map - gt_augmented_map, 3)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;selective-search MAP as percentage of ground-truth-only MAP: {round(100 * ss_map / gt_only_map, 1)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ground-truth-augmented minus selective-search MAP: 0.017
+ground-truth-only minus selective-search MAP: 0.232
+ground-truth-only minus ground-truth-augmented MAP: 0.215
+selective-search MAP as percentage of ground-truth-only MAP: 60.8</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In the Pascal VOC 2007 upper-bound experiment, the paper calls ground-truth boxes alone (0.592 mean average precision, MAP) an upper bound for its recognition system. It then bases the &#x27;close to optimal&#x27; conclusion mainly on a different comparison: adding ground-truth boxes to the full selective-search set reaches 0.377 MAP, only 0.017 ab…" data-full="In the Pascal VOC 2007 upper-bound experiment, the paper calls ground-truth boxes alone (0.592 mean average precision, MAP) an upper bound for its recognition system. It then bases the &#x27;close to optimal&#x27; conclusion mainly on a different comparison: adding ground-truth boxes to the full selective-search set reaches 0.377 MAP, only 0.017 above selective search alone (0.360 MAP). That fixed-count comparison does not show the selective-search boxes are close to the best result the same recogniser achieves with perfect boxes: the gap to ground-truth alone is 0.232 MAP, and selective search reaches only 60.8% of that score. The near-optimality wording therefore needs the qualifier that it is close only to a ground-truth-augmented set that still contains roughly 10,000 candidate boxes." data-expanded="0">In the Pascal VOC 2007 upper-bound experiment, the paper calls ground-truth boxes alone (0.592 mean average precision, MAP) an upper bound for its recognition system. It then bases the &#x27;close to optimal&#x27; conclusion mainly on a different comparison: adding ground-truth boxes to the full selective-search set reaches 0.377 MAP, only 0.017 ab…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from the full upper-bound section, including the authors&#x27; own explanation. The paper calls ground-truth boxes alone, at 0.592 MAP, &#x27;an upper bound of our object recognition system&#x27;, yet bases &#x27;close to optimal&#x27; on the ground-truth-augmented set at 0.377 MAP, only 0.017 above selective search alone at 0.360 MAP. The…" data-full="Independently verified from the full upper-bound section, including the authors&#x27; own explanation. The paper calls ground-truth boxes alone, at 0.592 MAP, &#x27;an upper bound of our object recognition system&#x27;, yet bases &#x27;close to optimal&#x27; on the ground-truth-augmented set at 0.377 MAP, only 0.017 above selective search alone at 0.360 MAP. The gap to the stated ground-truth-only upper bound is 0.592 - 0.360 = 0.232 MAP, and selective search reaches only 0.360 / 0.592 = 60.8% of it. The authors&#x27; explanation that the augmented score falls as more boxes are added because &#x27;more boxes means a higher variability, which makes the object recognition problem harder&#x27; confirms that the augmented comparator is burdened by hypothesis count; it does not justify describing proximity to that degraded comparator as close to optimal, a wording repeated unqualified in the conclusion. No footnote, appendix, discussion passage, or different definition reconciles &#x27;close to optimal&#x27; with the 0.232 MAP gap to the paper&#x27;s own upper bound. The claim therefore needs the qualifier that it is close only to a ground-truth-augmented set still containing roughly 10,000 boxes." data-expanded="0">Independently verified from the full upper-bound section, including the authors&#x27; own explanation. The paper calls ground-truth boxes alone, at 0.592 MAP, &#x27;an upper bound of our object recognition system&#x27;, yet bases &#x27;close to optimal&#x27; on the ground-truth-augmented set at 0.377 MAP, only 0.017 above selective search alone at 0.360 MAP. The…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Adding more strategies is guaranteed to raise the quality score because the larger sets simply contain many more boxes, so the greedy result does not by itself prove the extra strategies are worthwhile.</h2>
+        <p class="prose-p j-prose">In Section 5.1.3 the authors run a greedy search using the quality score (MABO) alone and state that this score represents the trade-off between quality and number of boxes. Table 4&#x27;s three configurations are nested enlargements: Single (362 boxes, score 0.693) is contained in Fast (2,147 boxes, 0.799), which is contained in Quality (10,108 boxes, 0.878), because each step only adds colour spaces, similarity combinations and starting thresholds. Since the score for each object is its best overlap with any box in the set, enlarging the set cannot lower it, so a steadily rising score is expected even if the added strategies bring no advantage per box. The paper presents that rise as confirming its diversification idea, but provides no comparison at a fixed number of boxes or fixed runtime for the colour/similarity/threshold diversification (the equal-count comparison in Table 2 covers only flat versus hierarchical grouping). Table 3 itself shows why score-only ranking is misleading: HSV scores 0.693 with 463 boxes and Lab scores 0.690 with 328 boxes, so a score-only rule prefers HSV for a 0.003 gain at 41% more boxes, while rgI also scores 0.693 with only 362 boxes. The quoted justification - the first 328 HSV boxes score 0.690 versus 0.647 for the first 100 - actually shows the score rises with box count within one strategy, which is the confound, not a justification for ignoring count.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.1.3 Combinations of Diversification Strategies</span>
+          “MABO score only as optimization criterion. We have earlier observed that this score is representative for the trade-off between the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.1.2 Individual Diversification Strategies</span>
+          “that when comparing single strategies we can use only the MABO”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.1.2 Individual Diversification Strategies</span>
+          “using the first 328 boxes of HSV colour space yields 0.690 MABO,”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Table 4 (Section 5.1.3): Single/Fast/Quality MABO, #windows.</span>
+<span class="tok-com"># Single: 0.693 at 362 windows; Fast: 0.799 at 2147; Quality: 0.878 at 10108.</span>
+<span class="tok-com"># Table 3 (Section 5.1.2) colour rows: HSV 0.693 at 463 boxes,</span>
+<span class="tok-com"># Lab 0.690 at 328 boxes, rgI 0.693 at 362 boxes.</span>
+<span class="tok-com"># Text (Section 5.1.2): first 100 HSV boxes -&gt; MABO 0.647;</span>
+<span class="tok-com"># first 328 HSV boxes -&gt; MABO 0.690.</span>
+single_mabo, single_win = <span class="tok-num">0.693</span>, <span class="tok-num">362</span>
+fast_mabo, fast_win = <span class="tok-num">0.799</span>, <span class="tok-num">2147</span>
+quality_mabo, quality_win = <span class="tok-num">0.878</span>, <span class="tok-num">10108</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Fast/Single windows: {fast_win}/{single_win} = {fast_win/single_win:.3f}x, &quot;</span>
+      <span class="tok-str">f&quot;MABO gain {fast_mabo-single_mabo:+.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Quality/Fast windows: {quality_win}/{fast_win} = {quality_win/fast_win:.3f}x, &quot;</span>
+      <span class="tok-str">f&quot;MABO gain {quality_mabo-fast_mabo:+.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Quality/Single windows: {quality_win/single_win:.2f}x, &quot;</span>
+      <span class="tok-str">f&quot;MABO gain {quality_mabo-single_mabo:+.3f}&quot;</span>)
+
+hsv_mabo, hsv_box = <span class="tok-num">0.693</span>, <span class="tok-num">463</span>
+lab_mabo, lab_box = <span class="tok-num">0.690</span>, <span class="tok-num">328</span>
+rgi_mabo, rgi_box = <span class="tok-num">0.693</span>, <span class="tok-num">362</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;HSV vs Lab (Table 3): MABO {hsv_mabo-lab_mabo:+.3f} for &quot;</span>
+      <span class="tok-str">f&quot;{hsv_box-lab_box:+d} boxes ({(hsv_box-lab_box)/lab_box*100:.1f}% more)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;HSV vs rgI (Table 3): MABO {hsv_mabo-rgi_mabo:+.3f} for &quot;</span>
+      <span class="tok-str">f&quot;{hsv_box-rgi_box:+d} boxes&quot;</span>)
+
+<span class="tok-com"># Within-strategy prefix effect quoted in Section 5.1.2 text:</span>
+<span class="tok-com"># 100 -&gt; 328 boxes of the same HSV hierarchy raises MABO 0.647 -&gt; 0.690.</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Same HSV hierarchy, 100-&gt;328 boxes: MABO {0.690-0.647:+.3f} &quot;</span>
+      <span class="tok-str">f&quot;for {328-100:+d} boxes ({(0.690-0.647)/(328-100):.5f} per box)&quot;</span>)
+
+<span class="tok-com"># Nested-set logic (Section 5.1.3 component lists, Table 4):</span>
+<span class="tok-com"># Single colours {HSV} subset of Fast {HSV,Lab} subset of Quality</span>
+<span class="tok-com"># {HSV,Lab,rgI,H,I} (likewise similarities and thresholds), so the</span>
+<span class="tok-com"># box sets are nested. For any ground-truth box, best overlap over a</span>
+<span class="tok-com"># superset cannot be lower than over a subset:</span>
+<span class="tok-kw">def</span> best(overlaps):
+    <span class="tok-kw">return</span> <span class="tok-bi">max</span>(overlaps)
+subset_best = best([<span class="tok-num">0.60</span>])
+superset_best = best([<span class="tok-num">0.60</span>, <span class="tok-num">0.65</span>])
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Nested-set check: best overlap subset={subset_best:.2f} &quot;</span>
+      <span class="tok-str">f&quot;superset={superset_best:.2f} (superset &gt;= subset: &quot;</span>
+      <span class="tok-str">f&quot;{superset_best &gt;= subset_best}); MABO is a mean of such best overlaps, &quot;</span>
+      <span class="tok-str">f&quot;so nested enlargement alone guarantees a non-decreasing MABO&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Fast/Single windows: 2147/362 = 5.931x, MABO gain +0.106
+Quality/Fast windows: 10108/2147 = 4.708x, MABO gain +0.079
+Quality/Single windows: 27.92x, MABO gain +0.185
+HSV vs Lab (Table 3): MABO +0.003 for +135 boxes (41.2% more)
+HSV vs rgI (Table 3): MABO +0.000 for +101 boxes
+Same HSV hierarchy, 100-&gt;328 boxes: MABO +0.043 for +228 boxes (0.00019 per box)
+Nested-set check: best overlap subset=0.60 superset=0.65 (superset &gt;= subset: True); MABO is a mean of such best overlaps, so nested enlargement alone guarantees a non-decreasing MABO</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Section 5.1.3 the authors run a greedy search using the quality score (MABO) alone and state that this score represents the trade-off between quality and number of boxes. Table 4&#x27;s three configurations are nested enlargements: Single (362 boxes, score 0.693) is contained in Fast (2,147 boxes, 0.799), which is contained in Quality (10,1…" data-full="In Section 5.1.3 the authors run a greedy search using the quality score (MABO) alone and state that this score represents the trade-off between quality and number of boxes. Table 4&#x27;s three configurations are nested enlargements: Single (362 boxes, score 0.693) is contained in Fast (2,147 boxes, 0.799), which is contained in Quality (10,108 boxes, 0.878), because each step only adds colour spaces, similarity combinations and starting thresholds. Since the score for each object is its best overlap with any box in the set, enlarging the set cannot lower it, so a steadily rising score is expected even if the added strategies bring no advantage per box. The paper presents that rise as confirming its diversification idea, but provides no comparison at a fixed number of boxes or fixed runtime for the colour/similarity/threshold diversification (the equal-count comparison in Table 2 covers only flat versus hierarchical grouping). Table 3 itself shows why score-only ranking is misleading: HSV scores 0.693 with 463 boxes and Lab scores 0.690 with 328 boxes, so a score-only rule prefers HSV for a 0.003 gain at 41% more boxes, while rgI also scores 0.693 with only 362 boxes. The quoted justification - the first 328 HSV boxes score 0.690 versus 0.647 for the first 100 - actually shows the score rises with box count within one strategy, which is the confound, not a justification for ignoring count." data-expanded="0">In Section 5.1.3 the authors run a greedy search using the quality score (MABO) alone and state that this score represents the trade-off between quality and number of boxes. Table 4&#x27;s three configurations are nested enlargements: Single (362 boxes, score 0.693) is contained in Fast (2,147 boxes, 0.799), which is contained in Quality (10,1…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against Sections 5.1.2-5.1.3 and Tables 3-4 (parsed/tables/table_2.json and table_4.json), with no valid defence in the surrounding text, evaluation preamble, discussion or conclusion. The authors state they use the MABO score only as the greedy optimisation criterion and claim it represents the quality/quantity tra…" data-full="Independently verified against Sections 5.1.2-5.1.3 and Tables 3-4 (parsed/tables/table_2.json and table_4.json), with no valid defence in the surrounding text, evaluation preamble, discussion or conclusion. The authors state they use the MABO score only as the greedy optimisation criterion and claim it represents the quality/quantity trade-off, yet Table 4&#x27;s Single (0.693 at 362 windows), Fast (0.799 at 2,147) and Quality (0.878 at 10,108) are nested component enlargements (colours, similarities and thresholds are supersets at each step; 1, 8 and 80 cross-products). Because the score for each object is its best overlap over the set, a superset cannot score lower, so the steadily rising score is guaranteed by adding boxes and does not by itself separate diversification value from box-count growth. Reporting counts and runtimes as operating points does not cure this, and no fixed-box-count or fixed-runtime comparison is provided for colour/similarity/threshold diversification (Table 2&#x27;s similar-count comparison covers only flat versus hierarchical grouping). The flaw is visible inside the paper&#x27;s own Table 3: HSV scores 0.693 with 463 boxes versus Lab 0.690 with 328 boxes (+0.003 for +41% boxes) and rgI ties HSV at 0.693 with only 362 boxes, while the quoted justification that the first 328 HSV boxes score 0.690 versus 0.647 for the first 100 shows the score rising with count within one strategy rather than justifying a score-only rule. The later TEST results show the chosen Quality configuration generalises, but they do not supply the missing fixed-count diversification control in Section 5.1." data-expanded="0">Independently verified against Sections 5.1.2-5.1.3 and Tables 3-4 (parsed/tables/table_2.json and table_4.json), with no valid defence in the surrounding text, evaluation preamble, discussion or conclusion. The authors state they use the MABO score only as the greedy optimisation criterion and claim it represents the quality/quantity tra…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>3. The hierarchy&#x27;s advantage is shown in only two comparisons, each time with slightly more boxes and no margin of error, so &#x27;consistently better&#x27; is stronger than the evidence presented.</h2>
+        <p class="prose-p j-prose">Section 5.1.1 concludes the hierarchical strategy is consistently higher and more effective than flat partitionings at a similar number of locations (Table 2). The evidence is two comparisons, and in both the hierarchical side uses more boxes: 395 versus 387 windows for a 0.017 score advantage, and 625 versus 597 windows for a 0.046 advantage. Because a best-overlap score tends to rise when more boxes are added, unequal counts bias the comparison in the hierarchical direction, and no adjustment is made. Section 5.1 reports no per-class spread, standard error or significance test for Tables 2-4, even though several headline rankings turn on very small gaps: in Table 3 the best similarity combination (0.676) beats the runner-up by only 0.002, and two colour spaces tie at 0.693 despite differing by 101 boxes. The point estimates favour hierarchy, so this does not reverse the direction, but presenting two unequal-count comparisons without uncertainty as a consistent win overstates what Section 5.1 establishes.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.1.1 Flat versus Hierarchy, Table 2 caption</span>
+          “score is consistently higher at a similar number of locations.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.1.1 Flat versus Hierarchy</span>
+          “similar number of regions, our MABO score is consistently higher.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.1.1 Flat versus Hierarchy, conclusion</span>
+          “more effective than using multiple flat partitionings.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Table 2 (Section 5.1.1): flat vs hierarchical MABO and #windows.</span>
+<span class="tok-com"># Row 1: flat 0.659 at 387, hierarchical 0.676 at 395.</span>
+<span class="tok-com"># Row 2: flat 0.673 at 597, hierarchical 0.719 at 625.</span>
+<span class="tok-com"># Table 3 (Section 5.1.2): best similarity combo C+T+S+F 0.676 at 395 boxes;</span>
+<span class="tok-com"># runner-up C+S+F 0.674 at 401 boxes. Colours HSV and rgI both 0.693</span>
+<span class="tok-com"># (HSV 463 boxes, rgI 362 boxes).</span>
+flat1_mabo, flat1_win = <span class="tok-num">0.659</span>, <span class="tok-num">387</span>
+hier1_mabo, hier1_win = <span class="tok-num">0.676</span>, <span class="tok-num">395</span>
+flat2_mabo, flat2_win = <span class="tok-num">0.673</span>, <span class="tok-num">597</span>
+hier2_mabo, hier2_win = <span class="tok-num">0.719</span>, <span class="tok-num">625</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 2 row 1: hierarchical-flat MABO {hier1_mabo-flat1_mabo:+.3f} &quot;</span>
+      <span class="tok-str">f&quot;with {hier1_win-flat1_win:+d} windows &quot;</span>
+      <span class="tok-str">f&quot;({(hier1_win-flat1_win)/flat1_win*100:.1f}% more)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 2 row 2: hierarchical-flat MABO {hier2_mabo-flat2_mabo:+.3f} &quot;</span>
+      <span class="tok-str">f&quot;with {hier2_win-flat2_win:+d} windows &quot;</span>
+      <span class="tok-str">f&quot;({(hier2_win-flat2_win)/flat2_win*100:.1f}% more)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Adding a 2nd hierarchical variant: MABO {hier2_mabo-hier1_mabo:+.3f} &quot;</span>
+      <span class="tok-str">f&quot;for {hier2_win-hier1_win:+d} windows; adding finer flat thresholds: &quot;</span>
+      <span class="tok-str">f&quot;MABO {flat2_mabo-flat1_mabo:+.3f} for {flat2_win-flat1_win:+d} windows&quot;</span>)
+
+best_mabo, best_box = <span class="tok-num">0.676</span>, <span class="tok-num">395</span>   <span class="tok-com"># C+T+S+F, Table 3</span>
+runner_mabo, runner_box = <span class="tok-num">0.674</span>, <span class="tok-num">401</span>  <span class="tok-com"># C+S+F, Table 3</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 3 best vs runner-up similarity combo: MABO &quot;</span>
+      <span class="tok-str">f&quot;{best_mabo-runner_mabo:+.3f} ({best_box-runner_box:+d} boxes)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 3 colour tie: HSV 0.693 at 463 boxes vs rgI 0.693 at 362 boxes, &quot;</span>
+      <span class="tok-str">f&quot;MABO diff {0.693-0.693:+.3f} for {463-362:+d} boxes&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;No per-class spread/standard error is reported alongside Tables 2-4 &quot;</span>
+      <span class="tok-str">&quot;in Section 5.1 (values are given to 3 decimal places), so &quot;</span>
+      <span class="tok-str">&quot;differences of 0.002-0.017 are presented without any uncertainty&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 2 row 1: hierarchical-flat MABO +0.017 with +8 windows (2.1% more)
+Table 2 row 2: hierarchical-flat MABO +0.046 with +28 windows (4.7% more)
+Adding a 2nd hierarchical variant: MABO +0.043 for +230 windows; adding finer flat thresholds: MABO +0.014 for +210 windows
+Table 3 best vs runner-up similarity combo: MABO +0.002 (-6 boxes)
+Table 3 colour tie: HSV 0.693 at 463 boxes vs rgI 0.693 at 362 boxes, MABO diff +0.000 for +101 boxes
+No per-class spread/standard error is reported alongside Tables 2-4 in Section 5.1 (values are given to 3 decimal places), so differences of 0.002-0.017 are presented without any uncertainty</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 5.1.1 concludes the hierarchical strategy is consistently higher and more effective than flat partitionings at a similar number of locations (Table 2). The evidence is two comparisons, and in both the hierarchical side uses more boxes: 395 versus 387 windows for a 0.017 score advantage, and 625 versus 597 windows for a 0.046 advan…" data-full="Section 5.1.1 concludes the hierarchical strategy is consistently higher and more effective than flat partitionings at a similar number of locations (Table 2). The evidence is two comparisons, and in both the hierarchical side uses more boxes: 395 versus 387 windows for a 0.017 score advantage, and 625 versus 597 windows for a 0.046 advantage. Because a best-overlap score tends to rise when more boxes are added, unequal counts bias the comparison in the hierarchical direction, and no adjustment is made. Section 5.1 reports no per-class spread, standard error or significance test for Tables 2-4, even though several headline rankings turn on very small gaps: in Table 3 the best similarity combination (0.676) beats the runner-up by only 0.002, and two colour spaces tie at 0.693 despite differing by 101 boxes. The point estimates favour hierarchy, so this does not reverse the direction, but presenting two unequal-count comparisons without uncertainty as a consistent win overstates what Section 5.1 establishes." data-expanded="0">Section 5.1.1 concludes the hierarchical strategy is consistently higher and more effective than flat partitionings at a similar number of locations (Table 2). The evidence is two comparisons, and in both the hierarchical side uses more boxes: 395 versus 387 windows for a 0.017 score advantage, and 625 versus 597 windows for a 0.046 advan…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against Section 5.1.1 and Table 2 (parsed/tables/table_3.json) and Table 3 (parsed/tables/table_2.json). The hierarchical claim rests on only two comparisons and the hierarchical side uses more boxes in both: 395 versus 387 windows for +0.017 MABO, and 625 versus 597 windows for +0.046 MABO, so the unequal counts bi…" data-full="Independently verified against Section 5.1.1 and Table 2 (parsed/tables/table_3.json) and Table 3 (parsed/tables/table_2.json). The hierarchical claim rests on only two comparisons and the hierarchical side uses more boxes in both: 395 versus 387 windows for +0.017 MABO, and 625 versus 597 windows for +0.046 MABO, so the unequal counts bias a best-overlap score in the hierarchical direction with no adjustment. Section 5.1 reports no per-class spread, standard error or significance test for Tables 2-4 (the tables have no footnotes with uncertainty, unlike the later Table 5 results), even though other rankings turn on tiny gaps such as the best similarity combination 0.676 beating the runner-up 0.674 by 0.002. As the ticket itself states, the point estimates favour hierarchy and this minor issue does not by itself reverse the direction; the verified flaw is that two unequal-count point comparisons without reported uncertainty are presented as a consistent win, which is stronger than Section 5.1 establishes. No defence in the footnotes, appendices, discussion or conclusion supplies the missing uncertainty calculation or an equal-count adjustment." data-expanded="0">Independently verified against Section 5.1.1 and Table 2 (parsed/tables/table_3.json) and Table 3 (parsed/tables/table_2.json). The hierarchical claim rests on only two comparisons and the hierarchical side uses more boxes in both: 395 versus 387 windows for +0.017 MABO, and 625 versus 597 windows for +0.046 MABO, so the unequal counts bi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>4. The full selective-search set is reported as 10,097 boxes in one place and 10,079 boxes in another, with two different overlap scores</h2>
+        <p class="prose-p j-prose">Table 5 and the upper-bound experiment both describe the full Quality selective-search set on Pascal VOC 2007 TEST, yet Table 5 gives 10,097 boxes with a mean best-overlap score (MABO) of 0.879, while the Figure 9 text gives the same 10,097-box endpoint a MABO of 0.883. In the ground-truth-augmented curve the reported total falls to 10,079 boxes, 18 fewer than the selective-search-only set, even though that curve is described as the same locations combined with ground-truth boxes. No different subset, split or filtering rule is stated to reconcile these endpoint values, so the exact endpoint behind the 0.017 MAP gap cannot be reproduced from the paper alone. The differences are small, so this is a reporting-consistency problem rather than evidence that the main ranking of methods changes.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, Quality row (Pascal VOC 2007 TEST)</span>
+          “Selective search “Quality””
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, Quality row (Pascal VOC 2007 TEST)</span>
+          “0.991 0.879±0.039 10,097”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure 9 caption</span>
+          “3000 locations, and 0.883 at 10,000 locations. The magenta curve”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Numbers hard-coded from Table 5 and the Figure 9 upper-bound experiment,</span>
+<span class="tok-com"># both described as the full Quality set on Pascal VOC 2007 TEST.</span>
+table5_mabo = <span class="tok-num">0.879</span>
+figure9_mabo = <span class="tok-num">0.883</span>
+ss_count = <span class="tok-num">10097</span>
+gt_augmented_count = <span class="tok-num">10079</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Figure 9 MABO minus Table 5 MABO: {round(figure9_mabo - table5_mabo, 3)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;selective-search count minus ground-truth-augmented count: {ss_count - gt_augmented_count}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ground-truth-augmented count minus selective-search count: {gt_augmented_count - ss_count}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Figure 9 MABO minus Table 5 MABO: 0.004
+selective-search count minus ground-truth-augmented count: 18
+ground-truth-augmented count minus selective-search count: -18</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 5 and the upper-bound experiment both describe the full Quality selective-search set on Pascal VOC 2007 TEST, yet Table 5 gives 10,097 boxes with a mean best-overlap score (MABO) of 0.879, while the Figure 9 text gives the same 10,097-box endpoint a MABO of 0.883. In the ground-truth-augmented curve the reported total falls to 10,07…" data-full="Table 5 and the upper-bound experiment both describe the full Quality selective-search set on Pascal VOC 2007 TEST, yet Table 5 gives 10,097 boxes with a mean best-overlap score (MABO) of 0.879, while the Figure 9 text gives the same 10,097-box endpoint a MABO of 0.883. In the ground-truth-augmented curve the reported total falls to 10,079 boxes, 18 fewer than the selective-search-only set, even though that curve is described as the same locations combined with ground-truth boxes. No different subset, split or filtering rule is stated to reconcile these endpoint values, so the exact endpoint behind the 0.017 MAP gap cannot be reproduced from the paper alone. The differences are small, so this is a reporting-consistency problem rather than evidence that the main ranking of methods changes." data-expanded="0">Table 5 and the upper-bound experiment both describe the full Quality selective-search set on Pascal VOC 2007 TEST, yet Table 5 gives 10,097 boxes with a mean best-overlap score (MABO) of 0.879, while the Figure 9 text gives the same 10,097-box endpoint a MABO of 0.883. In the ground-truth-augmented curve the reported total falls to 10,07…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Table 5, captioned as Pascal VOC 2007 TEST, gives the full Quality set as 0.991 recall, MABO 0.879, at 10,097 windows, while the Figure 9 text gives the endpoint &#x27;all 10,097&#x27; boxes a MABO of 0.883: a 0.004 difference for what is described as the same set on the same split. The augmented curve is described as &#x27;the s…" data-full="Independently verified. Table 5, captioned as Pascal VOC 2007 TEST, gives the full Quality set as 0.991 recall, MABO 0.879, at 10,097 windows, while the Figure 9 text gives the endpoint &#x27;all 10,097&#x27; boxes a MABO of 0.883: a 0.004 difference for what is described as the same set on the same split. The augmented curve is described as &#x27;the same top n locations but now combined with the ground truth&#x27;, yet its endpoint is reported as 10,079 boxes, 18 fewer than the selective-search-only set, which adding ground-truth boxes cannot by itself produce. I checked the ranking and duplicate-filtering passage, footnotes, and surrounding text for a subset, split, or removal rule that reconciles these values and found none; ordering or top-n truncation also cannot explain an endpoint explicitly stated as &#x27;all 10,097&#x27;. The differences are tiny relative to the gap to competing methods, so this remains a minor reporting-consistency flaw, exactly as ticketed, rather than a challenge to the method ranking." data-expanded="0">Independently verified. Table 5, captioned as Pascal VOC 2007 TEST, gives the full Quality set as 0.991 recall, MABO 0.879, at 10,097 windows, while the Figure 9 text gives the endpoint &#x27;all 10,097&#x27; boxes a MABO of 0.883: a 0.004 difference for what is described as the same set on the same split. The augmented curve is described as &#x27;the s…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

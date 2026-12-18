@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Domain Generalization: A Survey</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Domain Generalization: A Survey</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_2103_02503_424358c3b4</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Kaiyang Zhou, Ziwei Liu, Yu Qiao, Tao Xiang, Chen Change Loy</div><div class="meta-item"><span class="meta-label">Year</span>2021</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE Transactions on Pattern Analysis and Machine Intelligence</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/tpami.2022.3195549</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2103.02503</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Not applicable - narrative literature survey and synthesis; no primary causal identification strategy (no RCT, DiD, IV, RDD, or regression estimation is performed in this paper)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-18 00:00:35 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract]</span>: This paper provides, for the first time, a comprehensive literature review of domain generalization (DG) covering the past decade of developments.<blockquote>In this paper, for the first time a comprehensive literature review in DG is provided to summarize the developments over the past decade.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Background - Problem Definition]</span>: DG is defined as learning a predictive model using only source-domain data so as to minimize prediction error on an unseen target domain whose joint distribution differs from every source domain.<blockquote>The goal of DG is to learn a predictive model $f: \mathcal{X} \to \mathcal{Y}$ using only source domain data such that the prediction error on an unseen target domain $\mathcal{T} = \{ x^{\mathcal{T}} \}$ is minimized.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Methodologies: A Survey - Domain Alignment]</span>: Most existing DG approaches belong to domain alignment: minimizing differences among source domains to learn domain-invariant representations.<blockquote>Most existing DG approaches belong to the category of domain alignment \cite{muandet2013domain,motiian2017unified,wang2020respecting,li2018mmdaae,li2018ciddg,shao2019multi}, where the central idea is to minimize the difference among source domains for learning domain-invariant representations (see Fig. \ref{fig:domain_alignment}).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Background - Evaluation]</span>: DG algorithms are typically evaluated by the leave-one-domain-out rule: train on one or more source domains and test directly on held-out target domain(s) with no adaptation.<blockquote>Evaluation of DG algorithms often follows the leave-one-domain-out rule \cite{li2017deeper}: given a dataset containing at least two distinct domains, one or multiple of them are used as source domain(s) for model training while the rest are treated as target domain(s); a model learned from the source domain(s) is directly tested in the target domain(s) without any form of adaptation.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Background - Evaluation - Model Selection]</span>: Specially designed DG methods often perform similarly to plain Empirical Risk Minimization (ERM) when using larger neural networks and an extensive hyper-parameter search (summarizing Gulrajani and Lopez-Paz).<blockquote>Another important lesson from \cite{gulrajani2020search} is that specially designed DG methods often perform similarly with the plain model (known as Empirical Risk Minimization) when using larger neural networks and an extensive search of hyper-parameters.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 3 gives opposite domain-label requirements for MixStyle</h3></div><div class="ticket-meta">ID: <code>tkt_f29ee65729aa</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Table 3, the paper&#x27;s taxonomy of domain generalization methods, marks Feature-Based Augmentation (which lists MixStyle) as requiring domain labels, but marks the Reinforcement Learning data-augmentation row (which also lists MixStyle) as not requiring domain labels. The text elsewhere also cites MixStyle in the discussion of learning without domain labels. A reader therefore cannot tell from the table whether MixStyle can be used when domain labels are unavailable, which matters because the table is meant to guide exactly that choice.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 3: Categorization of domain generalization (DG) methods</strong> (<code>table</code>)</div><blockquote>| \quad- Feature-Based Augmentation | \cmark | \cite{zhou2021mixstyle,zhou2021mixstylenn,mancini2020towards} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3: Categorization of domain generalization (DG) methods</strong> (<code>table</code>)</div><blockquote>| \quad- Data augmentation | \xmark | \cite{laskin2020reinforcement,kostrikov2020image,hansen2021generalization,tobin2017domain,lee2019network,zhou2021mixstyle} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methodologies: A Survey (introduction to the taxonomy)</strong> (<code>text</code>)</div><blockquote>those requiring domain labels can only be applied to multi-source DG while those not requiring domain labels are applicable to both single- and multi-source DG. See Table \ref{tab:categorization_dg_methods} for an overview.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Future Research Directions: Learning without Domain Labels</strong> (<code>text</code>)</div><blockquote>Though this topic has been studied in the past (e.g., \cite{deecke2020latent,matsuura2020domain,zhou2021mixstyle}), methods that can deal with the absence of domain labels are still scarce and noncompetitive with methods that utilize domain labels.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methodologies: A Survey, Data Augmentation, Feature-Based Augmentation</strong> (<code>text</code>)</div><blockquote>MixStyle \cite{zhou2021mixstyle,zhou2021mixstylenn} achieves style augmentation by mixing CNN feature statistics between instances of different domains.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>The taxonomy text defines the Table 3 column this way: methods requiring domain labels can only be applied to multi-source DG, while those not requiring them are applicable to both single- and multi-source DG. Under that single definition, one reference cannot correctly carry both marks. Table 3 puts zhou2021mixstyle in the Feature-Based Augmentation row marked as requiring domain labels (check mark) and also in the Reinforcement Learning data-augmentation row marked as not requiring domain labels (cross mark). The opposite marks are reproduced by the standalone script hardcoding both rows. The Future Research Directions discussion additionally cites the same MixStyle reference when discussing learning without domain labels, so the check-mark row is the inconsistent one. This misstates when a widely used augmentation method can be applied.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Table 3, the paper&#x27;s taxonomy of domain generalization methods, marks Feature-Based Augmentation (which lists MixStyle) as requiring domain labels, but marks the Reinforcement Learning data-augmentation row (which also lists MixStyle) as not requiring domain labels. The text elsewhere also cites MixStyle in the discussion of learning without domain labels. A reader therefore cannot tell from the table whether MixStyle can be used when domain labels are unavailable, which matters because the table is meant to guide exactly that choice.</p><div class="anchor-block"><div class="muted"><strong>Table 3: Categorization of domain generalization (DG) methods</strong> (<code>table</code>)</div><blockquote>| \quad- Feature-Based Augmentation | \cmark | \cite{zhou2021mixstyle,zhou2021mixstylenn,mancini2020towards} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3: Categorization of domain generalization (DG) methods</strong> (<code>table</code>)</div><blockquote>| \quad- Data augmentation | \xmark | \cite{laskin2020reinforcement,kostrikov2020image,hansen2021generalization,tobin2017domain,lee2019network,zhou2021mixstyle} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methodologies: A Survey (introduction to the taxonomy)</strong> (<code>text</code>)</div><blockquote>those requiring domain labels can only be applied to multi-source DG while those not requiring domain labels are applicable to both single- and multi-source DG. See Table \ref{tab:categorization_dg_methods} for an overview.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Future Research Directions: Learning without Domain Labels</strong> (<code>text</code>)</div><blockquote>Though this topic has been studied in the past (e.g., \cite{deecke2020latent,matsuura2020domain,zhou2021mixstyle}), methods that can deal with the absence of domain labels are still scarce and noncompetitive with methods that utilize domain labels.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methodologies: A Survey, Data Augmentation, Feature-Based Augmentation</strong> (<code>text</code>)</div><blockquote>MixStyle \cite{zhou2021mixstyle,zhou2021mixstylenn} achieves style augmentation by mixing CNN feature statistics between instances of different domains.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in Table 3: the Feature-Based Augmentation row listing zhou2021mixstyle is marked as requiring domain labels, while the Reinforcement Learning Data augmentation row also listing zhou2021mixstyle is marked as not requiring domain labels. The taxonomy text defines these marks by applicability to single- versus multi-source DG, and the Future Research Directions section cites MixStyle when discussing learning without domain labels. I checked the surrounding Data Augmentation and Reinforcement Learning text, the table footnotes (none), and the future-directions discussion for a context-dependent explanation; none explains why the same MixStyle reference switches marks. Regardless of which mark is ultimately correct for MixStyle, the internal inconsistency is real and misleads readers using Table 3 to choose methods when domain labels are unavailable.</p><div class="anchor-block"><div class="muted"><strong>Table 3: Categorization of domain generalization (DG) methods</strong> (<code>table</code>)</div><blockquote>| \quad- Feature-Based Augmentation | \cmark | \cite{zhou2021mixstyle,zhou2021mixstylenn,mancini2020towards} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3: Categorization of domain generalization (DG) methods</strong> (<code>table</code>)</div><blockquote>| \quad- Data augmentation | \xmark | \cite{laskin2020reinforcement,kostrikov2020image,hansen2021generalization,tobin2017domain,lee2019network,zhou2021mixstyle} |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methodologies: A Survey (introduction to the taxonomy)</strong> (<code>text</code>)</div><blockquote>those requiring domain labels can only be applied to multi-source DG while those not requiring domain labels are applicable to both single- and multi-source DG. See Table \ref{tab:categorization_dg_methods} for an overview.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Future Research Directions: Learning without Domain Labels</strong> (<code>text</code>)</div><blockquote>Though this topic has been studied in the past (e.g., \cite{deecke2020latent,matsuura2020domain,zhou2021mixstyle}), methods that can deal with the absence of domain labels are still scarce and noncompetitive with methods that utilize domain labels.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methodologies: A Survey, Data Augmentation, Feature-Based Augmentation</strong> (<code>text</code>)</div><blockquote>MixStyle \cite{zhou2021mixstyle,zhou2021mixstylenn} achieves style augmentation by mixing CNN feature statistics between instances of different domains.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Normalization formula divides by the variance instead of the standard deviation</h3></div><div class="ticket-meta">ID: <code>tkt_424fedd4d827</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In the future-directions discussion of adaptive normalization, the paper writes the general normalization formula as gamma times (x minus mu) divided by sigma, plus beta, and then says mu and sigma are the mean and the variance. Dividing by the variance does not standardize a variable: the result does not have variance 1. The denominator should be the standard deviation (the square root of the variance), so either the definition of sigma or the formula as printed is wrong.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Future Research Directions, Model Architecture, Adaptive Normalization Layers</strong> (<code>text</code>)</div><blockquote>a general formulation for different normalization layers can be written as $\gamma \frac{x-\mu}{\sigma} + \beta$, where $\mu$ and $\sigma$ denote mean and variance respectively</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Let sigma denote the variance v, as stated. Then Var[(x-mu)/sigma] = Var(x)/v^2 = v/v^2 = 1/v, which equals 1 only when v=1, so the transformed variable is not standardized. The standalone script uses x=[0,2,4,6] (mean 3, variance 5): dividing by the variance as written leaves variance 0.2, while dividing by the standard deviation sqrt(5)=2.236068 leaves variance 1.0. Hence the printed symbol definition is inconsistent with the printed formula; sigma must be the standard deviation for the formula to be a normalization.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the future-directions discussion of adaptive normalization, the paper writes the general normalization formula as gamma times (x minus mu) divided by sigma, plus beta, and then says mu and sigma are the mean and the variance. Dividing by the variance does not standardize a variable: the result does not have variance 1. The denominator should be the standard deviation (the square root of the variance), so either the definition of sigma or the formula as printed is wrong.</p><div class="anchor-block"><div class="muted"><strong>Future Research Directions, Model Architecture, Adaptive Normalization Layers</strong> (<code>text</code>)</div><blockquote>a general formulation for different normalization layers can be written as $\gamma \frac{x-\mu}{\sigma} + \beta$, where $\mu$ and $\sigma$ denote mean and variance respectively</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified: the paper writes the normalization as gamma*(x-mu)/sigma+beta and defines sigma as the variance. If sigma is the variance v, then Var[(x-mu)/sigma]=Var(x)/v^2=1/v, which is 1 only when v=1, so the result is not standardized; the denominator must be the standard deviation sqrt(v). I searched the full text for a correction or alternative definition of sigma in footnotes, appendices, or later passages and found none (this is the sole sigma/normalization definition). The Reviewer&#x27;s standalone arithmetic (variance 5 example: dividing by variance leaves variance 0.2, dividing by sqrt(5) leaves variance 1.0) confirms the printed definition is inconsistent with the printed formula. This is a minor definitional error, as the Reviewer tiered it.</p><div class="anchor-block"><div class="muted"><strong>Future Research Directions, Model Architecture, Adaptive Normalization Layers</strong> (<code>text</code>)</div><blockquote>a general formulation for different normalization layers can be written as $\gamma \frac{x-\mu}{\sigma} + \beta$, where $\mu$ and $\sigma$ denote mean and variance respectively</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

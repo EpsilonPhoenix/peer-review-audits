@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Prediction models for diagnosis and prognosis of covid-19: systematic review and critical appraisal</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Prediction models for diagnosis and prognosis of covid-19: systematic review and critical appraisal</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1136_bmj_m1328_199282d752</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Authors</span>Laure Wynants, Ben VAN CALSTER, Gary S. Collins, Richard D Riley, Georg Heinze, Ewoud Schuit, Elena Albu, Banafsheh Arshi, Vanesa Bellou, Marc J. M. Bonten, Darren Lawrence Dahly, Johanna AAG Damen, Thomas P. A. Debray, Valentijn M. T. de Jong, Maarten De Vos, Paula Dhiman, Joie Ensor, Shan Gao, Maria C. Haller, Michael Oscar Harhay, Liesbet Henckaerts, Pauline Heus, Jeroen Hoogland, Mohammed T Hudda, Kevin Jenniskens, Michael Kammer, Nina Kreuzberger, Anna Lohmann, Brooke Levis, Kim Luijken, Jie Ma, Glen Philip Martin, David J. McLernon, Constanza L. Andaur Navarro, Johannes B. Reitsma, Jamie C. Sergeant, Chunhu Shi, Nicole Skoetz, Luc J.M. Smits, Kym I E Snell, Matthew Sperrin, René Spijker, Ewout Willem Steyerberg, Toshihiko Takada, Ioanna Tzoulaki, Sander M. J. van Kuijk, Bas C. T. van Bussel, Iwan C.C. van der Horst, Kelly A. Reeve, Florien Sophie-Anne van Royen, Jan Yvan Jos Verbakel, Christine Wallisch, Jack Wilkinson, Robert F. Wolff, Lotty Hooft, Karel G.M. Moons, Maarten van Smeden</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>BMJ</div><div class="meta-item"><span class="meta-label">Discipline</span>Health Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1136/bmj.m1328</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC7222643</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Living systematic review and critical appraisal with duplicate screening and data extraction (CHARMS checklist) and PROBAST risk-of-bias assessment; no causal identification strategy and no pooled meta-analysis</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>muse-ember-1.1-max</code><br><code>reviewer</code>: <code>muse-ember-1.1-max</code><br><code>meta_reviewer</code>: <code>muse-ember-1.1-max</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (6 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-17 23:09:37 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract (Results); Results, Introduction to model categories (sec13, sec18-sec20)]</span>: The review included 51 studies describing 66 prediction models: 3 models for hospital admission in the general population (using proxy outcomes), 47 diagnostic models for detecting covid-19 (34 based on medical imaging), and 16 prognostic models for mortality, progression to severe disease, or length of hospital stay.<blockquote>The review identified three models for predicting hospital admission from pneumonia and other events (as proxy outcomes for covid-19 pneumonia) in the general population; 47 diagnostic models for detecting covid-19 (34 were based on medical imaging); and 16 prognostic models for predicting mortality risk, progression to severe disease, or length of hospital stay.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract (Results); Diagnostic models (sec19); Prognostic models (sec20); Table 1]</span>: Reported discrimination was often high: C index estimates ranged from 0.73 to 0.81 for general-population models, from 0.65 to more than 0.99 for diagnostic models, and from 0.85 to 0.99 for prognostic models, based on the strongest form of validation reported for each model.<blockquote>C index estimates ranged from 0.73 to 0.81 in prediction models for the general population, from 0.65 to more than 0.99 in diagnostic models, and from 0.85 to 0.99 in prognostic models.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract (Results); Risk of bias (sec21); Discussion (sec25)]</span>: All included models were rated at high or unclear risk of bias, mainly because of non-representative selection of control patients, exclusion of patients who had not experienced the event of interest by the end of the study, high risk of model overfitting, and vague reporting; calibration was rarely assessed and most models lacked a description of the study population or intended use.<blockquote>All models were rated at high or unclear risk of bias, mostly because of non-representative selection of control patients, exclusion of patients who had not experienced the event of interest by the end of the study, high risk of model overfitting, and vague reporting.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract (Results); Diagnostic models (sec19); Prognostic models (sec20); Table 1]</span>: The most frequently reported predictors of covid-19 presence were age, body temperature, signs and symptoms, sex, blood pressure, and creatinine; the most frequently reported predictors of severe prognosis were age and features derived from computed tomography scans.<blockquote>The most frequently reported predictors of presence of covid-19 included age, body temperature, signs and symptoms, sex, blood pressure, and creatinine. The most frequently reported predictors of severe prognosis in patients with covid-19 included age and features derived from computed tomography scans.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract (Conclusion); Discussion (sec25); Implications for practice (sec28); Conclusion (sec29)]</span>: Because the models are poorly reported, at high risk of bias, and their reported performance is probably optimistic, the authors do not recommend any of the 66 reported prediction models for use in current clinical practice.<blockquote>Hence, we do not recommend any of these reported prediction models to be used in current practice.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_918296ccb3d3</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:sec21</td><td>max_N=78</td><td>min_analysis_N=27 (-51, -65.4%)</td><td>Unexplained sample size drop from 78 (sec:sec21) to 27 (sec:sec21): drop of 51 observations (65.4%) with no nearby exclusion/attrition explanation. (78 participants (sec:sec21) -&gt; 27 participants (sec:sec21))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Discussion says every model reported performance, but some reported none</h3></div><div class="ticket-meta">ID: <code>tkt_31263e6edc53</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> In the Discussion the review states that all models reported good to excellent predictive performance. That universal statement conflicts with the review&#x27;s own Risk of bias section, which says three studies did not report predictive performance, and with Table 1, which lists performance as not reported for four models (including a length-of-hospital-stay model from Wang et al42, whose other diagnostic model did report performance). The error is localized wording overstatement: it does not change the high-risk-of-bias ratings or the recommendation against clinical use, but the Discussion sentence should have said that models which reported performance generally looked good.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code>)</div><blockquote>All models reported good to excellent predictive performance, but all were appraised to have high risk of bias</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>Three studies did not report the predictive performance of the developed model</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Universal claim &#x27;all models reported performance&#x27; requires zero models/studies with missing performance. The Risk of bias section states three studies did not report performance, and Table 1 lists four models with performance &#x27;Not reported&#x27; (Caramelo et al18, Lu et al19, Shi et al37, and the Wang et al42 length-of-hospital-stay model; Wang et al42 is not counted among the three wholly non-reporting studies because its separate diagnostic model did report performance). Three studies (four models) is greater than zero, so the universal Discussion statement is false as written.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the Discussion the review states that all models reported good to excellent predictive performance. That universal statement conflicts with the review&#x27;s own Risk of bias section, which says three studies did not report predictive performance, and with Table 1, which lists performance as not reported for four models (including a length-of-hospital-stay model from Wang et al42, whose other diagnostic model did report performance). The error is localized wording overstatement: it does not change the high-risk-of-bias ratings or the recommendation against clinical use, but the Discussion sentence should have said that models which reported performance generally looked good.</p><div class="anchor-block"><div class="muted"><strong>Discussion</strong> (<code>text</code>)</div><blockquote>All models reported good to excellent predictive performance, but all were appraised to have high risk of bias</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>Three studies did not report the predictive performance of the developed model</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in the full text and Table 1. The Discussion states that all models reported good to excellent predictive performance, but the Risk of bias section states that three studies did not report predictive performance, and Table 1 lists performance as Not reported for four models (Caramelo et al18, Lu et al19, Shi et al37, and the Wang et al42 length-of-hospital-stay model, whose separate diagnostic model did report). I found no qualifying footnote, limitation, appendix, or other passage that reconciles the universal Discussion wording. This is a minor wording overstatement: it does not change the high risk-of-bias ratings or the recommendation against clinical use.</p><div class="anchor-block"><div class="muted"><strong>Discussion (sec25)</strong> (<code>text</code>)</div><blockquote>All models reported good to excellent predictive performance, but all were appraised to have high risk of bias</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias (sec21)</strong> (<code>text</code>)</div><blockquote>Three studies did not report the predictive performance of the developed model</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">External validation count says six models, but only five are cited and accounted for</h3></div><div class="ticket-meta">ID: <code>tkt_9bf23fd01bd9</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> The Risk of bias section says nine models were developed and externally validated in the same study, then says six of these had unrepresentative external-validation datasets. Only five references are cited for that six, and the following sentences account for the rest of the nine as two with unclear representativeness (Gozes et al52 and Fu et al51) and two with probably unbiased but small datasets (Gong et al32 and Wang et al43). Five cited plus two plus two equals the stated total of nine; six plus two plus two would equal ten. This is a small counting slip in one sentence and does not affect the broader conclusion that external validation was scarce and often unrepresentative.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>Nine models were developed and externally validated in the same study (in an independent dataset, excluding random training test splits and temporal splits).7</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>in six of these models, the datasets used for the external validation were not representative of the target population.7</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>Gozes and colleagues52 and Fu and colleagues51 had satisfactory predictive performance on an external validation set, but it is unclear how the data for the external validation were collected, and whether they are representative.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>Gong and colleagues32 and Wang and colleagues43 obtained satisfactory discrimination on probably unbiased but small external validation datasets.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Nine models are listed: references 7, 12, 25, 32, 42, 43, 51, 52, 59. The unrepresentative sentence cites only five references (7, 12, 25, 42, 59), not six. The next sentences classify references 51 and 52 as unclear whether representative (2) and references 32 and 43 as probably unbiased (2). With the cited five, 5 + 2 + 2 = 9, matching the total. With the claimed six, 6 + 2 + 2 = 10, exceeding the stated nine.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Risk of bias section says nine models were developed and externally validated in the same study, then says six of these had unrepresentative external-validation datasets. Only five references are cited for that six, and the following sentences account for the rest of the nine as two with unclear representativeness (Gozes et al52 and Fu et al51) and two with probably unbiased but small datasets (Gong et al32 and Wang et al43). Five cited plus two plus two equals the stated total of nine; six plus two plus two would equal ten. This is a small counting slip in one sentence and does not affect the broader conclusion that external validation was scarce and often unrepresentative.</p><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>Nine models were developed and externally validated in the same study (in an independent dataset, excluding random training test splits and temporal splits).7</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>in six of these models, the datasets used for the external validation were not representative of the target population.7</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>Gozes and colleagues52 and Fu and colleagues51 had satisfactory predictive performance on an external validation set, but it is unclear how the data for the external validation were collected, and whether they are representative.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section</strong> (<code>text</code>)</div><blockquote>Gong and colleagues32 and Wang and colleagues43 obtained satisfactory discrimination on probably unbiased but small external validation datasets.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in the Risk of bias paragraph and cross-checked against Table 1. Nine models are listed as developed and externally validated in the same study, with references 7, 12, 25, 32, 42, 43, 51, 52 and 59. The next sentence claims six of these had non-representative external-validation datasets but cites only five references (7, 12, 25, 42 and 59). The following sentences classify references 51 and 52 as unclear whether representative and references 32 and 43 as probably unbiased, giving 5 + 2 + 2 = 9 with the cited five, whereas the claimed six would give 6 + 2 + 2 = 10. A possible double-counting defence does not rescue the sentence: Table 1 shows one externally validated model for each listed reference, and the second Wang et al42 model has validation and performance listed as Not reported, so it cannot supply a sixth externally validated non-representative model. No footnote or limitation reconciles the count. This remains a minor counting slip that does not affect the broader conclusion that external validation was scarce.</p><div class="anchor-block"><div class="muted"><strong>Risk of bias (sec21)</strong> (<code>text</code>)</div><blockquote>Nine models were developed and externally validated in the same study (in an independent dataset, excluding random training test splits and temporal splits).7</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias (sec21)</strong> (<code>text</code>)</div><blockquote>in six of these models, the datasets used for the external validation were not representative of the target population.7</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias (sec21)</strong> (<code>text</code>)</div><blockquote>Gozes and colleagues52 and Fu and colleagues51 had satisfactory predictive performance on an external validation set, but it is unclear how the data for the external validation were collected, and whether they are representative.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias (sec21)</strong> (<code>text</code>)</div><blockquote>Gong and colleagues32 and Wang and colleagues43 obtained satisfactory discrimination on probably unbiased but small external validation datasets.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">Risk-of-bias table has 52 rows for a stated 51 studies, with one study rated twice differently</h3></div><div class="ticket-meta">ID: <code>tkt_6f03c5c3951e</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>muse-ember-1.1-max</code></div><p><strong>Summary:</strong> Table 2 is described as covering 51 studies, but it contains 52 assessment rows. Wang et al42 appears twice, once in the diagnostic imaging group and once in the prognosis group, with different Predictor ratings (Unclear versus Low) and different Outcome ratings (Unclear versus Low). Because the text gives domain counts out of 51 studies, a reader counting table rows gets 52 rather than 51 and cannot tell from the table alone which Wang et al42 rating belongs in study-level totals. The quoted High counts in the text (24 for Participants, 6 for Predictors, and 18 for Outcome) still match both the row counts and the distinct-study counts, and every distinct study still has at least one High domain, so the overall high-risk conclusion is unchanged.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 2 caption</strong> (<code>table</code>)</div><blockquote>Table 2: Risk of bias assessment (using PROBAST) based on four domains across 51 studies that created prediction models for coronavirus disease 2019</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Diagnostic imaging row for Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42 | Low | Unclear | Unclear | High</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Prognosis row for Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42 | Low | Low | Low | High</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Counting the assessment rows in Table 2 gives 52 rows but only 51 distinct author labels. The sole duplicate is Wang et al42, rated Predictors Unclear and Outcome Unclear in its diagnostic imaging row, but Predictors Low and Outcome Low in its prognosis row. Row counts are Participants High 24, Predictors High 6, Outcome High 18, and Analysis High 51 rows. At distinct-study level the Analysis High count is 50, which matches the text statement that all but one study (Chaganti et al50) were High for Analysis. The table therefore mixes a 52-row presentation with 51-study denominators without explaining the duplicate.</code></pre><details><summary>Deliberation Transcript (3 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Table 2 is described as covering 51 studies, but it contains 52 assessment rows. Wang et al42 appears twice, once in the diagnostic imaging group and once in the prognosis group, with different Predictor ratings (Unclear versus Low) and different Outcome ratings (Unclear versus Low). Because the text gives domain counts out of 51 studies, a reader counting table rows gets 52 rather than 51 and cannot tell from the table alone which Wang et al42 rating belongs in study-level totals. The quoted High counts in the text (24 for Participants, 6 for Predictors, and 18 for Outcome) still match both the row counts and the distinct-study counts, and every distinct study still has at least one High domain, so the overall high-risk conclusion is unchanged.</p><div class="anchor-block"><div class="muted"><strong>Table 2 caption</strong> (<code>table</code>)</div><blockquote>Table 2: Risk of bias assessment (using PROBAST) based on four domains across 51 studies that created prediction models for coronavirus disease 2019</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Diagnostic imaging row for Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42 | Low | Unclear | Unclear | High</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Prognosis row for Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42 | Low | Low | Low | High</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>muse-ember-1.1-max</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>The ticket overstates a justified table structure as an arithmetic error. Table 1 shows that Wang et al42 contributed two distinct models in different categories: a diagnostic model for covid-19 in inpatients with suspected covid-19 and a prognostic model for length of hospital stay in inpatients with confirmed covid-19, with different predictors. Table 2 is grouped by model category, so Wang et al42 legitimately appears once under Diagnostic imaging and once under Prognosis, with model-specific Predictor and Outcome ratings (Unclear/Unclear for the imaging diagnostic model and Low/Low for the prognostic model). The caption&#x27;s reference to 51 studies correctly counts distinct studies represented, even though the grouped presentation has 52 category rows because one study contributes models to two categories. The quoted text totals are also unaffected by the duplicate, because Wang et al42 is not High in either differing domain, so the Participants/Predictors/Outcome High counts (24, 6 and 18) match under either counting. There is therefore no demonstrated numbering contradiction in the stated domain totals or in the overall high risk-of-bias conclusion.</p><div class="anchor-block"><div class="muted"><strong>Table 1, diagnostic model by Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42; data from China, inpatients with suspected covid-19; covid-19</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, prognostic model by Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42; data from China, inpatients with confirmed covid-19; length of hospital stay</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Diagnostic imaging row for Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42 | Low | Unclear | Unclear | High</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Prognosis row for Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42 | Low | Low | Low | High</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>muse-ember-1.1-max</code>): <code>CHALLENGED</code> &rarr; <code>WITHDRAWN</code></div><p>WITHDRAWN. The Meta-Reviewer&#x27;s Table 1 evidence genuinely invalidates my Round 1 arithmetic-error framing, as I verified independently. Table 1 lists Wang et al42 for two different models: a diagnostic model in inpatients with suspected covid-19, with predictors listed as &#x27;Not applicable&#x27;, and a prognostic model in inpatients with confirmed covid-19 predicting length of hospital stay, with predictors &#x27;Age and CT features&#x27;. Table 2 is grouped by model category, so its two Wang et al42 rows (Predictors/Outcome Unclear/Unclear under Diagnostic imaging and Low/Low under Prognosis) are category-specific ratings for those distinct models, not a contradictory duplicate rating of one study model. The caption&#x27;s reference to 51 studies counts distinct studies: the table has 52 category rows because one study contributed models to two categories. My new hardcoded recount (VerificationCommand, zero local file reads) confirms the text&#x27;s distinct-study totals: High counts are 24 for Participants, 6 for Predictors and 18 for Outcome under both row and distinct-study counting, and 50 distinct studies (all but one) are High for Analysis, because Wang et al42 is not High in either differing domain. There is therefore no numbering contradiction in the stated domain totals or in the overall high risk-of-bias conclusion, and I withdraw this ticket as an overstated presentation complaint rather than a table arithmetic error.</p><div class="anchor-block"><div class="muted"><strong>Table 1, diagnostic model by Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42; data from China, inpatients with suspected covid-19; covid-19</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, prognostic model by Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42; data from China, inpatients with confirmed covid-19; length of hospital stay</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, Wang et al42 diagnostic model row (predictors and development sample size)</strong> (<code>table</code>)</div><blockquote>covid-19 | Not applicable | 709 (560)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, Wang et al42 prognostic model row (predictors and development sample size)</strong> (<code>table</code>)</div><blockquote>length of hospital stay | Age and CT features | 301 (not applicable)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Diagnostic imaging row for Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42 | Low | Unclear | Unclear | High</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Prognosis row for Wang et al42</strong> (<code>table</code>)</div><blockquote>Wang et al42 | Low | Low | Low | High</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2 caption</strong> (<code>table</code>)</div><blockquote>Table 2: Risk of bias assessment (using PROBAST) based on four domains across 51 studies that created prediction models for coronavirus disease 2019</blockquote></div><div class="anchor-block"><div class="muted"><strong>Risk of bias section (sec21)</strong> (<code>text</code>)</div><blockquote>Twenty four of the 51 studies had a high risk of bias for the participants domain (table 2)</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 - &lt;&lt;&#x27;PY&#x27;
+from collections import Counter
+# Hardcoded Table 2 assessment rows (Authors, Participants, Predictors, Outcome, Analysis),
+# transcribed from Table 2 of the paper. Footnote symbols * and dagger are stripped for counting.
+rows = [(&#x27;DeCaprio et al8&#x27;, &#x27;High&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Feng et al10&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Lopez-Rincon et al35&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Meng et al12&#x27;, &#x27;High&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Song et al30&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Yu et al24&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Martin et al41&#x27;, &#x27;High&#x27;, &#x27;High&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Sun et al40&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Wang et al43&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Wu et al45&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Zhou et al46&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Barstugan et al31&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Chen et al26&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;High*&#x27;), (&#x27;Gozes et al25&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Jin et al11&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High†&#x27;), (&#x27;Jin et al33&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High*&#x27;), (&#x27;Li et al34&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Shan et al28&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High†&#x27;), (&#x27;Shi et al36&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Wang et al29&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Xu et al27&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Song et al23&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Zheng et al38&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Abbas et al47&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Apostolopoulos et al48&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Bukhari et al49&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Chaganti et al50&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;), (&#x27;Chowdhury et al39&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Fu et al51&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Gozes et al52&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Imran et al53&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High*&#x27;), (&#x27;Li et al54&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Li et al55&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High*&#x27;), (&#x27;Hassanien et al56&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High*&#x27;), (&#x27;Tang et al57&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Wang et al42&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Zhang et al58&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Zhou et al59&#x27;, &#x27;High&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;, &#x27;High*&#x27;), (&#x27;Bai et al9&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Caramelo et al18&#x27;, &#x27;High&#x27;, &#x27;High&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Gong et al32&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Lu et al19&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Qi et al20&#x27;, &#x27;Unclear&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Shi et al37&#x27;, &#x27;High&#x27;, &#x27;High&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Xie et al7&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Yan et al21&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Yuan et al22&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Huang et al60&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Pourhomayoun et al61&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Sarkar et al44&#x27;, &#x27;High&#x27;, &#x27;High&#x27;, &#x27;High&#x27;, &#x27;High&#x27;), (&#x27;Wang et al42&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;), (&#x27;Zeng et al62&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;)]
+def clean(v):
+    return v.rstrip(&quot;*\u2020&quot;)
+domains = [&quot;participants&quot;, &quot;predictors&quot;, &quot;outcome&quot;, &quot;analysis&quot;]
+print(f&quot;table2_rows={len(rows)}&quot;)
+print(f&quot;distinct_studies={len(set(r[0] for r in rows))}&quot;)
+print(f&quot;duplicate_studies={[a for a, c in Counter(r[0] for r in rows).items() if c &gt; 1]}&quot;)
+distinct_high = {}
+for idx, name in enumerate(domains, start=1):
+    row_high = sum(1 for r in rows if clean(r[idx]) == &quot;High&quot;)
+    distinct_high[name] = len(set(r[0] for r in rows if clean(r[idx]) == &quot;High&quot;))
+    print(f&quot;{name}_high_rows={row_high} distinct_studies_with_any_high={distinct_high[name]}&quot;)
+wang = [r for r in rows if r[0] == &quot;Wang et al42&quot;]
+print(f&quot;wang_et_al42_table2_rows={wang}&quot;)
+print(f&quot;wang_differing_domains_any_high={any(clean(r[2]) == &#x27;High&#x27; or clean(r[3]) == &#x27;High&#x27; for r in wang)}&quot;)
+# Hardcoded Table 1 entries for Wang et al42: (setting/outcome, predictors in final model)
+wang_table1 = [
+    (&quot;inpatients with suspected covid-19; covid-19&quot;, &quot;Not applicable&quot;),
+    (&quot;inpatients with confirmed covid-19; length of hospital stay&quot;, &quot;Age and CT features&quot;),
+]
+print(f&quot;wang_et_al42_table1_models={wang_table1}&quot;)
+print(f&quot;wang_table1_models_distinct={len(set(wang_table1)) == len(wang_table1)}&quot;)
+expected_distinct_high = {&quot;participants&quot;: 24, &quot;predictors&quot;: 6, &quot;outcome&quot;: 18, &quot;analysis&quot;: 50}
+print(f&quot;text_distinct_high_counts_match={distinct_high == expected_distinct_high}&quot;)
+
+PY</code></pre><p><strong>Observed summary:</strong> table2_rows=52
+distinct_studies=51
+duplicate_studies=[&#x27;Wang et al42&#x27;]
+participants_high_rows=24 distinct_studies_with_any_high=24
+predictors_high_rows=6 distinct_studies_with_any_high=6
+outcome_high_rows=18 distinct_studies_with_any_high=18
+analysis_high_rows=51 distinct_studies_with_any_high=50
+wang_et_al42_table2_rows=[(&#x27;Wang et al42&#x27;, &#x27;Low&#x27;, &#x27;Unclear&#x27;, &#x27;Unclear&#x27;, &#x27;High&#x27;), (&#x27;Wang et al42&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;Low&#x27;, &#x27;High&#x27;)]
+wang_differing_domains_any_high=False
+wang_et_al42_table1_models=[(&#x27;inpatients with suspected covid-19; covid-19&#x27;, &#x27;Not applicable&#x27;), (&#x27;inpatients with confirmed covid-19; length of hospital stay&#x27;, &#x27;Age and CT features&#x27;)]
+wang_table1_models_distinct=True
+text_distinct_high_counts_match=True</p></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

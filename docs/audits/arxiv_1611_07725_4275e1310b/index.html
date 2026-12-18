@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCaRL: Incremental Classifier and Representation Learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>iCaRL: Incremental Classifier and Representation Learning</h1>
+      <p class="article-submeta">Sylvestre-Alvise Rebuffi, Alexander Kolesnikov, Georg Sperl, Christoph H. Lampert · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2016) · DOI: <a href="https://doi.org/10.1109/cvpr.2017.587" target="_blank" rel="noopener">10.1109/cvpr.2017.587</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">6,511 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_arxiv_1611_07725_4275e1310b/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_arxiv_1611_07725_4275e1310b/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2016_arxiv_1611_07725_4275e1310b/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. One comparison changes two things at once, so it cannot prove which change helped, and it turns negative for the largest batches.</h2>
+        <p class="prose-p j-prose">The paper credits stored examples used during training with preventing forgetting, citing hybrid3 against LwF.MC. But hybrid3 uses stored examples during training and no distillation, while LwF.MC uses distillation and no stored examples, so that pair differs in two respects at once and cannot credit either factor alone. The cited pair also goes the wrong way at the largest batch size: at 50 classes per batch hybrid3 scores 61.5% and LwF.MC scores 64.5% in the ablation table (tab:details1). A cleaner pair in the same table, hybrid1 versus LwF.MC, differs only in stored-example training and is higher for hybrid1 at every batch size, so the broader conclusion about stored examples can be supported, just not by the comparison the paper cites.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results, Differential Analysis, description of hybrid3</span>
+          “The third (hybrid3) uses neither the distillation”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results, Differential Analysis, description of hybrid3</span>
+          “of the exemplars during representation learning.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results, Differential Analysis, description of LwF.MC</span>
+          “uses distillation, but no exemplars at all.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check. Numbers hardcoded from Table tab:details1</span>
+<span class="tok-com"># (Average multi-class accuracy on iCIFAR-100) in the paper.</span>
+batch_sizes = [<span class="tok-num">2</span>, <span class="tok-num">5</span>, <span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">50</span>]
+hybrid1 = [<span class="tok-num">36.6</span>, <span class="tok-num">50.9</span>, <span class="tok-num">59.3</span>, <span class="tok-num">65.6</span>, <span class="tok-num">68.2</span>]
+hybrid3 = [<span class="tok-num">57.0</span>, <span class="tok-num">56.7</span>, <span class="tok-num">58.1</span>, <span class="tok-num">60.5</span>, <span class="tok-num">61.5</span>]
+lwf_mc = [<span class="tok-num">11.7</span>, <span class="tok-num">32.6</span>, <span class="tok-num">44.4</span>, <span class="tok-num">54.4</span>, <span class="tok-num">64.5</span>]
+
+<span class="tok-com"># Components coded from the paper&#x27;s Differential Analysis definitions:</span>
+<span class="tok-com"># (stored examples used in representation learning, distillation loss,</span>
+<span class="tok-com">#  prototype classification instead of network-output classification)</span>
+methods = {
+    <span class="tok-str">&quot;hybrid1&quot;</span>: (<span class="tok-kw">True</span>, <span class="tok-kw">True</span>, <span class="tok-kw">False</span>),
+    <span class="tok-str">&quot;hybrid3&quot;</span>: (<span class="tok-kw">True</span>, <span class="tok-kw">False</span>, <span class="tok-kw">False</span>),
+    <span class="tok-str">&quot;LwF.MC&quot;</span>: (<span class="tok-kw">False</span>, <span class="tok-kw">True</span>, <span class="tok-kw">False</span>),
+}
+component_names = [
+    <span class="tok-str">&quot;stored examples in representation learning&quot;</span>,
+    <span class="tok-str">&quot;distillation loss&quot;</span>,
+    <span class="tok-str">&quot;prototype classification&quot;</span>,
+]
+
+<span class="tok-kw">def</span> differing_components(first, second):
+    <span class="tok-kw">return</span> [
+        component_names[i]
+        <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">3</span>)
+        <span class="tok-kw">if</span> methods[first][i] != methods[second][i]
+    ]
+
+<span class="tok-kw">for</span> batch, h1, h3, lwf <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(batch_sizes, hybrid1, hybrid3, lwf_mc):
+    <span class="tok-bi">print</span>(
+        <span class="tok-str">f&quot;batch={batch}: hybrid3-LwF.MC={h3 - lwf:+.1f} points; &quot;</span>
+        <span class="tok-str">f&quot;hybrid1-LwF.MC={h1 - lwf:+.1f} points&quot;</span>
+    )
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;hybrid3 vs LwF.MC differing components:&quot;</span>, differing_components(<span class="tok-str">&quot;hybrid3&quot;</span>, <span class="tok-str">&quot;LwF.MC&quot;</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;hybrid1 vs LwF.MC differing components:&quot;</span>, differing_components(<span class="tok-str">&quot;hybrid1&quot;</span>, <span class="tok-str">&quot;LwF.MC&quot;</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Reversal at 50 classes per batch (hybrid3 &lt; LwF.MC):&quot;</span>, hybrid3[-<span class="tok-num">1</span>] &lt; lwf_mc[-<span class="tok-num">1</span>])</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">batch=2: hybrid3-LwF.MC=+45.3 points; hybrid1-LwF.MC=+24.9 points
+batch=5: hybrid3-LwF.MC=+24.1 points; hybrid1-LwF.MC=+18.3 points
+batch=10: hybrid3-LwF.MC=+13.7 points; hybrid1-LwF.MC=+14.9 points
+batch=20: hybrid3-LwF.MC=+6.1 points; hybrid1-LwF.MC=+11.2 points
+batch=50: hybrid3-LwF.MC=-3.0 points; hybrid1-LwF.MC=+3.7 points
+hybrid3 vs LwF.MC differing components: [&#x27;stored examples in representation learning&#x27;, &#x27;distillation loss&#x27;]
+hybrid1 vs LwF.MC differing components: [&#x27;stored examples in representation learning&#x27;]
+Reversal at 50 classes per batch (hybrid3 &lt; LwF.MC): True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper credits stored examples used during training with preventing forgetting, citing hybrid3 against LwF.MC. But hybrid3 uses stored examples during training and no distillation, while LwF.MC uses distillation and no stored examples, so that pair differs in two respects at once and cannot credit either factor alone. The cited pair al…" data-full="The paper credits stored examples used during training with preventing forgetting, citing hybrid3 against LwF.MC. But hybrid3 uses stored examples during training and no distillation, while LwF.MC uses distillation and no stored examples, so that pair differs in two respects at once and cannot credit either factor alone. The cited pair also goes the wrong way at the largest batch size: at 50 classes per batch hybrid3 scores 61.5% and LwF.MC scores 64.5% in the ablation table (tab:details1). A cleaner pair in the same table, hybrid1 versus LwF.MC, differs only in stored-example training and is higher for hybrid1 at every batch size, so the broader conclusion about stored examples can be supported, just not by the comparison the paper cites." data-expanded="0">The paper credits stored examples used during training with preventing forgetting, citing hybrid3 against LwF.MC. But hybrid3 uses stored examples during training and no distillation, while LwF.MC uses distillation and no stored examples, so that pair differs in two respects at once and cannot credit either factor alone. The cited pair al…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Coding the methods by stored examples in representation learning, distillation, and classification rule (prototype vs network outputs): hybrid3 is (stored examples yes, distillation no, network outputs) and LwF.MC is (no, yes, network outputs). The pair the paper cites therefore changes two components at once, so h…" data-full="Independently verified. Coding the methods by stored examples in representation learning, distillation, and classification rule (prototype vs network outputs): hybrid3 is (stored examples yes, distillation no, network outputs) and LwF.MC is (no, yes, network outputs). The pair the paper cites therefore changes two components at once, so hybrid3 minus LwF.MC mixes any stored-example benefit with the absence of distillation and cannot by itself show that stored examples prevent forgetting. The confounding matters empirically: the paper itself notes distillation can hurt at very small batch sizes (hybrid2 above iCaRL at 2 classes per batch), so part of hybrid3&#x27;s advantage at small batches could reflect missing distillation rather than stored examples. In the reported averages the cited pair also reverses at the largest batch size, 61.5% for hybrid3 versus 64.5% for LwF.MC at 50 classes per batch, contradicting the unqualified &#x27;clearly shows&#x27; wording there. No qualifying discussion, footnote, appendix text, or table note elsewhere in the paper defends this specific attribution; the appendix contains only confusion-matrix figures. The ticket&#x27;s scope is correct and minor: the cleaner pair hybrid1 (yes, yes, network outputs) versus LwF.MC (no, yes, network outputs) differs only in stored examples during representation learning and is higher for hybrid1 at every batch size (+24.9, +18.3, +14.9, +11.2, +3.7 points at batch sizes 2, 5, 10, 20, 50), versus hybrid3 minus LwF.MC (+45.3, +24.1, +13.7, +6.1, -3.0). So the broader stored-example conclusion survives via hybrid1, but the sentence citing hybrid3 versus LwF.MC is a genuine localized misattribution." data-expanded="0">Independently verified. Coding the methods by stored examples in representation learning, distillation, and classification rule (prototype vs network outputs): hybrid3 is (stored examples yes, distillation no, network outputs) and LwF.MC is (no, yes, network outputs). The pair the paper cites therefore changes two components at once, so h…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

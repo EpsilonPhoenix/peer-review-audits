@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frustum PointNets for 3D Object Detection from RGB-D Data — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Frustum PointNets for 3D Object Detection from RGB-D Data</h1>
+      <p class="article-submeta">Charles R. Qi, Wei Liu, Chenxia Wu, Hao Su, Leonidas J. Guibas · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2017) · DOI: <a href="https://doi.org/10.1109/cvpr.2018.00102" target="_blank" rel="noopener">10.1109/cvpr.2018.00102</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">3,253 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. non significant spin</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. non significant spin</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1711_08488_5fea42496d/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1711_08488_5fea42496d/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2017_arxiv_1711_08488_5fea42496d/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>1. Adding top-down proposals helps only the hardest cars, not cars overall</h2>
+        <p class="prose-p j-prose">The supplement presents bird&#x27;s-eye-view proposals as giving better overall detection when combined with camera-frustum proposals, and calls the improvement significant. In the KITTI validation bird&#x27;s-eye-view results table, the combined system is unchanged on Easy (83.76 versus 83.76), slightly lower on Moderate (70.91 versus 70.92), and higher only on Hard (67.47 versus 63.65, a gain of 3.82 points). The average gain across the three difficulty levels is only 1.27 points and comes entirely from Hard, with no uncertainty estimate or significance test reported. The main KITTI test results for the frustum-only system are unaffected, but the supplement&#x27;s combined-system improvement is overstated as a general gain.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Bird&#x27;s Eye View PointNets section (supplement), opening paragraph</span>
+          “which adds another orthogonal proposal source to achieve better overall 3D detection performance”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Caption of the KITTI validation 3D AP table for bird&#x27;s-eye-view proposals (supplement)</span>
+          “we see a significant improvement in 3D AP (3.82%) on hard cases compared with our frustum only method”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · KITTI validation 3D AP table for bird&#x27;s-eye-view proposals, Ours (Frustum) row</span>
+          “| Ours (Frustum) | 83.76 | 70.92 | 63.65 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Values hardcoded from the supplement table &quot;3D object detection AP on KITTI val set&quot;</span>
+<span class="tok-com"># (bird&#x27;s-eye-view proposals), Ours (Frustum) and Ours (Frustum + BV) rows.</span>
+frustum = {<span class="tok-str">&quot;Easy&quot;</span>: <span class="tok-num">83.76</span>, <span class="tok-str">&quot;Moderate&quot;</span>: <span class="tok-num">70.92</span>, <span class="tok-str">&quot;Hard&quot;</span>: <span class="tok-num">63.65</span>}
+combined = {<span class="tok-str">&quot;Easy&quot;</span>: <span class="tok-num">83.76</span>, <span class="tok-str">&quot;Moderate&quot;</span>: <span class="tok-num">70.91</span>, <span class="tok-str">&quot;Hard&quot;</span>: <span class="tok-num">67.47</span>}
+diffs = {}
+<span class="tok-kw">for</span> level <span class="tok-kw">in</span> [<span class="tok-str">&quot;Easy&quot;</span>, <span class="tok-str">&quot;Moderate&quot;</span>, <span class="tok-str">&quot;Hard&quot;</span>]:
+    diffs[level] = <span class="tok-bi">round</span>(combined[level] - frustum[level], <span class="tok-num">2</span>)
+    <span class="tok-bi">print</span>(level, <span class="tok-str">&quot;combined - frustum =&quot;</span>, diffs[level])
+mean_diff = <span class="tok-bi">round</span>(<span class="tok-bi">sum</span>(diffs.values()) / <span class="tok-num">3</span>, <span class="tok-num">2</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;mean difference across Easy/Moderate/Hard =&quot;</span>, mean_diff)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;relative Hard gain percent =&quot;</span>, <span class="tok-bi">round</span>((combined[<span class="tok-str">&quot;Hard&quot;</span>] - frustum[<span class="tok-str">&quot;Hard&quot;</span>]) / frustum[<span class="tok-str">&quot;Hard&quot;</span>] * <span class="tok-num">100</span>, <span class="tok-num">2</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Easy combined - frustum = 0.0
+Moderate combined - frustum = -0.01
+Hard combined - frustum = 3.82
+mean difference across Easy/Moderate/Hard = 1.27
+relative Hard gain percent = 6.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (4 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The supplement presents bird&#x27;s-eye-view proposals as giving better overall detection when combined with camera-frustum proposals, and calls the improvement significant. In the KITTI validation bird&#x27;s-eye-view results table, the combined system is unchanged on Easy (83.76 versus 83.76), slightly lower on Moderate (70.91 versus 70.92), and…" data-full="The supplement presents bird&#x27;s-eye-view proposals as giving better overall detection when combined with camera-frustum proposals, and calls the improvement significant. In the KITTI validation bird&#x27;s-eye-view results table, the combined system is unchanged on Easy (83.76 versus 83.76), slightly lower on Moderate (70.91 versus 70.92), and higher only on Hard (67.47 versus 63.65, a gain of 3.82 points). The average gain across the three difficulty levels is only 1.27 points and comes entirely from Hard, with no uncertainty estimate or significance test reported. The main KITTI test results for the frustum-only system are unaffected, but the supplement&#x27;s combined-system improvement is overstated as a general gain." data-expanded="0">The supplement presents bird&#x27;s-eye-view proposals as giving better overall detection when combined with camera-frustum proposals, and calls the improvement significant. In the KITTI validation bird&#x27;s-eye-view results table, the combined system is unchanged on Easy (83.76 versus 83.76), slightly lower on Moderate (70.91 versus 70.92), and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The table arithmetic in the ticket is correct (Easy 0.00, Moderate -0.01, Hard +3.82, mean +1.27), but the ticket as written overstates and is already addressed by the authors&#x27; own scoping. The caption explicitly limits the &#x27;significant improvement&#x27; wording to hard cases, and the Results paragraph likewise presents the combined gain as &#x27;(…" data-full="The table arithmetic in the ticket is correct (Easy 0.00, Moderate -0.01, Hard +3.82, mean +1.27), but the ticket as written overstates and is already addressed by the authors&#x27; own scoping. The caption explicitly limits the &#x27;significant improvement&#x27; wording to hard cases, and the Results paragraph likewise presents the combined gain as &#x27;(3.8% AP improvement on hard cases)&#x27;, not as a uniform gain at every difficulty. The section also discloses that BV boxes are down-weighted because BV is the weaker detector, which is consistent with Hard-only rescue. The mean across the three levels is still positive (+1.27), so the introductory &#x27;better overall&#x27; phrase is not contradicted in the mean sense, and this supplementary validation-only extension does not affect the main KITTI test claim C1 (as the ticket itself concedes). A major-tier general-gain spin flaw is therefore not established." data-expanded="0">The table arithmetic in the ticket is correct (Easy 0.00, Moderate -0.01, Hard +3.82, mean +1.27), but the ticket as written overstates and is already addressed by the authors&#x27; own scoping. The caption explicitly limits the &#x27;significant improvement&#x27; wording to hard cases, and the Results paragraph likewise presents the combined gain as &#x27;(…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 3 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="DEFENDED in narrowed form. I accept the meta-reviewer&#x27;s points that the caption and the Results parenthetical place the 3.82-point figure on Hard, that a simple three-level mean is positive, and that the main KITTI test claim is untouched - so I no longer defend any suggestion that the Hard location was hidden. The remaining spin is in th…" data-full="DEFENDED in narrowed form. I accept the meta-reviewer&#x27;s points that the caption and the Results parenthetical place the 3.82-point figure on Hard, that a simple three-level mean is positive, and that the main KITTI test claim is untouched - so I no longer defend any suggestion that the Hard location was hidden. The remaining spin is in the section&#x27;s own framing and in one word the challenge never addresses. The opening sentence promises &#x27;better overall 3D detection performance&#x27; with no difficulty qualifier, and the Results lead-in announces &#x27;even better performance&#x27; before its Hard parenthetical; neither statement reports the simple mean the meta-reviewer later uses to rescue &#x27;overall&#x27;, and at Moderate the combined row sits below frustum-only. New evidence in the same section explains why: the stated mechanism is rescuing highly occluded cars missed by the 2D detector, and the BV-only row trails frustum-only by 14.26 points on Easy and 8.62 on Moderate but only 3.92 on Hard (27.49% of the Easy deficit), i.e. a Hard-rescue pattern rather than a general lift. Summed across levels the net is +3.81, of which Hard contributes 3.82 (100.26%); Easy plus Moderate sum to -0.01. Finally, the caption still calls this a &#x27;significant improvement&#x27; while the table gives one AP value per level per method and the section reports no spread, repeat run, interval or test, so Hard-scoping the point estimate does not justify the statistical word. That unqualified framing plus untested &#x27;significant&#x27; is the narrowed flaw I defend." data-expanded="0">DEFENDED in narrowed form. I accept the meta-reviewer&#x27;s points that the caption and the Results parenthetical place the 3.82-point figure on Hard, that a simple three-level mean is positive, and that the main KITTI test claim is untouched - so I no longer defend any suggestion that the Hard location was hidden. The remaining spin is in th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 4 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Uphold only in the narrowed form defended in Round 3. I accept the Round 2 challenge on three points: the caption and the Results parenthetical do scope the 3.82-point figure to Hard cases, the simple mean across Easy/Moderate/Hard is positive (+1.27 points), and the main KITTI test claim C1 is unaffected - so this is not a finding that t…" data-full="Uphold only in the narrowed form defended in Round 3. I accept the Round 2 challenge on three points: the caption and the Results parenthetical do scope the 3.82-point figure to Hard cases, the simple mean across Easy/Moderate/Hard is positive (+1.27 points), and the main KITTI test claim C1 is unaffected - so this is not a finding that the authors hid where the gain occurs or that C1 fails. What remains conclusively shown by the table and the section wording is a framing flaw. The section opens by promising &#x27;better overall 3D detection performance&#x27; with no difficulty qualifier, and the Results sentence announces &#x27;even better performance&#x27; before its Hard parenthetical, yet the combined system is unchanged on Easy (83.76 vs 83.76), slightly lower on Moderate (70.91 vs 70.92, -0.01), and higher only on Hard (67.47 vs 63.65, +3.82). Summed across the three levels the net is +3.81, of which Hard contributes 3.82 (100.26%), while Easy plus Moderate sum to -0.01. The authors&#x27; own explanation fits a Hard-rescue pattern: the stated purpose is rescuing highly occluded cars missed by the 2D detector, and the BV-only row trails frustum-only by 14.26 points on Easy and 8.62 on Moderate but only 3.92 on Hard (27.49% of the Easy deficit). Finally, the caption calls this a &#x27;significant improvement&#x27; while the table gives one AP value per level per method and the section reports no repeat run, spread, interval or test, so placing the point estimate on Hard does not justify the word &#x27;significant&#x27;. The unqualified overall framing plus the untested &#x27;significant&#x27; is the flaw sustained; it is confined to this supplementary validation extension." data-expanded="0">Uphold only in the narrowed form defended in Round 3. I accept the Round 2 challenge on three points: the caption and the Results parenthetical do scope the 3.82-point figure to Hard cases, the simple mean across Easy/Moderate/Hard is positive (+1.27 points), and the main KITTI test claim C1 is unaffected - so this is not a finding that t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. Reported speed does not match the paper&#x27;s own timing table</h2>
+        <p class="prose-p j-prose">The paper repeatedly describes the PointNet++ (v2) system as running at 5 frames per second, including a figure caption that links 5 frames per second to the v2 test scores. The runtime table in the supplement, measured with 32 proposals, gives a v2 total of 167 milliseconds (60 + 88 + 19), which converts to 1000/167 = 5.99 frames per second, not 5. At exactly 5 frames per second the per-frame budget is 200 milliseconds, 33 milliseconds more than the v2 total in the table. Either the speed is understated by about one frame per second or about 33 milliseconds of end-to-end overhead is missing from the decomposition. The direction is conservative and the real-time conclusion still holds under the table numbers, so this is a minor numerical inconsistency rather than a threat to the main accuracy claim.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure caption for Frustum PointNet visualizations on KITTI validation set (PointNet++ results)</span>
+          “running at 5 fps and achieving test set 3D AP of 70.39”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Caption of the supplement runtime table (3D detector runtime)</span>
+          “Thirty-two region proposals used for frustum-based PointNets”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Supplement runtime table, v2 row</span>
+          “| v2 | 60 ms | 88 ms | 19 ms | 167 ms |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Values hardcoded from the runtime table &quot;3D detector runtime&quot;</span>
+<span class="tok-com"># (32 proposals, 1024 segmentation points, 512 box-estimation points).</span>
+v1_components = [<span class="tok-num">60</span>, <span class="tok-num">18</span>, <span class="tok-num">10</span>]
+v2_components = [<span class="tok-num">60</span>, <span class="tok-num">88</span>, <span class="tok-num">19</span>]
+v1_total = <span class="tok-bi">sum</span>(v1_components)
+v2_total = <span class="tok-bi">sum</span>(v2_components)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;v1 components sum ms =&quot;</span>, v1_total)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;v2 components sum ms =&quot;</span>, v2_total)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;v1 frames per second =&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">1000</span> / v1_total, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;v2 frames per second =&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">1000</span> / v2_total, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;implied ms per frame at 5 fps =&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">1000</span> / <span class="tok-num">5</span>, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;gap between 5 fps budget and v2 total ms =&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-num">1000</span> / <span class="tok-num">5</span> - v2_total, <span class="tok-num">2</span>))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">v1 components sum ms = 88
+v2 components sum ms = 167
+v1 frames per second = 11.36
+v2 frames per second = 5.99
+implied ms per frame at 5 fps = 200.0
+gap between 5 fps budget and v2 total ms = 33.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper repeatedly describes the PointNet++ (v2) system as running at 5 frames per second, including a figure caption that links 5 frames per second to the v2 test scores. The runtime table in the supplement, measured with 32 proposals, gives a v2 total of 167 milliseconds (60 + 88 + 19), which converts to 1000/167 = 5.99 frames per sec…" data-full="The paper repeatedly describes the PointNet++ (v2) system as running at 5 frames per second, including a figure caption that links 5 frames per second to the v2 test scores. The runtime table in the supplement, measured with 32 proposals, gives a v2 total of 167 milliseconds (60 + 88 + 19), which converts to 1000/167 = 5.99 frames per second, not 5. At exactly 5 frames per second the per-frame budget is 200 milliseconds, 33 milliseconds more than the v2 total in the table. Either the speed is understated by about one frame per second or about 33 milliseconds of end-to-end overhead is missing from the decomposition. The direction is conservative and the real-time conclusion still holds under the table numbers, so this is a minor numerical inconsistency rather than a threat to the main accuracy claim." data-expanded="0">The paper repeatedly describes the PointNet++ (v2) system as running at 5 frames per second, including a figure caption that links 5 frames per second to the v2 test scores. The runtime table in the supplement, measured with 32 proposals, gives a v2 total of 167 milliseconds (60 + 88 + 19), which converts to 1000/167 = 5.99 frames per sec…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from the printed runtime table: v2 components 60 + 88 + 19 = 167 ms, and 1000/167 = 5.99 frames per second, not 5. Exactly 5 frames per second implies a 200 ms per-frame budget, leaving an unexplained 33 ms gap from the printed v2 total for the same PointNet++ (v2) system whose test scores the figure caption links…" data-full="Independently recomputed from the printed runtime table: v2 components 60 + 88 + 19 = 167 ms, and 1000/167 = 5.99 frames per second, not 5. Exactly 5 frames per second implies a 200 ms per-frame budget, leaving an unexplained 33 ms gap from the printed v2 total for the same PointNet++ (v2) system whose test scores the figure caption links to the 5 fps rate. The Runtime and Model Size text presents this decomposition as the v2 inference time on a GTX 1080 with a single CPU core and offers no overhead term, different proposal-count condition, or other explanation for the gap. The error is conservative (it understates speed and the real-time conclusion still holds), so impact is minor, but the printed total and printed rate remain numerically inconsistent." data-expanded="0">Independently recomputed from the printed runtime table: v2 components 60 + 88 + 19 = 167 ms, and 1000/167 = 5.99 frames per second, not 5. Exactly 5 frames per second implies a 200 ms per-frame budget, leaving an unexplained 33 ms gap from the printed v2 total for the same PointNet++ (v2) system whose test scores the figure caption links…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>3. Image detector is called better than leaders but has the lowest average score</h2>
+        <p class="prose-p j-prose">The supplement says the custom image detector achieved competitive or better results than the leading entries on the KITTI leaderboard. In the KITTI test 2D detection table, its nine-cell average AP is 80.38, the lowest of the three systems compared (SWC 81.46, RRC 80.56). It beats the best competitor in only 2 of 9 category-and-difficulty cells, beats SWC in 3 of 9 cells and RRC in 4 of 9 cells, and trails the best competitor by 6.64 points on cars Hard (80.80 versus 87.44) and by 5.33 points on cyclists Moderate (72.25 versus 77.58). Being within about a point on average might be called competitive, but the &#x27;or better&#x27; part is unsupported in most cells. This wording does not change the main 3D test scores, so the impact is minor.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Details on RGB Detector section (supplement), paragraph discussing the KITTI test 2D results</span>
+          “Our detector has achieved competitive or better results than current leading players on KITTI leader board”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · KITTI test 2D detection AP table (supplement), SWC row</span>
+          “| SWC | 90.82 | 90.05 | 80.59 | 87.06 | 78.65 | 73.92 | 86.02 | 77.58 | 68.44 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · KITTI test 2D detection AP table (supplement), RRC row</span>
+          “| RRC \cite{Ren17CVPR} | 90.61 | 90.22 | 87.44 | 84.14 | 75.33 | 70.39 | 84.96 | 76.47 | 65.46 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Values hardcoded from the supplement table &quot;2D object detection AP on KITTI test set&quot;</span>
+<span class="tok-com"># Order per row: Cars Easy/Moderate/Hard, Pedestrians Easy/Moderate/Hard, Cyclists Easy/Moderate/Hard.</span>
+swc = [<span class="tok-num">90.82</span>, <span class="tok-num">90.05</span>, <span class="tok-num">80.59</span>, <span class="tok-num">87.06</span>, <span class="tok-num">78.65</span>, <span class="tok-num">73.92</span>, <span class="tok-num">86.02</span>, <span class="tok-num">77.58</span>, <span class="tok-num">68.44</span>]
+rrc = [<span class="tok-num">90.61</span>, <span class="tok-num">90.22</span>, <span class="tok-num">87.44</span>, <span class="tok-num">84.14</span>, <span class="tok-num">75.33</span>, <span class="tok-num">70.39</span>, <span class="tok-num">84.96</span>, <span class="tok-num">76.47</span>, <span class="tok-num">65.46</span>]
+ours = [<span class="tok-num">90.78</span>, <span class="tok-num">90.00</span>, <span class="tok-num">80.80</span>, <span class="tok-num">87.81</span>, <span class="tok-num">77.25</span>, <span class="tok-num">74.46</span>, <span class="tok-num">84.90</span>, <span class="tok-num">72.25</span>, <span class="tok-num">65.14</span>]
+labels = [<span class="tok-str">&quot;Cars Easy&quot;</span>, <span class="tok-str">&quot;Cars Moderate&quot;</span>, <span class="tok-str">&quot;Cars Hard&quot;</span>, <span class="tok-str">&quot;Pedestrians Easy&quot;</span>, <span class="tok-str">&quot;Pedestrians Moderate&quot;</span>, <span class="tok-str">&quot;Pedestrians Hard&quot;</span>, <span class="tok-str">&quot;Cyclists Easy&quot;</span>, <span class="tok-str">&quot;Cyclists Moderate&quot;</span>, <span class="tok-str">&quot;Cyclists Hard&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;SWC mean AP =&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-bi">sum</span>(swc) / <span class="tok-num">9</span>, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;RRC mean AP =&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-bi">sum</span>(rrc) / <span class="tok-num">9</span>, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ours mean AP =&quot;</span>, <span class="tok-bi">round</span>(<span class="tok-bi">sum</span>(ours) / <span class="tok-num">9</span>, <span class="tok-num">2</span>))
+best_wins = <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> o, s, r <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(ours, swc, rrc) <span class="tok-kw">if</span> o &gt; <span class="tok-bi">max</span>(s, r))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;cells where Ours beats both competitors =&quot;</span>, best_wins, <span class="tok-str">&quot;of 9&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;cells where Ours beats SWC =&quot;</span>, <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> o, s <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(ours, swc) <span class="tok-kw">if</span> o &gt; s), <span class="tok-str">&quot;of 9&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;cells where Ours beats RRC =&quot;</span>, <span class="tok-bi">sum</span>(<span class="tok-num">1</span> <span class="tok-kw">for</span> o, r <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(ours, rrc) <span class="tok-kw">if</span> o &gt; r), <span class="tok-str">&quot;of 9&quot;</span>)
+gaps = [(labels[i], <span class="tok-bi">round</span>(ours[i] - <span class="tok-bi">max</span>(swc[i], rrc[i]), <span class="tok-num">2</span>)) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">9</span>)]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ours minus best competitor by cell =&quot;</span>, gaps)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;largest deficit =&quot;</span>, <span class="tok-bi">min</span>(gaps, key=<span class="tok-kw">lambda</span> x: x[<span class="tok-num">1</span>]))</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">SWC mean AP = 81.46
+RRC mean AP = 80.56
+Ours mean AP = 80.38
+cells where Ours beats both competitors = 2 of 9
+cells where Ours beats SWC = 3 of 9
+cells where Ours beats RRC = 4 of 9
+Ours minus best competitor by cell = [(&#x27;Cars Easy&#x27;, -0.04), (&#x27;Cars Moderate&#x27;, -0.22), (&#x27;Cars Hard&#x27;, -6.64), (&#x27;Pedestrians Easy&#x27;, 0.75), (&#x27;Pedestrians Moderate&#x27;, -1.4), (&#x27;Pedestrians Hard&#x27;, 0.54), (&#x27;Cyclists Easy&#x27;, -1.12), (&#x27;Cyclists Moderate&#x27;, -5.33), (&#x27;Cyclists Hard&#x27;, -3.3)]
+largest deficit = (&#x27;Cars Hard&#x27;, -6.64)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The supplement says the custom image detector achieved competitive or better results than the leading entries on the KITTI leaderboard. In the KITTI test 2D detection table, its nine-cell average AP is 80.38, the lowest of the three systems compared (SWC 81.46, RRC 80.56). It beats the best competitor in only 2 of 9 category-and-difficult…" data-full="The supplement says the custom image detector achieved competitive or better results than the leading entries on the KITTI leaderboard. In the KITTI test 2D detection table, its nine-cell average AP is 80.38, the lowest of the three systems compared (SWC 81.46, RRC 80.56). It beats the best competitor in only 2 of 9 category-and-difficulty cells, beats SWC in 3 of 9 cells and RRC in 4 of 9 cells, and trails the best competitor by 6.64 points on cars Hard (80.80 versus 87.44) and by 5.33 points on cyclists Moderate (72.25 versus 77.58). Being within about a point on average might be called competitive, but the &#x27;or better&#x27; part is unsupported in most cells. This wording does not change the main 3D test scores, so the impact is minor." data-expanded="0">The supplement says the custom image detector achieved competitive or better results than the leading entries on the KITTI leaderboard. In the KITTI test 2D detection table, its nine-cell average AP is 80.38, the lowest of the three systems compared (SWC 81.46, RRC 80.56). It beats the best competitor in only 2 of 9 category-and-difficult…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from the printed KITTI test 2D table: nine-cell means are SWC 81.46, RRC 80.56, and Ours 80.38 (lowest of the three). Ours beats the best competitor in only 2 of 9 cells (Pedestrians Easy and Hard), beats SWC in 3 of 9 cells and RRC in 4 of 9 cells, and trails the best competitor by 6.64 points on Cars Hard (80.80…" data-full="Independently recomputed from the printed KITTI test 2D table: nine-cell means are SWC 81.46, RRC 80.56, and Ours 80.38 (lowest of the three). Ours beats the best competitor in only 2 of 9 cells (Pedestrians Easy and Hard), beats SWC in 3 of 9 cells and RRC in 4 of 9 cells, and trails the best competitor by 6.64 points on Cars Hard (80.80 vs 87.44) and 5.33 points on Cyclists Moderate (72.25 vs 77.58). Being within about a point on average could support &#x27;competitive&#x27;, but no text in the section defines an aggregate on which &#x27;or better&#x27; holds, and the table contradicts an unqualified &#x27;competitive or better than current leading players&#x27; characterization. Impact is minor because this is supplement wording about the 2D detector and does not change the main 3D test scores." data-expanded="0">Independently recomputed from the printed KITTI test 2D table: nine-cell means are SWC 81.46, RRC 80.56, and Ours 80.38 (lowest of the three). Ours beats the best competitor in only 2 of 9 cells (Pedestrians Easy and Hard), beats SWC in 3 of 9 cells and RRC in 4 of 9 cells, and trails the best competitor by 6.64 points on Cars Hard (80.80…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

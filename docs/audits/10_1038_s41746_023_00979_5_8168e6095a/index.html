@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systematic review and meta-analysis of AI-based conversational agents for promoting mental health and well-being — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Systematic review and meta-analysis of AI-based conversational agents for promoting mental health and well-being</h1>
+      <p class="article-submeta">Han Zao Li, Renwen Zhang, Yi‐Chieh Lee, Robert E. Kraut, David C. Mohr · npj Digital Medicine (2023) · DOI: <a href="https://doi.org/10.1038/s41746-023-00979-5" target="_blank" rel="noopener">10.1038/s41746-023-00979-5</a></p>
+      <div class="badge-row"><span class="badge badge-critical">critical</span><span class="meta-chip">6 flaws</span><span class="meta-chip">1,077 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> CRITICAL</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. multiple comparisons</a></li><li><a href="#flaw-6">6. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2023_10_1038_s41746_023_00979_5_8168e6095a/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2023_10_1038_s41746_023_00979_5_8168e6095a/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2023_10_1038_s41746_023_00979_5_8168e6095a/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-critical">critical</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. The subgroup tests do not actually compare the subgroups</h2>
+        <p class="prose-p j-prose">The paper says generative, multimodal, older and clinical subgroups beat their counterparts, citing F tests. But a two-group comparison should have 1 numerator degree of freedom, not 2, and the platform test should have 2, not 3. The degrees of freedom follow the number of subgroups exactly, which is the signature of a test asking whether these subgroup effects differ from zero at all, rather than whether the subgroups differ from each other. Recomputing the p-values from the printed F values and degrees of freedom reproduces the reported p-values exactly, confirming they belong to that wrong test. The multimodal claim also fails a basic arithmetic bound: a difference of only 0.163 cannot yield p=0.045 given how imprecise the subgroup estimates must be. As reported, none of the five claimed distress moderations is actually demonstrated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results of Meta-analysis, subgroup analyses for psychological distress</span>
+          “generative CAs (g=1.244) in contrast to retrieval-based ones (g=0.523, F(2, 19)=4.883, p=0.019),”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results of Meta-analysis, subgroup analyses for psychological distress</span>
+          “(g=0.665, F (2, 19) = 3.655, p = 0.045). Additionally, the effect was stronger when the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results of Meta-analysis, subgroup analyses for psychological distress</span>
+          “(g=0.751), than that observed for web-based platforms (g=-0.075, F (3,18) =3.261, p=0.046). As”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone verification for subgroup_moderator ticket 1 (no local file reads).</span>
+<span class="tok-com"># All numbers are hardcoded from the paper:</span>
+<span class="tok-com"># - Distress subgroup tests (Results of Meta-analysis): generative F(2,19)=4.883 p=0.019;</span>
+<span class="tok-com">#   multimodal F(2,19)=3.655 p=0.045; platform F(3,18)=3.261 p=0.046; age F(2,19)=3.691 p=0.044;</span>
+<span class="tok-com">#   health status F(2,19)=7.152 p=0.005; gender (continuous) F(1,19)=0.105 p=0.749.</span>
+<span class="tok-com"># - Well-being subgroup tests: age F(2,12)=1.444 p=0.274; health F(2,12)=1.624 p=0.238;</span>
+<span class="tok-com">#   generation F(2,12)=1.253 p=0.32; interaction F(2,12)=1.338 p=0.299;</span>
+<span class="tok-com">#   platform F(3,11)=1.677 p=0.23; gender F(1,12)=0.462 p=0.51.</span>
+<span class="tok-com"># - Distress heterogeneity Q df=20 (21 effect sizes); well-being Q df=13 (14 effect sizes).</span>
+<span class="tok-com"># - Fig. 3 distress effect sizes (g [95% CI]) with multimodal/voice flag from Table 1:</span>
+<span class="tok-com">#   multimodal trials in distress are Liu, He, Ogawa only; all other distress trials are text-based.</span>
+<span class="tok-com"># A test that two subgroup means differ has numerator df = (number of subgroups - 1):</span>
+<span class="tok-com"># 1 for a two-subgroup moderator, 2 for the three platforms present in each outcome.</span>
+<span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> f <span class="tok-kw">as</span> f_dist, norm
+<span class="tok-kw">import</span> math
+
+tests = [
+    (<span class="tok-str">&quot;distress generative&quot;</span>, <span class="tok-num">4.883</span>, <span class="tok-num">2</span>, <span class="tok-num">19</span>, <span class="tok-num">0.019</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;distress multimodal&quot;</span>, <span class="tok-num">3.655</span>, <span class="tok-num">2</span>, <span class="tok-num">19</span>, <span class="tok-num">0.045</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;distress age&quot;</span>, <span class="tok-num">3.691</span>, <span class="tok-num">2</span>, <span class="tok-num">19</span>, <span class="tok-num">0.044</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;distress health&quot;</span>, <span class="tok-num">7.152</span>, <span class="tok-num">2</span>, <span class="tok-num">19</span>, <span class="tok-num">0.005</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;distress platform&quot;</span>, <span class="tok-num">3.261</span>, <span class="tok-num">3</span>, <span class="tok-num">18</span>, <span class="tok-num">0.046</span>, <span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;distress gender(cont.)&quot;</span>, <span class="tok-num">0.105</span>, <span class="tok-num">1</span>, <span class="tok-num">19</span>, <span class="tok-num">0.749</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;wellbeing age&quot;</span>, <span class="tok-num">1.444</span>, <span class="tok-num">2</span>, <span class="tok-num">12</span>, <span class="tok-num">0.274</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;wellbeing health&quot;</span>, <span class="tok-num">1.624</span>, <span class="tok-num">2</span>, <span class="tok-num">12</span>, <span class="tok-num">0.238</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;wellbeing generation&quot;</span>, <span class="tok-num">1.253</span>, <span class="tok-num">2</span>, <span class="tok-num">12</span>, <span class="tok-num">0.32</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;wellbeing interaction&quot;</span>, <span class="tok-num">1.338</span>, <span class="tok-num">2</span>, <span class="tok-num">12</span>, <span class="tok-num">0.299</span>, <span class="tok-num">1</span>),
+    (<span class="tok-str">&quot;wellbeing platform&quot;</span>, <span class="tok-num">1.677</span>, <span class="tok-num">3</span>, <span class="tok-num">11</span>, <span class="tok-num">0.23</span>, <span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;wellbeing gender(cont.)&quot;</span>, <span class="tok-num">0.462</span>, <span class="tok-num">1</span>, <span class="tok-num">12</span>, <span class="tok-num">0.51</span>, <span class="tok-num">1</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;name | F | reported df | p from reported df | reported p | p if F were a (groups-1)-df difference test&quot;</span>)
+<span class="tok-kw">for</span> name, F, df1, df2, p_rep, df1_correct <span class="tok-kw">in</span> tests:
+    p_rep_df = f_dist.sf(F, df1, df2)
+    p_correct = f_dist.sf(F, df1_correct, df2)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name}: F={F} df=({df1},{df2}) p_calc={p_rep_df:.4f} reported={p_rep} correct_df1={df1_correct} p_at_correct_df={p_correct:.4f}&quot;</span>)
+
+<span class="tok-bi">print</span>()
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Denominator check: distress 21 effect sizes (Q df=20): binary df2=19=21-2 coefficients, platform df2=18=21-3.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Well-being 14 effect sizes (Q df=13): binary df2=12=14-2, platform df2=11=14-3. Numerator df equals the number of subgroup coefficients, i.e. a joint test that all subgroup means are zero, not that they are equal.&quot;</span>)
+<span class="tok-bi">print</span>()
+<span class="tok-com"># Multimodal bound: fixed-effect SE is a lower bound for any random-effects subgroup SE.</span>
+es = [
+    (<span class="tok-str">&quot;Sabour&quot;</span>, <span class="tok-num">0.10</span>, -<span class="tok-num">0.18</span>, <span class="tok-num">0.37</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;Sabour&quot;</span>, <span class="tok-num">0.23</span>, -<span class="tok-num">0.05</span>, <span class="tok-num">0.51</span>, <span class="tok-kw">False</span>),
+    (<span class="tok-str">&quot;Tawfik&quot;</span>, <span class="tok-num">2.37</span>, <span class="tok-num">1.94</span>, <span class="tok-num">2.80</span>, <span class="tok-kw">False</span>),
+    (<span class="tok-str">&quot;Nicol&quot;</span>, <span class="tok-num">0.69</span>, -<span class="tok-num">0.30</span>, <span class="tok-num">1.69</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;Nicol&quot;</span>, <span class="tok-num">0.91</span>, -<span class="tok-num">0.10</span>, <span class="tok-num">1.93</span>, <span class="tok-kw">False</span>),
+    (<span class="tok-str">&quot;Liu&quot;</span>, <span class="tok-num">0.94</span>, <span class="tok-num">0.42</span>, <span class="tok-num">1.46</span>, <span class="tok-kw">True</span>), (<span class="tok-str">&quot;Liu&quot;</span>, <span class="tok-num">0.34</span>, -<span class="tok-num">0.15</span>, <span class="tok-num">0.84</span>, <span class="tok-kw">True</span>),
+    (<span class="tok-str">&quot;Bennion&quot;</span>, <span class="tok-num">0.04</span>, -<span class="tok-num">0.36</span>, <span class="tok-num">0.45</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;He&quot;</span>, <span class="tok-num">0.88</span>, <span class="tok-num">0.50</span>, <span class="tok-num">1.27</span>, <span class="tok-kw">True</span>),
+    (<span class="tok-str">&quot;Romanovsky&quot;</span>, <span class="tok-num">3.98</span>, <span class="tok-num">3.24</span>, <span class="tok-num">4.73</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;Romanovsky&quot;</span>, <span class="tok-num">1.70</span>, <span class="tok-num">1.20</span>, <span class="tok-num">2.21</span>, <span class="tok-kw">False</span>),
+    (<span class="tok-str">&quot;Fitzpatrick&quot;</span>, <span class="tok-num">0.62</span>, <span class="tok-num">0.08</span>, <span class="tok-num">1.16</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;Fitzpatrick&quot;</span>, -<span class="tok-num">0.15</span>, -<span class="tok-num">0.68</span>, <span class="tok-num">0.38</span>, <span class="tok-kw">False</span>),
+    (<span class="tok-str">&quot;Terblanche&quot;</span>, <span class="tok-num">0.11</span>, -<span class="tok-num">0.16</span>, <span class="tok-num">0.38</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;Ogawa&quot;</span>, <span class="tok-num">1.02</span>, <span class="tok-num">0.09</span>, <span class="tok-num">1.95</span>, <span class="tok-kw">True</span>),
+    (<span class="tok-str">&quot;Klos&quot;</span>, <span class="tok-num">0.48</span>, -<span class="tok-num">0.08</span>, <span class="tok-num">1.05</span>, <span class="tok-kw">False</span>),
+    (<span class="tok-str">&quot;Bird&quot;</span>, -<span class="tok-num">0.15</span>, -<span class="tok-num">0.46</span>, <span class="tok-num">0.16</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;Bird&quot;</span>, -<span class="tok-num">0.16</span>, -<span class="tok-num">0.47</span>, <span class="tok-num">0.15</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;Bird&quot;</span>, -<span class="tok-num">0.20</span>, -<span class="tok-num">0.51</span>, <span class="tok-num">0.12</span>, <span class="tok-kw">False</span>),
+    (<span class="tok-str">&quot;Prochaska&quot;</span>, <span class="tok-num">0.11</span>, -<span class="tok-num">0.21</span>, <span class="tok-num">0.42</span>, <span class="tok-kw">False</span>), (<span class="tok-str">&quot;Prochaska&quot;</span>, <span class="tok-num">0.13</span>, -<span class="tok-num">0.19</span>, <span class="tok-num">0.44</span>, <span class="tok-kw">False</span>),
+]
+<span class="tok-kw">def</span> fe_se(rows):
+    w = [<span class="tok-num">1.0</span> / ((hi - lo) / (<span class="tok-num">2</span> * <span class="tok-num">1.96</span>)) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> _, _, lo, hi, _ <span class="tok-kw">in</span> rows]
+    <span class="tok-kw">return</span> math.sqrt(<span class="tok-num">1.0</span> / <span class="tok-bi">sum</span>(w))
+se_multi = fe_se([r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> es <span class="tok-kw">if</span> r[<span class="tok-num">4</span>]])
+se_text = fe_se([r <span class="tok-kw">for</span> r <span class="tok-kw">in</span> es <span class="tok-kw">if</span> <span class="tok-kw">not</span> r[<span class="tok-num">4</span>]])
+se_diff_lb = math.sqrt(se_multi ** <span class="tok-num">2</span> + se_text ** <span class="tok-num">2</span>)
+diff_reported = <span class="tok-bi">abs</span>(<span class="tok-num">0.828</span> - <span class="tok-num">0.665</span>)
+z_max = diff_reported / se_diff_lb
+p_min = <span class="tok-num">2</span> * norm.sf(z_max)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Multimodal vs text: SE_text&gt;={se_text:.3f} SE_multi&gt;={se_multi:.3f} SE_diff&gt;={se_diff_lb:.3f} (fixed-effect lower bounds)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Reported difference = {diff_reported:.3f}; maximum possible |z| = {z_max:.2f}; minimum possible two-sided normal p = {p_min:.3f}, versus reported p=0.045.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">name | F | reported df | p from reported df | reported p | p if F were a (groups-1)-df difference test
+distress generative: F=4.883 df=(2,19) p_calc=0.0194 reported=0.019 correct_df1=1 p_at_correct_df=0.0396
+distress multimodal: F=3.655 df=(2,19) p_calc=0.0454 reported=0.045 correct_df1=1 p_at_correct_df=0.0711
+distress age: F=3.691 df=(2,19) p_calc=0.0442 reported=0.044 correct_df1=1 p_at_correct_df=0.0698
+distress health: F=7.152 df=(2,19) p_calc=0.0048 reported=0.005 correct_df1=1 p_at_correct_df=0.0150
+distress platform: F=3.261 df=(3,18) p_calc=0.0457 reported=0.046 correct_df1=2 p_at_correct_df=0.0619
+distress gender(cont.): F=0.105 df=(1,19) p_calc=0.7494 reported=0.749 correct_df1=1 p_at_correct_df=0.7494
+wellbeing age: F=1.444 df=(2,12) p_calc=0.2742 reported=0.274 correct_df1=1 p_at_correct_df=0.2527
+wellbeing health: F=1.624 df=(2,12) p_calc=0.2376 reported=0.238 correct_df1=1 p_at_correct_df=0.2267
+wellbeing generation: F=1.253 df=(2,12) p_calc=0.3205 reported=0.32 correct_df1=1 p_at_correct_df=0.2849
+wellbeing interaction: F=1.338 df=(2,12) p_calc=0.2988 reported=0.299 correct_df1=1 p_at_correct_df=0.2699
+wellbeing platform: F=1.677 df=(3,11) p_calc=0.2291 reported=0.23 correct_df1=2 p_at_correct_df=0.2314
+wellbeing gender(cont.): F=0.462 df=(1,12) p_calc=0.5096 reported=0.51 correct_df1=1 p_at_correct_df=0.5096
+
+Denominator check: distress 21 effect sizes (Q df=20): binary df2=19=21-2 coefficients, platform df2=18=21-3.
+Well-being 14 effect sizes (Q df=13): binary df2=12=14-2, platform df2=11=14-3. Numerator df equals the number of subgroup coefficients, i.e. a joint test that all subgroup means are zero, not that they are equal.
+
+Multimodal vs text: SE_text&gt;=0.047 SE_multi&gt;=0.129 SE_diff&gt;=0.137 (fixed-effect lower bounds)
+Reported difference = 0.163; maximum possible |z| = 1.19; minimum possible two-sided normal p = 0.234, versus reported p=0.045.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper says generative, multimodal, older and clinical subgroups beat their counterparts, citing F tests. But a two-group comparison should have 1 numerator degree of freedom, not 2, and the platform test should have 2, not 3. The degrees of freedom follow the number of subgroups exactly, which is the signature of a test asking whether…" data-full="The paper says generative, multimodal, older and clinical subgroups beat their counterparts, citing F tests. But a two-group comparison should have 1 numerator degree of freedom, not 2, and the platform test should have 2, not 3. The degrees of freedom follow the number of subgroups exactly, which is the signature of a test asking whether these subgroup effects differ from zero at all, rather than whether the subgroups differ from each other. Recomputing the p-values from the printed F values and degrees of freedom reproduces the reported p-values exactly, confirming they belong to that wrong test. The multimodal claim also fails a basic arithmetic bound: a difference of only 0.163 cannot yield p=0.045 given how imprecise the subgroup estimates must be. As reported, none of the five claimed distress moderations is actually demonstrated." data-expanded="0">The paper says generative, multimodal, older and clinical subgroups beat their counterparts, citing F tests. But a two-group comparison should have 1 numerator degree of freedom, not 2, and the platform test should have 2, not 3. The degrees of freedom follow the number of subgroups exactly, which is the signature of a test asking whether…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Affirmed after independent recomputation. A test that subgroup means differ has 1 numerator df for a two-subgroup moderator (platform: 2 for the three platforms named in the sentence - smartphone/tablet, instant messenger, web-based), yet every binary distress moderator is reported as F(2,19) and platform as F(3,18), with the same groups-…" data-full="Affirmed after independent recomputation. A test that subgroup means differ has 1 numerator df for a two-subgroup moderator (platform: 2 for the three platforms named in the sentence - smartphone/tablet, instant messenger, web-based), yet every binary distress moderator is reported as F(2,19) and platform as F(3,18), with the same groups-count pattern for well-being, F(2,12)/F(3,11): the numerator df equals the number of subgroups. The continuous gender slope is correctly reported with 1 numerator df, F(1,19), so this is not a house convention. Recomputing p from the printed F and dfs reproduces every reported p to rounding (e.g. generative F=4.883 on (2,19): p=0.0194 vs 0.019; multimodal F=3.655: p=0.0454 vs 0.045; platform F=3.261 on (3,18): p=0.0457 vs 0.046), confirming the p-values belong to a joint test that all subgroup coefficients are zero, not that subgroups differ from each other. Independently, the multimodal difference is only |0.828-0.665|=0.163, while the fixed-effect lower bound on SE(difference) from the Fig.3 confidence intervals is 0.137 (SE text &gt;=0.047, SE multimodal &gt;=0.129), capping |z| at 1.19 and forcing two-sided p&gt;=0.234, not p=0.045. Methods state only that mixed-effects models were used for subgroup analyses; Discussion/Limitations give no alternative pairwise difference test for these contrasts, and no Supplementary Table 6 or replication code is present in the workspace to rescue them. As reported, none of the five claimed distress moderations is demonstrated by the cited tests." data-expanded="0">Affirmed after independent recomputation. A test that subgroup means differ has 1 numerator df for a two-subgroup moderator (platform: 2 for the three platforms named in the sentence - smartphone/tablet, instant messenger, web-based), yet every binary distress moderator is reported as F(2,19) and platform as F(3,18), with the same groups-…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Small non-randomised studies drive most positive feedback themes</h2>
+        <p class="prose-p j-prose">Table 3 counts each study once, regardless of design or size, for the 10 studies with open-ended feedback. The headline positive theme, therapeutic alliance support in 8 studies, includes 4 quasi-experimental studies of only 13 to 25 people (67 people in total) and 1 randomised trial that was excluded from the pooled analysis, leaving only 3 randomised trials from the pooled analysis. The positive content theme falls from 6 studies to 2 under the same restriction, and the non-judgmental sub-theme rests only on the small quasi-experimental studies. The abstract and Discussion present the therapeutic relationship and content as main shaping factors without telling readers that these counts depend heavily on very small non-randomised studies. Communication breakdowns are more robust: they appear in all 5 pooled randomised trials among the 10.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Narrative synthesis of user engagement and experience</span>
+          “therapeutic relationships were frequently identified as positive experiences in eight studies, with”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3</span>
+          “Therapeutic alliance support (n=8):”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3</span>
+          “Content (n=6):”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Numbers hardcoded from Table 1 (design, sample size, meta-analysis inclusion)</span>
+<span class="tok-com"># and Table 3 (theme study lists) in the paper.</span>
+<span class="tok-com"># 17 Fulmer RCT n=74, not in meta-analysis (insufficient data)</span>
+<span class="tok-com"># 20 Klos RCT n=181, in meta-analysis; 23 Fitzpatrick RCT n=70, in meta-analysis</span>
+<span class="tok-com"># 26 He RCT n=148, in meta-analysis; 29 Liu RCT n=83, in meta-analysis</span>
+<span class="tok-com"># 32 Sabour RCT n=247, in meta-analysis</span>
+<span class="tok-com"># 38 Bassi quasi-experimental n=13; 43 De Nieva quasi-experimental n=25</span>
+<span class="tok-com"># 47 Demirci quasi-experimental n=16; 49 Wrightson-Hester quasi-experimental n=13</span>
+design = {
+    <span class="tok-num">17</span>: <span class="tok-str">&quot;RCT_not_in_meta&quot;</span>, <span class="tok-num">20</span>: <span class="tok-str">&quot;RCT_in_meta&quot;</span>, <span class="tok-num">23</span>: <span class="tok-str">&quot;RCT_in_meta&quot;</span>,
+    <span class="tok-num">26</span>: <span class="tok-str">&quot;RCT_in_meta&quot;</span>, <span class="tok-num">29</span>: <span class="tok-str">&quot;RCT_in_meta&quot;</span>, <span class="tok-num">32</span>: <span class="tok-str">&quot;RCT_in_meta&quot;</span>,
+    <span class="tok-num">38</span>: <span class="tok-str">&quot;quasi&quot;</span>, <span class="tok-num">43</span>: <span class="tok-str">&quot;quasi&quot;</span>, <span class="tok-num">47</span>: <span class="tok-str">&quot;quasi&quot;</span>, <span class="tok-num">49</span>: <span class="tok-str">&quot;quasi&quot;</span>,
+}
+sizes = {<span class="tok-num">17</span>: <span class="tok-num">74</span>, <span class="tok-num">20</span>: <span class="tok-num">181</span>, <span class="tok-num">23</span>: <span class="tok-num">70</span>, <span class="tok-num">26</span>: <span class="tok-num">148</span>, <span class="tok-num">29</span>: <span class="tok-num">83</span>, <span class="tok-num">32</span>: <span class="tok-num">247</span>, <span class="tok-num">38</span>: <span class="tok-num">13</span>, <span class="tok-num">43</span>: <span class="tok-num">25</span>, <span class="tok-num">47</span>: <span class="tok-num">16</span>, <span class="tok-num">49</span>: <span class="tok-num">13</span>}
+therapeutic = {<span class="tok-num">17</span>, <span class="tok-num">23</span>, <span class="tok-num">26</span>, <span class="tok-num">29</span>, <span class="tok-num">38</span>, <span class="tok-num">43</span>, <span class="tok-num">47</span>, <span class="tok-num">49</span>}
+content_positive = {<span class="tok-num">17</span>, <span class="tok-num">23</span>, <span class="tok-num">29</span>, <span class="tok-num">38</span>, <span class="tok-num">43</span>, <span class="tok-num">47</span>}
+nonjudgmental = {<span class="tok-num">47</span>, <span class="tok-num">49</span>}
+communication_breakdowns = {<span class="tok-num">17</span>, <span class="tok-num">20</span>, <span class="tok-num">23</span>, <span class="tok-num">26</span>, <span class="tok-num">29</span>, <span class="tok-num">32</span>, <span class="tok-num">43</span>, <span class="tok-num">49</span>}
+
+<span class="tok-kw">def</span> count_kind(s, kind):
+    <span class="tok-kw">return</span> <span class="tok-bi">len</span>([i <span class="tok-kw">for</span> i <span class="tok-kw">in</span> s <span class="tok-kw">if</span> design[i] == kind])
+
+<span class="tok-kw">def</span> participants(s, kind=<span class="tok-kw">None</span>):
+    <span class="tok-kw">return</span> <span class="tok-bi">sum</span>(sizes[i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> s <span class="tok-kw">if</span> kind <span class="tok-kw">is</span> <span class="tok-kw">None</span> <span class="tok-kw">or</span> design[i] == kind)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;therapeutic_all={len(therapeutic)} therapeutic_RCT_in_meta={count_kind(therapeutic, &#x27;RCT_in_meta&#x27;)} therapeutic_quasi={count_kind(therapeutic, &#x27;quasi&#x27;)} therapeutic_RCT_not_in_meta={count_kind(therapeutic, &#x27;RCT_not_in_meta&#x27;)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;therapeutic_quasi_participants={participants(therapeutic, &#x27;quasi&#x27;)} therapeutic_total_participants={participants(therapeutic)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;content_positive_all={len(content_positive)} content_positive_RCT_in_meta={count_kind(content_positive, &#x27;RCT_in_meta&#x27;)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;nonjudgmental_all={len(nonjudgmental)} nonjudgmental_RCT_in_meta={count_kind(nonjudgmental, &#x27;RCT_in_meta&#x27;)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;communication_breakdowns_all={len(communication_breakdowns)} communication_breakdowns_RCT_in_meta={count_kind(communication_breakdowns, &#x27;RCT_in_meta&#x27;)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;all_10_participants={sum(sizes.values())} quasi_4_participants={participants(set(sizes), &#x27;quasi&#x27;)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">therapeutic_all=8 therapeutic_RCT_in_meta=3 therapeutic_quasi=4 therapeutic_RCT_not_in_meta=1
+therapeutic_quasi_participants=67 therapeutic_total_participants=442
+content_positive_all=6 content_positive_RCT_in_meta=2
+nonjudgmental_all=2 nonjudgmental_RCT_in_meta=0
+communication_breakdowns_all=8 communication_breakdowns_RCT_in_meta=5
+all_10_participants=870 quasi_4_participants=67</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 3 counts each study once, regardless of design or size, for the 10 studies with open-ended feedback. The headline positive theme, therapeutic alliance support in 8 studies, includes 4 quasi-experimental studies of only 13 to 25 people (67 people in total) and 1 randomised trial that was excluded from the pooled analysis, leaving onl…" data-full="Table 3 counts each study once, regardless of design or size, for the 10 studies with open-ended feedback. The headline positive theme, therapeutic alliance support in 8 studies, includes 4 quasi-experimental studies of only 13 to 25 people (67 people in total) and 1 randomised trial that was excluded from the pooled analysis, leaving only 3 randomised trials from the pooled analysis. The positive content theme falls from 6 studies to 2 under the same restriction, and the non-judgmental sub-theme rests only on the small quasi-experimental studies. The abstract and Discussion present the therapeutic relationship and content as main shaping factors without telling readers that these counts depend heavily on very small non-randomised studies. Communication breakdowns are more robust: they appear in all 5 pooled randomised trials among the 10." data-expanded="0">Table 3 counts each study once, regardless of design or size, for the 10 studies with open-ended feedback. The headline positive theme, therapeutic alliance support in 8 studies, includes 4 quasi-experimental studies of only 13 to 25 people (67 people in total) and 1 randomised trial that was excluded from the pooled analysis, leaving onl…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="I independently matched the Table 3 study lists to Table 1 design, size and meta-analysis status. Therapeutic alliance support (8 studies) consists of 4 tiny quasi-experimental studies (13, 25, 16 and 13 people; 67 total), Fulmer, a randomised trial excluded from the pooled analysis for insufficient data, and only 3 pooled randomised tria…" data-full="I independently matched the Table 3 study lists to Table 1 design, size and meta-analysis status. Therapeutic alliance support (8 studies) consists of 4 tiny quasi-experimental studies (13, 25, 16 and 13 people; 67 total), Fulmer, a randomised trial excluded from the pooled analysis for insufficient data, and only 3 pooled randomised trials. Positive Content (6 studies) falls to 2 pooled randomised trials under the same restriction, and Non-judgmental (2 studies) falls to 0. Communication breakdowns are more robust, appearing in all 5 pooled randomised trials among the 10, as the ticket notes. Including quasi-experimental studies in the systematic review was allowed by the stated eligibility, and Table 1 labels study design, but neither the abstract, narrative synthesis, Discussion nor limitations gives a design- or size-stratified caveat for these headline counts while presenting the therapeutic relationship and content as shaping factors. The flaw is therefore the unqualified study-count presentation, not inclusion of quasi-experimental studies itself, and no defence in the text removes it." data-expanded="0">I independently matched the Table 3 study lists to Table 1 design, size and meta-analysis status. Therapeutic alliance support (8 studies) consists of 4 tiny quasi-experimental studies (13, 25, 16 and 13 people; 67 total), Fulmer, a randomised trial excluded from the pooled analysis for insufficient data, and only 3 pooled randomised tria…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. Two people coded the feedback themes but no agreement check is shown</h2>
+        <p class="prose-p j-prose">The Methods say two coders grouped the open-ended feedback into themes, and the paper then reports exact-sounding counts such as 8, 6, 5, 2 and 1 studies per theme. For study screening, by contrast, the paper reports a formal agreement statistic and explains how disagreements were resolved. No agreement statistic, consensus process, or third-person check is reported for the feedback coding itself. The limitations note depends on the reliability of the original studies, but does not address the review authors&#x27; own coding. Because 12 of the 18 counted themes rest on 2 or fewer studies and 6 rest on a single study, one coding disagreement could create or erase a small theme and shift the headline counts.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods, data extraction and narrative synthesis</span>
+          “interventions. To analyze user feedback, two coders performed an inductive thematic analysis to”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods, data extraction and narrative synthesis</span>
+          “identify prevalent themes in user feedback and summarized these themes narratively.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods, search strategy and selection criteria</span>
+          “assessed using Cohen’s Kappa64, indicated near-perfect agreement for title/abstract screening (0.9)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Hardcoded excerpts/counts from the paper Methods and Table 3.</span>
+<span class="tok-com"># Screening reliability is reported with Cohen&#x27;s Kappa values 0.9 and 0.83.</span>
+<span class="tok-com"># The thematic-analysis sentence reports two coders but no agreement statistic.</span>
+screening_text = <span class="tok-str">&quot;Inter-rater reliability, assessed using Cohen&#x27;s Kappa, indicated near-perfect agreement for title/abstract screening (0.9) and full-text review (0.83).&quot;</span>
+thematic_text = <span class="tok-str">&quot;two coders performed an inductive thematic analysis to identify prevalent themes in user feedback and summarized these themes narratively.&quot;</span>
+terms = [<span class="tok-str">&quot;kappa&quot;</span>, <span class="tok-str">&quot;cohen&quot;</span>, <span class="tok-str">&quot;agreement&quot;</span>, <span class="tok-str">&quot;reliability&quot;</span>, <span class="tok-str">&quot;disagreement&quot;</span>, <span class="tok-str">&quot;consensus&quot;</span>, <span class="tok-str">&quot;third reviewer&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;screening_mentions_reliability_term={any(t in screening_text.lower() for t in terms)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;thematic_mentions_reliability_term={any(t in thematic_text.lower() for t in terms)}&quot;</span>)
+<span class="tok-com"># Table 3 theme study-counts (n) for sub-themes/themes, hardcoded from Table 3.</span>
+positive_n = [<span class="tok-num">5</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>]
+negative_n = [<span class="tok-num">8</span>, <span class="tok-num">3</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]
+all_n = positive_n + negative_n
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;table3_themes_counted={len(all_n)} themes_with_n_le_2={sum(1 for x in all_n if x &lt;= 2)} themes_with_n_eq_1={sum(1 for x in all_n if x == 1)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">screening_mentions_reliability_term=True
+thematic_mentions_reliability_term=False
+table3_themes_counted=18 themes_with_n_le_2=12 themes_with_n_eq_1=6</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Methods say two coders grouped the open-ended feedback into themes, and the paper then reports exact-sounding counts such as 8, 6, 5, 2 and 1 studies per theme. For study screening, by contrast, the paper reports a formal agreement statistic and explains how disagreements were resolved. No agreement statistic, consensus process, or th…" data-full="The Methods say two coders grouped the open-ended feedback into themes, and the paper then reports exact-sounding counts such as 8, 6, 5, 2 and 1 studies per theme. For study screening, by contrast, the paper reports a formal agreement statistic and explains how disagreements were resolved. No agreement statistic, consensus process, or third-person check is reported for the feedback coding itself. The limitations note depends on the reliability of the original studies, but does not address the review authors&#x27; own coding. Because 12 of the 18 counted themes rest on 2 or fewer studies and 6 rest on a single study, one coding disagreement could create or erase a small theme and shift the headline counts." data-expanded="0">The Methods say two coders grouped the open-ended feedback into themes, and the paper then reports exact-sounding counts such as 8, 6, 5, 2 and 1 studies per theme. For study screening, by contrast, the paper reports a formal agreement statistic and explains how disagreements were resolved. No agreement statistic, consensus process, or th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="A full-text check confirms agreement reporting for screening only: Cohen&#x27;s Kappa 0.9 for title/abstract screening and 0.83 for full-text review, with disagreements resolved by discussion and a third reviewer there. The thematic-analysis sentences say only that two coders performed an inductive thematic analysis and summarised themes narra…" data-full="A full-text check confirms agreement reporting for screening only: Cohen&#x27;s Kappa 0.9 for title/abstract screening and 0.83 for full-text review, with disagreements resolved by discussion and a third reviewer there. The thematic-analysis sentences say only that two coders performed an inductive thematic analysis and summarised themes narratively, with no agreement value, coding-consensus process or third-coder check reported for the feedback coding. The pilot-tested data-extraction form concerns that form on a subset of studies, not agreement on the emergent feedback themes, and the limitations sentence attributes interpretative reliability to the original studies rather than the review team&#x27;s own coding. Recounting the Table 3 themes/sub-themes gives 18 counted items, of which 12 rest on 2 or fewer studies and 6 on a single study, so unreported coding agreement can create or erase small themes and shift headline counts. No footnote, appendix or table in the workspace supplies the missing check." data-expanded="0">A full-text check confirms agreement reporting for screening only: Cohen&#x27;s Kappa 0.9 for title/abstract screening and 0.83 for full-text review, with disagreements resolved by discussion and a third reviewer there. The thematic-analysis sentences say only that two coders performed an inductive thematic analysis and summarised themes narra…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. Positive feedback claims cover only a small part of the review</h2>
+        <p class="prose-p j-prose">Open-ended feedback is documented for only 10 of the 35 studies, covering 870 of the stated 17,123 participants. Positive themes in Table 3 are documented in 8 studies, which is 22.9% of all reviewed studies and exactly half of the 16 studies that reported any user-experience measure. Twenty-five studies contributed no open-ended feedback to this synthesis and 19 reported no user-experience measure at all, so their absence cannot be read as positive feedback. Against those denominators, the Discussion claim that most studies in the review reported positive feedback, and the unqualified statements that the agents were generally well received and that these factors were key determinants, extend well beyond the feedback actually synthesised.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Narrative synthesis of user engagement and experience</span>
+          “(n=3), and likeability (n=1). A total of 10 studies 17,20,23,26,29,32,38,43,47,49 documented open-ended”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Narrative synthesis of user engagement and experience</span>
+          “(n=11), as well as the usage of specific modules or features (n=5). User experiences with AIbased CAs were reported in 16 studies, primarily focusing on satisfaction (n=8), acceptability”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Discussion, user evaluation paragraph</span>
+          “In terms of user evaluation, most studies included in our review reported positive”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Hardcoded numbers from the paper text and Table 1/Table 3.</span>
+<span class="tok-com"># Review total: 35 studies, 17,123 participants (Results of systematic review).</span>
+<span class="tok-com"># User experience reported in 16 studies; open-ended feedback in 10 studies.</span>
+<span class="tok-com"># Sample sizes for the 10 open-ended studies (Table 1): 17:74, 20:181, 23:70,</span>
+<span class="tok-com"># 26:148, 29:83, 32:247, 38:13, 43:25, 47:16, 49:13.</span>
+<span class="tok-com"># Positive-theme union in Table 3 = 8 studies {17,23,26,29,38,43,47,49}.</span>
+total_studies = <span class="tok-num">35</span>
+total_participants_stated = <span class="tok-num">17123</span>
+experience_studies = <span class="tok-num">16</span>
+open_ended_studies = <span class="tok-num">10</span>
+positive_union_studies = <span class="tok-num">8</span>
+open_ended_sizes = [<span class="tok-num">74</span>, <span class="tok-num">181</span>, <span class="tok-num">70</span>, <span class="tok-num">148</span>, <span class="tok-num">83</span>, <span class="tok-num">247</span>, <span class="tok-num">13</span>, <span class="tok-num">25</span>, <span class="tok-num">16</span>, <span class="tok-num">13</span>]
+open_ended_participants = <span class="tok-bi">sum</span>(open_ended_sizes)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;open_ended_studies={open_ended_studies} of {total_studies} = {100*open_ended_studies/total_studies:.1f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;open_ended_participants={open_ended_participants} of {total_participants_stated} = {100*open_ended_participants/total_participants_stated:.1f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;positive_union_studies={positive_union_studies} of {total_studies} = {100*positive_union_studies/total_studies:.1f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;positive_union_of_experience_studies={positive_union_studies} of {experience_studies} = {100*positive_union_studies/experience_studies:.1f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;studies_without_open_ended_feedback={total_studies-open_ended_studies} studies_without_reported_user_experience={total_studies-experience_studies}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">open_ended_studies=10 of 35 = 28.6%
+open_ended_participants=870 of 17123 = 5.1%
+positive_union_studies=8 of 35 = 22.9%
+positive_union_of_experience_studies=8 of 16 = 50.0%
+studies_without_open_ended_feedback=25 studies_without_reported_user_experience=19</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Open-ended feedback is documented for only 10 of the 35 studies, covering 870 of the stated 17,123 participants. Positive themes in Table 3 are documented in 8 studies, which is 22.9% of all reviewed studies and exactly half of the 16 studies that reported any user-experience measure. Twenty-five studies contributed no open-ended feedback…" data-full="Open-ended feedback is documented for only 10 of the 35 studies, covering 870 of the stated 17,123 participants. Positive themes in Table 3 are documented in 8 studies, which is 22.9% of all reviewed studies and exactly half of the 16 studies that reported any user-experience measure. Twenty-five studies contributed no open-ended feedback to this synthesis and 19 reported no user-experience measure at all, so their absence cannot be read as positive feedback. Against those denominators, the Discussion claim that most studies in the review reported positive feedback, and the unqualified statements that the agents were generally well received and that these factors were key determinants, extend well beyond the feedback actually synthesised." data-expanded="0">Open-ended feedback is documented for only 10 of the 35 studies, covering 870 of the stated 17,123 participants. Positive themes in Table 3 are documented in 8 studies, which is 22.9% of all reviewed studies and exactly half of the 16 studies that reported any user-experience measure. Twenty-five studies contributed no open-ended feedback…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper&#x27;s own denominators defeat the literal Discussion claim. The review includes 35 studies and 17,123 participants; user experiences were reported in only 16 studies and open-ended feedback in only 10 studies, whose Table 1 sizes sum to 870 participants (5.1% of the stated total). The union of studies with any positive Table 3 theme…" data-full="The paper&#x27;s own denominators defeat the literal Discussion claim. The review includes 35 studies and 17,123 participants; user experiences were reported in only 16 studies and open-ended feedback in only 10 studies, whose Table 1 sizes sum to 870 participants (5.1% of the stated total). The union of studies with any positive Table 3 theme is 8 studies: 22.9% of all 35 and 50.0% of the 16 reporting any user-experience measure, not a majority of the review. Even if all 16 user-experience studies were counted as positive, whose direction the paper does not tabulate, 16 of 35 would still not be most included studies. The later note that no included study empirically examined mediating or moderating effects does not cure the &#x27;most studies included in our review reported positive feedback&#x27; wording or the unqualified &#x27;generally well-received&#x27; summary. No footnote or table defence was found." data-expanded="0">The paper&#x27;s own denominators defeat the literal Discussion claim. The review includes 35 studies and 17,123 participants; user experiences were reported in only 16 studies and open-ended feedback in only 10 studies, whose Table 1 sizes sum to 870 participants (5.1% of the stated total). The union of studies with any positive Table 3 theme…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">multiple comparisons</span>
+        </div>
+        <h2>5. Many subgroup tests were run without any allowance for repeated testing</h2>
+        <p class="prose-p j-prose">The authors tested seven possible moderators for distress and seven more for well-being, then highlighted every distress result below p=0.05 as a real pattern in the abstract and discussion. With that many tests, several small p-values are expected by chance alone, and no adjustment for repeated testing is reported anywhere in the paper. Applying standard Holm or Bonferroni adjustment to the reported p-values leaves at most the health-status result within the distress family, and nothing at all when both outcomes are counted together. The three borderline results at p=0.044 to 0.046 therefore cannot be presented as established findings.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “These effects were more pronounced in CAs that are multimodal, generative AI-based, integrated”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “with mobile/instant messaging apps, and targeting clinical/subclinical and elderly populations.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Meta-analysis methods</span>
+          “To investigate potential sources of heterogeneity, we conducted a series of subgroup”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Standalone verification for multiple-comparisons ticket (no local file reads).</span>
+<span class="tok-com"># All 14 moderator p-values hardcoded from Results of Meta-analysis (7 per outcome).</span>
+distress = [(<span class="tok-str">&quot;generation&quot;</span>,<span class="tok-num">0.019</span>),(<span class="tok-str">&quot;interaction&quot;</span>,<span class="tok-num">0.045</span>),(<span class="tok-str">&quot;platform&quot;</span>,<span class="tok-num">0.046</span>),(<span class="tok-str">&quot;age&quot;</span>,<span class="tok-num">0.044</span>),(<span class="tok-str">&quot;health&quot;</span>,<span class="tok-num">0.005</span>),(<span class="tok-str">&quot;gender&quot;</span>,<span class="tok-num">0.749</span>),(<span class="tok-str">&quot;control&quot;</span>,<span class="tok-num">0.06</span>)]
+wellbeing = [(<span class="tok-str">&quot;age&quot;</span>,<span class="tok-num">0.274</span>),(<span class="tok-str">&quot;gender&quot;</span>,<span class="tok-num">0.51</span>),(<span class="tok-str">&quot;health&quot;</span>,<span class="tok-num">0.238</span>),(<span class="tok-str">&quot;generation&quot;</span>,<span class="tok-num">0.32</span>),(<span class="tok-str">&quot;interaction&quot;</span>,<span class="tok-num">0.299</span>),(<span class="tok-str">&quot;platform&quot;</span>,<span class="tok-num">0.23</span>),(<span class="tok-str">&quot;control&quot;</span>,<span class="tok-num">0.948</span>)]
+
+<span class="tok-kw">def</span> holm(pairs):
+    m = <span class="tok-bi">len</span>(pairs)
+    ordered = <span class="tok-bi">sorted</span>(pairs, key=<span class="tok-kw">lambda</span> x: x[<span class="tok-num">1</span>])
+    out = []
+    running = <span class="tok-num">0.0</span>
+    <span class="tok-kw">for</span> i, (name, p) <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(ordered):
+        running = <span class="tok-bi">max</span>(running, <span class="tok-bi">min</span>(<span class="tok-num">1.0</span>, (m - i) * p))
+        out.append((name, p, running))
+    <span class="tok-kw">return</span> out
+
+<span class="tok-kw">for</span> label, pairs <span class="tok-kw">in</span> [(<span class="tok-str">&quot;distress family (7 tests)&quot;</span>, distress), (<span class="tok-str">&quot;both outcomes (14 tests)&quot;</span>, distress + wellbeing)]:
+    m = <span class="tok-bi">len</span>(pairs)
+    <span class="tok-bi">print</span>(label, <span class="tok-str">f&quot;Bonferroni/Holm first-step alpha = {0.05/m:.5f}&quot;</span>)
+    <span class="tok-kw">for</span> name, p, adj_p <span class="tok-kw">in</span> holm(pairs):
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name}: reported p={p} Holm-adjusted p={adj_p:.3f} Bonferroni-adjusted p={min(1.0, p*m):.3f} survives={adj_p &lt; 0.05}&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  P(at least one p&lt;0.05 if all null) = {1 - 0.95**m:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;No distress moderator except health (p=0.005) survives Holm within its own 7-test family; across all 14 tests none survives (smallest Holm-adjusted p=0.070).&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">distress family (7 tests) Bonferroni/Holm first-step alpha = 0.00714
+  health: reported p=0.005 Holm-adjusted p=0.035 Bonferroni-adjusted p=0.035 survives=True
+  generation: reported p=0.019 Holm-adjusted p=0.114 Bonferroni-adjusted p=0.133 survives=False
+  age: reported p=0.044 Holm-adjusted p=0.220 Bonferroni-adjusted p=0.308 survives=False
+  interaction: reported p=0.045 Holm-adjusted p=0.220 Bonferroni-adjusted p=0.315 survives=False
+  platform: reported p=0.046 Holm-adjusted p=0.220 Bonferroni-adjusted p=0.322 survives=False
+  control: reported p=0.06 Holm-adjusted p=0.220 Bonferroni-adjusted p=0.420 survives=False
+  gender: reported p=0.749 Holm-adjusted p=0.749 Bonferroni-adjusted p=1.000 survives=False
+  P(at least one p&lt;0.05 if all null) = 0.302
+both outcomes (14 tests) Bonferroni/Holm first-step alpha = 0.00357
+  health: reported p=0.005 Holm-adjusted p=0.070 Bonferroni-adjusted p=0.070 survives=False
+  generation: reported p=0.019 Holm-adjusted p=0.247 Bonferroni-adjusted p=0.266 survives=False
+  age: reported p=0.044 Holm-adjusted p=0.528 Bonferroni-adjusted p=0.616 survives=False
+  interaction: reported p=0.045 Holm-adjusted p=0.528 Bonferroni-adjusted p=0.630 survives=False
+  platform: reported p=0.046 Holm-adjusted p=0.528 Bonferroni-adjusted p=0.644 survives=False
+  control: reported p=0.06 Holm-adjusted p=0.540 Bonferroni-adjusted p=0.840 survives=False
+  platform: reported p=0.23 Holm-adjusted p=1.000 Bonferroni-adjusted p=1.000 survives=False
+  health: reported p=0.238 Holm-adjusted p=1.000 Bonferroni-adjusted p=1.000 survives=False
+  age: reported p=0.274 Holm-adjusted p=1.000 Bonferroni-adjusted p=1.000 survives=False
+  interaction: reported p=0.299 Holm-adjusted p=1.000 Bonferroni-adjusted p=1.000 survives=False
+  generation: reported p=0.32 Holm-adjusted p=1.000 Bonferroni-adjusted p=1.000 survives=False
+  gender: reported p=0.51 Holm-adjusted p=1.000 Bonferroni-adjusted p=1.000 survives=False
+  gender: reported p=0.749 Holm-adjusted p=1.000 Bonferroni-adjusted p=1.000 survives=False
+  control: reported p=0.948 Holm-adjusted p=1.000 Bonferroni-adjusted p=1.000 survives=False
+  P(at least one p&lt;0.05 if all null) = 0.512
+No distress moderator except health (p=0.005) survives Holm within its own 7-test family; across all 14 tests none survives (smallest Holm-adjusted p=0.070).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The authors tested seven possible moderators for distress and seven more for well-being, then highlighted every distress result below p=0.05 as a real pattern in the abstract and discussion. With that many tests, several small p-values are expected by chance alone, and no adjustment for repeated testing is reported anywhere in the paper.…" data-full="The authors tested seven possible moderators for distress and seven more for well-being, then highlighted every distress result below p=0.05 as a real pattern in the abstract and discussion. With that many tests, several small p-values are expected by chance alone, and no adjustment for repeated testing is reported anywhere in the paper. Applying standard Holm or Bonferroni adjustment to the reported p-values leaves at most the health-status result within the distress family, and nothing at all when both outcomes are counted together. The three borderline results at p=0.044 to 0.046 therefore cannot be presented as established findings." data-expanded="0">The authors tested seven possible moderators for distress and seven more for well-being, then highlighted every distress result below p=0.05 as a real pattern in the abstract and discussion. With that many tests, several small p-values are expected by chance alone, and no adjustment for repeated testing is reported anywhere in the paper.…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Affirmed. Seven moderators (generation approach, interaction mode, delivery platform, age, health status, gender, control type) were each tested for psychological distress and for psychological well-being - 14 tests in total - and a full-text search of Methods, Results, Discussion and Limitations finds no Bonferroni, Holm, false-discovery…" data-full="Affirmed. Seven moderators (generation approach, interaction mode, delivery platform, age, health status, gender, control type) were each tested for psychological distress and for psychological well-being - 14 tests in total - and a full-text search of Methods, Results, Discussion and Limitations finds no Bonferroni, Holm, false-discovery or other multiplicity adjustment and no exploratory caveat for these claims. Taking the reported p-values at face value (the ticket&#x27;s stated basis; they are in fact wrong-test values per tkt_6ea27cb02217, which only weakens the claims further): within the 7-test distress family Holm gives health 0.005-&gt;0.035 (survives), generative 0.019-&gt;0.114, and age/interaction/platform 0.044/0.045/0.046-&gt;0.220 (do not survive); across all 14 tests the smallest Holm-adjusted p is 0.070, so nothing survives, and 1-0.95^14=0.512 is the chance of at least one p&lt;0.05 under a global null. The Abstract nevertheless presents the multimodal, generative, mobile/instant-messaging and clinical/elderly patterns as established &#x27;more pronounced&#x27; effects. Prior research motivating the candidate moderators does not remove repeated-testing inflation for definitive presentation, so the three borderline p=0.044-0.046 results (and generative p=0.019) cannot be presented as established findings." data-expanded="0">Affirmed. Seven moderators (generation approach, interaction mode, delivery platform, age, health status, gender, control type) were each tested for psychological distress and for psychological well-being - 14 tests in total - and a full-text search of Methods, Results, Discussion and Limitations finds no Bonferroni, Holm, false-discovery…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>6. Several headline subgroup comparisons rest on only two or three distress trials</h2>
+        <p class="prose-p j-prose">Table 4 counts subgroups across all 15 trials, but the distress results come from only 13 trials. Recounting those 13 trials shows the generative and multimodal/voice comparisons each rest on just 3 trials, the web-based platform comparison on 2 trials, and there is no robot trial in the distress analysis at all. Against a background of 95% heterogeneity, means based on two or three trials swing easily, yet the abstract presents these subgroup patterns as firm conclusions. The paper only acknowledges the small generative sample when discussing individual AI models, not for its headline subgroup claims.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results of Meta-analysis</span>
+          “A total of 15 studies, involving 1744 participants, were eligible for inclusion in our meta-analysis. Among these, 13 trials examined indicators of psychological distress (Fig. 3), and eight”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, response generation approach subgroups</span>
+          “Generative (n=4)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, interaction mode subgroups</span>
+          “Multimodal/voicebased (n=5)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Standalone verification for small-subgroup ticket (no local file reads).</span>
+<span class="tok-com"># Distress trials are the 13 trials listed in Fig. 3. Classifications are from Table 1</span>
+<span class="tok-com"># (generation approach, interaction mode, delivery platform, health status per trial).</span>
+<span class="tok-com"># Table 4 counts (hardcoded) cover all 15 meta-analysis RCTs, including Drouin et al.</span>
+<span class="tok-com"># (generative, multimodal, desktop app) and Papadopoulos et al. (retrieval, voice, robot),</span>
+<span class="tok-com"># which appear in the well-being Fig. 4 but not in the distress Fig. 3.</span>
+trials = {
+    <span class="tok-str">&quot;Sabour&quot;</span>:      (<span class="tok-str">&quot;generative&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;instant messenger&quot;</span>, <span class="tok-str">&quot;non-clinical&quot;</span>),
+    <span class="tok-str">&quot;Tawfik&quot;</span>:      (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;instant messenger&quot;</span>, <span class="tok-str">&quot;clinical/subclinical&quot;</span>),
+    <span class="tok-str">&quot;Nicol&quot;</span>:       (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;smartphone/tablet app&quot;</span>, <span class="tok-str">&quot;clinical/subclinical&quot;</span>),
+    <span class="tok-str">&quot;Liu&quot;</span>:         (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;multimodal/voice&quot;</span>, <span class="tok-str">&quot;instant messenger&quot;</span>, <span class="tok-str">&quot;clinical/subclinical&quot;</span>),
+    <span class="tok-str">&quot;Bennion&quot;</span>:     (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;web-based&quot;</span>, <span class="tok-str">&quot;non-clinical&quot;</span>),
+    <span class="tok-str">&quot;He&quot;</span>:          (<span class="tok-str">&quot;generative&quot;</span>, <span class="tok-str">&quot;multimodal/voice&quot;</span>, <span class="tok-str">&quot;instant messenger&quot;</span>, <span class="tok-str">&quot;clinical/subclinical&quot;</span>),
+    <span class="tok-str">&quot;Romanovsky&quot;</span>:  (<span class="tok-str">&quot;generative&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;smartphone/tablet app&quot;</span>, <span class="tok-str">&quot;clinical/subclinical&quot;</span>),
+    <span class="tok-str">&quot;Fitzpatrick&quot;</span>: (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;smartphone/tablet app&quot;</span>, <span class="tok-str">&quot;clinical/subclinical&quot;</span>),
+    <span class="tok-str">&quot;Terblanche&quot;</span>:  (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;instant messenger&quot;</span>, <span class="tok-str">&quot;non-clinical&quot;</span>),
+    <span class="tok-str">&quot;Ogawa&quot;</span>:       (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;multimodal/voice&quot;</span>, <span class="tok-str">&quot;smartphone/tablet app&quot;</span>, <span class="tok-str">&quot;clinical/subclinical&quot;</span>),
+    <span class="tok-str">&quot;Klos&quot;</span>:        (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;instant messenger&quot;</span>, <span class="tok-str">&quot;non-clinical&quot;</span>),
+    <span class="tok-str">&quot;Bird&quot;</span>:        (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;web-based&quot;</span>, <span class="tok-str">&quot;non-clinical&quot;</span>),
+    <span class="tok-str">&quot;Prochaska&quot;</span>:   (<span class="tok-str">&quot;retrieval&quot;</span>, <span class="tok-str">&quot;text&quot;</span>, <span class="tok-str">&quot;smartphone/tablet app&quot;</span>, <span class="tok-str">&quot;clinical/subclinical&quot;</span>),
+}
+table4_all15 = {<span class="tok-str">&quot;generative&quot;</span>: <span class="tok-num">4</span>, <span class="tok-str">&quot;retrieval&quot;</span>: <span class="tok-num">11</span>, <span class="tok-str">&quot;multimodal/voice&quot;</span>: <span class="tok-num">5</span>, <span class="tok-str">&quot;text&quot;</span>: <span class="tok-num">10</span>,
+                <span class="tok-str">&quot;smartphone/tablet app&quot;</span>: <span class="tok-num">6</span>, <span class="tok-str">&quot;instant messenger&quot;</span>: <span class="tok-num">6</span>, <span class="tok-str">&quot;web-based&quot;</span>: <span class="tok-num">2</span>, <span class="tok-str">&quot;robot&quot;</span>: <span class="tok-num">1</span>,
+                <span class="tok-str">&quot;clinical/subclinical&quot;</span>: <span class="tok-num">8</span>, <span class="tok-str">&quot;non-clinical&quot;</span>: <span class="tok-num">7</span>}
+labels = [<span class="tok-str">&quot;generation&quot;</span>, <span class="tok-str">&quot;interaction mode&quot;</span>, <span class="tok-str">&quot;delivery platform&quot;</span>, <span class="tok-str">&quot;health status&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Distress trials counted from Fig. 3 list: {len(trials)} (paper text: 13 trials examined distress, of 15 RCTs)&quot;</span>)
+<span class="tok-kw">for</span> j, lab <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(labels):
+    counts = {}
+    <span class="tok-kw">for</span> vals <span class="tok-kw">in</span> trials.values():
+        counts[vals[j]] = counts.get(vals[j], <span class="tok-num">0</span>) + <span class="tok-num">1</span>
+    <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">sorted</span>(counts):
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{lab} = {k}: distress trials={counts[k]} Table4_all15={table4_all15.get(k, 0)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Missing from distress: robot=0 in distress vs 1 in Table 4; generative 3 vs 4; multimodal/voice 3 vs 5.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The web-based platform comparison rests on 2 distress trials (Bird, Bennion) while overall distress I2=95.3%.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Distress trials counted from Fig. 3 list: 13 (paper text: 13 trials examined distress, of 15 RCTs)
+generation = generative: distress trials=3 Table4_all15=4
+generation = retrieval: distress trials=10 Table4_all15=11
+interaction mode = multimodal/voice: distress trials=3 Table4_all15=5
+interaction mode = text: distress trials=10 Table4_all15=10
+delivery platform = instant messenger: distress trials=6 Table4_all15=6
+delivery platform = smartphone/tablet app: distress trials=5 Table4_all15=6
+delivery platform = web-based: distress trials=2 Table4_all15=2
+health status = clinical/subclinical: distress trials=8 Table4_all15=8
+health status = non-clinical: distress trials=5 Table4_all15=7
+Missing from distress: robot=0 in distress vs 1 in Table 4; generative 3 vs 4; multimodal/voice 3 vs 5.
+The web-based platform comparison rests on 2 distress trials (Bird, Bennion) while overall distress I2=95.3%.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 4 counts subgroups across all 15 trials, but the distress results come from only 13 trials. Recounting those 13 trials shows the generative and multimodal/voice comparisons each rest on just 3 trials, the web-based platform comparison on 2 trials, and there is no robot trial in the distress analysis at all. Against a background of 9…" data-full="Table 4 counts subgroups across all 15 trials, but the distress results come from only 13 trials. Recounting those 13 trials shows the generative and multimodal/voice comparisons each rest on just 3 trials, the web-based platform comparison on 2 trials, and there is no robot trial in the distress analysis at all. Against a background of 95% heterogeneity, means based on two or three trials swing easily, yet the abstract presents these subgroup patterns as firm conclusions. The paper only acknowledges the small generative sample when discussing individual AI models, not for its headline subgroup claims." data-expanded="0">Table 4 counts subgroups across all 15 trials, but the distress results come from only 13 trials. Recounting those 13 trials shows the generative and multimodal/voice comparisons each rest on just 3 trials, the web-based platform comparison on 2 trials, and there is no robot trial in the distress analysis at all. Against a background of 9…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Affirmed by independently recounting the 13 distress trials listed in Fig.3 against their Table 1 classifications. Generative distress trials are Sabour, He and Romanovsky only (3, not Table 4&#x27;s n=4 across all 15 RCTs; the fourth generative trial, Drouin, appears only in the well-being Fig.4). Multimodal/voice distress trials are Liu, He…" data-full="Affirmed by independently recounting the 13 distress trials listed in Fig.3 against their Table 1 classifications. Generative distress trials are Sabour, He and Romanovsky only (3, not Table 4&#x27;s n=4 across all 15 RCTs; the fourth generative trial, Drouin, appears only in the well-being Fig.4). Multimodal/voice distress trials are Liu, He and Ogawa only (3, not Table 4&#x27;s n=5; Drouin and Papadopoulos appear only in Fig.4). Web-based distress trials are Bird and Bennion (2, matching Table 4), and there is no robot trial in the distress analysis (Table 4 lists robot n=1 across all 15). Against distress heterogeneity I2=95.3%, subgroup means resting on 2-3 trials are highly unstable, yet the Abstract and Discussion present these patterns firmly. The paper&#x27;s only small-sample acknowledgement concerns examining effects of specific AI models, not its headline generative/multimodal/platform subgroup claims, and its generic heterogeneity caveat does not disclose the 2-3 trial basis. The web count itself matches Table 4; the flaw is the tiny, unstable distress subgroups and the non-distress-specific Table 4 counts for generative, multimodal and robot." data-expanded="0">Affirmed by independently recounting the 13 distress trials listed in Fig.3 against their Table 1 classifications. Generative distress trials are Sabour, He and Romanovsky only (3, not Table 4&#x27;s n=4 across all 15 RCTs; the fourth generative trial, Drouin, appears only in the well-being Fig.4). Multimodal/voice distress trials are Liu, He…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

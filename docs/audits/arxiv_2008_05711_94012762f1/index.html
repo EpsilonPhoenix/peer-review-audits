@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift, Splat, Shoot: Encoding Images From Arbitrary Camera Rigs by Implicitly Unprojecting to 3D — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Lift, Splat, Shoot: Encoding Images From Arbitrary Camera Rigs by Implicitly Unprojecting to 3D</h1>
+      <p class="article-submeta">Jonah Philion, Sanja Fidler · Lecture notes in computer science (2020) · DOI: <a href="https://doi.org/10.1007/978-3-030-58568-6_12" target="_blank" rel="noopener">10.1007/978-3-030-58568-6_12</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">6 flaws</span><span class="meta-chip">2,255 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 6</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. other</a></li><li><a href="#flaw-3">3. identification flaw</a></li><li><a href="#flaw-4">4. other</a></li><li><a href="#flaw-5">5. other</a></li><li><a href="#flaw-6">6. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2008_05711_94012762f1/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2008_05711_94012762f1/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_arxiv_2008_05711_94012762f1/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. The planning score does not test the single trajectory the car would actually follow</h2>
+        <p class="prose-p j-prose">The paper says that at test time it chooses the highest-probability (argmax) template and acts on it, but Table 5 reports only whether the correct template appears somewhere in the top 5, top 10 or top 20. It does not report the accuracy or the geometric distance error of the single argmax trajectory that would actually be driven, and a miss by a few centimetres counts exactly the same as a miss by many metres. The numbers therefore support a relative ranking on this top-k score, but they do not by themselves show how well the driven trajectory matches the expert trajectory or whether it is safe.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Shoot: Motion Planning, trajectory-template figure caption</span>
+          “During testing, we choose the argmax of this distribution and act according to the chosen template.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5 (tab:planning) caption</span>
+          “Since planning is framed as classification among a set of 1K template trajectories, we measure top-5, top-10, and top-20 accuracy.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results &gt; Motion Planning</span>
+          “At test time, we measure how well the network is able to predict the template that is closest to the ground truth trajectory under the L2 norm.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Numbers hardcoded from Table 5 (tab:planning): Lift-Splat, Lidar (1 scan), Lidar (10 scans).</span>
+lift_splat = {<span class="tok-num">5</span>: <span class="tok-num">15.52</span>, <span class="tok-num">10</span>: <span class="tok-num">19.94</span>, <span class="tok-num">20</span>: <span class="tok-num">27.99</span>}
+lidar_1_scan = {<span class="tok-num">5</span>: <span class="tok-num">19.27</span>, <span class="tok-num">10</span>: <span class="tok-num">28.88</span>, <span class="tok-num">20</span>: <span class="tok-num">41.93</span>}
+lidar_10_scans = {<span class="tok-num">5</span>: <span class="tok-num">24.99</span>, <span class="tok-num">10</span>: <span class="tok-num">35.39</span>, <span class="tok-num">20</span>: <span class="tok-num">49.84</span>}
+<span class="tok-kw">for</span> name, values <span class="tok-kw">in</span> [(<span class="tok-str">&quot;Lift-Splat&quot;</span>, lift_splat), (<span class="tok-str">&quot;Lidar (1 scan)&quot;</span>, lidar_1_scan), (<span class="tok-str">&quot;Lidar (10 scans)&quot;</span>, lidar_10_scans)]:
+    <span class="tok-bi">print</span>(name + <span class="tok-str">&quot;: top-1 accuracy &lt;= top-5 accuracy = &quot;</span> + format(values[<span class="tok-num">5</span>], <span class="tok-str">&quot;.2f&quot;</span>) + <span class="tok-str">&quot;%&quot;</span>)
+    <span class="tok-bi">print</span>(name + <span class="tok-str">&quot;: top-20 miss rate = &quot;</span> + format(<span class="tok-num">100.0</span> - values[<span class="tok-num">20</span>], <span class="tok-str">&quot;.2f&quot;</span>) + <span class="tok-str">&quot;%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The top-1 (argmax) event is a subset of the top-5 event, so the driven argmax trajectory&#x27;s exact-template accuracy is bounded above by the top-5 value and is not reported directly.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Lift-Splat: top-1 accuracy &lt;= top-5 accuracy = 15.52%
+Lift-Splat: top-20 miss rate = 72.01%
+Lidar (1 scan): top-1 accuracy &lt;= top-5 accuracy = 19.27%
+Lidar (1 scan): top-20 miss rate = 58.07%
+Lidar (10 scans): top-1 accuracy &lt;= top-5 accuracy = 24.99%
+Lidar (10 scans): top-20 miss rate = 50.16%
+The top-1 (argmax) event is a subset of the top-5 event, so the driven argmax trajectory&#x27;s exact-template accuracy is bounded above by the top-5 value and is not reported directly.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper says that at test time it chooses the highest-probability (argmax) template and acts on it, but Table 5 reports only whether the correct template appears somewhere in the top 5, top 10 or top 20. It does not report the accuracy or the geometric distance error of the single argmax trajectory that would actually be driven, and a m…" data-full="The paper says that at test time it chooses the highest-probability (argmax) template and acts on it, but Table 5 reports only whether the correct template appears somewhere in the top 5, top 10 or top 20. It does not report the accuracy or the geometric distance error of the single argmax trajectory that would actually be driven, and a miss by a few centimetres counts exactly the same as a miss by many metres. The numbers therefore support a relative ranking on this top-k score, but they do not by themselves show how well the driven trajectory matches the expert trajectory or whether it is safe." data-expanded="0">The paper says that at test time it chooses the highest-probability (argmax) template and acts on it, but Table 5 reports only whether the correct template appears somewhere in the top 5, top 10 or top 20. It does not report the accuracy or the geometric distance error of the single argmax trajectory that would actually be driven, and a m…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified against the full paper text, Table 5, and the Conclusion, with no defense found in any section, table, footnote, or figure caption. The Shoot caption states that at test time the argmax template is chosen and acted on, while Table 5 and the Motion Planning text report only whether the nearest-to-ground-truth templat…" data-full="Independently verified against the full paper text, Table 5, and the Conclusion, with no defense found in any section, table, footnote, or figure caption. The Shoot caption states that at test time the argmax template is chosen and acted on, while Table 5 and the Motion Planning text report only whether the nearest-to-ground-truth template appears in the top 5, 10, or 20. I searched the full text and found no top-1 accuracy and no geometric distance, displacement, collision, or rule-compliance measure for the argmax trajectory; the qualitative top-10 figure is not a quantitative measure of the driven trajectory. Recomputing from Table 5, the argmax exact-template accuracy is bounded above by the top-5 values (15.52% Lift-Splat, 19.27% lidar 1 scan, 24.99% lidar 10 scans) because top-1 is a subset of top-5, and the Lift-Splat top-20 miss rate is 100 - 27.99 = 72.01%. The ticket is correctly scoped: it does not overturn the reported top-k ordering, but the reported score does not measure the accuracy or geometric error of the single trajectory that would actually be driven." data-expanded="0">Independently verified against the full paper text, Table 5, and the Conclusion, with no defense found in any section, table, footnote, or figure caption. The Shoot caption states that at test time the argmax template is chosen and acted on, while Table 5 and the Motion Planning text report only whether the nearest-to-ground-truth templat…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Gains under one point are presented as improvements, but no repeat runs are reported and the same full-camera setup scores about a point lower in one of the paper&#x27;s own charts than in its main table</h2>
+        <p class="prose-p j-prose">The paper calls the unseen-camera result a strict improvement and calls the camera-dropout-trained model the best performer at full cameras, but the margins involved are under one IoU point: adding either unseen camera gains 0.82 or 0.74 points, and the dropout chart puts the drop-one model only about 0.8 points ahead of the no-dropout model when all cameras are present. No seeds, repeat runs or uncertainty ranges are reported for any result in the paper. Worse, in that same robustness chart the no-dropout model at full cameras sits at roughly 31.1-31.2, about 0.9 points below the 32.06 reported for the full-camera Lift-Splat model in the main segmentation table, so two runs of essentially the same setup inside the paper differ by more than the gains being interpreted. The large zero-shot gaps in the cross-dataset table (over 5 points against the strongest baseline) are not threatened by this; what is not established is that these particular sub-one-point differences are real rather than ordinary run-to-run or evaluation variation.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 (tab:obj), Lift-Splat row</span>
+          “| Lift-Splat (Us) | 32.06 | 32.07 | 43.09 | 44.64 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results &gt; Robustness</span>
+          “In fact, the best performing model when all 6 cameras are present is the model that is trained with 1 camera being randomly dropped from every sample during training.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results &gt; Zero-Shot Camera Rig Transfer</span>
+          “we show that the performance of our model for car segmentation improves when additional cameras are available at test time without any retraining”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Numbers hardcoded from the paper: main segmentation table (tab:obj) Lift-Splat nuScenes Car IoU,</span>
+<span class="tok-com"># the unseen-camera table (tab:newcams), and values digitized pixel-by-pixel from the</span>
+<span class="tok-com"># robustness chart (right panel, test-time camera dropout) in the same paper.</span>
+<span class="tok-com"># In that chart the blue curve is the model trained with all 6 cameras (no dropout);</span>
+<span class="tok-com"># digitized at the 6-camera tick it sits at about 31.16 (reading uncertainty about +/-0.2),</span>
+<span class="tok-com"># while the orange curve (trained with 1 camera dropped) sits at about 31.99 there.</span>
+table1_nuscenes_car = <span class="tok-num">32.06</span>
+digitized_dropout_fullrig_no_dropout = <span class="tok-num">31.16</span>
+digitized_dropout_fullrig_drop1 = <span class="tok-num">31.99</span>
+unseen = {<span class="tok-str">&quot;4 cameras&quot;</span>: <span class="tok-num">26.53</span>, <span class="tok-str">&quot;+front-left&quot;</span>: <span class="tok-num">27.35</span>, <span class="tok-str">&quot;+back-left&quot;</span>: <span class="tok-num">27.27</span>, <span class="tok-str">&quot;+both&quot;</span>: <span class="tok-num">27.94</span>}
+same_config_gap = table1_nuscenes_car - digitized_dropout_fullrig_no_dropout
+drop1_advantage = digitized_dropout_fullrig_drop1 - digitized_dropout_fullrig_no_dropout
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Main table full-rig nuScenes Car IoU: {table1_nuscenes_car:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Robustness chart, no-dropout model at 6 test cameras (digitized, approx.): {digitized_dropout_fullrig_no_dropout:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Same-configuration gap between main table and robustness chart: {same_config_gap:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Drop-1 model&#x27;s advantage at 6 test cameras in that chart: {drop1_advantage:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Unseen-camera gain from adding front-left: {unseen[&#x27;+front-left&#x27;] - unseen[&#x27;4 cameras&#x27;]:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Unseen-camera gain from adding back-left: {unseen[&#x27;+back-left&#x27;] - unseen[&#x27;4 cameras&#x27;]:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Unseen-camera gain from adding both: {unseen[&#x27;+both&#x27;] - unseen[&#x27;4 cameras&#x27;]:.2f} points&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The unseen-camera and drop-1 gains are smaller than the same-configuration gap, and no seeds, repeat runs or uncertainty ranges are reported anywhere in the paper.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Main table full-rig nuScenes Car IoU: 32.06
+Robustness chart, no-dropout model at 6 test cameras (digitized, approx.): 31.16
+Same-configuration gap between main table and robustness chart: 0.90 points
+Drop-1 model&#x27;s advantage at 6 test cameras in that chart: 0.83 points
+Unseen-camera gain from adding front-left: 0.82 points
+Unseen-camera gain from adding back-left: 0.74 points
+Unseen-camera gain from adding both: 1.41 points
+The unseen-camera and drop-1 gains are smaller than the same-configuration gap, and no seeds, repeat runs or uncertainty ranges are reported anywhere in the paper.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The paper calls the unseen-camera result a strict improvement and calls the camera-dropout-trained model the best performer at full cameras, but the margins involved are under one IoU point: adding either unseen camera gains 0.82 or 0.74 points, and the dropout chart puts the drop-one model only about 0.8 points ahead of the no-dropout mo…" data-full="The paper calls the unseen-camera result a strict improvement and calls the camera-dropout-trained model the best performer at full cameras, but the margins involved are under one IoU point: adding either unseen camera gains 0.82 or 0.74 points, and the dropout chart puts the drop-one model only about 0.8 points ahead of the no-dropout model when all cameras are present. No seeds, repeat runs or uncertainty ranges are reported for any result in the paper. Worse, in that same robustness chart the no-dropout model at full cameras sits at roughly 31.1-31.2, about 0.9 points below the 32.06 reported for the full-camera Lift-Splat model in the main segmentation table, so two runs of essentially the same setup inside the paper differ by more than the gains being interpreted. The large zero-shot gaps in the cross-dataset table (over 5 points against the strongest baseline) are not threatened by this; what is not established is that these particular sub-one-point differences are real rather than ordinary run-to-run or evaluation variation." data-expanded="0">The paper calls the unseen-camera result a strict improvement and calls the camera-dropout-trained model the best performer at full cameras, but the margins involved are under one IoU point: adding either unseen camera gains 0.82 or 0.74 points, and the dropout chart puts the drop-one model only about 0.8 points ahead of the no-dropout mo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. Table 2 gains are 27.35-26.53=0.82, 27.27-26.53=0.74 and 27.94-26.53=1.41 IoU points, so each single unseen camera adds under one point. I re-digitized the source robustness figure (raw/latex/imgs/dropout.png) by calibrating the 0.200-0.325 gridlines: the blue legend-6 (trained with all 6 cameras, no dropout) curve…" data-full="Independently verified. Table 2 gains are 27.35-26.53=0.82, 27.27-26.53=0.74 and 27.94-26.53=1.41 IoU points, so each single unseen camera adds under one point. I re-digitized the source robustness figure (raw/latex/imgs/dropout.png) by calibrating the 0.200-0.325 gridlines: the blue legend-6 (trained with all 6 cameras, no dropout) curve extrapolates to about 31.3 at 6 test cameras (its leftmost segment is partly overplotted, reading uncertainty roughly +/-0.2) and the orange legend-5 (drop-1) curve sits at about 32.0, within about 0.1-0.15 points of the reviewer&#x27;s 31.16/31.99 readings. That puts the no-dropout full-rig curve about 0.8 points below the 32.06 in Table 1 and the drop-1 advantage at about 0.8 points, while the paper&#x27;s other full-rig charts (imgs/drop.png &#x27;full&#x27; bar about 32.0, imgs/extrins.png clean-trained curve at zero noise about 32.1) corroborate Table 1. The implementation section states a single 300k-step recipe &#x27;in all cases&#x27;, and a full-text search finds no seeds, repeat runs, confidence intervals or error bars anywhere, with no footnote, appendix or limitations discussion addressing this. The Table 2 rows are a paired same-checkpoint comparison, which limits how far a training-seed argument alone reaches, but the cross-run &#x27;best performing model&#x27; dropout claim and the strict unseen-camera improvement are still presented from single runs with sub-point margins smaller than the paper&#x27;s own same-configuration discrepancy, so they cannot be distinguished from ordinary variation as written. This weakens the C2 interpretation; it does not overturn the multi-point zero-shot ordering in Table 3." data-expanded="0">Independently verified. Table 2 gains are 27.35-26.53=0.82, 27.27-26.53=0.74 and 27.94-26.53=1.41 IoU points, so each single unseen camera adds under one point. I re-digitized the source robustness figure (raw/latex/imgs/dropout.png) by calibrating the 0.200-0.325 gridlines: the blue legend-6 (trained with all 6 cameras, no dropout) curve…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>3. The strongest lidar row uses ten scans over time, while the camera model sees one moment without the car&#x27;s speed</h2>
+        <p class="prose-p j-prose">The camera model uses observations from a single timestamp and explicitly has no access to the car&#x27;s speed, yet it must rank templates for 5-second trajectories, which encode how position evolves over time. The lidar with 10 scans row uses ten scans rather than one, so its larger gap to Lift-Splat partly reflects having repeated measurements over time (motion cues) that the single-timestamp camera model cannot use, not camera sensing alone. Lift-Splat still lags the 1-scan lidar row, so this does not erase the single-scan gap; it limits how the 10-scan gap should be interpreted.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5 (tab:planning), Lidar (10 scans) row</span>
+          “| Lidar (10 scans) | 24.99 | 35.39 | 49.84 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5 (tab:planning), Lidar (1 scan) row</span>
+          “| Lidar (1 scan) | 19.27 | 28.88 | 41.93 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Motion Planning, qualitative-results figure caption</span>
+          “Our model does not have access to the speed of the car”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Numbers hardcoded from Table 5 (tab:planning): Lift-Splat, Lidar (1 scan), Lidar (10 scans).</span>
+lift_splat = {<span class="tok-num">5</span>: <span class="tok-num">15.52</span>, <span class="tok-num">10</span>: <span class="tok-num">19.94</span>, <span class="tok-num">20</span>: <span class="tok-num">27.99</span>}
+lidar_1_scan = {<span class="tok-num">5</span>: <span class="tok-num">19.27</span>, <span class="tok-num">10</span>: <span class="tok-num">28.88</span>, <span class="tok-num">20</span>: <span class="tok-num">41.93</span>}
+lidar_10_scans = {<span class="tok-num">5</span>: <span class="tok-num">24.99</span>, <span class="tok-num">10</span>: <span class="tok-num">35.39</span>, <span class="tok-num">20</span>: <span class="tok-num">49.84</span>}
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> (<span class="tok-num">5</span>, <span class="tok-num">10</span>, <span class="tok-num">20</span>):
+    gain_10_vs_1 = lidar_10_scans[k] - lidar_1_scan[k]
+    gap_to_1_scan = lidar_1_scan[k] - lift_splat[k]
+    gap_to_10_scans = lidar_10_scans[k] - lift_splat[k]
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;top-{k}: 10-scan minus 1-scan gain = {gain_10_vs_1:.2f} pp; Lift-Splat gap to 1-scan = {gap_to_1_scan:.2f} pp; gap to 10 scans = {gap_to_10_scans:.2f} pp&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">top-5: 10-scan minus 1-scan gain = 5.72 pp; Lift-Splat gap to 1-scan = 3.75 pp; gap to 10 scans = 9.47 pp
+top-10: 10-scan minus 1-scan gain = 6.51 pp; Lift-Splat gap to 1-scan = 8.94 pp; gap to 10 scans = 15.45 pp
+top-20: 10-scan minus 1-scan gain = 7.91 pp; Lift-Splat gap to 1-scan = 13.94 pp; gap to 10 scans = 21.85 pp</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The camera model uses observations from a single timestamp and explicitly has no access to the car&#x27;s speed, yet it must rank templates for 5-second trajectories, which encode how position evolves over time. The lidar with 10 scans row uses ten scans rather than one, so its larger gap to Lift-Splat partly reflects having repeated measureme…" data-full="The camera model uses observations from a single timestamp and explicitly has no access to the car&#x27;s speed, yet it must rank templates for 5-second trajectories, which encode how position evolves over time. The lidar with 10 scans row uses ten scans rather than one, so its larger gap to Lift-Splat partly reflects having repeated measurements over time (motion cues) that the single-timestamp camera model cannot use, not camera sensing alone. Lift-Splat still lags the 1-scan lidar row, so this does not erase the single-scan gap; it limits how the 10-scan gap should be interpreted." data-expanded="0">The camera model uses observations from a single timestamp and explicitly has no access to the car&#x27;s speed, yet it must rank templates for 5-second trajectories, which encode how position evolves over time. The lidar with 10 scans row uses ten scans rather than one, so its larger gap to Lift-Splat partly reflects having repeated measureme…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from Table 5 and the surrounding text, and the Conclusion statement supports rather than refutes the premise. The camera model is single-timestamp and explicitly has no access to the car&#x27;s speed, yet it must rank templates for 5-second trajectories. Recomputing Table 5: moving lidar from 1 scan to 10 scans gains 5.7…" data-full="Independently verified from Table 5 and the surrounding text, and the Conclusion statement supports rather than refutes the premise. The camera model is single-timestamp and explicitly has no access to the car&#x27;s speed, yet it must rank templates for 5-second trajectories. Recomputing Table 5: moving lidar from 1 scan to 10 scans gains 5.72 pp at top-5, 6.51 pp at top-10, and 7.91 pp at top-20; the Lift-Splat gap is 3.75/8.94/13.94 pp against 1 scan but 9.47/15.45/21.85 pp against 10 scans. Ten scans necessarily bundle repeated measurements over time (denser geometry and motion cues from moving objects and ego motion) with the sensor change, so the 10-scan gap cannot be attributed to camera versus lidar sensing alone. The Conclusion&#x27;s generic remark that future camera work should use multiple time steps confirms the single-timestamp limitation but does not decompose or warn about the 10-scan planning row, whose caption lumps together lidar-based approaches. The ticket is correctly scoped and not overstated: the like-for-like 1-scan comparison remains and Lift-Splat still lags it, so this limits only the interpretation of the 10-scan gap." data-expanded="0">Independently verified from Table 5 and the surrounding text, and the Conclusion statement supports rather than refutes the premise. The camera model is single-timestamp and explicitly has no access to the car&#x27;s speed, yet it must rank templates for 5-second trajectories. Recomputing Table 5: moving lidar from 1 scan to 10 scans gains 5.7…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>4. Some scored trajectories run past the edge of the stated driving map, with no rule given for handling them</h2>
+        <p class="prose-p j-prose">The implementation section states a bird&#x27;s-eye-view grid from -50 to 50 metres in both axes, and planning scores a trajectory by looking up cost-map values at its points. But the trajectories are 5 seconds long and the template figure plots forward points past the 80-metre tick, well outside that square. The paper never states whether out-of-grid points are clipped to the edge, ignored, padded as zero, or scored on a larger planning map. As written, the scoring formula cannot be reproduced for those long templates, and the undisclosed choice could change their scores.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Implementation &gt; Architecture Details</span>
+          “we set bins in both $x$ and $y$ from -50 meters to 50 meters with cells of size 0.5 meters $\times$ 0.5 meters.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Shoot: Motion Planning, cost-map probability definition</span>
+          “where $c_o(x, y)$ is defined by indexing into the cost map predicted given observations $o$ at location $x,y$”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results &gt; Motion Planning</span>
+          “The trajectories that we generate are 5 seconds long spaced by 0.25 seconds.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Paper setup hardcoded: bird&#x27;s-eye-view grid is -50 to 50 metres in both axes; trajectories are 5 seconds long.</span>
+<span class="tok-com"># The trajectory-template figure plots template points past the 80 metre tick on its forward axis, so 80 m is used only as a lower-bound extent.</span>
+grid_limit_m = <span class="tok-num">50.0</span>
+horizon_s = <span class="tok-num">5.0</span>
+figure_extent_lower_bound_m = <span class="tok-num">80.0</span>
+speed_to_reach_grid_edge_mps = grid_limit_m / horizon_s
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Straight-line average speed to reach the {grid_limit_m:.0f} m grid edge in {horizon_s:.0f} s: {speed_to_reach_grid_edge_mps:.2f} m/s&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Lower-bound plotted template extent past the 80 m tick exceeds the grid limit by at least {figure_extent_lower_bound_m - grid_limit_m:.0f} m&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The cost equation sums c_o(x, y) over trajectory points, but the stated setup provides no cost value or clipping rule outside [-50, 50] metres.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Straight-line average speed to reach the 50 m grid edge in 5 s: 10.00 m/s
+Lower-bound plotted template extent past the 80 m tick exceeds the grid limit by at least 30 m
+The cost equation sums c_o(x, y) over trajectory points, but the stated setup provides no cost value or clipping rule outside [-50, 50] metres.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The implementation section states a bird&#x27;s-eye-view grid from -50 to 50 metres in both axes, and planning scores a trajectory by looking up cost-map values at its points. But the trajectories are 5 seconds long and the template figure plots forward points past the 80-metre tick, well outside that square. The paper never states whether out…" data-full="The implementation section states a bird&#x27;s-eye-view grid from -50 to 50 metres in both axes, and planning scores a trajectory by looking up cost-map values at its points. But the trajectories are 5 seconds long and the template figure plots forward points past the 80-metre tick, well outside that square. The paper never states whether out-of-grid points are clipped to the edge, ignored, padded as zero, or scored on a larger planning map. As written, the scoring formula cannot be reproduced for those long templates, and the undisclosed choice could change their scores." data-expanded="0">The implementation section states a bird&#x27;s-eye-view grid from -50 to 50 metres in both axes, and planning scores a trajectory by looking up cost-map values at its points. But the trajectories are 5 seconds long and the template figure plots forward points past the 80-metre tick, well outside that square. The paper never states whether out…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from the Implementation grid specification, the Shoot cost-map equation, and direct inspection of the template figure image (raw/latex/imgs/clusters.png, introduced by the last anchor), whose forward x-axis points extend past the 80-metre tick to roughly 86 metres, with many points also between 50 and 80 metres. The…" data-full="Independently verified from the Implementation grid specification, the Shoot cost-map equation, and direct inspection of the template figure image (raw/latex/imgs/clusters.png, introduced by the last anchor), whose forward x-axis points extend past the 80-metre tick to roughly 86 metres, with many points also between 50 and 80 metres. The stated bird&#x27;s-eye-view grid covers only -50 to 50 metres in both axes (200 x 200 cells at 0.5 metres), so c_o(x, y) as defined by indexing into that cost map is undefined outside the square; a straight 5-second template reaches the 50-metre edge at an average speed of only 50/5 = 10.00 m/s. I searched the full text, equations, tables, and Conclusion and found no rule for out-of-grid points (no clipping, masking, dropping, padding, or separate larger planning grid). Different undisclosed rules change the summed cost, softmax probabilities, and top-k outcomes for long templates, so the scoring cannot be reproduced as written. The ticket correctly scopes this as a localized minor reproducibility gap that does not by itself show the reported ordering is wrong." data-expanded="0">Independently verified from the Implementation grid specification, the Shoot cost-map equation, and direct inspection of the template figure image (raw/latex/imgs/clusters.png, introduced by the last anchor), whose forward x-axis points extend past the 80-metre tick to roughly 86 metres, with many points also between 50 and 80 metres. The…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>5. The calibration-noise chart never says what the numbers 0 to 0.6 mean — what is perturbed, how, or in what units</h2>
+        <p class="prose-p j-prose">The robustness chart plots performance against extrinsic noise from 0 up to 0.6, with training-noise levels of 0.0, 0.1, 0.2 and 0.5, and the text concludes that training with noisy camera calibration improves test-time performance under high noise. But nowhere does the paper say what is being perturbed (rotation, translation, or all extrinsic entries), whether the noise is Gaussian or uniform, whether it is applied per sample or fixed per camera, or what units the numbers are in. A level of 0.5 could mean half a radian (about 28.6 degrees of rotation error), half a metre of translation, or a normalized quantity, which are wildly different experiments. As written, this robustness result cannot be reproduced or compared with other calibration-noise studies, although the qualitative crossover visible in the chart (clean-trained best at low test noise, noise-trained best at high test noise) is unaffected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Experiments and Results &gt; Robustness</span>
+          “We show on the left of Figure \ref{fig:robust} that training the model with noisy extrinsics can lead to better test-time performance.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Robustness figure (fig:robust) caption</span>
+          “On the left, we show that by training with a large amount of noise in the extrinsics (blue), the network becomes more robust to extrinsic noise at test time.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-com"># Values hardcoded from the extrinsic-noise robustness chart (left panel of fig:robust in the paper):</span>
+<span class="tok-com"># its horizontal axis runs from 0.0 to 0.6 and the training-noise levels shown are 0.0, 0.1, 0.2 and 0.5.</span>
+<span class="tok-com"># The paper text never states which extrinsic parameters are perturbed, with what distribution, or in what units.</span>
+<span class="tok-kw">import</span> math
+axis_max = <span class="tok-num">0.6</span>
+training_levels = [<span class="tok-num">0.0</span>, <span class="tok-num">0.1</span>, <span class="tok-num">0.2</span>, <span class="tok-num">0.5</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Chart test-noise axis: 0.0 to {axis_max:.1f}; training levels shown: {training_levels}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;If the unit were radians, a level of 0.5 would be {math.degrees(0.5):.2f} degrees and 0.6 would be {math.degrees(0.6):.2f} degrees&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;If instead the unit were metres of translation, 0.5 would mean half a metre; the paper does not say which, so the experiment cannot be reproduced as written.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Chart test-noise axis: 0.0 to 0.6; training levels shown: [0.0, 0.1, 0.2, 0.5]
+If the unit were radians, a level of 0.5 would be 28.65 degrees and 0.6 would be 34.38 degrees
+If instead the unit were metres of translation, 0.5 would mean half a metre; the paper does not say which, so the experiment cannot be reproduced as written.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The robustness chart plots performance against extrinsic noise from 0 up to 0.6, with training-noise levels of 0.0, 0.1, 0.2 and 0.5, and the text concludes that training with noisy camera calibration improves test-time performance under high noise. But nowhere does the paper say what is being perturbed (rotation, translation, or all extr…" data-full="The robustness chart plots performance against extrinsic noise from 0 up to 0.6, with training-noise levels of 0.0, 0.1, 0.2 and 0.5, and the text concludes that training with noisy camera calibration improves test-time performance under high noise. But nowhere does the paper say what is being perturbed (rotation, translation, or all extrinsic entries), whether the noise is Gaussian or uniform, whether it is applied per sample or fixed per camera, or what units the numbers are in. A level of 0.5 could mean half a radian (about 28.6 degrees of rotation error), half a metre of translation, or a normalized quantity, which are wildly different experiments. As written, this robustness result cannot be reproduced or compared with other calibration-noise studies, although the qualitative crossover visible in the chart (clean-trained best at low test noise, noise-trained best at high test noise) is unaffected." data-expanded="0">The robustness chart plots performance against extrinsic noise from 0 up to 0.6, with training-noise levels of 0.0, 0.1, 0.2 and 0.5, and the text concludes that training with noisy camera calibration improves test-time performance under high noise. But nowhere does the paper say what is being perturbed (rotation, translation, or all extr…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified by full-text search of parsed/paper.md and all raw LaTeX sources (the paper has no appendix and no defining footnote, and the replication directory is empty). The only descriptions of the extrinsic-noise experiment are the two anchored sentences, which state neither which entries of the 3x4 extrinsic matrices are pe…" data-full="Independently verified by full-text search of parsed/paper.md and all raw LaTeX sources (the paper has no appendix and no defining footnote, and the replication directory is empty). The only descriptions of the extrinsic-noise experiment are the two anchored sentences, which state neither which entries of the 3x4 extrinsic matrices are perturbed (rotation, translation, or all entries), nor a noise distribution or scale, nor whether noise is per-sample or fixed per camera, nor units. Inspecting imgs/extrins.png directly confirms the chart&#x27;s axis runs 0.0 to 0.6 with training levels 0.0, 0.1, 0.2 and 0.5 under the label &#x27;Extrinsic Parameter Noise&#x27; with no units; 0.5 read as radians is 28.65 degrees while read as metres it is half a metre, materially different experiments over a 100m-wide bird&#x27;s-eye-view grid. No valid defense in the discussion, limitations, footnotes, appendices or replication code (none present) supplies the missing definition, so the experiment is not reproducible as written. The qualitative crossover in the chart is unaffected, which is why the reviewer&#x27;s minor impact tier is correct." data-expanded="0">Independently verified by full-text search of parsed/paper.md and all raw LaTeX sources (the paper has no appendix and no defining footnote, and the replication directory is empty). The only descriptions of the extrinsic-noise experiment are the two anchored sentences, which state neither which entries of the 3x4 extrinsic matrices are pe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-6">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>6. The claim that the lead widened on the new dataset holds against the strongest comparison model but narrows against another, and is flat on average</h2>
+        <p class="prose-p j-prose">The cross-dataset transfer table&#x27;s caption states that the authors&#x27; model has widened its gap relative to the standard benchmark. That is true against OFT, the strongest baseline: the gap grows from 3.61 to 5.10 points on Lyft Car and from 4.21 to 6.32 on Lyft Vehicle. But it is not true in general: against the Frozen Encoder the gap narrows on both tasks (7.81 to 6.27 on Car, and sharply from 12.22 to 6.77 on Vehicle, because the Frozen Encoder keeps far more of its in-domain performance after transfer than the CNN does). Averaged over all three baselines and both tasks, the gap is essentially unchanged (8.83 points before transfer versus 8.89 after). The unqualified widening claim therefore overstates the tables, even though the ordering after transfer (the authors&#x27; model first on both tasks) is unaffected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Zero-shot transfer table (tab:zeroshot) caption</span>
+          “Note that our model has widened the gap from the standard benchmark in Tables \ref{tab:obj} and \ref{tab:map}.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 (tab:obj), Lift-Splat row (Lyft Car/Vehicles columns)</span>
+          “| Lift-Splat (Us) | 32.06 | 32.07 | 43.09 | 44.64 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 (tab:obj), Frozen Encoder row</span>
+          “| Frozen Encoder | 25.51 | 26.83 | 35.28 | 32.42 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_6.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="6">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-6"><span class="tok-com"># Numbers hardcoded from the standard benchmark table (tab:obj, Lyft columns)</span>
+<span class="tok-com"># and the zero-shot nuScenes-to-Lyft transfer table (tab:zeroshot).</span>
+standard = {<span class="tok-str">&quot;CNN&quot;</span>: (<span class="tok-num">30.71</span>, <span class="tok-num">31.91</span>), <span class="tok-str">&quot;Frozen Encoder&quot;</span>: (<span class="tok-num">35.28</span>, <span class="tok-num">32.42</span>), <span class="tok-str">&quot;OFT&quot;</span>: (<span class="tok-num">39.48</span>, <span class="tok-num">40.43</span>)}
+zero_shot = {<span class="tok-str">&quot;CNN&quot;</span>: (<span class="tok-num">7.00</span>, <span class="tok-num">8.06</span>), <span class="tok-str">&quot;Frozen Encoder&quot;</span>: (<span class="tok-num">15.08</span>, <span class="tok-num">15.82</span>), <span class="tok-str">&quot;OFT&quot;</span>: (<span class="tok-num">16.25</span>, <span class="tok-num">16.27</span>)}
+lift_splat_standard = (<span class="tok-num">43.09</span>, <span class="tok-num">44.64</span>)
+lift_splat_zero_shot = (<span class="tok-num">21.35</span>, <span class="tok-num">22.59</span>)
+std_gaps, zero_gaps = [], []
+<span class="tok-kw">for</span> name <span class="tok-kw">in</span> [<span class="tok-str">&quot;CNN&quot;</span>, <span class="tok-str">&quot;Frozen Encoder&quot;</span>, <span class="tok-str">&quot;OFT&quot;</span>]:
+    <span class="tok-kw">for</span> task, i <span class="tok-kw">in</span> [(<span class="tok-str">&quot;Car&quot;</span>, <span class="tok-num">0</span>), (<span class="tok-str">&quot;Vehicle&quot;</span>, <span class="tok-num">1</span>)]:
+        g_std = lift_splat_standard[i] - standard[name][i]
+        g_zero = lift_splat_zero_shot[i] - zero_shot[name][i]
+        std_gaps.append(g_std); zero_gaps.append(g_zero)
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name} {task}: gap {g_std:.2f} -&gt; {g_zero:.2f} (change {g_zero - g_std:+.2f})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Mean gap over 3 baselines x 2 tasks: {sum(std_gaps)/len(std_gaps):.2f} -&gt; {sum(zero_gaps)/len(zero_gaps):.2f} (change {sum(zero_gaps)/len(zero_gaps) - sum(std_gaps)/len(std_gaps):+.2f})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">CNN Car: gap 12.38 -&gt; 14.35 (change +1.97)
+CNN Vehicle: gap 12.73 -&gt; 14.53 (change +1.80)
+Frozen Encoder Car: gap 7.81 -&gt; 6.27 (change -1.54)
+Frozen Encoder Vehicle: gap 12.22 -&gt; 6.77 (change -5.45)
+OFT Car: gap 3.61 -&gt; 5.10 (change +1.49)
+OFT Vehicle: gap 4.21 -&gt; 6.32 (change +2.11)
+Mean gap over 3 baselines x 2 tasks: 8.83 -&gt; 8.89 (change +0.06)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The cross-dataset transfer table&#x27;s caption states that the authors&#x27; model has widened its gap relative to the standard benchmark. That is true against OFT, the strongest baseline: the gap grows from 3.61 to 5.10 points on Lyft Car and from 4.21 to 6.32 on Lyft Vehicle. But it is not true in general: against the Frozen Encoder the gap narr…" data-full="The cross-dataset transfer table&#x27;s caption states that the authors&#x27; model has widened its gap relative to the standard benchmark. That is true against OFT, the strongest baseline: the gap grows from 3.61 to 5.10 points on Lyft Car and from 4.21 to 6.32 on Lyft Vehicle. But it is not true in general: against the Frozen Encoder the gap narrows on both tasks (7.81 to 6.27 on Car, and sharply from 12.22 to 6.77 on Vehicle, because the Frozen Encoder keeps far more of its in-domain performance after transfer than the CNN does). Averaged over all three baselines and both tasks, the gap is essentially unchanged (8.83 points before transfer versus 8.89 after). The unqualified widening claim therefore overstates the tables, even though the ordering after transfer (the authors&#x27; model first on both tasks) is unaffected." data-expanded="0">The cross-dataset transfer table&#x27;s caption states that the authors&#x27; model has widened its gap relative to the standard benchmark. That is true against OFT, the strongest baseline: the gap grows from 3.61 to 5.10 points on Lyft Car and from 4.21 to 6.32 on Lyft Vehicle. But it is not true in general: against the Frozen Encoder the gap narr…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from Tables 1 and 3. Standard-benchmark Lyft gaps for Lift-Splat (43.09 Car / 44.64 Vehicle) are 3.61/4.21 vs OFT, 7.81/12.22 vs Frozen Encoder and 12.38/12.73 vs CNN. Zero-shot gaps (21.35/22.59 minus the Table 3 baselines) are 5.10/6.32 vs OFT (+1.49/+2.11, widened), 6.27/6.77 vs Frozen Encoder (-1.54/-5.45, nar…" data-full="Independently recomputed from Tables 1 and 3. Standard-benchmark Lyft gaps for Lift-Splat (43.09 Car / 44.64 Vehicle) are 3.61/4.21 vs OFT, 7.81/12.22 vs Frozen Encoder and 12.38/12.73 vs CNN. Zero-shot gaps (21.35/22.59 minus the Table 3 baselines) are 5.10/6.32 vs OFT (+1.49/+2.11, widened), 6.27/6.77 vs Frozen Encoder (-1.54/-5.45, narrowed) and 14.35/14.53 vs CNN (+1.97/+1.80, widened); the mean of the six gaps moves only from 8.83 to 8.89 (+0.06). Nowhere in the text, table footnotes or elsewhere does the paper define &#x27;the standard benchmark&#x27; as OFT alone or restrict the caption sentence to the strongest baseline: the caption is unqualified and points to the benchmark tables containing all three baselines, so as written to a reader it claims a widened gap generally, which the Frozen Encoder rows contradict on both tasks. That makes the ticket&#x27;s arithmetic and its minor, localized characterization correct and no valid textual defense was found. The flaw is confined to that caption sentence; the zero-shot ordering (Lift-Splat first on both tasks) is unaffected." data-expanded="0">Independently recomputed from Tables 1 and 3. Standard-benchmark Lyft gaps for Lift-Splat (43.09 Car / 44.64 Vehicle) are 3.61/4.21 vs OFT, 7.81/12.22 vs Frozen Encoder and 12.38/12.73 vs CNN. Zero-shot gaps (21.35/22.59 minus the Table 3 baselines) are 5.10/6.32 vs OFT (+1.49/+2.11, widened), 6.27/6.77 vs Frozen Encoder (-1.54/-5.45, nar…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

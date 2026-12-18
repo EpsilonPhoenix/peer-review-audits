@@ -1,0 +1,131 @@
+{
+  "paper_type": "empirical_experimental",
+  "discipline": "Computer Science / Machine Learning (continual learning and computer vision)",
+  "identification_strategy": "Controlled experimental benchmarking of machine-learning methods on sequential class-incremental image-classification tasks (Split CIFAR-100, Split ImageNet-R, and 5-datasets in appendix) using an ImageNet pre-trained ViT-B/16 backbone; metrics are average accuracy and forgetting, varying rehearsal buffer size and prompt design. This is not a causal-identification design (no DiD, IV, RDD, or RCT).",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "DualPrompt (no rehearsal buffer) outperforms all compared non-rehearsal and rehearsal-based methods on Split CIFAR-100 and Split ImageNet-R under class-incremental learning, including rehearsal methods with a 5000-image buffer.",
+      "location": "Experiments > Comparison with state-of-the-arts, Table 1 (table_1)",
+      "supporting_tables": [
+        "table_1"
+      ],
+      "supporting_stats": [
+        "DualPrompt, buffer 0: Split CIFAR-100 Avg Acc 86.51 +/- 0.33, Forgetting 5.16 +/- 0.09; Split ImageNet-R Avg Acc 68.13 +/- 0.49, Forgetting 4.68 +/- 0.20",
+        "L2P, buffer 0: Split CIFAR-100 Avg Acc 83.86 +/- 0.28, Forgetting 7.35 +/- 0.38; Split ImageNet-R Avg Acc 61.57 +/- 0.66, Forgetting 9.73 +/- 0.47",
+        "DER++ at buffer 5000 (strongest rehearsal row shown): Split CIFAR-100 Avg Acc 83.94 +/- 0.34; Split ImageNet-R Avg Acc 66.73 +/- 0.87",
+        "Upper-bound (i.i.d. training): Split CIFAR-100 90.85 +/- 0.12; Split ImageNet-R 79.13 +/- 0.18"
+      ],
+      "exact_quote": "Our proposed method, \\method, outperforms all methods consistently, including non-rehearsal based methods and rehearsal-based methods with a large buffer size."
+    },
+    {
+      "claim_id": "C2",
+      "text": "On Split CIFAR-100, DualPrompt achieves the best accuracy among compared architecture-based methods and is closest to its backbone upper bound (Diff 4.34 points), with minimal additional parameters (0.55%) and no buffer.",
+      "location": "Experiments > Comparison with state-of-the-arts (Architecture-based methods), Table 2 (table_2)",
+      "supporting_tables": [
+        "table_2"
+      ],
+      "supporting_stats": [
+        "DualPrompt, ViT-B/16: Avg Acc 86.51 +/- 0.33, Diff 4.34, buffer 0, additional parameters 1.90 MB / 0.55%",
+        "L2P, ViT-B/16: Avg Acc 83.86 +/- 0.28, Diff 6.99, buffer 0, 1.94 MB / 0.56%",
+        "DynaER, ResNet18: Avg Acc 74.64, Diff 5.77, buffer 2000, 19.8 MB / 43.8%",
+        "Upper-bounds: ResNet18 80.41, ResNet152 88.54, ViT-B/16 90.85 +/- 0.12"
+      ],
+      "exact_quote": "\\method achieves the best accuracy and its difference to upper-bound is only $4.34%$, with minimal additional parameters and no buffer."
+    },
+    {
+      "claim_id": "C3",
+      "text": "Prefix Tuning (Pre-T) as the prompting function outperforms Prompt Tuning (Pro-T) on both Split CIFAR-100 and Split ImageNet-R in average accuracy and forgetting.",
+      "location": "Experiments > Exploration of where and how to attach prompts (Prompting function), Table 3 (table_3)",
+      "supporting_tables": [
+        "table_3"
+      ],
+      "supporting_stats": [
+        "Split CIFAR-100, Pre-T vs Pro-T: Avg Acc 86.51 vs 83.81; Forgetting 5.16 vs 5.94",
+        "Split ImageNet-R, Pre-T vs Pro-T: Avg Acc 68.13 vs 64.99; Forgetting 4.68 vs 6.81"
+      ],
+      "exact_quote": "In Table \\ref{table:prompt_vs_prefix}, we observe that Pre-T version leads to a better performance on both datasets."
+    },
+    {
+      "claim_id": "C4",
+      "text": "Where prompts are attached matters: searched decoupled, non-overlapping multi-layer positions (G-Prompt at MSA layers 1-2, E-Prompt at MSA layers 3-5) give the best validation performance and are used for all benchmarks.",
+      "location": "Experiments > Exploration of where and how to attach prompts (Position of prompts); Appendix > Experimental details and Searching for multi-layered prompts, Table 4 (table_4)",
+      "supporting_tables": [
+        "table_4"
+      ],
+      "supporting_stats": [
+        "Single-layer optima on Split ImageNet-R validation: G-Prompt at 2nd MSA layer; E-Prompt at 5th MSA layer",
+        "Multi-layered optima used for all settings: igp=1, jgp=2, iep=3, jep=5",
+        "Prompt lengths used for all datasets: Lg=5, Le=20"
+      ],
+      "exact_quote": "We also extend \\gprompt into its multi-layered counterparts and conduct searching experiments and find the best choice to be $\\igp = 1, \\jgp = 2$ (see Appendix \\ref{app:multi_layer})."
+    },
+    {
+      "claim_id": "C5",
+      "text": "Both complementary prompt types are needed: G-Prompt alone improves over the frozen-backbone baseline, E-Prompt alone consistently outperforms G-Prompt alone, and G-Prompt plus E-Prompt together further enhances performance by decoupling task-invariant and task-specific knowledge; multi-layered versions help consistently.",
+      "location": "Experiments > Ablation study",
+      "supporting_tables": [],
+      "supporting_stats": [
+        "Baseline in ablation: frozen pre-trained backbone with trainable classification head only (no G-Prompt, no E-Prompt)",
+        "Single-layer ablation settings: G-Prompt alone igp=jgp=2; E-Prompt alone iep=jep=5; multi-layered ML igp=1, jgp=2, iep=3, jep=5",
+        "No numeric ablation table is included among the six parsed tables (table_1 to table_6); the ablation ordering above is reported in text only in parsed/paper.md"
+      ],
+      "exact_quote": "Thus, when adding \\gprompt and \\eprompt together to the backbone, it further enhances the overall performance by selectively decoupling the task-invariant knowledge into \\gprompt and task-specific knowledge into \\eprompt."
+    }
+  ],
+  "tables_summary": "table_1: Main class-incremental results on Split CIFAR-100 and Split ImageNet-R grouped by buffer size (1000, 5000, 0), reporting Avg Acc and Forgetting for ER, BiC, GDumb, DER++, Co2L, FT-seq, EWC, LwF, L2P, DualPrompt, and Upper-bound. table_2: Architecture-based comparison on Split CIFAR-100 (SupSup, DualNet, RPSNet, DynaER on ResNet18/ResNet152; L2P and DualPrompt on ViT-B/16) with Diff = Upper-Bound Acc - Method Acc, buffer size, and additional parameters. table_3: Prompting function comparison, Pro-T vs Pre-T, on Split CIFAR-100 and Split ImageNet-R. table_4: Parsed multi-layer prompt-position search rows (ig, jg, Avg Acc; best parsed row 3-5 with 67.12, and 1-12 with 67.09). table_5: Additional 5-datasets results with buffer sizes 250, 500, and 0 (DualPrompt 88.08 +/- 0.36 Avg Acc, Forgetting 2.21 +/- 0.69). table_6: Perfect-match check on Split ImageNet-R: DualPrompt-Query Matching Acc 55.8, Avg Acc 68.13, Forgetting 4.68 vs DualPrompt-Perfect Match 100, 71.97, 3.95. The ablation table referenced in text (Table ablation) is not among the six parsed tables.",
+  "replication_notes": "No replication files are present in the workspace: replication/ is empty and the packet lists 0 replication files. The paper states source code is available at https://github.com/google-research/l2p. Appendix Experimental details report: ImageNet pre-trained ViT-B/16 starting point for all compared methods; Adam lr 0.005, batch 128, lambda=1; 5 epochs per task for Split CIFAR-100 and 5-datasets, 50 epochs per task for Split ImageNet-R; 20% of Split ImageNet-R training data sampled as validation for prompt-position search; baselines were re-implemented by the authors with hyperparameters from original code. Deterministic forensics (forensics.json) reports 0 flags across statcheck, grim, table_math, sample_drift, p_density, retractions, prompt_injection, seeded_rng, and matrix_sem.",
+  "recommended_subpackets": [
+    {
+      "scope_label": "main_benchmark_results",
+      "description": "Audit headline class-incremental benchmark comparisons against rehearsal and non-rehearsal baselines, and the architecture-based Diff comparison.",
+      "target_sections": [
+        "Experiments > Comparison with state-of-the-arts",
+        "Experiments > Does stronger backbones naively improve CL?"
+      ],
+      "target_tables": [
+        "table_1",
+        "table_2"
+      ],
+      "target_claims": [
+        "C1",
+        "C2"
+      ],
+      "priority": 1
+    },
+    {
+      "scope_label": "prompt_design_and_ablation",
+      "description": "Audit prompt attachment position/function searches and the G-Prompt/E-Prompt ablation logic that supports the complementary-prompts mechanism.",
+      "target_sections": [
+        "Experiments > Exploration of where and how to attach prompts",
+        "Experiments > Ablation study",
+        "Appendix > Searching for multi-layered prompts",
+        "Appendix > Searching for prompt length"
+      ],
+      "target_tables": [
+        "table_3",
+        "table_4"
+      ],
+      "target_claims": [
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "priority": 2
+    },
+    {
+      "scope_label": "appendix_validation_checks",
+      "description": "Check secondary validation: 5-datasets results and robustness to imperfect test-time task-key matching (query vs perfect match).",
+      "target_sections": [
+        "Appendix > Additional results on 5-datasets",
+        "Appendix > Relationship between query accuracy and performance"
+      ],
+      "target_tables": [
+        "table_5",
+        "table_6"
+      ],
+      "target_claims": [],
+      "priority": 3
+    }
+  ]
+}

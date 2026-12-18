@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation of performance measures in predictive artificial intelligence models to support medical decisions: overview and guidance — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biomedical &amp; Health</span></nav>
+    <header class="article-header">
+      <h1>Evaluation of performance measures in predictive artificial intelligence models to support medical decisions: overview and guidance</h1>
+      <p class="article-submeta">Ben VAN CALSTER, Gary S. Collins, Andrew Julian Vickers, Laure Wynants, Kathleen F. Kerr, Lasai Barreñada, Gael P. Varoquaux, Karandeep Singh et al. (14 authors) · The Lancet Digital Health (2025) · DOI: <a href="https://doi.org/10.1016/j.landig.2025.100916" target="_blank" rel="noopener">10.1016/j.landig.2025.100916</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">366 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. table arithmetic error</a></li><li><a href="#flaw-4">4. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2025_10_1016_j_landig_2025_100916_85ed305780/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2025_10_1016_j_landig_2025_100916_85ed305780/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/health-sciences/general/2025_10_1016_j_landig_2025_100916_85ed305780/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. The recalibrated model is tested on the same women used to fit it, so its perfect calibration scores are guaranteed rather than independently validated.</h2>
+        <p class="prose-p j-prose">The Methods describe fitting logistic recalibration on the TransIOTA dataset and the Results then evaluate the recalibrated probabilities in that same validation dataset, with no split-sample or cross-validation described and no statement that recalibration is refitted inside the bootstrap samples. A logistic recalibration fitted by maximum likelihood on the same outcomes necessarily yields an observed-to-expected ratio of exactly 1.000, a calibration intercept of 0.000 and a calibration slope of 1.000, which are precisely the after-recalibration values in Table 1. It also necessarily improves loglikelihood because the original probabilities are nested inside the recalibration model. The bootstrap intervals for the after-recalibration column therefore treat the fitted recalibration as fixed and omit recalibration-fitting uncertainty; a visible symptom is that the ECE after recalibration is reported as 0.017 while its interval is 0.019 to 0.050, excluding the estimate. The after-recalibration improvements are thus in-sample illustrations, not validated performance on new patients.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods section, logistic recalibration description</span>
+          “we fitted a logistic regression model of the outcome on the”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods section, logistic recalibration description</span>
+          “logit of the estimated event probability”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods section, confidence interval description</span>
+          “bootstrap method on 1000 bootstrap samples.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># --- Paper numbers (Table 1, after recalibration) hardcoded ---</span>
+ece_after, ece_lo, ece_hi = <span class="tok-num">0.017</span>, <span class="tok-num">0.019</span>, <span class="tok-num">0.050</span>
+oe_after = <span class="tok-num">1.000</span>
+intercept_after = <span class="tok-num">0.000</span>
+slope_after = <span class="tok-num">1.000</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ECE after recalibration = {ece_after} ({ece_lo} to {ece_hi})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ECE point inside its CI? {ece_lo &lt;= ece_after &lt;= ece_hi}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;O:E after = {oe_after}, calibration intercept after = {intercept_after}, slope after = {slope_after}&quot;</span>)
+
+<span class="tok-com"># --- Demonstration of the algebra on a small illustrative sample ---</span>
+<span class="tok-com"># Logistic recalibration fits logit(p_new) = a + b*logit(p_old) by maximum</span>
+<span class="tok-com"># likelihood on the SAME outcomes y used for evaluation. Its score equations</span>
+<span class="tok-com"># are sum(y-p_new)=0 and sum((y-p_new)*logit(p_old))=0, which force</span>
+<span class="tok-com"># O:E = sum(y)/sum(p_new) = 1, offset intercept = 0 and slope = 1 in-sample.</span>
+<span class="tok-kw">def</span> sigmoid(z):
+    <span class="tok-kw">return</span> <span class="tok-num">1.0</span> / (<span class="tok-num">1.0</span> + math.exp(-z))
+
+<span class="tok-kw">def</span> logit(p):
+    <span class="tok-kw">return</span> math.log(p / (<span class="tok-num">1.0</span> - p))
+
+<span class="tok-kw">def</span> fit_logistic(X, y):
+    <span class="tok-com"># X: list of [1, x]; Newton iterations (stdlib only)</span>
+    a = b = <span class="tok-num">0.0</span>
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">100</span>):
+        g0 = g1 = h00 = h01 = h11 = <span class="tok-num">0.0</span>
+        <span class="tok-kw">for</span> xi, yi <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(X, y):
+            mu = sigmoid(a + b * xi)
+            r = yi - mu
+            w = mu * (<span class="tok-num">1.0</span> - mu)
+            g0 += r; g1 += r * xi
+            h00 += w; h01 += w * xi; h11 += w * xi * xi
+        det = h00 * h11 - h01 * h01
+        da = (h11 * g0 - h01 * g1) / det
+        db = (-h01 * g0 + h00 * g1) / det
+        a += da; b += db
+        <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(da) &lt; <span class="tok-num">1e-12</span> <span class="tok-kw">and</span> <span class="tok-bi">abs</span>(db) &lt; <span class="tok-num">1e-12</span>:
+            <span class="tok-kw">break</span>
+    <span class="tok-kw">return</span> a, b
+
+<span class="tok-com"># Illustrative toy sample (mechanism demonstration only, not paper data)</span>
+p_old = [<span class="tok-num">0.05</span>, <span class="tok-num">0.10</span>, <span class="tok-num">0.20</span>, <span class="tok-num">0.35</span>, <span class="tok-num">0.50</span>, <span class="tok-num">0.65</span>, <span class="tok-num">0.80</span>, <span class="tok-num">0.90</span>, <span class="tok-num">0.95</span>, <span class="tok-num">0.30</span>, <span class="tok-num">0.70</span>, <span class="tok-num">0.15</span>]
+y =     [<span class="tok-num">0</span>,    <span class="tok-num">0</span>,    <span class="tok-num">0</span>,    <span class="tok-num">1</span>,    <span class="tok-num">0</span>,    <span class="tok-num">1</span>,    <span class="tok-num">1</span>,    <span class="tok-num">1</span>,    <span class="tok-num">1</span>,    <span class="tok-num">0</span>,    <span class="tok-num">1</span>,    <span class="tok-num">0</span>]
+x_old = [logit(p) <span class="tok-kw">for</span> p <span class="tok-kw">in</span> p_old]
+a, b = fit_logistic(x_old, y)
+p_new = [sigmoid(a + b * xi) <span class="tok-kw">for</span> xi <span class="tok-kw">in</span> x_old]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;toy in-sample recalibration: O:E = {sum(y)/sum(p_new):.6f}&quot;</span>)
+<span class="tok-com"># calibration intercept with offset logit(p_new): solve sum(y-sigmoid(alpha+logit(p_new)))=0</span>
+alpha = <span class="tok-num">0.0</span>
+<span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">100</span>):
+    g = <span class="tok-bi">sum</span>(yi - sigmoid(alpha + logit(pi)) <span class="tok-kw">for</span> yi, pi <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(y, p_new))
+    h = <span class="tok-bi">sum</span>(sigmoid(alpha + logit(pi)) * (<span class="tok-num">1</span> - sigmoid(alpha + logit(pi))) <span class="tok-kw">for</span> pi <span class="tok-kw">in</span> p_new)
+    step = g / h; alpha += step
+    <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(step) &lt; <span class="tok-num">1e-12</span>:
+        <span class="tok-kw">break</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;toy in-sample calibration intercept = {alpha:.6f}&quot;</span>)
+<span class="tok-com"># calibration slope: fit y ~ logit(p_new)</span>
+x_new = [logit(p) <span class="tok-kw">for</span> p <span class="tok-kw">in</span> p_new]
+a2, b2 = fit_logistic(x_new, y)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;toy in-sample calibration slope = {b2:.6f} (intercept {a2:.6f})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ECE after recalibration = 0.017 (0.019 to 0.05)
+ECE point inside its CI? False
+O:E after = 1.0, calibration intercept after = 0.0, slope after = 1.0
+toy in-sample recalibration: O:E = 1.000000
+toy in-sample calibration intercept = 0.000000
+toy in-sample calibration slope = 1.000000 (intercept 0.000000)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Methods describe fitting logistic recalibration on the TransIOTA dataset and the Results then evaluate the recalibrated probabilities in that same validation dataset, with no split-sample or cross-validation described and no statement that recalibration is refitted inside the bootstrap samples. A logistic recalibration fitted by maxim…" data-full="The Methods describe fitting logistic recalibration on the TransIOTA dataset and the Results then evaluate the recalibrated probabilities in that same validation dataset, with no split-sample or cross-validation described and no statement that recalibration is refitted inside the bootstrap samples. A logistic recalibration fitted by maximum likelihood on the same outcomes necessarily yields an observed-to-expected ratio of exactly 1.000, a calibration intercept of 0.000 and a calibration slope of 1.000, which are precisely the after-recalibration values in Table 1. It also necessarily improves loglikelihood because the original probabilities are nested inside the recalibration model. The bootstrap intervals for the after-recalibration column therefore treat the fitted recalibration as fixed and omit recalibration-fitting uncertainty; a visible symptom is that the ECE after recalibration is reported as 0.017 while its interval is 0.019 to 0.050, excluding the estimate. The after-recalibration improvements are thus in-sample illustrations, not validated performance on new patients." data-expanded="0">The Methods describe fitting logistic recalibration on the TransIOTA dataset and the Results then evaluate the recalibrated probabilities in that same validation dataset, with no split-sample or cross-validation described and no statement that recalibration is refitted inside the bootstrap samples. A logistic recalibration fitted by maxim…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified. The Methods state logistic recalibration was fitted by regressing the outcome on the logit of the estimated probability in the TransIOTA validation dataset, and Table 1 / the Results after recalibration section then evaluate those recalibrated probabilities in the same validation dataset, with no split-sample, cros…" data-full="Independently verified. The Methods state logistic recalibration was fitted by regressing the outcome on the logit of the estimated probability in the TransIOTA validation dataset, and Table 1 / the Results after recalibration section then evaluate those recalibrated probabilities in the same validation dataset, with no split-sample, cross-validation, or in-sample caveat described. For a two-parameter logistic recalibration fitted by maximum likelihood, the score equations force sum(y)=sum(p_new), so O:E is exactly 1.000, the offset calibration intercept is exactly 0.000 and the calibration slope is exactly 1.000 - precisely the after-recalibration values in Table 1; likewise the nested original model (a=0,b=1) guarantees loglikelihood cannot worsen. The authors&#x27; replication code confirms the bootstrap also never refits recalibration: a single recalibrated probability column is created once from the full data (R: pmalwou from lrm(Outcome1 ~ qlogis(pmalwo)); Python: LogisticRegression fitted once), and each bootstrap resample reuses that fixed column, so the after-recalibration intervals omit recalibration-fitting uncertainty. The ECE after recalibration (0.017 with interval 0.019 to 0.050, excluding its own point estimate) is a visible symptom. The stated didactic purpose explains why illustrative measures are shown, but it does not cure the presentation of tautologically perfect calibration values and non-refitted bootstrap intervals as Table 1 results, nor the unqualified statement that all strictly proper measures improved. Genuine flaw; the two-parameter optimism is small in magnitude, but the exact perfect values and the interval construction are as described." data-expanded="0">Independently verified. The Methods state logistic recalibration was fitted by regressing the outcome on the logit of the estimated probability in the TransIOTA validation dataset, and Table 1 / the Results after recalibration section then evaluate those recalibrated probabilities in the same validation dataset, with no split-sample, cros…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. Expected cost is reported on two scales differing by a factor of ten, and Figure 4C compares the model with incorrectly scaled default strategies.</h2>
+        <p class="prose-p j-prose">The text describes normalised misclassification costs summing to 1 (false-negative cost 0.9, false-positive cost 0.1) and states that for a normalised false-negative cost of 0.9 the expected cost was minimised to 0.35 at a threshold of 0.06. With normalised weights this cannot be a minimum: at the paper&#x27;s own threshold of 0.1 the confusion counts (20 false negatives and 164 false positives among 894 women) already give a normalised expected cost of (0.9*20 + 0.1*164)/894 = 0.038, and a minimum over thresholds must be no larger. The Table 1 value 0.355 is on the unnormalised 9-to-1 cost scale, ten times the normalised scale used for the model curve in Figure 4C (about 0.035 at the same cost). Figure 4C&#x27;s reference lines for treating everyone and treating no one are likewise scaled up relative to the model curve on the same axes: at a normalised false-negative cost of 0.9 the correct normalised costs are about 0.051 for treat-all and 0.437 for treat-none, whereas the plotted treat-none line reaches the top of the axis (0.5) already near a cost of 0.47, where the correct value is only about 0.23. The ordering against the default strategies remains favourable to the model, but the cost scale and the margins shown are distorted.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Clinical utility section, normalising misclassification costs</span>
+          “to sum to 1, we can plot expected cost for a range of reasonable”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Clinical utility section, ADNEX case-study expected-cost result</span>
+          “of a false negative of 0⋅9, expected cost was minimised to”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Clinical utility section, ADNEX case-study expected-cost result</span>
+          “0⋅35 at t=0⋅06.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Paper numbers hardcoded (ADNEX case study).</span>
+<span class="tok-com"># Confusion counts at t=0.1 before recalibration (Classification measures section):</span>
+TP, FP, TN, FN = <span class="tok-num">414</span>, <span class="tok-num">164</span>, <span class="tok-num">296</span>, <span class="tok-num">20</span>
+N = TP + FP + TN + FN
+malignant = TP + FN
+benign = TN + FP
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;N = {N}, malignant = {malignant}, benign = {benign}&quot;</span>)
+
+<span class="tok-com"># Normalised costs stated in the paper: false negative 0.9, false positive 0.1 (sum to 1)</span>
+c_fn, c_fp = <span class="tok-num">0.9</span>, <span class="tok-num">0.1</span>
+ec_norm_at_01 = (c_fn * FN + c_fp * FP) / N
+ec_unnorm_at_01 = (<span class="tok-num">9</span> * FN + FP) / N
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;normalised EC at t=0.1 = (0.9*{FN} + 0.1*{FP})/{N} = {ec_norm_at_01:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;unnormalised (9:1) EC at t=0.1 = (9*{FN} + {FP})/{N} = {ec_unnorm_at_01:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;text: minimised EC = 0.35 at normalised FN cost 0.9, t=0.06&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;0.35 &lt;= EC at t=0.1 (required for a minimum)? {0.35 &lt;= ec_norm_at_01}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 1 EC = 0.355; ratio to normalised EC at t=0.1 upper bound = {0.355/ec_norm_at_01:.2f}&quot;</span>)
+
+<span class="tok-com"># Correct normalised expected costs of the two default strategies at FN cost 0.9:</span>
+<span class="tok-com"># treat all: FN=0, FP=benign; treat none: FN=malignant, FP=0</span>
+ec_all_09 = (c_fn * <span class="tok-num">0</span> + c_fp * benign) / N
+ec_none_09 = (c_fn * malignant + c_fp * <span class="tok-num">0</span>) / N
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;correct normalised EC treat-all at FN cost 0.9 = 0.1*{benign}/{N} = {ec_all_09:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;correct normalised EC treat-none at FN cost 0.9 = 0.9*{malignant}/{N} = {ec_none_09:.5f}&quot;</span>)
+<span class="tok-com"># At FN cost 0.47 (where Figure 4C &#x27;None&#x27; line reaches the 0.5 axis top):</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;correct normalised EC treat-none at FN cost 0.47 = 0.47*{malignant}/{N} = {0.47*malignant/N:.5f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;correct normalised EC treat-all at FN cost 0.47 = 0.53*{benign}/{N} = {0.53*benign/N:.5f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">N = 894, malignant = 434, benign = 460
+normalised EC at t=0.1 = (0.9*20 + 0.1*164)/894 = 0.03848
+unnormalised (9:1) EC at t=0.1 = (9*20 + 164)/894 = 0.38479
+text: minimised EC = 0.35 at normalised FN cost 0.9, t=0.06
+0.35 &lt;= EC at t=0.1 (required for a minimum)? False
+Table 1 EC = 0.355; ratio to normalised EC at t=0.1 upper bound = 9.23
+correct normalised EC treat-all at FN cost 0.9 = 0.1*460/894 = 0.05145
+correct normalised EC treat-none at FN cost 0.9 = 0.9*434/894 = 0.43691
+correct normalised EC treat-none at FN cost 0.47 = 0.47*434/894 = 0.22817
+correct normalised EC treat-all at FN cost 0.47 = 0.53*460/894 = 0.27271</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The text describes normalised misclassification costs summing to 1 (false-negative cost 0.9, false-positive cost 0.1) and states that for a normalised false-negative cost of 0.9 the expected cost was minimised to 0.35 at a threshold of 0.06. With normalised weights this cannot be a minimum: at the paper&#x27;s own threshold of 0.1 the confusio…" data-full="The text describes normalised misclassification costs summing to 1 (false-negative cost 0.9, false-positive cost 0.1) and states that for a normalised false-negative cost of 0.9 the expected cost was minimised to 0.35 at a threshold of 0.06. With normalised weights this cannot be a minimum: at the paper&#x27;s own threshold of 0.1 the confusion counts (20 false negatives and 164 false positives among 894 women) already give a normalised expected cost of (0.9*20 + 0.1*164)/894 = 0.038, and a minimum over thresholds must be no larger. The Table 1 value 0.355 is on the unnormalised 9-to-1 cost scale, ten times the normalised scale used for the model curve in Figure 4C (about 0.035 at the same cost). Figure 4C&#x27;s reference lines for treating everyone and treating no one are likewise scaled up relative to the model curve on the same axes: at a normalised false-negative cost of 0.9 the correct normalised costs are about 0.051 for treat-all and 0.437 for treat-none, whereas the plotted treat-none line reaches the top of the axis (0.5) already near a cost of 0.47, where the correct value is only about 0.23. The ordering against the default strategies remains favourable to the model, but the cost scale and the margins shown are distorted." data-expanded="0">The text describes normalised misclassification costs summing to 1 (false-negative cost 0.9, false-positive cost 0.1) and states that for a normalised false-negative cost of 0.9 the expected cost was minimised to 0.35 at a threshold of 0.06. With normalised weights this cannot be a minimum: at the paper&#x27;s own threshold of 0.1 the confusio…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified from the paper&#x27;s own confusion counts and from the authors&#x27; replication code. At t=0.1 the paper reports 414 true positives, 164 false positives, 296 true negatives and 20 false negatives (N=894, 434 malignant, 460 benign). With costs normalised to sum to 1 (false-negative 0.9, false-positive 0.1) the expected cost…" data-full="Independently verified from the paper&#x27;s own confusion counts and from the authors&#x27; replication code. At t=0.1 the paper reports 414 true positives, 164 false positives, 296 true negatives and 20 false negatives (N=894, 434 malignant, 460 benign). With costs normalised to sum to 1 (false-negative 0.9, false-positive 0.1) the expected cost at t=0.1 is (0.9*20+0.1*164)/894=0.0385, so a minimised normalised expected cost of 0.35 as stated in the text is impossible - a minimum cannot exceed the value at t=0.1. The Table 1 value 0.355 (header: costs 9:1) is on the unnormalised 9-to-1 scale, ten times the normalised scale: the replication UtilPerfBin uses costratio=9 weights (9 and 1), whereas ecplotv correctly uses normalised weights summing to 1, giving about 0.0355. For Figure 4C the replication code computes the default strategies as ecTA = cost_fp * prev/(1-prev) and ecTN = cost_fn * (1-prev)/prev, instead of the correct cost_fp*(1-prev) and cost_fn*prev. At a normalised false-negative cost of 0.9 the code gives about 0.094 (treat all) and 0.954 (treat none) versus correct values 0.051 and 0.437 (ratios about 1.8 and 2.2); at false-negative cost 0.47 the plotted treat-none line is already above the 0.5 axis top whereas the correct value is 0.228. The model still beats both defaults, so the qualitative ordering survives, but the reported expected-cost scale and the Figure 4C margins are distorted exactly as ticketed." data-expanded="0">Independently verified from the paper&#x27;s own confusion counts and from the authors&#x27; replication code. At t=0.1 the paper reports 414 true positives, 164 false positives, 296 true negatives and 20 false negatives (N=894, 434 malignant, 460 benign). With costs normalised to sum to 1 (false-negative 0.9, false-positive 0.1) the expected cost…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>3. The after-recalibration logloss in Table 1 sits outside its own confidence interval and disagrees with the paired loglikelihood row.</h2>
+        <p class="prose-p j-prose">In Table 1 the logloss after recalibration is reported as 377 with a 95% interval from 307 to 368, so the estimate lies above its own upper limit. Logloss is the negative loglikelihood, and the same table reports loglikelihood after recalibration as -337 (-368 to -307), which implies a logloss of 337 inside the interval. Before recalibration the two rows obey this identity exactly (370 and -370). As printed, the logloss row even appears to worsen after recalibration (370 to 377), contradicting the text statement that all strictly proper measures improved, although the corrected value 337 would improve.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, Logloss or cross entropy row, after recalibration</span>
+          “377 (307 to 368)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, Loglikelihood row, after recalibration</span>
+          “−337 (−368 to −307)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Overall performance section, definition of logloss</span>
+          “negative loglikelihood”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Table 1 values hardcoded from the paper (ADNEX case study, Table 1).</span>
+<span class="tok-com"># Loglikelihood row, after recalibration: -337 (-368 to -307)</span>
+ll_after = -<span class="tok-num">337</span>
+ll_after_lo, ll_after_hi = -<span class="tok-num">368</span>, -<span class="tok-num">307</span>
+<span class="tok-com"># Logloss row, after recalibration: 377 (307 to 368)</span>
+logloss_after_reported = <span class="tok-num">377</span>
+logloss_lo, logloss_hi = <span class="tok-num">307</span>, <span class="tok-num">368</span>
+<span class="tok-com"># Before recalibration (control check): loglikelihood -370, logloss 370</span>
+ll_before = -<span class="tok-num">370</span>
+logloss_before_reported = <span class="tok-num">370</span>
+
+implied_logloss_after = -ll_after
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;loglikelihood after recalibration = {ll_after}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;implied logloss after = -({ll_after}) = {implied_logloss_after}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;logloss implied CI = ({-ll_after_hi} to {-ll_after_lo})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported logloss after = {logloss_after_reported} ({logloss_lo} to {logloss_hi})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported logloss inside its CI? {logloss_lo &lt;= logloss_after_reported &lt;= logloss_hi}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;implied logloss inside reported CI? {logloss_lo &lt;= implied_logloss_after &lt;= logloss_hi}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;reported minus implied = {logloss_after_reported - implied_logloss_after}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;before check: -({ll_before}) = {-ll_before}, reported = {logloss_before_reported}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">loglikelihood after recalibration = -337
+implied logloss after = -(-337) = 337
+logloss implied CI = (307 to 368)
+reported logloss after = 377 (307 to 368)
+reported logloss inside its CI? False
+implied logloss inside reported CI? True
+reported minus implied = 40
+before check: -(-370) = 370, reported = 370</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 1 the logloss after recalibration is reported as 377 with a 95% interval from 307 to 368, so the estimate lies above its own upper limit. Logloss is the negative loglikelihood, and the same table reports loglikelihood after recalibration as -337 (-368 to -307), which implies a logloss of 337 inside the interval. Before recalibrat…" data-full="In Table 1 the logloss after recalibration is reported as 377 with a 95% interval from 307 to 368, so the estimate lies above its own upper limit. Logloss is the negative loglikelihood, and the same table reports loglikelihood after recalibration as -337 (-368 to -307), which implies a logloss of 337 inside the interval. Before recalibration the two rows obey this identity exactly (370 and -370). As printed, the logloss row even appears to worsen after recalibration (370 to 377), contradicting the text statement that all strictly proper measures improved, although the corrected value 337 would improve." data-expanded="0">In Table 1 the logloss after recalibration is reported as 377 with a 95% interval from 307 to 368, so the estimate lies above its own upper limit. Logloss is the negative loglikelihood, and the same table reports loglikelihood after recalibration as -337 (-368 to -307), which implies a logloss of 337 inside the interval. Before recalibrat…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently verified in Table 1 and the paper text. Logloss is defined as the negative loglikelihood (and the authors&#x27; OvPerfBin code computes logloss as minus the summed loglikelihood). Before recalibration the identity holds exactly (-370 loglikelihood, 370 logloss). After recalibration the table reports loglikelihood -337 with interv…" data-full="Independently verified in Table 1 and the paper text. Logloss is defined as the negative loglikelihood (and the authors&#x27; OvPerfBin code computes logloss as minus the summed loglikelihood). Before recalibration the identity holds exactly (-370 loglikelihood, 370 logloss). After recalibration the table reports loglikelihood -337 with interval -368 to -307, which implies logloss 337 with interval 307 to 368 - exactly the interval printed on the logloss row - yet the printed logloss point estimate is 377, which lies above its own upper limit (368) and differs from the implied value by 40. No footnote or text explains a different definition. As printed it also appears to worsen (370 to 377) despite the text stating all strictly proper measures improved; the corrected 337 would improve. A single-cell typo, minor impact, but a genuine table inconsistency." data-expanded="0">Independently verified in Table 1 and the paper text. Logloss is defined as the negative loglikelihood (and the authors&#x27; OvPerfBin code computes logloss as minus the summed loglikelihood). Before recalibration the identity holds exactly (-370 loglikelihood, 370 logloss). After recalibration the table reports loglikelihood -337 with interv…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>4. The F1 score does not become reliable just because the cut-off matches prevalence</h2>
+        <p class="prose-p j-prose">Table 1 marks F1 with the footnote for measures that are semi-proper when the decision threshold t equals the true prevalence, and the Classification measures text repeats that F1 is semi-proper at that special threshold. That exception is false in general. In a simple population with true risks 0.45, 0.90 and 0.10 in proportions 40%, 40% and 20%, prevalence is 0.56, so t = 0.56. The correct model flags only the 0.90 group and has population F1 0.750 (exact expected F1 0.750460 for 100 people), whereas an incorrect model that inflates the 0.45 group above the threshold and flags it too has population F1 0.794 and exact expected F1 0.793311. A wrong model therefore beats the correct model at t = prevalence, so F1 remains improper there. The error is localized to the special-threshold exception: at the case-study threshold t = 0.1 F1 is improper either way, so the 17/14/1 count and the recommendation against F1 are unchanged.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, Classification summary measures, F1 at t row (page 5)</span>
+          “| F1 at t | | –¶ | | − | | 0⋅818 (0⋅792 to 0⋅843) | | 0⋅756 (0⋅727 to 0⋅782) |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 footnotes (page 5)</span>
+          “proper. §Semi-proper when t=0⋅5, which is rarely the clinically relevant threshold. ¶Semi-proper when t equals the true prevalence, which is rarely the clinically relevant threshold.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Classification measures section, discussion of semi-proper exceptions</span>
+          “measures are improper (Appendix pp 3–6). Some classification measures (balanced accuracy, Youden, and F1) are”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Standalone check of the Table 1 footnote claim (page 5):</span>
+<span class="tok-com"># F1 is marked semi-proper when t equals the true prevalence.</span>
+<span class="tok-com"># Population: 100 people with true risks in three groups.</span>
+<span class="tok-com"># The correct model reports each true risk; threshold t = prevalence.</span>
+
+groups = [(<span class="tok-num">40</span>, <span class="tok-num">0.45</span>), (<span class="tok-num">40</span>, <span class="tok-num">0.90</span>), (<span class="tok-num">20</span>, <span class="tok-num">0.10</span>)]  <span class="tok-com"># (people, true risk q)</span>
+prevalence = <span class="tok-bi">sum</span>(n * q <span class="tok-kw">for</span> n, q <span class="tok-kw">in</span> groups) / <span class="tok-bi">sum</span>(n <span class="tok-kw">for</span> n, q <span class="tok-kw">in</span> groups)
+t = prevalence
+
+<span class="tok-kw">def</span> poisson_binomial_pmf(probs):
+    pmf = [<span class="tok-num">1.0</span>]
+    <span class="tok-kw">for</span> p <span class="tok-kw">in</span> probs:
+        nxt = [<span class="tok-num">0.0</span>] * (<span class="tok-bi">len</span>(pmf) + <span class="tok-num">1</span>)
+        <span class="tok-kw">for</span> k, prob <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(pmf):
+            nxt[k] += prob * (<span class="tok-num">1.0</span> - p)
+            nxt[k + <span class="tok-num">1</span>] += prob * p
+        pmf = nxt
+    <span class="tok-kw">return</span> pmf
+
+<span class="tok-kw">def</span> expected_f1(flagged_probs, unflagged_probs):
+    <span class="tok-com"># Exact expected sample F1 over all Bernoulli outcomes for 100 people.</span>
+    <span class="tok-com"># F1 = 2*TP / (2*TP + FP + FN), and FP = flagged_n - TP.</span>
+    p_tp = poisson_binomial_pmf(flagged_probs)
+    p_fn = poisson_binomial_pmf(unflagged_probs)
+    flagged_n = <span class="tok-bi">len</span>(flagged_probs)
+    total = <span class="tok-num">0.0</span>
+    <span class="tok-kw">for</span> tp, prob_tp <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(p_tp):
+        <span class="tok-kw">for</span> fn, prob_fn <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(p_fn):
+            denom = flagged_n + tp + fn
+            <span class="tok-kw">if</span> denom:
+                total += prob_tp * prob_fn * (<span class="tok-num">2.0</span> * tp / denom)
+    <span class="tok-kw">return</span> total
+
+<span class="tok-kw">def</span> population_f1(flagged_groups):
+    tp_rate = <span class="tok-bi">sum</span>(n * q <span class="tok-kw">for</span> n, q <span class="tok-kw">in</span> flagged_groups) / <span class="tok-num">100.0</span>
+    flagged_rate = <span class="tok-bi">sum</span>(n <span class="tok-kw">for</span> n, q <span class="tok-kw">in</span> flagged_groups) / <span class="tok-num">100.0</span>
+    <span class="tok-kw">return</span> <span class="tok-num">2.0</span> * tp_rate / (flagged_rate + prevalence)
+
+<span class="tok-com"># Correct model at t=prevalence flags only the q=0.90 group.</span>
+true_expected = expected_f1([<span class="tok-num">0.90</span>] * <span class="tok-num">40</span>, [<span class="tok-num">0.45</span>] * <span class="tok-num">40</span> + [<span class="tok-num">0.10</span>] * <span class="tok-num">20</span>)
+true_population = population_f1([(<span class="tok-num">40</span>, <span class="tok-num">0.90</span>)])
+
+<span class="tok-com"># Incorrect model inflates the q=0.45 group above t and flags it too.</span>
+wrong_expected = expected_f1([<span class="tok-num">0.45</span>] * <span class="tok-num">40</span> + [<span class="tok-num">0.90</span>] * <span class="tok-num">40</span>, [<span class="tok-num">0.10</span>] * <span class="tok-num">20</span>)
+wrong_population = population_f1([(<span class="tok-num">40</span>, <span class="tok-num">0.45</span>), (<span class="tok-num">40</span>, <span class="tok-num">0.90</span>)])
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;prevalence and threshold t = {prevalence:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;correct model: population F1 = {true_population:.6f}, exact expected F1 (100 people) = {true_expected:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;incorrect model: population F1 = {wrong_population:.6f}, exact expected F1 (100 people) = {wrong_expected:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;incorrect minus correct (population) = {wrong_population - true_population:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;incorrect minus correct (exact expected) = {wrong_expected - true_expected:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;incorrect model beats correct model: {wrong_expected &gt; true_expected}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">prevalence and threshold t = 0.560000
+correct model: population F1 = 0.750000, exact expected F1 (100 people) = 0.750460
+incorrect model: population F1 = 0.794118, exact expected F1 (100 people) = 0.793311
+incorrect minus correct (population) = 0.044118
+incorrect minus correct (exact expected) = 0.042851
+incorrect model beats correct model: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Table 1 marks F1 with the footnote for measures that are semi-proper when the decision threshold t equals the true prevalence, and the Classification measures text repeats that F1 is semi-proper at that special threshold. That exception is false in general. In a simple population with true risks 0.45, 0.90 and 0.10 in proportions 40%, 40%…" data-full="Table 1 marks F1 with the footnote for measures that are semi-proper when the decision threshold t equals the true prevalence, and the Classification measures text repeats that F1 is semi-proper at that special threshold. That exception is false in general. In a simple population with true risks 0.45, 0.90 and 0.10 in proportions 40%, 40% and 20%, prevalence is 0.56, so t = 0.56. The correct model flags only the 0.90 group and has population F1 0.750 (exact expected F1 0.750460 for 100 people), whereas an incorrect model that inflates the 0.45 group above the threshold and flags it too has population F1 0.794 and exact expected F1 0.793311. A wrong model therefore beats the correct model at t = prevalence, so F1 remains improper there. The error is localized to the special-threshold exception: at the case-study threshold t = 0.1 F1 is improper either way, so the 17/14/1 count and the recommendation against F1 are unchanged." data-expanded="0">Table 1 marks F1 with the footnote for measures that are semi-proper when the decision threshold t equals the true prevalence, and the Classification measures text repeats that F1 is semi-proper at that special threshold. That exception is false in general. In a simple population with true risks 0.45, 0.90 and 0.10 in proportions 40%, 40%…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently confirmed. Table 1 marks F1 with the pilcrow footnote for semi-properness when t equals true prevalence, and the classification-measures text groups F1 with balanced accuracy and Youden in that exception. Under the paper&#x27;s own definition, semi-proper requires the correct model to attain the optimal expected value, while a me…" data-full="Independently confirmed. Table 1 marks F1 with the pilcrow footnote for semi-properness when t equals true prevalence, and the classification-measures text groups F1 with balanced accuracy and Youden in that exception. Under the paper&#x27;s own definition, semi-proper requires the correct model to attain the optimal expected value, while a measure is improper when an incorrect model can do better. I recomputed the reviewer&#x27;s counterexample from scratch: groups (mass, true risk) = (0.40, 0.45), (0.40, 0.90), (0.20, 0.10) give prevalence 0.56, so set t = 0.56. The correct model flags only the 0.90 group and has population F1 = 2*0.36/(0.40+0.56) = 0.750000; an incorrect model that also flags the 0.45 group has population F1 = 2*0.54/(0.80+0.56) = 0.794118. Exact finite-sample enumeration for 100 people (40/40/20) gives expected F1 0.750460 for the correct model versus 0.793311 for the incorrect model, a gap of 0.042851, matching the ticket script exactly. The reason is clear: adding a group with true risk q raises population F1 iff q &gt; F1/2 (here 0.45 &gt; 0.375), whereas the prevalence rule excludes it because 0.45 &lt; 0.56, so t = prevalence is not in general the F1-optimal flagging rule. The incorrect model can even be a monotone miscalibration of the correct risks, so no plausible restriction to monotone transformations rescues the claim. I checked the Properness definition, Table 1 footnotes, classification-measures text, abstract, Discussion and Limitations in the workspace and found no qualifying defense or footnote limiting the statement (the separate Appendix pp. 3-6 supplement is referenced in the main text but is not included in the parsed files or PDF in this workspace; the unconditional main-text definition and footnote nevertheless control). By contrast the accuracy exception at t = 0.5 and the balanced-accuracy/Youden exception at t = prevalence do follow from their optimal flagging rules (q &gt; 0.5 and q &gt; prevalence respectively), so the error is localized to F1. At the case-study threshold t = 0.1 F1 is improper either way, so the 17/14/1 count and the recommendation against F1 are unchanged, consistent with the ticket&#x27;s minor impact tier." data-expanded="0">Independently confirmed. Table 1 marks F1 with the pilcrow footnote for semi-properness when t equals true prevalence, and the classification-measures text groups F1 with balanced accuracy and Youden in that exception. Under the paper&#x27;s own definition, semi-proper requires the correct model to attain the optimal expected value, while a me…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

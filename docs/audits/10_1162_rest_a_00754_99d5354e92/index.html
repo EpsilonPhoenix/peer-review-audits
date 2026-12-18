@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robots at Work — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Robots at Work</h1>
+      <p class="article-submeta">Georg Graetz, Guy Michaels · The Review of Economics and Statistics (2018) · DOI: <a href="https://doi.org/10.1162/rest_a_00754" target="_blank" rel="noopener">10.1162/rest_a_00754</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">2,701 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. non significant spin</a></li><li><a href="#flaw-2">2. non significant spin</a></li><li><a href="#flaw-3">3. other</a></li><li><a href="#flaw-4">4. impossible statistic</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2018_10_1162_rest_a_00754_99d5354e92/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2018_10_1162_rest_a_00754_99d5354e92/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2018_10_1162_rest_a_00754_99d5354e92/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>1. Most low- and high-skilled wage-bill share estimates are not significant at 5%, despite the text saying a majority are</h2>
+        <p class="prose-p j-prose">Section 4.4 says a majority of the high- and low-skilled wage-bill share estimates in Appendix Table A15 are significant and reads this as evidence of a shift in demand from low- to high-skilled workers. Recomputing t-statistics from the reported coefficients and standard errors shows only 4 of the 8 relevant estimates (high/low x OLS/IV x with/without country trends) are significant at 5%: 3 of 4 for high-skilled but only 1 of 4 for low-skilled. One low-skilled estimate is positive. The high-skilled side supports a relative gain, but the claimed majority and the low-skilled side of the wage-bill shift are overstated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.4 Additional results</span>
+          “shares. Here the majority of the estimates for high- and low-skilled workers are significant,”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.4 Additional results</span>
+          “providing evidence that robot densification shifts demand from the low-skilled towards the”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Appendix Table A15, wage-bill shares (panels B1 OLS and B2 IV in the table;</span>
+<span class="tok-com"># called panels C and D in Section 4.4 text). Coefficients (SEs), transcribed:</span>
+<span class="tok-com"># columns are without country trends, then with country trends.</span>
+data = {
+    <span class="tok-str">&quot;high OLS&quot;</span>: [(<span class="tok-num">1.99</span>, <span class="tok-num">1.52</span>), (<span class="tok-num">4.62</span>, <span class="tok-num">1.29</span>)],
+    <span class="tok-str">&quot;high IV&quot;</span>: [(<span class="tok-num">6.34</span>, <span class="tok-num">2.43</span>), (<span class="tok-num">6.72</span>, <span class="tok-num">1.94</span>)],
+    <span class="tok-str">&quot;low OLS&quot;</span>: [(<span class="tok-num">1.00</span>, <span class="tok-num">3.00</span>), (-<span class="tok-num">2.70</span>, <span class="tok-num">1.48</span>)],
+    <span class="tok-str">&quot;low IV&quot;</span>: [(-<span class="tok-num">5.89</span>, <span class="tok-num">4.32</span>), (-<span class="tok-num">7.88</span>, <span class="tok-num">2.72</span>)],
+}
+
+<span class="tok-kw">def</span> p_norm(t):
+    <span class="tok-kw">return</span> math.erfc(<span class="tok-bi">abs</span>(t) / math.sqrt(<span class="tok-num">2</span>))
+
+total = <span class="tok-num">0</span>
+sig5 = <span class="tok-num">0</span>
+<span class="tok-kw">for</span> group, vals <span class="tok-kw">in</span> data.items():
+    <span class="tok-kw">for</span> coef, se <span class="tok-kw">in</span> vals:
+        t = coef / se
+        p = p_norm(t)
+        total += <span class="tok-num">1</span>
+        is_sig = p &lt; <span class="tok-num">0.05</span>
+        sig5 += is_sig
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{group}: coef={coef:.2f} se={se:.2f} t={t:.2f} p={p:.3f} significant_at_5pct={is_sig}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;significant at 5pct: {sig5} of {total}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;majority at 5pct would require at least 5 of 8: {sig5 &gt;= 5}&quot;</span>)
+high_sig = <span class="tok-bi">sum</span>(p_norm(c / s) &lt; <span class="tok-num">0.05</span> <span class="tok-kw">for</span> c, s <span class="tok-kw">in</span> data[<span class="tok-str">&quot;high OLS&quot;</span>] + data[<span class="tok-str">&quot;high IV&quot;</span>])
+low_sig = <span class="tok-bi">sum</span>(p_norm(c / s) &lt; <span class="tok-num">0.05</span> <span class="tok-kw">for</span> c, s <span class="tok-kw">in</span> data[<span class="tok-str">&quot;low OLS&quot;</span>] + data[<span class="tok-str">&quot;low IV&quot;</span>])
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;high-skilled significant: {high_sig} of 4; low-skilled significant: {low_sig} of 4&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;low OLS without country trends is positive (+1.00), opposite to the claimed shift away from low-skilled&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">high OLS: coef=1.99 se=1.52 t=1.31 p=0.190 significant_at_5pct=False
+high OLS: coef=4.62 se=1.29 t=3.58 p=0.000 significant_at_5pct=True
+high IV: coef=6.34 se=2.43 t=2.61 p=0.009 significant_at_5pct=True
+high IV: coef=6.72 se=1.94 t=3.46 p=0.001 significant_at_5pct=True
+low OLS: coef=1.00 se=3.00 t=0.33 p=0.739 significant_at_5pct=False
+low OLS: coef=-2.70 se=1.48 t=-1.82 p=0.068 significant_at_5pct=False
+low IV: coef=-5.89 se=4.32 t=-1.36 p=0.173 significant_at_5pct=False
+low IV: coef=-7.88 se=2.72 t=-2.90 p=0.004 significant_at_5pct=True
+significant at 5pct: 4 of 8
+majority at 5pct would require at least 5 of 8: False
+high-skilled significant: 3 of 4; low-skilled significant: 1 of 4
+low OLS without country trends is positive (+1.00), opposite to the claimed shift away from low-skilled</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Section 4.4 says a majority of the high- and low-skilled wage-bill share estimates in Appendix Table A15 are significant and reads this as evidence of a shift in demand from low- to high-skilled workers. Recomputing t-statistics from the reported coefficients and standard errors shows only 4 of the 8 relevant estimates (high/low x OLS/IV…" data-full="Section 4.4 says a majority of the high- and low-skilled wage-bill share estimates in Appendix Table A15 are significant and reads this as evidence of a shift in demand from low- to high-skilled workers. Recomputing t-statistics from the reported coefficients and standard errors shows only 4 of the 8 relevant estimates (high/low x OLS/IV x with/without country trends) are significant at 5%: 3 of 4 for high-skilled but only 1 of 4 for low-skilled. One low-skilled estimate is positive. The high-skilled side supports a relative gain, but the claimed majority and the low-skilled side of the wage-bill shift are overstated." data-expanded="0">Section 4.4 says a majority of the high- and low-skilled wage-bill share estimates in Appendix Table A15 are significant and reads this as evidence of a shift in demand from low- to high-skilled workers. Recomputing t-statistics from the reported coefficients and standard errors shows only 4 of the 8 relevant estimates (high/low x OLS/IV…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Independently recomputed from Appendix Table A15 wage-bill shares (B1 OLS, B2 IV): high-skilled 1.99(1.52) p=0.190, 4.62(1.29) p&lt;0.001, 6.34(2.43) p=0.009, 6.72(1.94) p=0.001 (3/4 at 5%); low-skilled 1.00(3.00) p=0.739, -2.70(1.48) p=0.068, -5.89(4.32) p=0.173, -7.88(2.72) p=0.004 (1/4 at 5%). Total 4/8, not a majority at 5%. Checked full…" data-full="Independently recomputed from Appendix Table A15 wage-bill shares (B1 OLS, B2 IV): high-skilled 1.99(1.52) p=0.190, 4.62(1.29) p&lt;0.001, 6.34(2.43) p=0.009, 6.72(1.94) p=0.001 (3/4 at 5%); low-skilled 1.00(3.00) p=0.739, -2.70(1.48) p=0.068, -5.89(4.32) p=0.173, -7.88(2.72) p=0.004 (1/4 at 5%). Total 4/8, not a majority at 5%. Checked full context: the paper itself uses the five percent level elsewhere, Table A15 notes state no 10% or one-sided criterion, and the preceding hours-share discussion (&#x27;exception of one&#x27; significant high-skilled estimate) is also consistent with a 5% count, not 10%. One low-skilled estimate is positive (+1.00). The high-skilled side (3/4) does support a relative gain, so the flaw is specifically the claimed majority and the low-skilled side of the wage-bill shift, not the entire relative-skill pattern." data-expanded="0">Independently recomputed from Appendix Table A15 wage-bill shares (B1 OLS, B2 IV): high-skilled 1.99(1.52) p=0.190, 4.62(1.29) p&lt;0.001, 6.34(2.43) p=0.009, 6.72(1.94) p=0.001 (3/4 at 5%); low-skilled 1.00(3.00) p=0.739, -2.70(1.48) p=0.068, -5.89(4.32) p=0.173, -7.88(2.72) p=0.004 (1/4 at 5%). Total 4/8, not a majority at 5%. Checked full…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>2. High-skilled hours estimates only fail to reject zero; they do not prove robots had no effect on high-skilled hours</h2>
+        <p class="prose-p j-prose">The Introduction states definitively that robots had no effect on hours worked by high-skilled workers. Table 7 instead shows imprecise estimates that are merely not significantly different from zero: for example the IV estimate with country trends is 0.035 with standard error 0.168, a 95% interval from about -0.29 to 0.36, and the IV estimate without country trends is -0.030 with standard error 0.213. Those intervals include substantial negative effects, a large fraction of the estimated low-skilled reduction. The correct statement is failure to reject zero, not demonstrated absence of an effect; the hedged language in Section 4.4 does not support the definitive Introduction wording.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction</span>
+          “lesser extent) middle-skilled workers. We also find that robots had no effect on hours worked”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Introduction</span>
+          “by high-skilled workers. These results are consistent with viewing robotics technology as skill”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Table 7, hours worked by high-skilled workers. Coefficients (SEs), transcribed:</span>
+<span class="tok-com"># OLS without country trends, OLS with country trends, IV without, IV with.</span>
+high_hours = {
+    <span class="tok-str">&quot;OLS no country trends&quot;</span>: (-<span class="tok-num">0.025</span>, <span class="tok-num">0.121</span>),
+    <span class="tok-str">&quot;OLS with country trends&quot;</span>: (<span class="tok-num">0.179</span>, <span class="tok-num">0.102</span>),
+    <span class="tok-str">&quot;IV no country trends&quot;</span>: (-<span class="tok-num">0.030</span>, <span class="tok-num">0.213</span>),
+    <span class="tok-str">&quot;IV with country trends&quot;</span>: (<span class="tok-num">0.035</span>, <span class="tok-num">0.168</span>),
+}
+<span class="tok-com"># For scale, Table 7 IV low-skilled hours with country trends:</span>
+low_iv_trends = (-<span class="tok-num">0.431</span>, <span class="tok-num">0.146</span>)
+
+<span class="tok-kw">for</span> label, (coef, se) <span class="tok-kw">in</span> high_hours.items():
+    lo = coef - <span class="tok-num">1.96</span> * se
+    hi = coef + <span class="tok-num">1.96</span> * se
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: coef={coef:.3f} se={se:.3f} 95pctCI=[{lo:.3f}, {hi:.3f}] width={hi-lo:.3f}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;low-skilled IV with country trends: coef={low_iv_trends[0]:.3f} se={low_iv_trends[1]:.3f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The high-skilled IV intervals include large negative effects (about -0.29 to -0.45),&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;so the estimates fail to reject zero; they do not establish that the effect is zero.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">OLS no country trends: coef=-0.025 se=0.121 95pctCI=[-0.262, 0.212] width=0.474
+OLS with country trends: coef=0.179 se=0.102 95pctCI=[-0.021, 0.379] width=0.400
+IV no country trends: coef=-0.030 se=0.213 95pctCI=[-0.447, 0.387] width=0.835
+IV with country trends: coef=0.035 se=0.168 95pctCI=[-0.294, 0.364] width=0.659
+low-skilled IV with country trends: coef=-0.431 se=0.146
+The high-skilled IV intervals include large negative effects (about -0.29 to -0.45),
+so the estimates fail to reject zero; they do not establish that the effect is zero.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The Introduction states definitively that robots had no effect on hours worked by high-skilled workers. Table 7 instead shows imprecise estimates that are merely not significantly different from zero: for example the IV estimate with country trends is 0.035 with standard error 0.168, a 95% interval from about -0.29 to 0.36, and the IV est…" data-full="The Introduction states definitively that robots had no effect on hours worked by high-skilled workers. Table 7 instead shows imprecise estimates that are merely not significantly different from zero: for example the IV estimate with country trends is 0.035 with standard error 0.168, a 95% interval from about -0.29 to 0.36, and the IV estimate without country trends is -0.030 with standard error 0.213. Those intervals include substantial negative effects, a large fraction of the estimated low-skilled reduction. The correct statement is failure to reject zero, not demonstrated absence of an effect; the hedged language in Section 4.4 does not support the definitive Introduction wording." data-expanded="0">The Introduction states definitively that robots had no effect on hours worked by high-skilled workers. Table 7 instead shows imprecise estimates that are merely not significantly different from zero: for example the IV estimate with country trends is 0.035 with standard error 0.168, a 95% interval from about -0.29 to 0.36, and the IV est…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified Table 7 high-skilled hours: OLS -0.025(0.121) 95% CI [-0.262,0.212], 0.179(0.102) [-0.021,0.379]; IV -0.030(0.213) [-0.447,0.387], 0.035(0.168) [-0.294,0.364]. All include zero, so &#x27;no significant effect&#x27; is correct, but the IV intervals also include large negative effects comparable to the low-skilled IV estimate -0.431(0.146),…" data-full="Verified Table 7 high-skilled hours: OLS -0.025(0.121) 95% CI [-0.262,0.212], 0.179(0.102) [-0.021,0.379]; IV -0.030(0.213) [-0.447,0.387], 0.035(0.168) [-0.294,0.364]. All include zero, so &#x27;no significant effect&#x27; is correct, but the IV intervals also include large negative effects comparable to the low-skilled IV estimate -0.431(0.146), and no equivalence test is reported. Defence checked in full text: the authors elsewhere use the qualified forms &#x27;no significant effect&#x27; for aggregate hours in the same Introduction paragraph and &#x27;cannot reject a zero effect&#x27; for the labor share, and Section 4.4 hedges skill results with &#x27;may have&#x27;, so dropping the qualifier for high-skilled hours in the Introduction is an unsupported definitive claim. This does not prove a high-skilled effect exists; it shows absence of an effect is not established." data-expanded="0">Verified Table 7 high-skilled hours: OLS -0.025(0.121) 95% CI [-0.262,0.212], 0.179(0.102) [-0.021,0.379]; IV -0.030(0.213) [-0.447,0.387], 0.035(0.168) [-0.294,0.364]. All include zero, so &#x27;no significant effect&#x27; is correct, but the IV intervals also include large negative effects comparable to the low-skilled IV estimate -0.431(0.146),…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>3. Calling the 0.37-point annual gain conservative ignores that its input estimate is imprecise enough to imply roughly 0.08 to 0.65 points</h2>
+        <p class="prose-p j-prose">The aggregate calculation scales the whole sampled robot increase by two OLS point estimates, 0.352 for labor productivity and 0.358 for value added, and the text describes the resulting roughly 0.37 percentage-point annual gain as conservative because those points are below the IV points. No interval is reported for the counterfactual in the Abstract, Introduction, Section 4.3 or Conclusions. Each input estimate has standard error 0.144 in Appendix Table A3, about 41% of the point estimate, so its 95% range runs from about 0.07 to 0.64. Rescaling Appendix Table A14 in proportion to that input range (an approximation made explicit in the script) maps to roughly 0.08 to 0.65 percentage points per year rather than a single conservative 0.37. The direction remains positive at the lower bound, but the precision and &#x27;conservative&#x27; framing of the magnitude are overstated.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.3 Magnitudes</span>
+          “and industry trends, setting bβVA/H = 0.352 and bβVA = 0.358.35 Since these estimates are lower”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.3 Magnitudes</span>
+          “than our IV estimates, the results reported here may be viewed as conservative. The bottom”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.3 Magnitudes</span>
+          “and labor productivity by about 0.37 percentage points. This figure is fairly comparable to the”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Section 4.3 / Appendix Table A14 / Appendix Table A3 Panel B values:</span>
+<span class="tok-com"># beta for VA/H = 0.352 (SE 0.144), beta for VA = 0.358 (SE 0.144).</span>
+<span class="tok-com"># Appendix Table A14 mean losses: VA/H 15.8% robot-using, 5.1% all industries;</span>
+<span class="tok-com"># VA 16.0% robot-using, 5.2% all industries. Period is 14 years (1993-2007).</span>
+<span class="tok-com"># Approximation stated here: rescale the implied mean log loss in proportion</span>
+<span class="tok-com"># to beta (the counterfactual log change for each cell is beta*(q-q0) in</span>
+<span class="tok-com"># Section 4.3), apply the implied all-industry share (all/robot loss), then</span>
+<span class="tok-com"># convert the all-industry percentage loss to log points per year over 14 years.</span>
+
+<span class="tok-kw">def</span> annual_pp(beta, se, loss_robot_pct, loss_all_pct):
+    share = loss_all_pct / loss_robot_pct
+    logloss_robot0 = -math.log(<span class="tok-num">1</span> - loss_robot_pct / <span class="tok-num">100</span>)
+    out = []
+    <span class="tok-kw">for</span> label, b <span class="tok-kw">in</span> [(<span class="tok-str">&quot;beta-1.96SE&quot;</span>, beta - <span class="tok-num">1.96</span> * se), (<span class="tok-str">&quot;beta point&quot;</span>, beta), (<span class="tok-str">&quot;beta+1.96SE&quot;</span>, beta + <span class="tok-num">1.96</span> * se)]:
+        k = b / beta
+        loss_robot = <span class="tok-num">1</span> - math.exp(-k * logloss_robot0)
+        loss_all = share * loss_robot
+        pp_year = -math.log(<span class="tok-num">1</span> - loss_all) / <span class="tok-num">14</span> * <span class="tok-num">100</span>
+        out.append((label, b, loss_robot * <span class="tok-num">100</span>, loss_all * <span class="tok-num">100</span>, pp_year))
+    <span class="tok-kw">return</span> out
+
+<span class="tok-kw">for</span> outcome, beta, se, lr, la <span class="tok-kw">in</span> [
+    (<span class="tok-str">&quot;VA/H&quot;</span>, <span class="tok-num">0.352</span>, <span class="tok-num">0.144</span>, <span class="tok-num">15.8</span>, <span class="tok-num">5.1</span>),
+    (<span class="tok-str">&quot;VA&quot;</span>, <span class="tok-num">0.358</span>, <span class="tok-num">0.144</span>, <span class="tok-num">16.0</span>, <span class="tok-num">5.2</span>),
+]:
+    <span class="tok-bi">print</span>(outcome)
+    <span class="tok-kw">for</span> label, b, loss_r, loss_a, pp <span class="tok-kw">in</span> annual_pp(beta, se, lr, la):
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {label}: beta={b:.3f} robot_loss={loss_r:.2f}% all_loss={loss_a:.2f}% annual_pp={pp:.3f}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;At the point estimates the annual figures are about 0.37-0.38 pp/year,&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;but the beta 95pct interval alone maps to roughly 0.08 to 0.65 pp/year.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">VA/H
+  beta-1.96SE: beta=0.070 robot_loss=3.35% all_loss=1.08% annual_pp=0.078
+  beta point: beta=0.352 robot_loss=15.80% all_loss=5.10% annual_pp=0.374
+  beta+1.96SE: beta=0.634 robot_loss=26.65% all_loss=8.60% annual_pp=0.642
+VA
+  beta-1.96SE: beta=0.076 robot_loss=3.62% all_loss=1.18% annual_pp=0.085
+  beta point: beta=0.358 robot_loss=16.00% all_loss=5.20% annual_pp=0.381
+  beta+1.96SE: beta=0.640 robot_loss=26.79% all_loss=8.71% annual_pp=0.651
+At the point estimates the annual figures are about 0.37-0.38 pp/year,
+but the beta 95pct interval alone maps to roughly 0.08 to 0.65 pp/year.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="The aggregate calculation scales the whole sampled robot increase by two OLS point estimates, 0.352 for labor productivity and 0.358 for value added, and the text describes the resulting roughly 0.37 percentage-point annual gain as conservative because those points are below the IV points. No interval is reported for the counterfactual in…" data-full="The aggregate calculation scales the whole sampled robot increase by two OLS point estimates, 0.352 for labor productivity and 0.358 for value added, and the text describes the resulting roughly 0.37 percentage-point annual gain as conservative because those points are below the IV points. No interval is reported for the counterfactual in the Abstract, Introduction, Section 4.3 or Conclusions. Each input estimate has standard error 0.144 in Appendix Table A3, about 41% of the point estimate, so its 95% range runs from about 0.07 to 0.64. Rescaling Appendix Table A14 in proportion to that input range (an approximation made explicit in the script) maps to roughly 0.08 to 0.65 percentage points per year rather than a single conservative 0.37. The direction remains positive at the lower bound, but the precision and &#x27;conservative&#x27; framing of the magnitude are overstated." data-expanded="0">The aggregate calculation scales the whole sampled robot increase by two OLS point estimates, 0.352 for labor productivity and 0.358 for value added, and the text describes the resulting roughly 0.37 percentage-point annual gain as conservative because those points are below the IV points. No interval is reported for the counterfactual in…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Verified Appendix Table A3 inputs beta(VA/H)=0.352(SE 0.144) and beta(VA)=0.358(SE 0.144), i.e. 95% ranges about [0.070,0.634] and [0.076,0.640], and Appendix Table A14 mean losses (15.8%/5.1% and 16.0%/5.2% over 14 years). Because each cell counterfactual log change is beta*(q-q0), rescaling the implied mean log loss in proportion to bet…" data-full="Verified Appendix Table A3 inputs beta(VA/H)=0.352(SE 0.144) and beta(VA)=0.358(SE 0.144), i.e. 95% ranges about [0.070,0.634] and [0.076,0.640], and Appendix Table A14 mean losses (15.8%/5.1% and 16.0%/5.2% over 14 years). Because each cell counterfactual log change is beta*(q-q0), rescaling the implied mean log loss in proportion to beta (explicit approximation in the reviewer script, robust to a linear-in-log alternative) maps the point about 0.37-0.38 pp/year to roughly 0.08 to 0.65 pp/year. Defence checked: Section 4.3 explains &#x27;conservative&#x27; only as OLS points below IV points (&#x27;may be viewed as conservative&#x27;) and the abstract as &#x27;lower range of our estimates&#x27; -- an estimator-choice statement, not a statistical lower bound given SEs about 41% of the points. No interval for the counterfactual appears in Abstract, Introduction, Section 4.3 or Conclusions, and footnotes 35-36 give no such interval. Direction remains positive at the lower bound; the flaw is the precise/conservative framing of the magnitude." data-expanded="0">Verified Appendix Table A3 inputs beta(VA/H)=0.352(SE 0.144) and beta(VA)=0.358(SE 0.144), i.e. 95% ranges about [0.070,0.634] and [0.076,0.640], and Appendix Table A14 mean losses (15.8%/5.1% and 16.0%/5.2% over 14 years). Because each cell counterfactual log change is beta*(q-q0), rescaling the implied mean log loss in proportion to bet…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>4. A falsification test looks far stronger than its own numbers allow</h2>
+        <p class="prose-p j-prose">In Table 5, Panel D compares the full-sample (Panel A) relationship between the share of replaceable hours and 1993-2007 growth with the same relationship among the 27 country-industries that still had no robots in 2007. For labor productivity Panel A is 1.153 (standard error 0.206) and Panel D is -0.286 (1.030), a difference of 1.439. Even if the two estimates were perfectly correlated, the standard error of their difference could be no smaller than 1.030 minus 0.206, which is 0.824, so the two-sided p-value could be no smaller than about 0.081. The table reports 0.021. The same impossibility holds for value added (reported 0.262, minimum possible about 0.448) and for hours (reported 0.498, minimum possible about 0.638). Standard calculations give p-values around 0.15-0.17, 0.51-0.52 and 0.69-0.70, so Panel D does not statistically distinguish never-adopters from the full sample, and its wide confidence intervals include both zero and the benchmark estimates. The reported row therefore overstates the falsification evidence coming from Panel D. Panel C&#x27;s separate pre-period test is not itself shown to be wrong, and this error alone does not overturn the main productivity finding, but Panel D as printed cannot be relied on.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, Panel A</span>
+          “| A. Growth in outcome 1993-2007 (benchmark) | | | |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, Panel A</span>
+          “| Share of hours replaceable | 1.153 | 0.802 | -0.351 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5, Panel A standard errors</span>
+          “| | (0.206) | (0.210) | (0.204) |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Table 5 (Graetz &amp; Michaels): Share of hours replaceable coefficients and SEs</span>
+<span class="tok-com"># Panel A benchmark 1993-2007: VA/H 1.153 (0.206), VA 0.802 (0.210), H -0.351 (0.204)</span>
+<span class="tok-com"># Panel D non-adopters (2007), 27 obs:  VA/H -0.286 (1.030), VA -0.154 (1.469), H 0.132 (1.229)</span>
+<span class="tok-com"># Reported p-values A vs D: 0.021, 0.262, 0.498</span>
+<span class="tok-com"># Panel B (for method check): 0.912 (0.605), 0.872 (0.792), -0.041 (0.811); reported A vs B p: 0.679, 0.927, 0.687</span>
+
+<span class="tok-kw">def</span> p_two_sided(z):
+    <span class="tok-kw">return</span> math.erfc(<span class="tok-bi">abs</span>(z) / math.sqrt(<span class="tok-num">2.0</span>))
+
+A = [(<span class="tok-num">1.153</span>, <span class="tok-num">0.206</span>), (<span class="tok-num">0.802</span>, <span class="tok-num">0.210</span>), (-<span class="tok-num">0.351</span>, <span class="tok-num">0.204</span>)]
+B = [(<span class="tok-num">0.912</span>, <span class="tok-num">0.605</span>), (<span class="tok-num">0.872</span>, <span class="tok-num">0.792</span>), (-<span class="tok-num">0.041</span>, <span class="tok-num">0.811</span>)]
+D = [( -<span class="tok-num">0.286</span>, <span class="tok-num">1.030</span>), (-<span class="tok-num">0.154</span>, <span class="tok-num">1.469</span>), (<span class="tok-num">0.132</span>, <span class="tok-num">1.229</span>)]
+p_rep_D = [<span class="tok-num">0.021</span>, <span class="tok-num">0.262</span>, <span class="tok-num">0.498</span>]
+p_rep_B = [<span class="tok-num">0.679</span>, <span class="tok-num">0.927</span>, <span class="tok-num">0.687</span>]
+labels = [<span class="tok-str">&quot;dln(VA/H)&quot;</span>, <span class="tok-str">&quot;dln(VA)&quot;</span>, <span class="tok-str">&quot;dln(H)&quot;</span>]
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Panel B nested-subsample check: Var(diff)=Var(B)-Var(A) [B is a subset of A, same period]&quot;</span>)
+<span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">3</span>):
+    diff = A[j][<span class="tok-num">0</span>] - B[j][<span class="tok-num">0</span>]
+    se = math.sqrt(B[j][<span class="tok-num">1</span>] ** <span class="tok-num">2</span> - A[j][<span class="tok-num">1</span>] ** <span class="tok-num">2</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{labels[j]}: diff={diff:.3f} se_diff={se:.4f} p={p_two_sided(diff/se):.4f} reported={p_rep_B[j]:.3f}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;\nPanel D: minimum possible se_diff = |SE_D - SE_A| (attained only at correlation = 1)&quot;</span>)
+<span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">3</span>):
+    diff = A[j][<span class="tok-num">0</span>] - D[j][<span class="tok-num">0</span>]
+    se_min = <span class="tok-bi">abs</span>(D[j][<span class="tok-num">1</span>] - A[j][<span class="tok-num">1</span>])
+    z_max = <span class="tok-bi">abs</span>(diff) / se_min
+    p_min = p_two_sided(z_max)
+    se_ind = math.sqrt(A[j][<span class="tok-num">1</span>] ** <span class="tok-num">2</span> + D[j][<span class="tok-num">1</span>] ** <span class="tok-num">2</span>)
+    se_nested = math.sqrt(D[j][<span class="tok-num">1</span>] ** <span class="tok-num">2</span> - A[j][<span class="tok-num">1</span>] ** <span class="tok-num">2</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{labels[j]}: diff={diff:.3f} se_min={se_min:.3f} max_|z|={z_max:.3f} min_possible_p={p_min:.4f} reported_p={p_rep_D[j]:.3f} feasible={p_rep_D[j] &gt;= p_min}&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  independent-SE p={p_two_sided(diff/se_ind):.4f} nested-SE p={p_two_sided(diff/se_nested):.4f}&quot;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;\nConclusion: all three reported A-vs-D p-values are below the smallest p-value any correlation can produce.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Panel B nested-subsample check: Var(diff)=Var(B)-Var(A) [B is a subset of A, same period]
+dln(VA/H): diff=0.241 se_diff=0.5688 p=0.6718 reported=0.679
+dln(VA): diff=-0.070 se_diff=0.7637 p=0.9270 reported=0.927
+dln(H): diff=-0.310 se_diff=0.7849 p=0.6929 reported=0.687
+
+Panel D: minimum possible se_diff = |SE_D - SE_A| (attained only at correlation = 1)
+dln(VA/H): diff=1.439 se_min=0.824 max_|z|=1.746 min_possible_p=0.0807 reported_p=0.021 feasible=False
+  independent-SE p=0.1707 nested-SE p=0.1539
+dln(VA): diff=0.956 se_min=1.259 max_|z|=0.759 min_possible_p=0.4477 reported_p=0.262 feasible=False
+  independent-SE p=0.5194 nested-SE p=0.5108
+dln(H): diff=-0.483 se_min=1.025 max_|z|=0.471 min_possible_p=0.6375 reported_p=0.498 feasible=False
+  independent-SE p=0.6982 nested-SE p=0.6902
+
+Conclusion: all three reported A-vs-D p-values are below the smallest p-value any correlation can produce.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="In Table 5, Panel D compares the full-sample (Panel A) relationship between the share of replaceable hours and 1993-2007 growth with the same relationship among the 27 country-industries that still had no robots in 2007. For labor productivity Panel A is 1.153 (standard error 0.206) and Panel D is -0.286 (1.030), a difference of 1.439. Ev…" data-full="In Table 5, Panel D compares the full-sample (Panel A) relationship between the share of replaceable hours and 1993-2007 growth with the same relationship among the 27 country-industries that still had no robots in 2007. For labor productivity Panel A is 1.153 (standard error 0.206) and Panel D is -0.286 (1.030), a difference of 1.439. Even if the two estimates were perfectly correlated, the standard error of their difference could be no smaller than 1.030 minus 0.206, which is 0.824, so the two-sided p-value could be no smaller than about 0.081. The table reports 0.021. The same impossibility holds for value added (reported 0.262, minimum possible about 0.448) and for hours (reported 0.498, minimum possible about 0.638). Standard calculations give p-values around 0.15-0.17, 0.51-0.52 and 0.69-0.70, so Panel D does not statistically distinguish never-adopters from the full sample, and its wide confidence intervals include both zero and the benchmark estimates. The reported row therefore overstates the falsification evidence coming from Panel D. Panel C&#x27;s separate pre-period test is not itself shown to be wrong, and this error alone does not overturn the main productivity finding, but Panel D as printed cannot be relied on." data-expanded="0">In Table 5, Panel D compares the full-sample (Panel A) relationship between the share of replaceable hours and 1993-2007 growth with the same relationship among the 27 country-industries that still had no robots in 2007. For labor productivity Panel A is 1.153 (standard error 0.206) and Panel D is -0.286 (1.030), a difference of 1.439. Ev…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (muse-ember-1.1-max)<br>
+            <span class="round-txt" data-short="Confirmed. Table 5 Panel A (full sample) reports replaceable-hours effects of 1.153 (standard error 0.206) for labor productivity, 0.802 (0.210) for value added and -0.351 (0.204) for hours. Panel D (the 27 country-industries still with no robots in 2007) reports -0.286 (1.030), -0.154 (1.469) and 0.132 (1.229). The table row &#x27;p-value of…" data-full="Confirmed. Table 5 Panel A (full sample) reports replaceable-hours effects of 1.153 (standard error 0.206) for labor productivity, 0.802 (0.210) for value added and -0.351 (0.204) for hours. Panel D (the 27 country-industries still with no robots in 2007) reports -0.286 (1.030), -0.154 (1.469) and 0.132 (1.229). The table row &#x27;p-value of test for equality, A versus D&#x27; gives 0.021, 0.262 and 0.498. Those three numbers cannot be p-values for equality of the two printed estimates: for any two estimates, the standard error of their difference is at least the gap between their two standard errors, a bound reached only at perfect correlation. The smallest possible two-sided p-values are therefore about 0.081 for productivity (difference 1.439, smallest possible standard error of the difference 0.824), 0.448 for value added (difference 0.956, smallest possible 1.259) and 0.638 for hours (difference -0.483, smallest possible 1.025). All three reported values are smaller, and they imply correlations of 1.68, 2.39 and 2.08, which are impossible because a correlation cannot exceed 1. Ordinary calculations give p-values around 0.15-0.17, 0.51-0.52 and 0.69-0.70, so Panel D as printed does not significantly distinguish never-adopters from the benchmark. I checked for a defense in the main text, footnote 30, the tables and the appendices and found none: the paper describes these simply as tests for equality of coefficients across panels and discloses no one-sided test, pooled restriction or different set of standard errors that could produce the Panel D row. A one-sided reading still fails for productivity (smallest possible about 0.040, above the reported 0.021) and contradicts the other rows; using a t distribution would only make p-values larger for the same ratio; and rounding to three decimals cannot bridge gaps this large. Footnote 30 only warns that 2007 non-adopters might be special and points to the similarity of Panels A and B; it does not explain the Panel D calculations. The same-period Panel B row matches the nested-subsample calculation almost exactly (computed 0.672, 0.927, 0.693 versus reported 0.679, 0.927, 0.687), and Panel C values are feasible, so this is an isolated Panel D error rather than a misreading of the method. The coefficients themselves are internally consistent (productivity equals value added minus hours in every panel), which isolates the fault to the Panel D equality row. That row overstates the Panel D falsification evidence, although this error alone does not overturn the separate Panel C pre-period test or the main productivity estimates." data-expanded="0">Confirmed. Table 5 Panel A (full sample) reports replaceable-hours effects of 1.153 (standard error 0.206) for labor productivity, 0.802 (0.210) for value added and -0.351 (0.204) for hours. Panel D (the 27 country-industries still with no robots in 2007) reports -0.286 (1.030), -0.154 (1.469) and 0.132 (1.229). The table row &#x27;p-value of…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cellpose: a generalist algorithm for cellular segmentation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biomedical &amp; Health</span></nav>
+    <header class="article-header">
+      <h1>Cellpose: a generalist algorithm for cellular segmentation</h1>
+      <p class="article-submeta">Carsen A. Stringer, Tim Wang, Michalis Michaelos, Marius Pachitariu · Nature Methods (2020) · DOI: <a href="https://doi.org/10.1038/s41592-020-01018-x" target="_blank" rel="noopener">10.1038/s41592-020-01018-x</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">5,145 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/life-sciences/general/2020_10_1038_s41592_020_01018_x_ffedf4b6aa/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/life-sciences/general/2020_10_1038_s41592_020_01018_x_ffedf4b6aa/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. Specialist-benchmark AP (0.88) conflicts with the reported match/false-positive counts</h2>
+        <p class="prose-p j-prose">In the CellImageLibrary specialist benchmark (Results, Figure 3b,d), the paper reports 485 matched ground-truth ROIs out of 521, with 18 false positives, and states this corresponds to an average precision of 0.88 using its defined formula AP = TP/(TP+FP+FN). Substituting the reported counts gives 485/(485+18+36)=0.900 (rounded 0.90), not 0.88. The discrepancy is small and does not change the directional conclusion that Cellpose outperformed Stardist and Mask R-CNN, but the reported AP value is internally inconsistent with the reported counts and formula.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results / Benchmarks (Figure 3b,d)</span>
+          “We evaluated performance with the standard average precision metric (AP), computed from the numbers of true positives TP, false positives FP and false negatives FN as AP = TP TP+FP+FN .”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results / Benchmarks (Figure 3b,d)</span>
+          “Cellpose correctly matched 485 out of 521 total ground truth ROIs, and gave only 18 false positives. This corresponded to an average precision of 0.88, compared to 0.76 for Stardist and 0.80 for Mask R-CNN.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Verifies AP calculation reported in Cellpose (Stringer et al., Nature Methods 2021)</span>
+<span class="tok-com"># Source: Results / Benchmarks (Figure 3b,d), Main Text</span>
+<span class="tok-com"># Quote: &quot;Cellpose correctly matched 485 out of 521 total ground truth ROIs, and gave only 18 false positives.</span>
+<span class="tok-com"># This corresponded to an average precision of 0.88, compared to 0.76 for Stardist and 0.80 for Mask R-CNN.&quot;</span>
+<span class="tok-com"># Paper defines: AP = TP / (TP + FP + FN)</span>
+
+TP = <span class="tok-num">485</span>          <span class="tok-com"># &quot;matched 485 out of 521 total ground truth ROIs&quot;</span>
+GT = <span class="tok-num">521</span>          <span class="tok-com"># total ground truth ROIs</span>
+FP = <span class="tok-num">18</span>           <span class="tok-com"># &quot;gave only 18 false positives&quot;</span>
+FN = GT - TP      <span class="tok-com"># false negatives = ground truth not matched</span>
+reported_AP = <span class="tok-num">0.88</span>
+
+computed_AP = TP / (TP + FP + FN)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;TP =&quot;</span>, TP)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;GT =&quot;</span>, GT)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;FP =&quot;</span>, FP)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;FN = GT - TP =&quot;</span>, FN)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Computed AP = TP/(TP+FP+FN) =&quot;</span>, TP, <span class="tok-str">&quot;/ (&quot;</span>, TP, <span class="tok-str">&quot;+&quot;</span>, FP, <span class="tok-str">&quot;+&quot;</span>, FN, <span class="tok-str">&quot;) =&quot;</span>, computed_AP)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Computed AP (rounded to 2 dp) =&quot;</span>, <span class="tok-bi">round</span>(computed_AP, <span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Reported AP =&quot;</span>, reported_AP)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Match?&quot;</span>, <span class="tok-bi">round</span>(computed_AP, <span class="tok-num">2</span>) == reported_AP)
+<span class="tok-bi">print</span>()
+<span class="tok-com"># What FP would be needed to get 0.88?</span>
+needed_FP = TP / reported_AP - TP - FN
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;FP needed for reported AP=0.88 (given TP,FN):&quot;</span>, needed_FP)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">TP = 485
+GT = 521
+FP = 18
+FN = GT - TP = 36
+Computed AP = TP/(TP+FP+FN) = 485 / ( 485 + 18 + 36 ) = 0.8998144712430427
+Computed AP (rounded to 2 dp) = 0.9
+Reported AP = 0.88
+Match? False
+
+FP needed for reported AP=0.88 (given TP,FN): 30.136363636363626</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="In the CellImageLibrary specialist benchmark (Results, Figure 3b,d), the paper reports 485 matched ground-truth ROIs out of 521, with 18 false positives, and states this corresponds to an average precision of 0.88 using its defined formula AP = TP/(TP+FP+FN). Substituting the reported counts gives 485/(485+18+36)=0.900 (rounded 0.90), not…" data-full="In the CellImageLibrary specialist benchmark (Results, Figure 3b,d), the paper reports 485 matched ground-truth ROIs out of 521, with 18 false positives, and states this corresponds to an average precision of 0.88 using its defined formula AP = TP/(TP+FP+FN). Substituting the reported counts gives 485/(485+18+36)=0.900 (rounded 0.90), not 0.88. The discrepancy is small and does not change the directional conclusion that Cellpose outperformed Stardist and Mask R-CNN, but the reported AP value is internally inconsistent with the reported counts and formula." data-expanded="0">In the CellImageLibrary specialist benchmark (Results, Figure 3b,d), the paper reports 485 matched ground-truth ROIs out of 521, with 18 false positives, and states this corresponds to an average precision of 0.88 using its defined formula AP = TP/(TP+FP+FN). Substituting the reported counts gives 485/(485+18+36)=0.900 (rounded 0.90), not…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="Confirmed. The paper explicitly defines AP = TP/(TP+FP+FN) and reports, at IoU 0.5 on the specialist benchmark, TP-equivalent matched GT ROIs = 485 out of 521 (so FN = 521-485 = 36) with FP = 18. Substituting these stated counts yields AP = 485/(485+18+36) = 485/539 = 0.8998 (≈0.90), not the reported 0.88. I checked the surrounding Result…" data-full="Confirmed. The paper explicitly defines AP = TP/(TP+FP+FN) and reports, at IoU 0.5 on the specialist benchmark, TP-equivalent matched GT ROIs = 485 out of 521 (so FN = 521-485 = 36) with FP = 18. Substituting these stated counts yields AP = 485/(485+18+36) = 485/539 = 0.8998 (≈0.90), not the reported 0.88. I checked the surrounding Results text, Figure 3 caption, and Methods; Methods notes &quot;The benchmark values were computed using the stardist implementation of average precision [38]&quot; but gives no alternative formula or exclusion that reconciles the mismatch, and the caption only restates that AP is computed from matched/missed masks. No footnote/appendix/replication code in the workspace explains the discrepancy. The error is minor (it slightly understates Cellpose&#x27;s computed value and does not change the directional comparison), but the reported number is internally inconsistent with the paper&#x27;s own formula and counts." data-expanded="0">Confirmed. The paper explicitly defines AP = TP/(TP+FP+FN) and reports, at IoU 0.5 on the specialist benchmark, TP-equivalent matched GT ROIs = 485 out of 521 (so FN = 521-485 = 36) with FP = 18. Substituting these stated counts yields AP = 485/(485+18+36) = 485/539 = 0.8998 (≈0.90), not the reported 0.88. I checked the surrounding Result…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

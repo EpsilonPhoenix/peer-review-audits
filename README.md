@@ -37,7 +37,7 @@ Machine-readable metadata for all published audits is maintained in [`INDEX.json
 ## Published Audits
 
 <!-- APR_INDEX_START -->
-**Total audited papers:** 218 (`4` critical · `135` major · `28` minor · `51` clean) — [Browse interactive catalogue & Citation Map](https://epsilonphoenix.github.io/peer-review-audits/)
+**Total audited papers:** 243 (`4` critical · `141` major · `35` minor · `63` clean) — [Browse interactive catalogue & Citation Map](https://epsilonphoenix.github.io/peer-review-audits/)
 
 | Domain | Subfield | Year | Paper | Verdict | Flaws | Deadlocked | Withdrawn | Flags | Report |
 | --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -92,7 +92,7 @@ Machine-readable metadata for all published audits is maintained in [`INDEX.json
 | `Earth & Physical Sciences` | `general` | 2014 | How transferable are features in deep neural networks? (`10_48550_arxiv_1411_1792_9628e1b290`) | `MAJOR` | 4 | 0 | 0 | 0 | [Markdown](audits/physical-sciences/general/2014_10_48550_arxiv_1411_1792_9628e1b290/README.md) · [HTML](audits/physical-sciences/general/2014_10_48550_arxiv_1411_1792_9628e1b290/report.html) · [JSON](audits/physical-sciences/general/2014_10_48550_arxiv_1411_1792_9628e1b290/report.json) |
 | `Psychology & Social Science` | `general` | 2022 | Academic Stress and Mental Well-Being in College Students: Correlations, Affected Groups, and COVID-19 (`10_3389_fpsyg_2022_886344_2da22e9c4a`) | `MAJOR` | 4 | 0 | 0 | 0 | [Markdown](audits/social-sciences/general/2022_10_3389_fpsyg_2022_886344_2da22e9c4a/README.md) · [HTML](audits/social-sciences/general/2022_10_3389_fpsyg_2022_886344_2da22e9c4a/report.html) · [JSON](audits/social-sciences/general/2022_10_3389_fpsyg_2022_886344_2da22e9c4a/report.json) |
 
-_Showing top 50 of 218 audits sorted by severity. Browse and search all 218 audits on the [interactive site](https://epsilonphoenix.github.io/peer-review-audits/)._
+_Showing top 50 of 243 audits sorted by severity. Browse and search all 243 audits on the [interactive site](https://epsilonphoenix.github.io/peer-review-audits/)._
 <!-- APR_INDEX_END -->
 
 ## License

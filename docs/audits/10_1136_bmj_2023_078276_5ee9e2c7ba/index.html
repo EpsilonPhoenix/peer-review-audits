@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developing clinical prediction models: a step-by-step guide — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Developing clinical prediction models: a step-by-step guide</h1>
+      <p class="article-submeta">Orestis Efthimiou, Michael Seo, Konstantina Chalkou, Thomas P. A. Debray, Matthias Egger, Georgia Salanti · BMJ (2024) · DOI: <a href="https://doi.org/10.1136/bmj-2023-078276" target="_blank" rel="noopener">10.1136/bmj-2023-078276</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">1 flaw</span><span class="meta-chip">880 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2024_10_1136_bmj_2023_078276_5ee9e2c7ba/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2024_10_1136_bmj_2023_078276_5ee9e2c7ba/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2024_10_1136_bmj_2023_078276_5ee9e2c7ba/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The relapse-vs-treatment trade-off numbers do not match the stated 15%–30% decision thresholds</h2>
+        <p class="prose-p j-prose">In the multiple sclerosis worked example, the paper states the model is useful for decision thresholds of 15% to 30% and translates this into valuing relapse avoidance 3.3–6.6 times more than treatment downsides. Using the standard decision-curve relation (benefit-to-harm ratio = (1 - threshold) / threshold), a 15% threshold corresponds to 5.67 times and a 30% threshold corresponds to 2.33 times (range 2.33–5.67). The reported 3.3–6.6 range instead matches the incorrect formula 1/threshold (3.33 and 6.67), so the trade-off interpretation is mathematically wrong.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development (step 11); Figure 2 caption</span>
+          “The analysis indicated that deciding to intensify or not intensify the treatment using information from the model is preferable to simpler strategies—do not intensify treatment, and intensify treatment for all—for thresholds between 15% and 30%. Therefore, the model is useful to guide decisions in practice only if we value the avoidance of relapse 3.3–6.6 times more than the risks and inconveniences of more intensive treatments (step 11).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">analysis_verify_decision_curve.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Verification of decision-curve threshold-to-tradeoff conversion</span>
+<span class="tok-com"># Source: BMJ 2024;386:e078276, &quot;Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development&quot;</span>
+<span class="tok-com"># Paper states:</span>
+<span class="tok-com">#   &quot;deciding to intensify or not intensify the treatment ... is preferable ...</span>
+<span class="tok-com">#    for thresholds between 15% and 30%.&quot;</span>
+<span class="tok-com">#   &quot;Therefore, the model is useful ... only if we value the avoidance of relapse</span>
+<span class="tok-com">#    3.3–6.6 times more than the risks and inconveniences of more intensive treatments (step 11).&quot;</span>
+<span class="tok-com">#</span>
+<span class="tok-com"># Standard decision-curve formula (Vickers &amp; Elkin, Med Decis Making 2006):</span>
+<span class="tok-com">#   Treat when p &gt;= p_t, where p_t/(1-p_t) = H/B (harm/benefit odds at threshold).</span>
+<span class="tok-com">#   Therefore benefit-to-harm ratio B/H = (1-p_t) / p_t.</span>
+
+thresholds = [<span class="tok-num">0.15</span>, <span class="tok-num">0.30</span>]  <span class="tok-com"># 15% and 30% as stated in the paper</span>
+<span class="tok-kw">for</span> p_t <span class="tok-kw">in</span> thresholds:
+    benefit_to_harm = (<span class="tok-num">1</span> - p_t) / p_t
+    harm_to_benefit = p_t / (<span class="tok-num">1</span> - p_t)
+    inverse_p = <span class="tok-num">1</span> / p_t
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;Threshold {p_t*100:.0f}%:&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  B/H = (1-p_t)/p_t = {benefit_to_harm:.4f}  (correct benefit-to-harm ratio)&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  H/B = p_t/(1-p_t) = {harm_to_benefit:.4f}&quot;</span>)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  1/p_t             = {inverse_p:.4f}  (incorrect formula matching paper&#x27;s numbers)&quot;</span>)
+    <span class="tok-bi">print</span>()
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Paper reports 3.3-6.6 times. Correct range for 15%-30% is 2.33-5.67 times.&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;The paper&#x27;s 3.3-6.6 matches 1/p_t (6.67 for 15%, 3.33 for 30%), which is wrong.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Threshold 15%:
+  B/H = (1-p_t)/p_t = 5.6667  (correct benefit-to-harm ratio)
+  H/B = p_t/(1-p_t) = 0.1765
+  1/p_t             = 6.6667  (incorrect formula matching paper&#x27;s numbers)
+
+Threshold 30%:
+  B/H = (1-p_t)/p_t = 2.3333  (correct benefit-to-harm ratio)
+  H/B = p_t/(1-p_t) = 0.4286
+  1/p_t             = 3.3333  (incorrect formula matching paper&#x27;s numbers)
+
+Paper reports 3.3-6.6 times. Correct range for 15%-30% is 2.33-5.67 times.
+The paper&#x27;s 3.3-6.6 matches 1/p_t (6.67 for 15%, 3.33 for 30%), which is wrong.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="In the multiple sclerosis worked example, the paper states the model is useful for decision thresholds of 15% to 30% and translates this into valuing relapse avoidance 3.3–6.6 times more than treatment downsides. Using the standard decision-curve relation (benefit-to-harm ratio = (1 - threshold) / threshold), a 15% threshold corresponds t…" data-full="In the multiple sclerosis worked example, the paper states the model is useful for decision thresholds of 15% to 30% and translates this into valuing relapse avoidance 3.3–6.6 times more than treatment downsides. Using the standard decision-curve relation (benefit-to-harm ratio = (1 - threshold) / threshold), a 15% threshold corresponds to 5.67 times and a 30% threshold corresponds to 2.33 times (range 2.33–5.67). The reported 3.3–6.6 range instead matches the incorrect formula 1/threshold (3.33 and 6.67), so the trade-off interpretation is mathematically wrong." data-expanded="0">In the multiple sclerosis worked example, the paper states the model is useful for decision thresholds of 15% to 30% and translates this into valuing relapse avoidance 3.3–6.6 times more than treatment downsides. Using the standard decision-curve relation (benefit-to-harm ratio = (1 - threshold) / threshold), a 15% threshold corresponds t…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="The ticket is correct. For a decision threshold p_t, treatment is justified when p_t*Benefit &gt;= (1-p_t)*Harm, so the benefit-to-harm ratio is (1-p_t)/p_t. Using the paper&#x27;s stated thresholds: 15% gives 0.85/0.15 = 5.67, and 30% gives 0.70/0.30 = 2.33 (correct range 2.33–5.67). The paper reports 3.3–6.6, which matches the wrong formula 1/p…" data-full="The ticket is correct. For a decision threshold p_t, treatment is justified when p_t*Benefit &gt;= (1-p_t)*Harm, so the benefit-to-harm ratio is (1-p_t)/p_t. Using the paper&#x27;s stated thresholds: 15% gives 0.85/0.15 = 5.67, and 30% gives 0.70/0.30 = 2.33 (correct range 2.33–5.67). The paper reports 3.3–6.6, which matches the wrong formula 1/p_t (1/0.15=6.67, 1/0.30=3.33) and also omits the (1-p_t) term. I checked the surrounding text and figure caption; no alternative definition or justification is given. The miscalculation misstates the clinical trade-off implied by the model&#x27;s useful range." data-expanded="0">The ticket is correct. For a decision threshold p_t, treatment is justified when p_t*Benefit &gt;= (1-p_t)*Harm, so the benefit-to-harm ratio is (1-p_t)/p_t. Using the paper&#x27;s stated thresholds: 15% gives 0.85/0.15 = 5.67, and 30% gives 0.70/0.30 = 2.33 (correct range 2.33–5.67). The paper reports 3.3–6.6, which matches the wrong formula 1/p…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

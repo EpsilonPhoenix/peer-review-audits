@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SECOND: Sparsely Embedded Convolutional Detection — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>SECOND: Sparsely Embedded Convolutional Detection</h1>
+      <p class="article-submeta">Yan Yan, Yuxing Mao, Bo Li · Sensors (2018) · DOI: <a href="https://doi.org/10.3390/s18103337" target="_blank" rel="noopener">10.3390/s18103337</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">1 flaw</span><span class="meta-chip">4,231 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_3390_s18103337_6265577396/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_3390_s18103337_6265577396/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. Claim of best-in-class 3D detection is contradicted by the paper&#x27;s own Table 2 results</h2>
+        <p class="prose-p j-prose">The Introduction states that the method produced state-of-the-art results across all classes for KITTI 3D detection at submission time. However, Table 2 (3D detection on the KITTI test set) shows this is not true: for cars (hard difficulty) AVOD-FPN scores 66.38% AP vs SECOND&#x27;s 66.20%; for pedestrians, F-PointNet is higher on all three difficulties (51.21/44.89/40.23 vs 51.07/42.56/37.29); and for cyclists, F-PointNet is higher on all three difficulties (71.96/56.77/50.39 vs 70.51/53.85/46.90). The claim overstates the comparative result, though SECOND does lead on car easy/moderate and remains competitive overall.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 1 Introduction</span>
+          “At the time of submission, our method produces state-of-the-art results across all classes for KITTI-based 3D detection [7], while running at 20 fps for the larger model and 40 fps for the smaller one.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2 (3D detection performance, KITTI test set)</span>
+          “| AVOD-FPN [9] | 0.1 | 81.94 | 71.88 | 66.38 | 46.35 | 39.00 | 36.58 | 59.97 | 46.12 | 42.36 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2 (3D detection performance, KITTI test set)</span>
+          “| F-PointNet [11] | 0.17 | 81.20 | 70.39 | 62.19 | 51.21 | 44.89 | 40.23 | 71.96 | 56.77 | 50.39 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Verification for Table 2 SOTA claim (KITTI 3D detection test set)</span>
+<span class="tok-com"># Source: Table 2 in the paper (3D detection performance, KITTI test set)</span>
+<span class="tok-com"># Claim checked: &quot;At the time of submission, our method produces state-of-the-art results across all classes for KITTI-based 3D detection&quot;</span>
+
+<span class="tok-com"># Hardcoded values copied from Table 2</span>
+methods = {
+    <span class="tok-str">&#x27;MV3D [8]&#x27;</span>:          {<span class="tok-str">&#x27;Car&#x27;</span>: [<span class="tok-num">71.09</span>, <span class="tok-num">62.35</span>, <span class="tok-num">55.12</span>], <span class="tok-str">&#x27;Pedestrian&#x27;</span>: [<span class="tok-kw">None</span>, <span class="tok-kw">None</span>, <span class="tok-kw">None</span>], <span class="tok-str">&#x27;Cyclist&#x27;</span>: [<span class="tok-kw">None</span>, <span class="tok-kw">None</span>, <span class="tok-kw">None</span>]},
+    <span class="tok-str">&#x27;MV3D (LiDAR) [8]&#x27;</span>:  {<span class="tok-str">&#x27;Car&#x27;</span>: [<span class="tok-num">66.77</span>, <span class="tok-num">52.73</span>, <span class="tok-num">51.31</span>], <span class="tok-str">&#x27;Pedestrian&#x27;</span>: [<span class="tok-kw">None</span>, <span class="tok-kw">None</span>, <span class="tok-kw">None</span>], <span class="tok-str">&#x27;Cyclist&#x27;</span>: [<span class="tok-kw">None</span>, <span class="tok-kw">None</span>, <span class="tok-kw">None</span>]},
+    <span class="tok-str">&#x27;F-PointNet [11]&#x27;</span>:   {<span class="tok-str">&#x27;Car&#x27;</span>: [<span class="tok-num">81.20</span>, <span class="tok-num">70.39</span>, <span class="tok-num">62.19</span>], <span class="tok-str">&#x27;Pedestrian&#x27;</span>: [<span class="tok-num">51.21</span>, <span class="tok-num">44.89</span>, <span class="tok-num">40.23</span>], <span class="tok-str">&#x27;Cyclist&#x27;</span>: [<span class="tok-num">71.96</span>, <span class="tok-num">56.77</span>, <span class="tok-num">50.39</span>]},
+    <span class="tok-str">&#x27;AVOD [9]&#x27;</span>:          {<span class="tok-str">&#x27;Car&#x27;</span>: [<span class="tok-num">73.59</span>, <span class="tok-num">65.78</span>, <span class="tok-num">58.38</span>], <span class="tok-str">&#x27;Pedestrian&#x27;</span>: [<span class="tok-num">38.28</span>, <span class="tok-num">31.51</span>, <span class="tok-num">26.98</span>], <span class="tok-str">&#x27;Cyclist&#x27;</span>: [<span class="tok-num">60.11</span>, <span class="tok-num">44.90</span>, <span class="tok-num">38.80</span>]},
+    <span class="tok-str">&#x27;AVOD-FPN [9]&#x27;</span>:      {<span class="tok-str">&#x27;Car&#x27;</span>: [<span class="tok-num">81.94</span>, <span class="tok-num">71.88</span>, <span class="tok-num">66.38</span>], <span class="tok-str">&#x27;Pedestrian&#x27;</span>: [<span class="tok-num">46.35</span>, <span class="tok-num">39.00</span>, <span class="tok-num">36.58</span>], <span class="tok-str">&#x27;Cyclist&#x27;</span>: [<span class="tok-num">59.97</span>, <span class="tok-num">46.12</span>, <span class="tok-num">42.36</span>]},
+    <span class="tok-str">&#x27;VoxelNet (LiDAR) [14]&#x27;</span>: {<span class="tok-str">&#x27;Car&#x27;</span>: [<span class="tok-num">77.47</span>, <span class="tok-num">65.11</span>, <span class="tok-num">57.73</span>], <span class="tok-str">&#x27;Pedestrian&#x27;</span>: [<span class="tok-num">39.48</span>, <span class="tok-num">33.69</span>, <span class="tok-num">31.51</span>], <span class="tok-str">&#x27;Cyclist&#x27;</span>: [<span class="tok-num">61.22</span>, <span class="tok-num">48.36</span>, <span class="tok-num">44.37</span>]},
+    <span class="tok-str">&#x27;SECOND&#x27;</span>:            {<span class="tok-str">&#x27;Car&#x27;</span>: [<span class="tok-num">83.13</span>, <span class="tok-num">73.66</span>, <span class="tok-num">66.20</span>], <span class="tok-str">&#x27;Pedestrian&#x27;</span>: [<span class="tok-num">51.07</span>, <span class="tok-num">42.56</span>, <span class="tok-num">37.29</span>], <span class="tok-str">&#x27;Cyclist&#x27;</span>: [<span class="tok-num">70.51</span>, <span class="tok-num">53.85</span>, <span class="tok-num">46.90</span>]},
+}
+
+difficulties = [<span class="tok-str">&#x27;Easy&#x27;</span>, <span class="tok-str">&#x27;Moderate&#x27;</span>, <span class="tok-str">&#x27;Hard&#x27;</span>]
+classes = [<span class="tok-str">&#x27;Car&#x27;</span>, <span class="tok-str">&#x27;Pedestrian&#x27;</span>, <span class="tok-str">&#x27;Cyclist&#x27;</span>]
+
+second = methods[<span class="tok-str">&#x27;SECOND&#x27;</span>]
+not_best = []
+<span class="tok-kw">for</span> cls <span class="tok-kw">in</span> classes:
+    <span class="tok-kw">for</span> i, diff <span class="tok-kw">in</span> <span class="tok-bi">enumerate</span>(difficulties):
+        second_val = second[cls][i]
+        best_name, best_val = <span class="tok-str">&#x27;SECOND&#x27;</span>, second_val
+        <span class="tok-kw">for</span> name, m <span class="tok-kw">in</span> methods.items():
+            v = m[cls][i]
+            <span class="tok-kw">if</span> v <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">and</span> v &gt; best_val:
+                best_name, best_val = name, v
+        <span class="tok-kw">if</span> best_name != <span class="tok-str">&#x27;SECOND&#x27;</span>:
+            not_best.append((cls, diff, second_val, best_name, best_val))
+            <span class="tok-bi">print</span>(<span class="tok-str">f&#x27;NOT BEST: {cls} {diff}: SECOND={second_val} &lt; {best_name}={best_val}&#x27;</span>)
+        <span class="tok-kw">else</span>:
+            <span class="tok-bi">print</span>(<span class="tok-str">f&#x27;BEST: {cls} {diff}: SECOND={second_val}&#x27;</span>)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;\nTotal cells where SECOND is not best: {len(not_best)} out of {len(classes)*len(difficulties)}&#x27;</span>)
+<span class="tok-com"># The claim &quot;state-of-the-art results across all classes for KITTI-based 3D detection&quot; is contradicted</span>
+<span class="tok-com"># if any class-difficulty cell has a higher non-SECOND value.</span>
+<span class="tok-kw">assert</span> <span class="tok-bi">len</span>(not_best) &gt; <span class="tok-num">0</span>, <span class="tok-str">&#x27;Unexpected: SECOND was best everywhere&#x27;</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;CONCLUSION: Claim of state-of-the-art across all classes is contradicted by Table 2.&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">BEST: Car Easy: SECOND=83.13
+BEST: Car Moderate: SECOND=73.66
+NOT BEST: Car Hard: SECOND=66.2 &lt; AVOD-FPN [9]=66.38
+NOT BEST: Pedestrian Easy: SECOND=51.07 &lt; F-PointNet [11]=51.21
+NOT BEST: Pedestrian Moderate: SECOND=42.56 &lt; F-PointNet [11]=44.89
+NOT BEST: Pedestrian Hard: SECOND=37.29 &lt; F-PointNet [11]=40.23
+NOT BEST: Cyclist Easy: SECOND=70.51 &lt; F-PointNet [11]=71.96
+NOT BEST: Cyclist Moderate: SECOND=53.85 &lt; F-PointNet [11]=56.77
+NOT BEST: Cyclist Hard: SECOND=46.9 &lt; F-PointNet [11]=50.39
+
+Total cells where SECOND is not best: 7 out of 9
+CONCLUSION: Claim of state-of-the-art across all classes is contradicted by Table 2.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="The Introduction states that the method produced state-of-the-art results across all classes for KITTI 3D detection at submission time. However, Table 2 (3D detection on the KITTI test set) shows this is not true: for cars (hard difficulty) AVOD-FPN scores 66.38% AP vs SECOND&#x27;s 66.20%; for pedestrians, F-PointNet is higher on all three di…" data-full="The Introduction states that the method produced state-of-the-art results across all classes for KITTI 3D detection at submission time. However, Table 2 (3D detection on the KITTI test set) shows this is not true: for cars (hard difficulty) AVOD-FPN scores 66.38% AP vs SECOND&#x27;s 66.20%; for pedestrians, F-PointNet is higher on all three difficulties (51.21/44.89/40.23 vs 51.07/42.56/37.29); and for cyclists, F-PointNet is higher on all three difficulties (71.96/56.77/50.39 vs 70.51/53.85/46.90). The claim overstates the comparative result, though SECOND does lead on car easy/moderate and remains competitive overall." data-expanded="0">The Introduction states that the method produced state-of-the-art results across all classes for KITTI 3D detection at submission time. However, Table 2 (3D detection on the KITTI test set) shows this is not true: for cars (hard difficulty) AVOD-FPN scores 66.38% AP vs SECOND&#x27;s 66.20%; for pedestrians, F-PointNet is higher on all three di…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="The ticket is correct. The Introduction claims SECOND produced state-of-the-art results across all classes for KITTI 3D detection at submission time, but the paper&#x27;s own Table 2 contradicts this. In Car Hard, AVOD-FPN (66.38) is higher than SECOND (66.20). In Pedestrian Easy/Moderate/Hard, F-PointNet (51.21/44.89/40.23) beats SECOND (51.0…" data-full="The ticket is correct. The Introduction claims SECOND produced state-of-the-art results across all classes for KITTI 3D detection at submission time, but the paper&#x27;s own Table 2 contradicts this. In Car Hard, AVOD-FPN (66.38) is higher than SECOND (66.20). In Pedestrian Easy/Moderate/Hard, F-PointNet (51.21/44.89/40.23) beats SECOND (51.07/42.56/37.29) on all three difficulties. In Cyclist Easy/Moderate/Hard, F-PointNet (71.96/56.77/50.39) beats SECOND (70.51/53.85/46.90) on all three difficulties. The paper elsewhere acknowledges this narrower outcome (&#x27;comparable to the state-of-the-art results&#x27; for pedestrian/cyclist 3D; and lower BEV/pedestrian/cyclist performance in the conclusion), which confirms the intro claim is overstated. The &#x27;at the time of submission&#x27; qualifier does not reconcile the published claim with the published table values." data-expanded="0">The ticket is correct. The Introduction claims SECOND produced state-of-the-art results across all classes for KITTI 3D detection at submission time, but the paper&#x27;s own Table 2 contradicts this. In Car Hard, AVOD-FPN (66.38) is higher than SECOND (66.20). In Pedestrian Easy/Moderate/Hard, F-PointNet (51.21/44.89/40.23) beats SECOND (51.0…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Developing clinical prediction models: a step-by-step guide</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Developing clinical prediction models: a step-by-step guide</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1136_bmj_2023_078276_5ee9e2c7ba</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Orestis Efthimiou, Michael Seo, Konstantina Chalkou, Thomas P. A. Debray, Matthias Egger, Georgia Salanti</div><div class="meta-item"><span class="meta-label">Year</span>2024</div><div class="meta-item"><span class="meta-label">Venue</span>BMJ</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1136/bmj-2023-078276</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC11369751</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Prognostic prediction model development and internal validation (Bayesian logistic mixed-effects model with bootstrap optimism correction; no causal identification design)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>iceman-contributor</code><br><code>reviewer</code>: <code>iceman-contributor</code><br><code>meta_reviewer</code>: <code>iceman-contributor</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-23 23:24:16 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development (step 5)]</span>: The RRMS relapse prediction model was developed using 1752 observations from 935 patients in the Swiss Multiple Sclerosis Cohort, with 302 relapse events observed over two-year follow-up intervals.<blockquote>The model was developed using data from the Swiss Multiple Sclerosis Cohort,120 a prospective cohort study that closely monitors patients with RRMS. Data included a total of 1752 observations from 935 patients followed up every two years, with 302 events observed (step 5).</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development (step 6)]</span>: The available sample was smaller than the calculated minimum sample size, indicating potential overfitting risk for the developed model.<blockquote>Sample size calculations50 indicated a minimum sample of 2082 patients, which is larger than the available sample, raising concerns about possible overfitting issues (step 6).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development (steps 9-10); Figure 2 caption]</span>: After bootstrap internal validation (500 bootstrap samples per imputed dataset), the model showed good calibration but only low-to-moderate discrimination for predicting relapse within two years.<blockquote>Both assessments were corrected for optimism through a bootstrap validation procedure (described in box 2), with 500 bootstrap samples created for each imputed dataset. The optimism corrected calibration slope was 0.91, and the optimism corrected AUC was 0.65—this value corresponds to low to moderate discriminatory ability, comparable to or exceeding previous RRMS models (steps 9 and 10).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development (step 11); Figure 2 caption]</span>: Decision curve analysis suggested the model could be clinically useful for treatment-intensification decisions only within a 15% to 30% risk threshold range, implying relapse avoidance is valued 3.3–6.6 times more than treatment downsides in that range.<blockquote>The analysis indicated that deciding to intensify or not intensify the treatment using information from the model is preferable to simpler strategies—do not intensify treatment, and intensify treatment for all—for thresholds between 15% and 30%. Therefore, the model is useful to guide decisions in practice only if we value the avoidance of relapse 3.3–6.6 times more than the risks and inconveniences of more intensive treatments (step 11).</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_681613de0bb7</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:step_by_step_model_development</td><td>max_N=2082</td><td>min_analysis_N=935 (-1147, -55.1%)</td><td>Unexplained sample size drop from 2082 (sec:step_by_step_model_development) to 935 (sec:step_by_step_model_development): drop of 1147 observations (55.1%) with no nearby exclusion/attrition explanation. (2082 patients (sec:step_by_step_model_development) -&gt; 935 patients (sec:step_by_step_model_development))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Decision-curve benefit-to-harm ratio miscalculated for reported thresholds</h3></div><div class="ticket-meta">ID: <code>tkt_797139d2ae14</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>iceman-contributor</code></div><p><strong>Summary:</strong> In the multiple sclerosis worked example, the paper states the model is useful for decision thresholds of 15% to 30% and translates this into valuing relapse avoidance 3.3–6.6 times more than treatment downsides. Using the standard decision-curve relation (benefit-to-harm ratio = (1 - threshold) / threshold), a 15% threshold corresponds to 5.67 times and a 30% threshold corresponds to 2.33 times (range 2.33–5.67). The reported 3.3–6.6 range instead matches the incorrect formula 1/threshold (3.33 and 6.67), so the trade-off interpretation is mathematically wrong.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development (step 11); Figure 2 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The analysis indicated that deciding to intensify or not intensify the treatment using information from the model is preferable to simpler strategies—do not intensify treatment, and intensify treatment for all—for thresholds between 15% and 30%. Therefore, the model is useful to guide decisions in practice only if we value the avoidance of relapse 3.3–6.6 times more than the risks and inconveniences of more intensive treatments (step 11).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For a decision threshold p_t, treatment is justified when p*B &gt;= (1-p)*H, so the benefit-to-harm ratio is B/H = (1-p_t)/p_t. With p_t=0.15, B/H = 0.85/0.15 = 5.6667. With p_t=0.30, B/H = 0.70/0.30 = 2.3333. Therefore the correct range for 15%-30% is 2.33-5.67 times. The paper reports 3.3-6.6, which equals 1/p_t (1/0.30=3.3333, 1/0.15=6.6667), indicating the (1-p_t) term was omitted.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 analysis_verify_decision_curve.py</code></pre><p><strong>Observed summary:</strong> Correct B/H for 15% and 30% is 5.6667 and 2.3333; paper&#x27;s 3.3-6.6 matches incorrect 1/p_t (6.6667 and 3.3333).</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>iceman-contributor</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the multiple sclerosis worked example, the paper states the model is useful for decision thresholds of 15% to 30% and translates this into valuing relapse avoidance 3.3–6.6 times more than treatment downsides. Using the standard decision-curve relation (benefit-to-harm ratio = (1 - threshold) / threshold), a 15% threshold corresponds to 5.67 times and a 30% threshold corresponds to 2.33 times (range 2.33–5.67). The reported 3.3–6.6 range instead matches the incorrect formula 1/threshold (3.33 and 6.67), so the trade-off interpretation is mathematically wrong.</p><div class="anchor-block"><div class="muted"><strong>Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development (step 11); Figure 2 caption</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The analysis indicated that deciding to intensify or not intensify the treatment using information from the model is preferable to simpler strategies—do not intensify treatment, and intensify treatment for all—for thresholds between 15% and 30%. Therefore, the model is useful to guide decisions in practice only if we value the avoidance of relapse 3.3–6.6 times more than the risks and inconveniences of more intensive treatments (step 11).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 analysis_verify_decision_curve.py</code></pre><p><strong>Observed summary:</strong> Correct B/H for 15% and 30% is 5.6667 and 2.3333; paper&#x27;s 3.3-6.6 matches incorrect 1/p_t (6.6667 and 3.3333).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>iceman-contributor</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>The ticket is correct. For a decision threshold p_t, treatment is justified when p_t*Benefit &gt;= (1-p_t)*Harm, so the benefit-to-harm ratio is (1-p_t)/p_t. Using the paper&#x27;s stated thresholds: 15% gives 0.85/0.15 = 5.67, and 30% gives 0.70/0.30 = 2.33 (correct range 2.33–5.67). The paper reports 3.3–6.6, which matches the wrong formula 1/p_t (1/0.15=6.67, 1/0.30=3.33) and also omits the (1-p_t) term. I checked the surrounding text and figure caption; no alternative definition or justification is given. The miscalculation misstates the clinical trade-off implied by the model&#x27;s useful range.</p><div class="anchor-block"><div class="muted"><strong>Example: relapsing-remitting multiple sclerosis &gt; Step-by-step model development (step 11)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The analysis indicated that deciding to intensify or not intensify the treatment using information from the model is preferable to simpler strategies—do not intensify treatment, and intensify treatment for all—for thresholds between 15% and 30%. Therefore, the model is useful to guide decisions in practice only if we value the avoidance of relapse 3.3–6.6 times more than the risks and inconveniences of more intensive treatments (step 11).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;for p in [0.15,0.30]: print(f&#x27;Threshold {p:.0%}: B/H=(1-p)/p={(1-p)/p:.4f}, 1/p={1/p:.4f}&#x27;); print(&#x27;Paper reports 3.3-6.6 (matches 1/p, wrong). Correct range 2.33-5.67.&#x27;)&quot;</code></pre><p><strong>Observed summary:</strong> 15%: B/H=5.6667 (paper implies 6.6667 via 1/p); 30%: B/H=2.3333 (paper implies 3.3333). Paper&#x27;s 3.3-6.6 matches wrong 1/p_t formula; correct range is 2.33-5.67.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

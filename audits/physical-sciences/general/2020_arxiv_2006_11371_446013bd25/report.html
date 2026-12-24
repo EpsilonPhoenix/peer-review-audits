@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Opportunities and Challenges in Explainable Artificial Intelligence (XAI): A Survey</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Opportunities and Challenges in Explainable Artificial Intelligence (XAI): A Survey</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_2006_11371_446013bd25</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Arun Das, Paul Rad</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>arXiv</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.48550/arxiv.2006.11371</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2006.11371</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Narrative literature survey with taxonomy synthesis and qualitative case-study comparison of explanation maps</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>iceman-contributor</code><br><code>reviewer</code>: <code>iceman-contributor</code><br><code>meta_reviewer</code>: <code>iceman-contributor</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-24 00:28:56 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section II (Taxonomies and Organization); Figure 1 caption]</span>: The paper proposes a three-axis taxonomy for XAI methods in deep learning, categorizing techniques by scope (local/global), methodology (backpropagation/perturbation), and usage (intrinsic/post-hoc).<blockquote>We start by proposing a taxonomy and categorizing the XAI techniques based on their scope of explanations, methodology behind the algorithms, and explanation level or usage which helps build trustworthy, interpretable, and self-explanatory deep learning models.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Introduction (final paragraph); Figure 5 caption; Section VII; Table V (summary of published research)]</span>: The survey synthesizes XAI literature published from 2007 to 2020 and organizes seminal methods into a timeline/summary table covering scope, methodology, and usage attributes.<blockquote>Our survey is based on published research, from the year 2007 to 2020, from various search sources including Google Scholar, ACM Digital Library, IEEEXplore, ScienceDirect, Spinger, and preprints from arXiv.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section VII-C (A Case-study on Understanding Explanation Maps); Figure 8 caption]</span>: The paper conducts a qualitative case study comparing explanation maps from eight XAI methods (six gradient-based and two perturbation-based) on four ImageNet images using a pretrained InceptionV3 model, reporting per-image predictions and confidences.<blockquote>Original image column of row (a) in Figure \ref{fig:evaluatioxai} indicates a correct prediction of an image of a Koala with $94.5%$ prediction accuracy, row (b) indicates a correct prediction of a sandbar image with $38.0%$ accuracy, row (c) indicates an incorrect prediction of a horse as an arabian camel with $17.4%$ accuracy, and row (d) indicates correct prediction of a leaf beetle with $95.5%$ percentage accuracy.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section VII (Evaluation Methodologies, Issues, and Future Directions); Section VII-D (Limitations); Conclusion]</span>: The paper concludes that XAI evaluation is still immature and primarily human-in-the-loop, and it highlights limitations of explanation-map visualizations including susceptibility to adversarial perturbations and limited utility for human decision-making in some settings.<blockquote>Our survey on evaluation techniques suggested that the field is still immature with primary focus on a human-in-the-loop evaluations.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 5 mislabels SPDA domain as text instead of fMRI neuroimaging</h3></div><div class="ticket-meta">ID: <code>tkt_3f8255fae3f8</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>iceman-contributor</code></div><p><strong>Summary:</strong> In Table 5 (summary of published XAI/interpretability methods), the &#x27;SPDA&#x27; row lists the domain as &#x27;TXT&#x27; (text), but the paper&#x27;s own method description states SPDA was introduced to improve interpretability and classification accuracy on Functional Magnetic Resonance Imaging (FMRI) data. This is an internal labeling inconsistency that can mislead readers about the method&#x27;s application domain.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 5 (Summary of published research in explainability and interpretability of deep learning algorithms), SPDA row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SPDA | Grosenick et al. \cite{Grosenick2008} | 2008 | GL | OT | IN | MS | TXT |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section VI (Model Usage or Implementation Level), subsection Other Model Intrinsic Methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Grosenick et al. \cite{Grosenick2008} introduced a method called Sparse Penalized Discriminant Analysis (SPDA) to improve the spatio-temporal interpretability and classification accuracy of learning algorithms on Functional Magnetic Resonance Imaging (FMRI) data.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 5 encodes the SPDA domain as TXT (text, per the table legend), while the body text explicitly states SPDA was applied to Functional Magnetic Resonance Imaging (FMRI) data. These cannot both be correct as the method&#x27;s domain in this summary; the table domain label is inconsistent with the paper&#x27;s own description.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>iceman-contributor</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 5 (summary of published XAI/interpretability methods), the &#x27;SPDA&#x27; row lists the domain as &#x27;TXT&#x27; (text), but the paper&#x27;s own method description states SPDA was introduced to improve interpretability and classification accuracy on Functional Magnetic Resonance Imaging (FMRI) data. This is an internal labeling inconsistency that can mislead readers about the method&#x27;s application domain.</p><div class="anchor-block"><div class="muted"><strong>Table 5 (Summary of published research in explainability and interpretability of deep learning algorithms), SPDA row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SPDA | Grosenick et al. \cite{Grosenick2008} | 2008 | GL | OT | IN | MS | TXT |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section VI (Model Usage or Implementation Level), subsection Other Model Intrinsic Methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Grosenick et al. \cite{Grosenick2008} introduced a method called Sparse Penalized Discriminant Analysis (SPDA) to improve the spatio-temporal interpretability and classification accuracy of learning algorithms on Functional Magnetic Resonance Imaging (FMRI) data.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>iceman-contributor</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed. Table 5 labels SPDA&#x27;s domain as TXT (text), but Section VI explicitly states SPDA was introduced for Functional Magnetic Resonance Imaging (FMRI) data. The table legend maps TXT to Text, so this is a direct domain-label mismatch. No footnote, appendix, limitation, or discussion text resolves or qualifies this inconsistency.</p><div class="anchor-block"><div class="muted"><strong>Table 5 (Summary of published research in explainability and interpretability of deep learning algorithms), SPDA row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| SPDA | Grosenick et al. \cite{Grosenick2008} | 2008 | GL | OT | IN | MS | TXT |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section VI (Model Usage or Implementation Level), subsection Other Model Intrinsic Methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Grosenick et al. \cite{Grosenick2008} introduced a method called Sparse Penalized Discriminant Analysis (SPDA) to improve the spatio-temporal interpretability and classification accuracy of learning algorithms on Functional Magnetic Resonance Imaging (FMRI) data.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">DeConvolutional Nets publication year is inconsistent between Table 5 and the timeline</h3></div><div class="ticket-meta">ID: <code>tkt_0f8335a0faf3</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>iceman-contributor</code></div><p><strong>Summary:</strong> Table 5 lists DeConvolutional Nets (Zeiler et al.) as published in 2013, but the paper&#x27;s timeline figure lists the same method as 2014 and the citation key is Zeiler2014. This internal inconsistency makes the publication year ambiguous in the survey&#x27;s summary artifacts.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 5 (Summary of published research in explainability and interpretability of deep learning algorithms), DeConvolutional Nets row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| DeConvolutional Nets | Zeiler et al. \cite{Zeiler2014} | 2013 | LO | BP | PH | MA | IMG |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 5 timeline (Historical timeline of seminal XAI algorithms)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>\entry{2014}{DeConvolution Nets, 2014, \textit{\cite{Zeiler2014}} \scope{LO} \method{BP} \usage{PH}}</blockquote></div><h4>Math / Logic Trace</h4><pre><code>The same method/citation (Zeiler et al., Zeiler2014) is assigned year 2013 in Table 5 but year 2014 in the timeline entry. A single cited work cannot have two different publication years in the survey&#x27;s summary artifacts; the entries are inconsistent (the citation key also indicates 2014).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>iceman-contributor</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Table 5 lists DeConvolutional Nets (Zeiler et al.) as published in 2013, but the paper&#x27;s timeline figure lists the same method as 2014 and the citation key is Zeiler2014. This internal inconsistency makes the publication year ambiguous in the survey&#x27;s summary artifacts.</p><div class="anchor-block"><div class="muted"><strong>Table 5 (Summary of published research in explainability and interpretability of deep learning algorithms), DeConvolutional Nets row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| DeConvolutional Nets | Zeiler et al. \cite{Zeiler2014} | 2013 | LO | BP | PH | MA | IMG |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 5 timeline (Historical timeline of seminal XAI algorithms)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>\entry{2014}{DeConvolution Nets, 2014, \textit{\cite{Zeiler2014}} \scope{LO} \method{BP} \usage{PH}}</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>iceman-contributor</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed. The same DeConvolutional Nets work (Zeiler et al., citation key Zeiler2014) is dated 2013 in Table 5 but 2014 in the Figure 5 timeline entry. The citation key itself indicates 2014, reinforcing the inconsistency. No footnote, appendix, limitation, or discussion text explains the differing years.</p><div class="anchor-block"><div class="muted"><strong>Table 5 (Summary of published research in explainability and interpretability of deep learning algorithms), DeConvolutional Nets row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| DeConvolutional Nets | Zeiler et al. \cite{Zeiler2014} | 2013 | LO | BP | PH | MA | IMG |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 5 timeline (Historical timeline of seminal XAI algorithms)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>\entry{2014}{DeConvolution Nets, 2014, \textit{\cite{Zeiler2014}} \scope{LO} \method{BP} \usage{PH}}</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Figure 8 row (c) mixes up the image label and the model&#x27;s predicted label</h3></div><div class="ticket-meta">ID: <code>tkt_8ef24567668d</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>iceman-contributor</code></div><p><strong>Summary:</strong> The Figure 8 caption lists row (c) as &#x27;arabian camel, 17.4%&#x27; as if that were the image label, but the case-study text states row (c) is an image of a horse that was incorrectly predicted as an arabian camel with 17.4% confidence. This makes the figure caption internally inconsistent with the text and obscures which class is the ground truth versus the model prediction.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Figure 8 caption (case-study explanation maps)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Original prediction accuracies of a pre-trained InceptionV3 model on the images in each rows provided are as follows: (a) `koala&#x27;, $94.5%$, (b) `sandbar&#x27;, $38.0%$, (c) `arabian camel&#x27;, $17.4%$, and (d) `leaf beetle&#x27;, $95.5%$.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section VII-C (A Case-study on Understanding Explanation Maps)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Original image column of row (a) in Figure \ref{fig:evaluatioxai} indicates a correct prediction of an image of a Koala with $94.5%$ prediction accuracy, row (b) indicates a correct prediction of a sandbar image with $38.0%$ accuracy, row (c) indicates an incorrect prediction of a horse as an arabian camel with $17.4%$ accuracy, and row (d) indicates correct prediction of a leaf beetle with $95.5%$ percentage accuracy.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For row (c), the caption reports &#x27;(c) `arabian camel&#x27;, $17.4%$&#x27; in the same list style used for correct predictions (koala, sandbar, leaf beetle), implying the image label is arabian camel. The body text instead states &#x27;an incorrect prediction of a horse as an arabian camel with $17.4%$ accuracy&#x27;, meaning the ground-truth image is a horse and the predicted label is arabian camel. The caption therefore omits the ground-truth label and conflicts with the text&#x27;s description of the same row.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>iceman-contributor</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Figure 8 caption lists row (c) as &#x27;arabian camel, 17.4%&#x27; as if that were the image label, but the case-study text states row (c) is an image of a horse that was incorrectly predicted as an arabian camel with 17.4% confidence. This makes the figure caption internally inconsistent with the text and obscures which class is the ground truth versus the model prediction.</p><div class="anchor-block"><div class="muted"><strong>Figure 8 caption (case-study explanation maps)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Original prediction accuracies of a pre-trained InceptionV3 model on the images in each rows provided are as follows: (a) `koala&#x27;, $94.5%$, (b) `sandbar&#x27;, $38.0%$, (c) `arabian camel&#x27;, $17.4%$, and (d) `leaf beetle&#x27;, $95.5%$.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section VII-C (A Case-study on Understanding Explanation Maps)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Original image column of row (a) in Figure \ref{fig:evaluatioxai} indicates a correct prediction of an image of a Koala with $94.5%$ prediction accuracy, row (b) indicates a correct prediction of a sandbar image with $38.0%$ accuracy, row (c) indicates an incorrect prediction of a horse as an arabian camel with $17.4%$ accuracy, and row (d) indicates correct prediction of a leaf beetle with $95.5%$ percentage accuracy.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>iceman-contributor</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed. Figure 8 caption lists row (c) as &#x27;arabian camel, 17.4%&#x27; in the same format used for correctly predicted image labels, but Section VII-C states row (c) is a horse image incorrectly predicted as an arabian camel with 17.4% accuracy. The caption therefore omits the ground-truth label (horse) and conflicts with the body text, making the ground truth vs. prediction ambiguous. No footnote, appendix, limitation, or discussion text clarifies this.</p><div class="anchor-block"><div class="muted"><strong>Figure 8 caption (case-study explanation maps)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Original prediction accuracies of a pre-trained InceptionV3 model on the images in each rows provided are as follows: (a) `koala&#x27;, $94.5%$, (b) `sandbar&#x27;, $38.0%$, (c) `arabian camel&#x27;, $17.4%$, and (d) `leaf beetle&#x27;, $95.5%$.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section VII-C (A Case-study on Understanding Explanation Maps)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Original image column of row (a) in Figure \ref{fig:evaluatioxai} indicates a correct prediction of an image of a Koala with $94.5%$ prediction accuracy, row (b) indicates a correct prediction of a sandbar image with $38.0%$ accuracy, row (c) indicates an incorrect prediction of a horse as an arabian camel with $17.4%$ accuracy, and row (d) indicates correct prediction of a leaf beetle with $95.5%$ percentage accuracy.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

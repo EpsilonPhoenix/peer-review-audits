@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Technologies and perspectives for achieving carbon neutrality</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Technologies and perspectives for achieving carbon neutrality</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1016_j_xinn_2021_100180_dcae3c5238</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Fang Wang, Jean Damascene Harindintwali, Zhizhang Yuan, Min Wang, Faming Wang, Sheng Li, Zhigang Yin, Lei Huang, Yuhao Fu, Lei Li, Scott X. Chang, Linjuan Zhang, Jörg Rinklebe, Zuoqiang Yuan, Qinggong Zhu, Leilei Xiang, Daniel C.W. Tsang, Liang Hua Xu, Xin Jiang, Jihua Liu, Ning Wei, Matthias Kästner, Yang Zou, Yong Sik Ok, Jianlin Shen, Dailiang Peng, Wei Zhang, Damià Barceló, Yongjin J. Zhou, Zhaohai Bai, Boqiang Li, Bin Zhang, Ke Wei, Hujun Cao, Zhiliang Tan, Liu‐Bin Zhao, Xiao Bing He, Jinxing Zheng, Nanthi Sirangie Bolan, Xiaohong Liu, Changping Huang, Sabine Dietmann, Ming Luo, Nannan Sun, Jirui Gong, Yulie Gong, Ferdi Brahushi, Tangtang Zhang, Cunde Xiao, Xianfeng Li, Wenfu Chen, Nianzhi Jiao, Johannes C. Lehmann, Yong‐Guan Zhu, Hongguang Jin, Andreas Schäffer, James M. Tiedje, Jing Ming Chen</div><div class="meta-item"><span class="meta-label">Year</span>2021</div><div class="meta-item"><span class="meta-label">Venue</span>The Innovation</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1016/j.xinn.2021.100180</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC8633420</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Narrative review and technology synthesis (no original causal identification; integrates literature-based quantitative estimates across energy, ecosystem, and CCUS domains)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>iceman-contributor</code><br><code>reviewer</code>: <code>iceman-contributor</code><br><code>meta_reviewer</code>: <code>iceman-contributor</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-23 23:57:14 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section: Introduction (sec:sec1), paragraph 1]</span>: Energy and food systems together accounted for more than 90% of global greenhouse gas emissions in 2016, with emissions projected to rise 50% by 2050 driven largely by a 70% increase in energy-related CO2 emissions.<blockquote>In 2016, energy and food systems accounted for more than 90% of all global emissions of GHGs (mainly in the form of CO2).7 It is expected that GHG emissions will increase by 50% by 2050, mainly due to the expected 70% increase in energy-related CO2 emissions.4,8</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section: Introduction (sec:sec1), paragraph 4]</span>: Renewable energy is expanding but remains off-track for carbon neutrality, with renewables&#x27; share of global electricity production rising only from 27% in 2019 to 29% in 2020 despite renewable resources being able to provide more than 3,000 times current global energy demand.<blockquote>Renewable resources can provide more than 3,000 times the current global energy demand.19 The global demand for renewable energy (in the form of electricity, heat, and biofuels) has expanded considerably in the past decade, with the share of renewables in global electricity production growing from 27% in 2019 to 29% in 2020.20</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section: Technologies for renewable energy &gt; H2 energy (sec:sec2_5)]</span>: Current hydrogen production is overwhelmingly fossil-fuel-based, consuming about 6% of global natural gas and 2% of global coal and emitting around 830 Mt of CO2 per year, underscoring the need to shift to renewable-powered hydrogen.<blockquote>The demand for hydrogen (currently &gt;80 Mt per annum) has grown more than three times since 1975 and continues to rise. Up to now, H2 is almost entirely produced from fossil fuels, consuming around 6% of global natural gas and 2% of global coal, resulting in emissions of around 830 Mt of CO2 per year.69</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section: Technologies for renewable energy &gt; Nuclear energy (sec:sec2_6)]</span>: Nuclear energy is presented as a major low-carbon contributor, accounting for 40% of low-carbon electricity generation worldwide and avoiding about 1.7 Gt of CO2 emissions annually.<blockquote>Nuclear energy is a major contributor to clean energy, accounting for 40% of low-C electricity generation worldwide, and avoids about 1.7 Gt CO2 emissions a year globally.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section: Technologies for enhanced carbon sink in global ecosystems (sec:sec3), paragraph 1]</span>: Marine and terrestrial ecosystems are critical carbon sinks: the ocean sequesters 22.7% of annual anthropogenic CO2 emissions and forest ecosystems absorb 45% of anthropogenic GHG emissions, making ecosystem protection central to carbon neutrality.<blockquote>Over the last 50 years, the removal of about one-third of anthropogenic GHG emissions has been attributed to terrestrial ecosystems.109 In the process of producing high quality and large quantity of food for a growing affluent population, global food systems are important GHG sources and account for more than one-third of the global anthropogenic GHG emissions, of which 71% came from agricultural crop-livestock production systems and land-use change activities.110 Forest ecosystems are one of the most important global C sinks and absorb 45% of anthropogenic GHG emissions,111 with 85%–90% of terrestrial biomass produced in forest ecosystems. The ocean covers more than 70% of the Earth&#x27;s surface and plays an important role in capturing CO2 from the atmosphere. Currently, 22.7% of the annual CO2 emitted from human activities is sequestered into the ocean ecosystem.112</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_b7ada67aa57e</code></td><td><code>retracted_ref</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>ref:bib116</td><td>cited ref bib116 (10.1016/j.scitotenv.2020.143739)</td><td>retracted (crossref)</td><td>Bibliography entry bib116 (10.1016/j.scitotenv.2020.143739) is flagged as &#x27;retracted&#x27; via crossref: Crossref update-to: retraction. (Dawar K., Khan A., Sardar K., et al. Effects of the nitrification inhibitor nitrapyrin and mulch on N2O emission and fertilizer use efficiency using N-15 tracing techniques. Sci. Total Environ. 2021;757:143739. doi: 10.1016/j.scitotenv.2020.143739.)</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Retracted article cited to support nitrification-inhibitor fertilizer recommendation</h3></div><div class="ticket-meta">ID: <code>tkt_a75a519af680</code> &middot; Violation: <code>retracted_dependency</code> &middot; Opened by: <code>reviewer</code> / <code>iceman-contributor</code></div><p><strong>Summary:</strong> Reference 116 (Dawar et al., Science of the Total Environment, 2021, DOI 10.1016/j.scitotenv.2020.143739) is cited in the food-systems mitigation section to support the claim that nitrogen fertilizers with urease and nitrification inhibitors should be developed to improve nitrogen use efficiency. Crossref metadata marks this article as retracted (retraction notice dated 2021-02-25; title prefixed &#x27;RETRACTED&#x27;). Because this is a single supporting citation in a broad review and the general point is also supported by other nearby references, the issue does not overturn the paper&#x27;s main conclusions but does weaken the evidentiary support for this specific recommendation and should be replaced with a non-retracted source.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section: GHG emissions in food systems (food-systems mitigation paragraph), citing Reference 116</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>New synthetic N fertilizer types, such as slow- and control-release N fertilizers, and N fertilizers with urease and nitrification inhibitors, need to be developed to enhance N use efficiency.116</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, Reference 116</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Dawar K., Khan A., Sardar K., et al. Effects of the nitrification inhibitor nitrapyrin and mulch on N2O emission and fertilizer use efficiency using N-15 tracing techniques. Sci. Total Environ. 2021;757:143739. doi: 10.1016/j.scitotenv.2020.143739.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>The paper cites Reference 116 to support a recommendation about urease/nitrification inhibitors improving nitrogen use efficiency. Crossref records for DOI 10.1016/j.scitotenv.2020.143739 show an update-to entry of type &#x27;retraction&#x27; (2021-02-25) and the title is prefixed &#x27;RETRACTED&#x27;. Therefore the cited evidence for this specific recommendation is no longer a valid published support and must be replaced or removed.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>iceman-contributor</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Reference 116 (Dawar et al., Science of the Total Environment, 2021, DOI 10.1016/j.scitotenv.2020.143739) is cited in the food-systems mitigation section to support the claim that nitrogen fertilizers with urease and nitrification inhibitors should be developed to improve nitrogen use efficiency. Crossref metadata marks this article as retracted (retraction notice dated 2021-02-25; title prefixed &#x27;RETRACTED&#x27;). Because this is a single supporting citation in a broad review and the general point is also supported by other nearby references, the issue does not overturn the paper&#x27;s main conclusions but does weaken the evidentiary support for this specific recommendation and should be replaced with a non-retracted source.</p><div class="anchor-block"><div class="muted"><strong>Section: GHG emissions in food systems (food-systems mitigation paragraph), citing Reference 116</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>New synthetic N fertilizer types, such as slow- and control-release N fertilizers, and N fertilizers with urease and nitrification inhibitors, need to be developed to enhance N use efficiency.116</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, Reference 116</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Dawar K., Khan A., Sardar K., et al. Effects of the nitrification inhibitor nitrapyrin and mulch on N2O emission and fertilizer use efficiency using N-15 tracing techniques. Sci. Total Environ. 2021;757:143739. doi: 10.1016/j.scitotenv.2020.143739.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>iceman-contributor</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified: the paper body cites Reference 116 to support the recommendation that nitrogen fertilizers with urease and nitrification inhibitors should be developed to enhance nitrogen use efficiency (Section: GHG emissions in food systems / crop production management). The reference list entry for 116 is Dawar et al., Sci. Total Environ. 2021;757:143739, DOI 10.1016/j.scitotenv.2020.143739. Crossref metadata for this DOI marks the article as retracted (update-to type &#x27;retraction&#x27;, 2021-02-25; title prefixed &#x27;RETRACTED&#x27;), so the cited evidence for this specific recommendation is not valid published support. A full-text search found no mention of &#x27;RETRACT&#x27; or any correction/qualification in the paper. Nearby citations (115, 117-120) support related but not identical claims (general cropland management, precision fertilization, irrigation/CH4), so the retracted reference is the direct support for the inhibitor-efficiency recommendation as written. Impact is minor (single citation in a broad narrative review; does not overturn main conclusions) but the citation should be replaced with a non-retracted source.</p><div class="anchor-block"><div class="muted"><strong>Section: GHG emissions in food systems (Crop production management paragraph)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>New synthetic N fertilizer types, such as slow- and control-release N fertilizers, and N fertilizers with urease and nitrification inhibitors, need to be developed to enhance N use efficiency.116</blockquote></div><div class="anchor-block"><div class="muted"><strong>Reference list, Reference 116</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Dawar K., Khan A., Sardar K., et al. Effects of the nitrification inhibitor nitrapyrin and mulch on N2O emission and fertilizer use efficiency using N-15 tracing techniques. Sci. Total Environ. 2021;757:143739. doi: 10.1016/j.scitotenv.2020.143739.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

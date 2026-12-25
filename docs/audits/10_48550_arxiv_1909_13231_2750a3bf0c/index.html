@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test-Time Training with Self-Supervision for Generalization under Distribution Shifts — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Test-Time Training with Self-Supervision for Generalization under Distribution Shifts</h1>
+      <p class="article-submeta">Yu Sun, Xiaolong Wang, Zhuang Liu, John J. Miller, Alexei A. Efros, Moritz Hardt · International Conference on Machine Learning (2020) · DOI: <a href="https://doi.org/10.48550/arxiv.1909.13231" target="_blank" rel="noopener">10.48550/arxiv.1909.13231</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,394 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_48550_arxiv_1909_13231_2750a3bf0c/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_48550_arxiv_1909_13231_2750a3bf0c/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Online Test-Time Training is slightly worse than claimed in one reported case</h2>
+        <p class="prose-p j-prose">The paper states that online Test-Time Training never hurts performance by more than 0.2% compared with joint training across CIFAR-10-C levels and corruption types. However, in Table A7 (CIFAR-10-C, level 1), the joint-training error for defocus blur is 8.2% while online Test-Time Training is 8.5%, a 0.3 percentage-point increase, which exceeds the stated 0.2% bound. The discrepancy is small and does not affect the main conclusion that Test-Time Training generally improves robustness.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3.1 (Object Recognition on Corrupted Images), paragraph discussing CIFAR-10-C results</span>
+          “always improves over joint training, and the online version often improves significantly (&gt;10%) over joint training and never hurts by more than 0.2%.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A7 (CIFAR-10-C, level 1, ResNet-26), Joint training row</span>
+          “JT | 8.1 | 20.4 | 16.6 | 16.9 | 8.2 | 40.5 | 12.2 | 13.0 | 13.1 | 12.3 | 8.4 | 8.1 | 8.5 | 12.9 | 11.3 | 15.9”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A7 (CIFAR-10-C, level 1, ResNet-26), TTT-Online row</span>
+          “TTT-Online | 8.2 | 13.8 | 11.9 | 12.2 | 8.5 | 24.4 | 10.5 | 11.5 | 12.4 | 10.7 | 8.5 | 8.3 | 8.6 | 12.4 | 10.7 | 14.4”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone verification for CIFAR-10-C level 1 defocus blur (Table A7)</span>
+<span class="tok-com"># Source: Table A7 (CIFAR-10-C, level 1, ResNet-26) in the paper.</span>
+<span class="tok-com"># Paper claim (Section 3.1): online version &quot;never hurts by more than 0.2%&quot; over joint training.</span>
+
+jt_defocus_level1 = <span class="tok-num">8.2</span>      <span class="tok-com"># Joint training, defocus blur, level 1 (Table A7)</span>
+online_defocus_level1 = <span class="tok-num">8.5</span>  <span class="tok-com"># TTT-Online, defocus blur, level 1 (Table A7)</span>
+claimed_max_hurt_pp = <span class="tok-num">0.2</span>
+
+diff_pp = online_defocus_level1 - jt_defocus_level1
+
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Table A7 (CIFAR-10-C, level 1) defocus blur error (%)&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;  Joint training: {jt_defocus_level1}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;  TTT-Online:     {online_defocus_level1}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;  Increase (TTT-Online - Joint training): {diff_pp:.1f} percentage points&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;  Paper claimed max hurt: {claimed_max_hurt_pp} percentage points&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;  Exceeds claimed max hurt: {diff_pp &gt; claimed_max_hurt_pp}&#x27;</span>)
+
+<span class="tok-kw">assert</span> <span class="tok-bi">abs</span>(diff_pp - <span class="tok-num">0.3</span>) &lt; <span class="tok-num">1e-9</span>, diff_pp
+<span class="tok-kw">assert</span> diff_pp &gt; claimed_max_hurt_pp</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table A7 (CIFAR-10-C, level 1) defocus blur error (%)
+  Joint training: 8.2
+  TTT-Online:     8.5
+  Increase (TTT-Online - Joint training): 0.3 percentage points
+  Paper claimed max hurt: 0.2 percentage points
+  Exceeds claimed max hurt: True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="The paper states that online Test-Time Training never hurts performance by more than 0.2% compared with joint training across CIFAR-10-C levels and corruption types. However, in Table A7 (CIFAR-10-C, level 1), the joint-training error for defocus blur is 8.2% while online Test-Time Training is 8.5%, a 0.3 percentage-point increase, which…" data-full="The paper states that online Test-Time Training never hurts performance by more than 0.2% compared with joint training across CIFAR-10-C levels and corruption types. However, in Table A7 (CIFAR-10-C, level 1), the joint-training error for defocus blur is 8.2% while online Test-Time Training is 8.5%, a 0.3 percentage-point increase, which exceeds the stated 0.2% bound. The discrepancy is small and does not affect the main conclusion that Test-Time Training generally improves robustness." data-expanded="0">The paper states that online Test-Time Training never hurts performance by more than 0.2% compared with joint training across CIFAR-10-C levels and corruption types. However, in Table A7 (CIFAR-10-C, level 1), the joint-training error for defocus blur is 8.2% while online Test-Time Training is 8.5%, a 0.3 percentage-point increase, which…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="The ticket is correct. The paper claims the online version of Test-Time Training &quot;never hurts by more than 0.2%&quot; relative to joint training across CIFAR-10-C levels/corruptions, but Table A7 (CIFAR-10-C level 1, ResNet-26) shows defocus blur error of 8.2% for joint training and 8.5% for TTT-Online, a 0.3 percentage-point increase (exceedi…" data-full="The ticket is correct. The paper claims the online version of Test-Time Training &quot;never hurts by more than 0.2%&quot; relative to joint training across CIFAR-10-C levels/corruptions, but Table A7 (CIFAR-10-C level 1, ResNet-26) shows defocus blur error of 8.2% for joint training and 8.5% for TTT-Online, a 0.3 percentage-point increase (exceeding the stated 0.2% bound). I checked the surrounding Section 3.1 text, the table caption/values, and scanned the other clean CIFAR-10-C appendix tables (A4-A7/A1) for similar JT-vs-TTT-Online increases &gt;0.2pp; this was the only such case found in cleanly parsed tables. No footnote, appendix note, or discussion qualifies this bound. The impact is minor (a small overstatement of a robustness bound) and does not undermine the main robustness improvements reported." data-expanded="0">The ticket is correct. The paper claims the online version of Test-Time Training &quot;never hurts by more than 0.2%&quot; relative to joint training across CIFAR-10-C levels/corruptions, but Table A7 (CIFAR-10-C level 1, ResNet-26) shows defocus blur error of 8.2% for joint training and 8.5% for TTT-Online, a 0.3 percentage-point increase (exceedi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

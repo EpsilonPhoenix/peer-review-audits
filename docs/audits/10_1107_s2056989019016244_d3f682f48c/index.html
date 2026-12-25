@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkCIF validation ALERTS: what they mean and how to respond — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>checkCIF validation ALERTS: what they mean and how to respond</h1>
+      <p class="article-submeta">Anton L. Spek · Acta Crystallographica Section E Crystallographic Communications (2020) · DOI: <a href="https://doi.org/10.1107/s2056989019016244" target="_blank" rel="noopener">10.1107/s2056989019016244</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,287 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1107_s2056989019016244_d3f682f48c/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_10_1107_s2056989019016244_d3f682f48c/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_10_1107_s2056989019016244_d3f682f48c/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. P21/n Hall-symbol example lists a wrong screw-axis operation (missing half translations)</h2>
+        <p class="prose-p j-prose">In Section 2.2.2 (Symmetry), the paper gives an example Hall symbol for P21/n (origin at inversion center) as &#x27;-P 2yn&#x27; and states that the &#x27;2yn&#x27; generator corresponds to the screw-axis operation &#x27;-x, +y, -z&#x27;. This is incorrect: &#x27;-x, +y, -z&#x27; is a pure twofold rotation with no translational component, so combining it with inversion &#x27;-x, -y, -z&#x27; generates P2/m-type operations, not P21/n. For P21/n with origin at the inversion center, the 2_1 screw-axis generator is &#x27;-x+1/2, y+1/2, -z+1/2&#x27; (and the n-glide is &#x27;x+1/2, -y+1/2, z+1/2&#x27;). The example as written omits the required half-lattice translations and could mislead readers learning to interpret Hall symbols.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 2.2.2 (Symmetry)</span>
+          “As an example, the Hall symbol for P21/n with the origin on the inversion center is –P 2yn, where ‘−’ represents the inversion operation −x, −y, −z and ‘2yn’ the screw axis operation − x, + y, − z.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Verification for Spek (2020) Acta Cryst. E76, 1-11, Section 2.2.2 (Symmetry)</span>
+<span class="tok-com"># Paper states: Hall symbol -P 2yn for P21/n (origin at inversion center) has generators</span>
+<span class="tok-com">#   inversion: -x, -y, -z  and  &#x27;2yn&#x27; screw axis operation: -x, +y, -z</span>
+<span class="tok-com"># This script shows the stated operation is missing the half-translations required for P21/n.</span>
+<span class="tok-kw">from</span> fractions <span class="tok-kw">import</span> Fraction <span class="tok-kw">as</span> F
+
+<span class="tok-kw">def</span> compose(a,b):
+    sx1,tx1,sy1,ty1,sz1,tz1 = a
+    sx2,tx2,sy2,ty2,sz2,tz2 = b
+    <span class="tok-kw">return</span> (sx1*sx2, sx1*tx2+tx1, sy1*sy2, sy1*ty2+ty1, sz1*sz2, sz1*tz2+tz1)
+
+<span class="tok-kw">def</span> op_to_str(op):
+    parts=[]
+    <span class="tok-kw">for</span> s,t,axis <span class="tok-kw">in</span> [(op[<span class="tok-num">0</span>],op[<span class="tok-num">1</span>],<span class="tok-str">&#x27;x&#x27;</span>),(op[<span class="tok-num">2</span>],op[<span class="tok-num">3</span>],<span class="tok-str">&#x27;y&#x27;</span>),(op[<span class="tok-num">4</span>],op[<span class="tok-num">5</span>],<span class="tok-str">&#x27;z&#x27;</span>)]:
+        part = (<span class="tok-str">&#x27;-&#x27;</span> <span class="tok-kw">if</span> s==-<span class="tok-num">1</span> <span class="tok-kw">else</span> <span class="tok-str">&#x27;&#x27;</span>) + axis
+        <span class="tok-kw">if</span> t!=<span class="tok-num">0</span>:
+            part += (<span class="tok-str">&#x27;+&#x27;</span> <span class="tok-kw">if</span> t&gt;<span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-str">&#x27;-&#x27;</span>) + <span class="tok-bi">str</span>(<span class="tok-bi">abs</span>(t))
+        parts.append(part)
+    <span class="tok-kw">return</span> <span class="tok-str">&#x27;, &#x27;</span>.join(parts)
+
+<span class="tok-kw">def</span> generate_group(generators):
+    ident=(<span class="tok-num">1</span>,F(<span class="tok-num">0</span>),<span class="tok-num">1</span>,F(<span class="tok-num">0</span>),<span class="tok-num">1</span>,F(<span class="tok-num">0</span>))
+    seen={}
+    queue=[ident]+<span class="tok-bi">list</span>(generators)
+    <span class="tok-kw">while</span> queue:
+        o=queue.pop(<span class="tok-num">0</span>)
+        key=(o[<span class="tok-num">0</span>],o[<span class="tok-num">1</span>]%<span class="tok-num">1</span>,o[<span class="tok-num">2</span>],o[<span class="tok-num">3</span>]%<span class="tok-num">1</span>,o[<span class="tok-num">4</span>],o[<span class="tok-num">5</span>]%<span class="tok-num">1</span>)
+        <span class="tok-kw">if</span> key <span class="tok-kw">in</span> seen: <span class="tok-kw">continue</span>
+        seen[key]=o
+        <span class="tok-kw">for</span> other <span class="tok-kw">in</span> <span class="tok-bi">list</span>(seen.values()):
+            <span class="tok-kw">for</span> cand <span class="tok-kw">in</span> (compose(o,other), compose(other,o)):
+                k=(cand[<span class="tok-num">0</span>],cand[<span class="tok-num">1</span>]%<span class="tok-num">1</span>,cand[<span class="tok-num">2</span>],cand[<span class="tok-num">3</span>]%<span class="tok-num">1</span>,cand[<span class="tok-num">4</span>],cand[<span class="tok-num">5</span>]%<span class="tok-num">1</span>)
+                <span class="tok-kw">if</span> k <span class="tok-kw">not</span> <span class="tok-kw">in</span> seen: queue.append(cand)
+    <span class="tok-kw">return</span> <span class="tok-bi">list</span>(seen.values())
+
+inv = (-<span class="tok-num">1</span>,F(<span class="tok-num">0</span>), -<span class="tok-num">1</span>,F(<span class="tok-num">0</span>), -<span class="tok-num">1</span>,F(<span class="tok-num">0</span>))        <span class="tok-com"># paper: inversion -x,-y,-z</span>
+paper_screw = (-<span class="tok-num">1</span>,F(<span class="tok-num">0</span>), <span class="tok-num">1</span>,F(<span class="tok-num">0</span>), -<span class="tok-num">1</span>,F(<span class="tok-num">0</span>))  <span class="tok-com"># paper: &#x27;-x, +y, -z&#x27; (no translations)</span>
+correct_screw = (-<span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>), <span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>), -<span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>))  <span class="tok-com"># correct P21/n 2_1: -x+1/2,y+1/2,-z+1/2</span>
+p21n_ops = [
+    (<span class="tok-num">1</span>,F(<span class="tok-num">0</span>),<span class="tok-num">1</span>,F(<span class="tok-num">0</span>),<span class="tok-num">1</span>,F(<span class="tok-num">0</span>)),
+    (-<span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>),<span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>),-<span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>)),
+    (-<span class="tok-num">1</span>,F(<span class="tok-num">0</span>),-<span class="tok-num">1</span>,F(<span class="tok-num">0</span>),-<span class="tok-num">1</span>,F(<span class="tok-num">0</span>)),
+    (<span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>),-<span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>),<span class="tok-num">1</span>,F(<span class="tok-num">1</span>,<span class="tok-num">2</span>)),
+]
+
+paper_grp = generate_group([inv,paper_screw])
+correct_grp = generate_group([inv,correct_screw])
+paper_keys=<span class="tok-bi">set</span>((o[<span class="tok-num">0</span>],o[<span class="tok-num">1</span>]%<span class="tok-num">1</span>,o[<span class="tok-num">2</span>],o[<span class="tok-num">3</span>]%<span class="tok-num">1</span>,o[<span class="tok-num">4</span>],o[<span class="tok-num">5</span>]%<span class="tok-num">1</span>) <span class="tok-kw">for</span> o <span class="tok-kw">in</span> paper_grp)
+p21n_keys=<span class="tok-bi">set</span>((o[<span class="tok-num">0</span>],o[<span class="tok-num">1</span>]%<span class="tok-num">1</span>,o[<span class="tok-num">2</span>],o[<span class="tok-num">3</span>]%<span class="tok-num">1</span>,o[<span class="tok-num">4</span>],o[<span class="tok-num">5</span>]%<span class="tok-num">1</span>) <span class="tok-kw">for</span> o <span class="tok-kw">in</span> p21n_ops)
+correct_keys=<span class="tok-bi">set</span>((o[<span class="tok-num">0</span>],o[<span class="tok-num">1</span>]%<span class="tok-num">1</span>,o[<span class="tok-num">2</span>],o[<span class="tok-num">3</span>]%<span class="tok-num">1</span>,o[<span class="tok-num">4</span>],o[<span class="tok-num">5</span>]%<span class="tok-num">1</span>) <span class="tok-kw">for</span> o <span class="tok-kw">in</span> correct_grp)
+
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Paper-stated 2yn operation:&#x27;</span>, op_to_str(paper_screw))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Group from paper-stated generators:&#x27;</span>)
+<span class="tok-kw">for</span> o <span class="tok-kw">in</span> paper_grp: <span class="tok-bi">print</span>(<span class="tok-str">&#x27;  &#x27;</span>, op_to_str(o))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Matches P21/n:&#x27;</span>, paper_keys==p21n_keys)
+<span class="tok-bi">print</span>()
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Correct P21/n 2_1 screw operation:&#x27;</span>, op_to_str(correct_screw))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Group from correct generators:&#x27;</span>)
+<span class="tok-kw">for</span> o <span class="tok-kw">in</span> correct_grp: <span class="tok-bi">print</span>(<span class="tok-str">&#x27;  &#x27;</span>, op_to_str(o))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Matches P21/n:&#x27;</span>, correct_keys==p21n_keys)
+<span class="tok-bi">print</span>()
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;RESULT: paper operation is a pure 2-fold (no half-translations) =&gt; not P21/n.&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Paper-stated 2yn operation: -x, y, -z
+Group from paper-stated generators:
+   x, y, z
+   -x, -y, -z
+   -x, y, -z
+   x, -y, z
+Matches P21/n: False
+
+Correct P21/n 2_1 screw operation: -x+1/2, y+1/2, -z+1/2
+Group from correct generators:
+   x, y, z
+   -x, -y, -z
+   -x+1/2, y+1/2, -z+1/2
+   x+1/2, -y+1/2, z+1/2
+Matches P21/n: True
+
+RESULT: paper operation is a pure 2-fold (no half-translations) =&gt; not P21/n.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="In Section 2.2.2 (Symmetry), the paper gives an example Hall symbol for P21/n (origin at inversion center) as &#x27;-P 2yn&#x27; and states that the &#x27;2yn&#x27; generator corresponds to the screw-axis operation &#x27;-x, +y, -z&#x27;. This is incorrect: &#x27;-x, +y, -z&#x27; is a pure twofold rotation with no translational component, so combining it with inversion &#x27;-x, -y,…" data-full="In Section 2.2.2 (Symmetry), the paper gives an example Hall symbol for P21/n (origin at inversion center) as &#x27;-P 2yn&#x27; and states that the &#x27;2yn&#x27; generator corresponds to the screw-axis operation &#x27;-x, +y, -z&#x27;. This is incorrect: &#x27;-x, +y, -z&#x27; is a pure twofold rotation with no translational component, so combining it with inversion &#x27;-x, -y, -z&#x27; generates P2/m-type operations, not P21/n. For P21/n with origin at the inversion center, the 2_1 screw-axis generator is &#x27;-x+1/2, y+1/2, -z+1/2&#x27; (and the n-glide is &#x27;x+1/2, -y+1/2, z+1/2&#x27;). The example as written omits the required half-lattice translations and could mislead readers learning to interpret Hall symbols." data-expanded="0">In Section 2.2.2 (Symmetry), the paper gives an example Hall symbol for P21/n (origin at inversion center) as &#x27;-P 2yn&#x27; and states that the &#x27;2yn&#x27; generator corresponds to the screw-axis operation &#x27;-x, +y, -z&#x27;. This is incorrect: &#x27;-x, +y, -z&#x27; is a pure twofold rotation with no translational component, so combining it with inversion &#x27;-x, -y,…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="Independently verified against the paper text (Section 2.2.2, Symmetry). The paper states the Hall symbol -P 2yn (P21/n, origin at inversion center) uses inversion &#x27;-x, -y, -z&#x27; and &#x27;2yn&#x27; screw-axis operation &#x27;-x, +y, -z&#x27;. The stated &#x27;-x, +y, -z&#x27; has no translational component, so it is a pure twofold rotation, not a 2_1 screw axis. Compos…" data-full="Independently verified against the paper text (Section 2.2.2, Symmetry). The paper states the Hall symbol -P 2yn (P21/n, origin at inversion center) uses inversion &#x27;-x, -y, -z&#x27; and &#x27;2yn&#x27; screw-axis operation &#x27;-x, +y, -z&#x27;. The stated &#x27;-x, +y, -z&#x27; has no translational component, so it is a pure twofold rotation, not a 2_1 screw axis. Composing it with inversion yields only {(x,y,z), (-x,-y,-z), (-x,y,-z), (x,-y,z)} (a P2/m-type set), which does not match P21/n. The correct P21/n (origin at -1) 2_1 generator is &#x27;-x+1/2, y+1/2, -z+1/2&#x27; (with the n-glide &#x27;x+1/2, -y+1/2, z+1/2&#x27;). The paper also labels the operation a &#x27;screw axis operation&#x27; while giving coordinates with no screw translation, which is internally inconsistent. No defense or correction appears in the surrounding text, discussion, or conclusions. Impact is minor (localized pedagogical example error) but the ticket is factually correct." data-expanded="0">Independently verified against the paper text (Section 2.2.2, Symmetry). The paper states the Hall symbol -P 2yn (P21/n, origin at inversion center) uses inversion &#x27;-x, -y, -z&#x27; and &#x27;2yn&#x27; screw-axis operation &#x27;-x, +y, -z&#x27;. The stated &#x27;-x, +y, -z&#x27; has no translational component, so it is a pure twofold rotation, not a 2_1 screw axis. Compos…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

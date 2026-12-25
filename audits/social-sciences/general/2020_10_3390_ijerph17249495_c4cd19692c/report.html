@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Burnout Assessment Tool (BAT)—Development, Validity, and Reliability</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Burnout Assessment Tool (BAT)—Development, Validity, and Reliability</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_3390_ijerph17249495_c4cd19692c</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Wilmar B. Schaufeli, Steffie Desart, Hans De Witte</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>International Journal of Environmental Research and Public Health</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.3390/ijerph17249495</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC7766078</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Psychometric scale development and validation (qualitative item generation; EFA/CFA on split representative sample; MTMM and AVE-based construct validity)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>iceman-contributor</code><br><code>reviewer</code>: <code>iceman-contributor</code><br><code>meta_reviewer</code>: <code>iceman-contributor</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-24 00:55:02 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 3.1.4 Results (Factorial Validity: Confirming the Factor Structure); Table 1]</span>: The Burnout Assessment Tool core (BAT-C) shows a four-factor structure (exhaustion, mental distance, cognitive impairment, emotional impairment) that fits the data well, and a second-order model representing an overall burnout syndrome fits comparably well.<blockquote>For the core symptoms, Model 1 did not fit the data, whilst Models 2 and 3 showed a much better and similar fit to the data.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 3.1.5 Reliability]</span>: The BAT demonstrates high internal consistency reliability for both the core scale and its subscales, as well as for the secondary symptom scale.<blockquote>Overall, the internal consistencies of the BAT-C and its four subscales were well above 0.70. Cronbach’s alpha ranged from 0.90 to 0.92 for the subscales (i.e., exhaustion: 0.92, mental distance: 0.91, cognitive impairment: 0.92, and emotional impairment: 0.90) and was 0.95 for the total BAT-C.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 3.1.6 Construct Validity (Convergent and Discriminant Validity with Other Burnout Measures); Table 2; Figure 1]</span>: The BAT-C shows convergent and discriminant validity relative to established burnout measures (MBI-GS and OLBI), with the correlated traits-correlated methods (CT-CM) model fitting best in a multi-trait multi-method analysis.<blockquote>This supports the convergent and discriminant validity of the BAT-C vis-à-vis the MBI-GS and OLBI.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 3.1.6 Construct Validity (Discriminant Validity with Measures of Work Engagement, Workaholism, and Job Boredom); Table 3; Section 4.2]</span>: Burnout as measured by the BAT can be empirically distinguished from related well-being constructs (work engagement, workaholism, job boredom) and depressed mood, supporting the BAT&#x27;s discriminant construct validity.<blockquote>Burnout, as assessed by the BAT, can thus successfully be discriminated from other well-being constructs such as engagement, workaholism, or job boredom, albeit that the core symptoms of burnout cannot discriminated from the secondary symptoms.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 1 chi-square difference for Model 5a vs. 4 is miscalculated (and 5a vs. 5 uses raw instead of scaled difference)</h3></div><div class="ticket-meta">ID: <code>tkt_533001309452</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>iceman-contributor</code></div><p><strong>Summary:</strong> In Table 1, the reported chi-square difference for the comparison of Model 5a (adjusted correlated 2-factor) versus Model 4 (unidimensional secondary-symptoms model) is 2413.39, but the correct value is 1463.14. Because the two models have identical Satorra-Bentler scaling factors (1.29), the Satorra-Bentler scaled difference equals the raw chi-square difference (1963.62 - 500.48 = 1463.14); the reported 2413.39 matches neither. In the same row, the comparison of Model 5a versus Model 5 is reported as 351.63, which equals the raw chi-square difference (852.11 - 500.48 = 351.63) but not the Satorra-Bentler scaled difference (199.19, given scaling factors 1.30 and 1.29 and a 1-df difference). This is inconsistent with the MLM/Satorra-Bentler estimation reported for the paper and with other rows in the same table (e.g., Model 5 vs. 4 is correctly reported as the scaled difference 5482.03). The affected comparisons remain statistically significant, so the model-selection conclusions are not changed, but the reported test statistics are inaccurate.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 4 row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 4 | Unidimensional model | 1963.62 | 1.29 | 104 | 0.70 | 0.65 | 0.15 [0.15–0.16] |  |  |  |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 5 row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 5 | Correlated 2-factor model | 852.11 | 1.30 | 103 | 0.88 | 0.86 | 0.10 [0.09–0.10] | 5 vs. 4 | 5482.03 | &lt;0.0001 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 5a row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 5a | Adjusted correlated 2-factor model | 500.48 | 1.29 | 102 | 0.94 | 0.92 | 0.07 [0.07–0.08] | 5a vs. 45a vs. 5 | 2413.39351.63 | &lt;0.0001 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 footnote</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>[fn:ijerph_17_09495_t001_1] Note. χ2 = chi-square; S-Bχ2 = Satorra–Bentler scaling factor for chi-square; df = degrees of freedom; CFI = comparative fit index; TLI = Tucker–Lewis index; RMSEA = root mean square error of approximation; Δχ2 = difference in chi-square; Δdf = difference in degrees of freedom; p = p-value. The factor-loading matrices of the models and all correlations between the latent variables are available upon request from the first author.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Using the Satorra-Bentler scaled chi-square difference test (TRd = (T0*c0 - T1*c1)/cd, cd=(p0*c0 - p1*c1)/(p0-p1); T=scaled chi-square, c=scaling factor, p=df), as appropriate for MLM estimation: (1) Model 5a vs Model 4: cd=(104*1.29 - 102*1.29)/(104-102)=1.29, TRd=(1963.62*1.29 - 500.48*1.29)/1.29=1463.14. The raw difference is also 1963.62-500.48=1463.14 (identical because scaling factors are equal). The table reports 2413.39, which matches neither. (2) Model 5a vs Model 5: cd=(103*1.30 - 102*1.29)/(103-102)=2.32, TRd=(852.11*1.30 - 500.48*1.29)/2.32=199.19. The raw difference is 351.63, which is what the table reports; this is inconsistent with S-B scaled difference reporting used elsewhere (e.g., Model 5 vs 4: TRd=5482.03, which matches the table).</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 check_t1_sbdiff.py</code></pre><p><strong>Observed summary:</strong> 5a vs 4: reported 2413.39 matches neither raw difference (1463.14) nor S-B scaled difference (1463.14). 5a vs 5: reported 351.63 matches raw difference but not S-B scaled difference (199.19). Reference 5 vs 4: reported 5482.03 matches S-B scaled difference.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>iceman-contributor</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 1, the reported chi-square difference for the comparison of Model 5a (adjusted correlated 2-factor) versus Model 4 (unidimensional secondary-symptoms model) is 2413.39, but the correct value is 1463.14. Because the two models have identical Satorra-Bentler scaling factors (1.29), the Satorra-Bentler scaled difference equals the raw chi-square difference (1963.62 - 500.48 = 1463.14); the reported 2413.39 matches neither. In the same row, the comparison of Model 5a versus Model 5 is reported as 351.63, which equals the raw chi-square difference (852.11 - 500.48 = 351.63) but not the Satorra-Bentler scaled difference (199.19, given scaling factors 1.30 and 1.29 and a 1-df difference). This is inconsistent with the MLM/Satorra-Bentler estimation reported for the paper and with other rows in the same table (e.g., Model 5 vs. 4 is correctly reported as the scaled difference 5482.03). The affected comparisons remain statistically significant, so the model-selection conclusions are not changed, but the reported test statistics are inaccurate.</p><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 4 row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 4 | Unidimensional model | 1963.62 | 1.29 | 104 | 0.70 | 0.65 | 0.15 [0.15–0.16] |  |  |  |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 5 row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 5 | Correlated 2-factor model | 852.11 | 1.30 | 103 | 0.88 | 0.86 | 0.10 [0.09–0.10] | 5 vs. 4 | 5482.03 | &lt;0.0001 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 5a row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 5a | Adjusted correlated 2-factor model | 500.48 | 1.29 | 102 | 0.94 | 0.92 | 0.07 [0.07–0.08] | 5a vs. 45a vs. 5 | 2413.39351.63 | &lt;0.0001 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 footnote</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>[fn:ijerph_17_09495_t001_1] Note. χ2 = chi-square; S-Bχ2 = Satorra–Bentler scaling factor for chi-square; df = degrees of freedom; CFI = comparative fit index; TLI = Tucker–Lewis index; RMSEA = root mean square error of approximation; Δχ2 = difference in chi-square; Δdf = difference in degrees of freedom; p = p-value. The factor-loading matrices of the models and all correlations between the latent variables are available upon request from the first author.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 check_t1_sbdiff.py</code></pre><p><strong>Observed summary:</strong> 5a vs 4: reported 2413.39 matches neither raw difference (1463.14) nor S-B scaled difference (1463.14). 5a vs 5: reported 351.63 matches raw difference but not S-B scaled difference (199.19). Reference 5 vs 4: reported 5482.03 matches S-B scaled difference.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>iceman-contributor</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Table 1 and the paper&#x27;s methods. The paper states CFA used MLM maximum likelihood parameter estimation in Mplus 8.1, and Table 1 defines S-Bχ2 as the Satorra–Bentler scaling factor and Δχ2 as the chi-square difference, so Δχ2 should be the Satorra–Bentler scaled chi-square difference (TRd). For Model 5a vs. Model 4 (chi2=500.48, S-B=1.29, df=102 vs. chi2=1963.62, S-B=1.29, df=104), equal scaling factors give cd=1.29 and TRd = 1963.62-500.48 = 1463.14; the table reports 2413.39, which matches neither the raw nor the scaled difference. For Model 5a vs. Model 5 (chi2=500.48, S-B=1.29, df=102 vs. chi2=852.11, S-B=1.30, df=103), cd=(103*1.30-102*1.29)/(103-102)=2.32 and TRd=(852.11*1.30-500.48*1.29)/2.32=199.19, but the table reports 351.63, which equals the raw difference (852.11-500.48) rather than the scaled difference. A reference comparison in the same table (Model 5 vs. 4, reported 5482.03) correctly matches the S-B scaled difference. The misreported values do not change model-selection conclusions (both comparisons remain p&lt;0.0001), so impact is minor.</p><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 4 row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 4 | Unidimensional model | 1963.62 | 1.29 | 104 | 0.70 | 0.65 | 0.15 [0.15–0.16] |  |  |  |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 5 row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 5 | Correlated 2-factor model | 852.11 | 1.30 | 103 | 0.88 | 0.86 | 0.10 [0.09–0.10] | 5 vs. 4 | 5482.03 | &lt;0.0001 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (Model fit indices for the different BAT models), Secondary symptoms, Model 5a row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| 5a | Adjusted correlated 2-factor model | 500.48 | 1.29 | 102 | 0.94 | 0.92 | 0.07 [0.07–0.08] | 5a vs. 45a vs. 5 | 2413.39351.63 | &lt;0.0001 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 footnote</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>[fn:ijerph_17_09495_t001_1] Note. χ2 = chi-square; S-Bχ2 = Satorra–Bentler scaling factor for chi-square; df = degrees of freedom; CFI = comparative fit index; TLI = Tucker–Lewis index; RMSEA = root mean square error of approximation; Δχ2 = difference in chi-square; Δdf = difference in degrees of freedom; p = p-value. The factor-loading matrices of the models and all correlations between the latent variables are available upon request from the first author.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3.1.3 Data Analysis (Factorial validity)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the second subsample (n = 750)—the validation sample—the factor structure that emerged from the development sample was cross-validated by using Confirmatory Factor Analysis (CFA) with MLM maximum likelihood parameter estimation in Mplus 8.1.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 check_t1_sbdiff.py</code></pre><p><strong>Observed summary:</strong> 5a vs 4: reported 2413.39 matches neither raw difference (1463.14) nor S-B scaled difference (1463.14). 5a vs 5: reported 351.63 matches raw difference (351.63) but not S-B scaled difference (199.19). Reference 5 vs 4: reported 5482.03 matches S-B scaled difference (5482.03).</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

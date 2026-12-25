@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contextual Transformer Networks for Visual Recognition — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Contextual Transformer Networks for Visual Recognition</h1>
+      <p class="article-submeta">Yehao Li, Ting Yao, Yingwei Pan, Tao Mei · IEEE Transactions on Pattern Analysis and Machine Intelligence (2021) · DOI: <a href="https://doi.org/10.1109/tpami.2022.3164083" target="_blank" rel="noopener">10.1109/tpami.2022.3164083</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">871 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li><li><a href="#flaw-2">2. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2107_12292_3e1f71ba86/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2021_arxiv_2107_12292_3e1f71ba86/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. A Cascade-RCNN baseline row in Table 7 is an exact copy of a different Faster-RCNN row</h2>
+        <p class="prose-p j-prose">In Table 7 (Object Detection results on COCO), the Cascade-RCNN row labeled ResNet-101 is numerically identical across all six reported metrics to the Faster-RCNN row labeled ResNeSt-101. This exact six-metric duplicate strongly suggests a copy/paste or row-placement error, making the reported Cascade-RCNN ResNet-101 baseline unreliable and potentially affecting comparisons in that table.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 7, Faster-RCNN 101-layer block (ResNeSt-101 row)</span>
+          “| | ResNeSt-101 \cite{zhang2020resnest} | 44.13 | 61.91 | 47.67 | 26.02 | 47.69 | 57.48 |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 7, Cascade-RCNN 101-layer block (ResNet-101 row)</span>
+          “| \cline{2-8} | ResNet-101 \cite{he2016deep} | 44.13 | 61.91 | 47.67 | 26.02 | 47.69 | 57.48 |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Verification: Table 7 duplicate row in &quot;Contextual Transformer Networks for Visual Recognition&quot;</span>
+<span class="tok-com"># Source: Table 7 (Object Detection, Faster-RCNN and Cascade-RCNN)</span>
+<span class="tok-com"># Paper reports the following rows (Backbone, AP, AP50, AP75, APs, APm, APl):</span>
+
+faster_rcnn_resnest_101 = {
+    <span class="tok-str">&quot;detector&quot;</span>: <span class="tok-str">&quot;Faster-RCNN&quot;</span>, <span class="tok-str">&quot;backbone&quot;</span>: <span class="tok-str">&quot;ResNeSt-101&quot;</span>,
+    <span class="tok-str">&quot;AP&quot;</span>: <span class="tok-num">44.13</span>, <span class="tok-str">&quot;AP50&quot;</span>: <span class="tok-num">61.91</span>, <span class="tok-str">&quot;AP75&quot;</span>: <span class="tok-num">47.67</span>, <span class="tok-str">&quot;APs&quot;</span>: <span class="tok-num">26.02</span>, <span class="tok-str">&quot;APm&quot;</span>: <span class="tok-num">47.69</span>, <span class="tok-str">&quot;APl&quot;</span>: <span class="tok-num">57.48</span>
+}
+cascade_rcnn_resnet_101 = {
+    <span class="tok-str">&quot;detector&quot;</span>: <span class="tok-str">&quot;Cascade-RCNN&quot;</span>, <span class="tok-str">&quot;backbone&quot;</span>: <span class="tok-str">&quot;ResNet-101&quot;</span>,
+    <span class="tok-str">&quot;AP&quot;</span>: <span class="tok-num">44.13</span>, <span class="tok-str">&quot;AP50&quot;</span>: <span class="tok-num">61.91</span>, <span class="tok-str">&quot;AP75&quot;</span>: <span class="tok-num">47.67</span>, <span class="tok-str">&quot;APs&quot;</span>: <span class="tok-num">26.02</span>, <span class="tok-str">&quot;APm&quot;</span>: <span class="tok-num">47.69</span>, <span class="tok-str">&quot;APl&quot;</span>: <span class="tok-num">57.48</span>
+}
+
+metrics = [<span class="tok-str">&quot;AP&quot;</span>,<span class="tok-str">&quot;AP50&quot;</span>,<span class="tok-str">&quot;AP75&quot;</span>,<span class="tok-str">&quot;APs&quot;</span>,<span class="tok-str">&quot;APm&quot;</span>,<span class="tok-str">&quot;APl&quot;</span>]
+f_vals = [faster_rcnn_resnest_101[m] <span class="tok-kw">for</span> m <span class="tok-kw">in</span> metrics]
+c_vals = [cascade_rcnn_resnet_101[m] <span class="tok-kw">for</span> m <span class="tok-kw">in</span> metrics]
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Faster-RCNN ResNeSt-101 (Table 7):&quot;</span>, f_vals)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Cascade-RCNN ResNet-101 (Table 7):&quot;</span>, c_vals)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Exact duplicate across all 6 metrics:&quot;</span>, f_vals == c_vals)
+
+<span class="tok-com"># Context: Faster-RCNN ResNet-101 (same table) for plausibility reference</span>
+faster_rcnn_resnet_101 = {<span class="tok-str">&quot;AP&quot;</span>:<span class="tok-num">41.46</span>,<span class="tok-str">&quot;AP50&quot;</span>:<span class="tok-num">61.99</span>,<span class="tok-str">&quot;AP75&quot;</span>:<span class="tok-num">45.38</span>,<span class="tok-str">&quot;APs&quot;</span>:<span class="tok-num">25.31</span>,<span class="tok-str">&quot;APm&quot;</span>:<span class="tok-num">44.75</span>,<span class="tok-str">&quot;APl&quot;</span>:<span class="tok-num">54.62</span>}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Faster-RCNN ResNet-101 (Table 7):&quot;</span>, [faster_rcnn_resnet_101[m] <span class="tok-kw">for</span> m <span class="tok-kw">in</span> metrics])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Delta Cascade-ResNet101 minus Faster-ResNet101:&quot;</span>, {m: <span class="tok-bi">round</span>(cascade_rcnn_resnet_101[m]-faster_rcnn_resnet_101[m],<span class="tok-num">2</span>) <span class="tok-kw">for</span> m <span class="tok-kw">in</span> metrics})</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Faster-RCNN ResNeSt-101 (Table 7): [44.13, 61.91, 47.67, 26.02, 47.69, 57.48]
+Cascade-RCNN ResNet-101 (Table 7): [44.13, 61.91, 47.67, 26.02, 47.69, 57.48]
+Exact duplicate across all 6 metrics: True
+Faster-RCNN ResNet-101 (Table 7): [41.46, 61.99, 45.38, 25.31, 44.75, 54.62]
+Delta Cascade-ResNet101 minus Faster-ResNet101: {&#x27;AP&#x27;: 2.67, &#x27;AP50&#x27;: -0.08, &#x27;AP75&#x27;: 2.29, &#x27;APs&#x27;: 0.71, &#x27;APm&#x27;: 2.94, &#x27;APl&#x27;: 2.86}</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="In Table 7 (Object Detection results on COCO), the Cascade-RCNN row labeled ResNet-101 is numerically identical across all six reported metrics to the Faster-RCNN row labeled ResNeSt-101. This exact six-metric duplicate strongly suggests a copy/paste or row-placement error, making the reported Cascade-RCNN ResNet-101 baseline unreliable a…" data-full="In Table 7 (Object Detection results on COCO), the Cascade-RCNN row labeled ResNet-101 is numerically identical across all six reported metrics to the Faster-RCNN row labeled ResNeSt-101. This exact six-metric duplicate strongly suggests a copy/paste or row-placement error, making the reported Cascade-RCNN ResNet-101 baseline unreliable and potentially affecting comparisons in that table." data-expanded="0">In Table 7 (Object Detection results on COCO), the Cascade-RCNN row labeled ResNet-101 is numerically identical across all six reported metrics to the Faster-RCNN row labeled ResNeSt-101. This exact six-metric duplicate strongly suggests a copy/paste or row-placement error, making the reported Cascade-RCNN ResNet-101 baseline unreliable a…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="Verified directly against Table 7 in parsed/paper.md. The Faster-RCNN ResNeSt-101 row and the Cascade-RCNN ResNet-101 row are identical across all six reported metrics (AP 44.13, AP50 61.91, AP75 47.67, APs 26.02, APm 47.69, APl 57.48). An exact six-metric match between different detector/backbone combinations is not plausible as an indep…" data-full="Verified directly against Table 7 in parsed/paper.md. The Faster-RCNN ResNeSt-101 row and the Cascade-RCNN ResNet-101 row are identical across all six reported metrics (AP 44.13, AP50 61.91, AP75 47.67, APs 26.02, APm 47.69, APl 57.48). An exact six-metric match between different detector/backbone combinations is not plausible as an independent measurement. The Cascade-RCNN ResNet-101 row is also inconsistent with the expected detector improvement pattern relative to Faster-RCNN ResNet-101 (AP50 decreases from 61.99 to 61.91 while others increase), supporting a copy/paste or row-placement error. No footnote, appendix, or limitation explains this duplication. The ticket is valid and weakens confidence in the affected Table 7 baseline comparison." data-expanded="0">Verified directly against Table 7 in parsed/paper.md. The Faster-RCNN ResNeSt-101 row and the Cascade-RCNN ResNet-101 row are identical across all six reported metrics (AP 44.13, AP50 61.91, AP75 47.67, APs 26.02, APm 47.69, APl 57.48). An exact six-metric match between different detector/backbone combinations is not plausible as an indep…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>2. Table 4 comparison calls weaker models the &#x27;best competitor&#x27;, inflating reported accuracy gains</h2>
+        <p class="prose-p j-prose">The paper states CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-101 by 1.0% and 0.9% top-1 accuracy (advanced setup). However, Table 4 shows stronger non-CoT competitors in the same blocks: Swin-T reaches 81.3 (vs ResNeSt-50&#x27;s 81.1), so the CoTNeXt-50 margin over the best non-CoT competitor shown is 0.8, not 1.0; and CaiT-S-24/Twins-PCPVT-B reach 82.7 (vs 82.3 for ResNeSt-101/LambdaResNet-101), so the CoTNeXt-101 margin over the best non-CoT competitor shown in that block is 0.5, not 0.9. The comparison text also names &#x27;LambdaResNet-10&#x27; instead of LambdaResNet-101.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.1 (Image Recognition), Advanced training setup paragraph</span>
+          “In particular, the top-1 accuracy of our CoTNeXt-50 and CoTNeXt-101 can achieve 82.1% and 83.2%, making the absolute improvement over the best competitor ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%, respectively.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, 50-layer block (Swin-T row)</span>
+          “| Swin-T \cite{liu2021swin} | 224 | 28.3M | 4.5 | 81.3 | - |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, 50-layer block (ResNeSt-50 row)</span>
+          “| ResNeSt-50 \cite{zhang2020resnest} | 224 | 27.5M | 5.4 | 81.1 | - |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Verification: &quot;best competitor&quot; improvement claim in Section 4.1 / Table 4</span>
+<span class="tok-com"># Paper: &quot;Contextual Transformer Networks for Visual Recognition&quot;</span>
+<span class="tok-com"># Claim (Section 4.1, Advanced training setup): &quot;In particular, the top-1 accuracy of our</span>
+<span class="tok-com"># CoTNeXt-50 and CoTNeXt-101 can achieve 82.1% and 83.2%, making the absolute improvement over</span>
+<span class="tok-com"># the best competitor ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%, respectively.&quot;</span>
+<span class="tok-com">#</span>
+<span class="tok-com"># Table 4 (Advanced training setup) Top-1 Acc values (as reported):</span>
+
+<span class="tok-com"># 50-layer block (around CoTNeXt-50)</span>
+group_50 = [
+    (<span class="tok-str">&quot;ResNet-50&quot;</span>, <span class="tok-num">78.3</span>),
+    (<span class="tok-str">&quot;CoaT-Lite Mini&quot;</span>, <span class="tok-num">78.9</span>),
+    (<span class="tok-str">&quot;EfficientNet-B1&quot;</span>, <span class="tok-num">79.1</span>),
+    (<span class="tok-str">&quot;SE-ResNet-50&quot;</span>, <span class="tok-num">79.4</span>),
+    (<span class="tok-str">&quot;XCiT-T24&quot;</span>, <span class="tok-num">79.4</span>),
+    (<span class="tok-str">&quot;EfficientNet-B2&quot;</span>, <span class="tok-num">80.1</span>),
+    (<span class="tok-str">&quot;BoTNet-S1-50&quot;</span>, <span class="tok-num">80.4</span>),
+    (<span class="tok-str">&quot;ResNeSt-50-fast&quot;</span>, <span class="tok-num">80.6</span>),
+    (<span class="tok-str">&quot;ResNeSt-50&quot;</span>, <span class="tok-num">81.1</span>),
+    (<span class="tok-str">&quot;Twins-PCPVT-S&quot;</span>, <span class="tok-num">81.2</span>),
+    (<span class="tok-str">&quot;Swin-T&quot;</span>, <span class="tok-num">81.3</span>),
+    (<span class="tok-str">&quot;CoTNet-50&quot;</span>, <span class="tok-num">81.3</span>),
+    (<span class="tok-str">&quot;CoTNeXt-50&quot;</span>, <span class="tok-num">82.1</span>),
+    (<span class="tok-str">&quot;SE-CoTNetD-50&quot;</span>, <span class="tok-num">81.6</span>),
+]
+
+<span class="tok-com"># 101-layer block (around CoTNeXt-101)</span>
+group_101 = [
+    (<span class="tok-str">&quot;ResNet-101&quot;</span>, <span class="tok-num">80.0</span>),
+    (<span class="tok-str">&quot;ResNet-152&quot;</span>, <span class="tok-num">81.3</span>),
+    (<span class="tok-str">&quot;SE-ResNet-101&quot;</span>, <span class="tok-num">81.4</span>),
+    (<span class="tok-str">&quot;TNT-S&quot;</span>, <span class="tok-num">81.5</span>),
+    (<span class="tok-str">&quot;EfficientNet-B3&quot;</span>, <span class="tok-num">81.6</span>),
+    (<span class="tok-str">&quot;BoTNet-S1-59&quot;</span>, <span class="tok-num">81.7</span>),
+    (<span class="tok-str">&quot;CoaT-Lite Small&quot;</span>, <span class="tok-num">81.9</span>),
+    (<span class="tok-str">&quot;ResNeSt-101-fast&quot;</span>, <span class="tok-num">82.0</span>),
+    (<span class="tok-str">&quot;ResNeSt-101&quot;</span>, <span class="tok-num">82.3</span>),
+    (<span class="tok-str">&quot;LambdaResNet-101&quot;</span>, <span class="tok-num">82.3</span>),
+    (<span class="tok-str">&quot;XCiT-S24&quot;</span>, <span class="tok-num">82.6</span>),
+    (<span class="tok-str">&quot;CaiT-S-24&quot;</span>, <span class="tok-num">82.7</span>),
+    (<span class="tok-str">&quot;Twins-PCPVT-B&quot;</span>, <span class="tok-num">82.7</span>),
+    (<span class="tok-str">&quot;CoTNet-101&quot;</span>, <span class="tok-num">82.8</span>),
+    (<span class="tok-str">&quot;CoTNeXt-101&quot;</span>, <span class="tok-num">83.2</span>),
+    (<span class="tok-str">&quot;SE-CoTNetD-101&quot;</span>, <span class="tok-num">83.2</span>),
+]
+
+cotnext50 = <span class="tok-num">82.1</span>
+cotnext101 = <span class="tok-num">83.2</span>
+
+<span class="tok-com"># Paper&#x27;s stated comparisons</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Claimed delta vs ResNeSt-50:&quot;</span>, <span class="tok-bi">round</span>(cotnext50 - <span class="tok-num">81.1</span>, <span class="tok-num">1</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Claimed delta vs ResNeSt-101:&quot;</span>, <span class="tok-bi">round</span>(cotnext101 - <span class="tok-num">82.3</span>, <span class="tok-num">1</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Claimed delta vs LambdaResNet-101:&quot;</span>, <span class="tok-bi">round</span>(cotnext101 - <span class="tok-num">82.3</span>, <span class="tok-num">1</span>))
+
+<span class="tok-com"># Actual best non-CoT competitors in each block</span>
+own = {<span class="tok-str">&quot;CoTNet-50&quot;</span>,<span class="tok-str">&quot;CoTNeXt-50&quot;</span>,<span class="tok-str">&quot;SE-CoTNetD-50&quot;</span>,<span class="tok-str">&quot;CoTNet-101&quot;</span>,<span class="tok-str">&quot;CoTNeXt-101&quot;</span>,<span class="tok-str">&quot;SE-CoTNetD-101&quot;</span>}
+best50 = <span class="tok-bi">max</span>((v,n) <span class="tok-kw">for</span> n,v <span class="tok-kw">in</span> group_50 <span class="tok-kw">if</span> n <span class="tok-kw">not</span> <span class="tok-kw">in</span> own)
+best101 = <span class="tok-bi">max</span>((v,n) <span class="tok-kw">for</span> n,v <span class="tok-kw">in</span> group_101 <span class="tok-kw">if</span> n <span class="tok-kw">not</span> <span class="tok-kw">in</span> own)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Actual best non-CoT in 50-block:&quot;</span>, best50[<span class="tok-num">1</span>], best50[<span class="tok-num">0</span>])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Actual delta CoTNeXt-50 vs best non-CoT:&quot;</span>, <span class="tok-bi">round</span>(cotnext50 - best50[<span class="tok-num">0</span>], <span class="tok-num">1</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Actual best non-CoT in 101-block:&quot;</span>, best101[<span class="tok-num">1</span>], best101[<span class="tok-num">0</span>])
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Actual delta CoTNeXt-101 vs best non-CoT:&quot;</span>, <span class="tok-bi">round</span>(cotnext101 - best101[<span class="tok-num">0</span>], <span class="tok-num">1</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Note: Swin-T (81.3) &gt; ResNeSt-50 (81.1) in same 50-block; CaiT-S-24/Twins-PCPVT-B (82.7) &gt; ResNeSt-101/LambdaResNet-101 (82.3) in same 101-block.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Claimed delta vs ResNeSt-50: 1.0
+Claimed delta vs ResNeSt-101: 0.9
+Claimed delta vs LambdaResNet-101: 0.9
+Actual best non-CoT in 50-block: Swin-T 81.3
+Actual delta CoTNeXt-50 vs best non-CoT: 0.8
+Actual best non-CoT in 101-block: Twins-PCPVT-B 82.7
+Actual delta CoTNeXt-101 vs best non-CoT: 0.5
+Note: Swin-T (81.3) &gt; ResNeSt-50 (81.1) in same 50-block; CaiT-S-24/Twins-PCPVT-B (82.7) &gt; ResNeSt-101/LambdaResNet-101 (82.3) in same 101-block.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="The paper states CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-101 by 1.0% and 0.9% top-1 accuracy (advanced setup). However, Table 4 shows stronger non-CoT competitors in the same blocks: Swin-T reaches 81.3 (vs ResNeSt-50&#x27;s 81.1), so the CoTNeXt-50 margin over the best non-CoT competitor shown…" data-full="The paper states CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-101 by 1.0% and 0.9% top-1 accuracy (advanced setup). However, Table 4 shows stronger non-CoT competitors in the same blocks: Swin-T reaches 81.3 (vs ResNeSt-50&#x27;s 81.1), so the CoTNeXt-50 margin over the best non-CoT competitor shown is 0.8, not 1.0; and CaiT-S-24/Twins-PCPVT-B reach 82.7 (vs 82.3 for ResNeSt-101/LambdaResNet-101), so the CoTNeXt-101 margin over the best non-CoT competitor shown in that block is 0.5, not 0.9. The comparison text also names &#x27;LambdaResNet-10&#x27; instead of LambdaResNet-101." data-expanded="0">The paper states CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-101 by 1.0% and 0.9% top-1 accuracy (advanced setup). However, Table 4 shows stronger non-CoT competitors in the same blocks: Swin-T reaches 81.3 (vs ResNeSt-50&#x27;s 81.1), so the CoTNeXt-50 margin over the best non-CoT competitor shown…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="Verified against Section 4.1 and Table 4. The paper claims CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%. The arithmetic relative to the named baselines is correct (82.1-81.1=1.0; 83.2-82.3=0.9), but the &#x27;best competitor&#x27; label is overstated because Table 4 shows stronger non-…" data-full="Verified against Section 4.1 and Table 4. The paper claims CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%. The arithmetic relative to the named baselines is correct (82.1-81.1=1.0; 83.2-82.3=0.9), but the &#x27;best competitor&#x27; label is overstated because Table 4 shows stronger non-CoT competitors in the same blocks: Swin-T is 81.3 (&gt; ResNeSt-50 81.1), making the actual margin for CoTNeXt-50 0.8 points; CaiT-S-24 and Twins-PCPVT-B are 82.7 (&gt; ResNeSt-101/LambdaResNet-101 82.3), making the actual margin for CoTNeXt-101 0.5 points. The text also writes &#x27;LambdaResNet-10&#x27; instead of LambdaResNet-101. The claim is therefore misleading as written." data-expanded="0">Verified against Section 4.1 and Table 4. The paper claims CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%. The arithmetic relative to the named baselines is correct (82.1-81.1=1.0; 83.2-82.3=0.9), but the &#x27;best competitor&#x27; label is overstated because Table 4 shows stronger non-…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

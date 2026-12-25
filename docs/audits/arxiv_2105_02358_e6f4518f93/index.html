@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arXiv:2105.02358 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>arXiv:2105.02358</h1>
+      <p class="article-submeta">Meng-Hao Guo, Zheng-Ning Liu, Tai‐Jiang Mu, Shi‐Min Hu · IEEE Transactions on Pattern Analysis and Machine Intelligence (2022) · DOI: <a href="https://doi.org/10.1109/tpami.2022.3211006" target="_blank" rel="noopener">10.1109/tpami.2022.3211006</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">899 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_arxiv_2105_02358_e6f4518f93/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_arxiv_2105_02358_e6f4518f93/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. Efficiency claim rounds up the parameter and speed gains reported in Table 12</h2>
+        <p class="prose-p j-prose">Section 4.9 states that external attention needs only half the parameters of self-attention and is 32 times faster. Table 12 (Computational requirements) reports 0.55M parameters for external attention versus 1.00M for self-attention (55%, not 50%), and 9.2G versus 292G multiply-accumulate operations (about 31.7x fewer MACs). The text describes the MACs ratio as &quot;32 times faster&quot; even though the table reports MACs rather than measured runtime, and rounds the parameter comparison to &quot;half&quot; despite the reported 10% gap from exactly half. This slightly inflates the stated efficiency margin but does not change the paper&#x27;s main efficiency conclusion.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.9 (Computational requirements), paragraph 1</span>
+          “External attention requires only half of the parameters needed by self-attention and is 32 times faster. Compared to the best variant, external attention is still about twice as fast.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 12 (Computational requirements compared to self-attention and its variants)</span>
+          “Params | 1.00M | 4.82M | 1.01M | 2.03M | 3.00M | 0.75M | 0.50M | 0.55M”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 12 (Computational requirements compared to self-attention and its variants)</span>
+          “MACs | 292G | 79.5G | 25.7G | 17.6G | 35.1G | 79.5G | 17.6G | 9.2G”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1">sa_params_m = <span class="tok-num">1.00</span>  <span class="tok-com"># Table 12: SA params</span>
+ea_params_m = <span class="tok-num">0.55</span>  <span class="tok-com"># Table 12: EA (ours) params</span>
+sa_macs_g = <span class="tok-num">292.0</span>   <span class="tok-com"># Table 12: SA MACs</span>
+ea_macs_g = <span class="tok-num">9.2</span>     <span class="tok-com"># Table 12: EA (ours) MACs</span>
+best_variant_macs_g = <span class="tok-num">17.6</span>  <span class="tok-com"># Table 12: APC/Ham MACs (lowest non-EA)</span>
+
+param_ratio = ea_params_m / sa_params_m
+macs_speedup = sa_macs_g / ea_macs_g
+best_variant_speedup = best_variant_macs_g / ea_macs_g
+
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Table 12 (Computational requirements) check&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;SA params = {sa_params_m}M, EA params = {ea_params_m}M&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;EA/SA parameter ratio = {param_ratio:.4f} (exact half would be 0.5000)&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;SA MACs = {sa_macs_g}G, EA MACs = {ea_macs_g}G&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;SA/EA MACs ratio = {macs_speedup:.4f}x (paper states &quot;32 times faster&quot;)&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Best-variant (Ham/APC) MACs = {best_variant_macs_g}G&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Best-variant/EA MACs ratio = {best_variant_speedup:.4f}x (paper states &quot;about twice as fast&quot;)&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 12 (Computational requirements) check
+SA params = 1.0M, EA params = 0.55M
+EA/SA parameter ratio = 0.5500 (exact half would be 0.5000)
+SA MACs = 292.0G, EA MACs = 9.2G
+SA/EA MACs ratio = 31.7391x (paper states &quot;32 times faster&quot;)
+Best-variant (Ham/APC) MACs = 17.6G
+Best-variant/EA MACs ratio = 1.9130x (paper states &quot;about twice as fast&quot;)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="Section 4.9 states that external attention needs only half the parameters of self-attention and is 32 times faster. Table 12 (Computational requirements) reports 0.55M parameters for external attention versus 1.00M for self-attention (55%, not 50%), and 9.2G versus 292G multiply-accumulate operations (about 31.7x fewer MACs). The text des…" data-full="Section 4.9 states that external attention needs only half the parameters of self-attention and is 32 times faster. Table 12 (Computational requirements) reports 0.55M parameters for external attention versus 1.00M for self-attention (55%, not 50%), and 9.2G versus 292G multiply-accumulate operations (about 31.7x fewer MACs). The text describes the MACs ratio as &quot;32 times faster&quot; even though the table reports MACs rather than measured runtime, and rounds the parameter comparison to &quot;half&quot; despite the reported 10% gap from exactly half. This slightly inflates the stated efficiency margin but does not change the paper&#x27;s main efficiency conclusion." data-expanded="0">Section 4.9 states that external attention needs only half the parameters of self-attention and is 32 times faster. Table 12 (Computational requirements) reports 0.55M parameters for external attention versus 1.00M for self-attention (55%, not 50%), and 9.2G versus 292G multiply-accumulate operations (about 31.7x fewer MACs). The text des…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="Independently verified against Section 4.9 and Table 12. The paper states EA needs &quot;half of the parameters needed by self-attention&quot; and is &quot;32 times faster,&quot; but Table 12 reports SA=1.00M vs EA=0.55M (EA/SA=0.55, a 45% reduction, not 50%) and SA=292G MACs vs EA=9.2G MACs (292/9.2=31.74x fewer MACs, not 32x). The text also labels the MACs…" data-full="Independently verified against Section 4.9 and Table 12. The paper states EA needs &quot;half of the parameters needed by self-attention&quot; and is &quot;32 times faster,&quot; but Table 12 reports SA=1.00M vs EA=0.55M (EA/SA=0.55, a 45% reduction, not 50%) and SA=292G MACs vs EA=9.2G MACs (292/9.2=31.74x fewer MACs, not 32x). The text also labels the MACs ratio as &quot;faster&quot; even though the table/section metric is multiply-accumulate operations (inference operations), not measured runtime. The &quot;about twice as fast&quot; vs best variant is approximately supported (Ham/APC 17.6G / 9.2G = 1.91x). The overstatement is real but minor and does not affect the main efficiency conclusion." data-expanded="0">Independently verified against Section 4.9 and Table 12. The paper states EA needs &quot;half of the parameters needed by self-attention&quot; and is &quot;32 times faster,&quot; but Table 12 reports SA=1.00M vs EA=0.55M (EA/SA=0.55, a 45% reduction, not 50%) and SA=292G MACs vs EA=9.2G MACs (292/9.2=31.74x fewer MACs, not 32x). The text also labels the MACs…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

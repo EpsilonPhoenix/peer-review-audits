@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Contextual Transformer Networks for Visual Recognition</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Contextual Transformer Networks for Visual Recognition</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_2107_12292_3e1f71ba86</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Yehao Li, Ting Yao, Yingwei Pan, Tao Mei</div><div class="meta-item"><span class="meta-label">Year</span>2021</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE Transactions on Pattern Analysis and Machine Intelligence</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/tpami.2022.3164083</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>2107.12292</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Benchmark evaluation with controlled architecture comparisons and ablations on ImageNet classification and COCO detection/segmentation</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>iceman-contributor</code><br><code>reviewer</code>: <code>iceman-contributor</code><br><code>meta_reviewer</code>: <code>iceman-contributor</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-24 00:59:48 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 4.1 (Image Recognition) / Table 3; also Tables 1-2]</span>: Replacing 3x3 convolutions in ResNet/ResNeXt with the proposed Contextual Transformer (CoT) block yields CoTNet/CoTNeXt backbones with comparable or slightly reduced parameter/FLOP budgets while improving ImageNet classification accuracy under the default training setup.<blockquote>When additionally using exponential moving average as in LambdaResNet, the top-1 accuracy of CoTNeXt-50/101 will be further improved to 80.2% and 81.3% respectively, which is to-date the best published performance on ImageNet in default training setup.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 4.1 (Image Recognition) / Table 4]</span>: Under the advanced ImageNet training setup, CoTNeXt models outperform strong baselines including ResNeSt and LambdaResNet at comparable depth, with CoTNeXt-101 achieving 83.2% top-1 accuracy.<blockquote>In particular, the top-1 accuracy of our CoTNeXt-50 and CoTNeXt-101 can achieve 82.1% and 83.2%, making the absolute improvement over the best competitor ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%, respectively.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4.1 Ablation Study / Table 5]</span>: The proposed CoT design (combining static and dynamic contextual representations) is superior to using static context alone, dynamic context alone, or linear fusion, as shown by ablation on CoTNet-50.<blockquote>CoT block is further benefited from the dynamic fusion via attention, and the top-1 accuracy of CoT finally reaches 79.2%.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract; Section 4.2-4.3; Tables 7-8]</span>: When used as a pretrained backbone for COCO object detection and instance segmentation, CoTNet/CoTNeXt improves over ResNet/ResNeXt/ResNeSt baselines across detectors (Faster-RCNN, Cascade-RCNN, Mask-RCNN, Cascade-Mask-RCNN).<blockquote>For object detection and instance segmentation on COCO, CoTNet absolutely improves ResNeSt with 1.5% and 0.7% mAP, respectively.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 7 has an exact duplicate row for different detector/backbone entries</h3></div><div class="ticket-meta">ID: <code>tkt_4205b5477338</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>iceman-contributor</code></div><p><strong>Summary:</strong> In Table 7 (Object Detection results on COCO), the Cascade-RCNN row labeled ResNet-101 is numerically identical across all six reported metrics to the Faster-RCNN row labeled ResNeSt-101. This exact six-metric duplicate strongly suggests a copy/paste or row-placement error, making the reported Cascade-RCNN ResNet-101 baseline unreliable and potentially affecting comparisons in that table.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 7, Faster-RCNN 101-layer block (ResNeSt-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | ResNeSt-101 \cite{zhang2020resnest} | 44.13 | 61.91 | 47.67 | 26.02 | 47.69 | 57.48 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, Cascade-RCNN 101-layer block (ResNet-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| \cline{2-8} | ResNet-101 \cite{he2016deep} | 44.13 | 61.91 | 47.67 | 26.02 | 47.69 | 57.48 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 7 reports AP, AP50, AP75, APs, APm, APl for Faster-RCNN and Cascade-RCNN. The Faster-RCNN ResNeSt-101 row is [44.13, 61.91, 47.67, 26.02, 47.69, 57.48]. The Cascade-RCNN ResNet-101 row is identical: [44.13, 61.91, 47.67, 26.02, 47.69, 57.48]. An exact match across all six metrics for two different detector/backbone combinations is not plausible as an independent result and indicates a table entry error (likely miscopied row). For reference, Faster-RCNN ResNet-101 is [41.46, 61.99, 45.38, 25.31, 44.75, 54.62], so the duplicated Cascade row also shows an anomalous AP50 decrease (-0.08) versus Faster-RCNN ResNet-101 while other metrics increase.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>iceman-contributor</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 7 (Object Detection results on COCO), the Cascade-RCNN row labeled ResNet-101 is numerically identical across all six reported metrics to the Faster-RCNN row labeled ResNeSt-101. This exact six-metric duplicate strongly suggests a copy/paste or row-placement error, making the reported Cascade-RCNN ResNet-101 baseline unreliable and potentially affecting comparisons in that table.</p><div class="anchor-block"><div class="muted"><strong>Table 7, Faster-RCNN 101-layer block (ResNeSt-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | ResNeSt-101 \cite{zhang2020resnest} | 44.13 | 61.91 | 47.67 | 26.02 | 47.69 | 57.48 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, Cascade-RCNN 101-layer block (ResNet-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| \cline{2-8} | ResNet-101 \cite{he2016deep} | 44.13 | 61.91 | 47.67 | 26.02 | 47.69 | 57.48 |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>iceman-contributor</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Verified directly against Table 7 in parsed/paper.md. The Faster-RCNN ResNeSt-101 row and the Cascade-RCNN ResNet-101 row are identical across all six reported metrics (AP 44.13, AP50 61.91, AP75 47.67, APs 26.02, APm 47.69, APl 57.48). An exact six-metric match between different detector/backbone combinations is not plausible as an independent measurement. The Cascade-RCNN ResNet-101 row is also inconsistent with the expected detector improvement pattern relative to Faster-RCNN ResNet-101 (AP50 decreases from 61.99 to 61.91 while others increase), supporting a copy/paste or row-placement error. No footnote, appendix, or limitation explains this duplication. The ticket is valid and weakens confidence in the affected Table 7 baseline comparison.</p><div class="anchor-block"><div class="muted"><strong>Table 7, Faster-RCNN 101-layer block (ResNeSt-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | ResNeSt-101 \cite{zhang2020resnest} | 44.13 | 61.91 | 47.67 | 26.02 | 47.69 | 57.48 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, Cascade-RCNN 101-layer block (ResNet-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| \cline{2-8} | ResNet-101 \cite{he2016deep} | 44.13 | 61.91 | 47.67 | 26.02 | 47.69 | 57.48 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, Faster-RCNN 101-layer block (ResNet-101 row, reference)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| \cline{2-8} | ResNet-101 \cite{he2016deep} | 41.46 | 61.99 | 45.38 | 25.31 | 44.75 | 54.62 |</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Claimed &#x27;best competitor&#x27; improvements in Table 4 comparison overstate margins vs the actual best non-CoT baselines shown</h3></div><div class="ticket-meta">ID: <code>tkt_c7a0c5d785bf</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>iceman-contributor</code></div><p><strong>Summary:</strong> The paper states CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-101 by 1.0% and 0.9% top-1 accuracy (advanced setup). However, Table 4 shows stronger non-CoT competitors in the same blocks: Swin-T reaches 81.3 (vs ResNeSt-50&#x27;s 81.1), so the CoTNeXt-50 margin over the best non-CoT competitor shown is 0.8, not 1.0; and CaiT-S-24/Twins-PCPVT-B reach 82.7 (vs 82.3 for ResNeSt-101/LambdaResNet-101), so the CoTNeXt-101 margin over the best non-CoT competitor shown in that block is 0.5, not 0.9. The comparison text also names &#x27;LambdaResNet-10&#x27; instead of LambdaResNet-101.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.1 (Image Recognition), Advanced training setup paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In particular, the top-1 accuracy of our CoTNeXt-50 and CoTNeXt-101 can achieve 82.1% and 83.2%, making the absolute improvement over the best competitor ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%, respectively.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 50-layer block (Swin-T row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Swin-T \cite{liu2021swin} | 224 | 28.3M | 4.5 | 81.3 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 50-layer block (ResNeSt-50 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| ResNeSt-50 \cite{zhang2020resnest} | 224 | 27.5M | 5.4 | 81.1 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 101-layer block (CaiT-S-24 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CaiT-S-24 \cite{touvron2021going} | 224 | 46.9M | 9.4 | 82.7 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 101-layer block (ResNeSt-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| ResNeSt-101 \cite{zhang2020resnest} | 224 | 48.3M | 10.2 | 82.3 | - |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Using Table 4 top-1 accuracies: CoTNeXt-50 is 82.1 and ResNeSt-50 is 81.1 (difference 1.0), but Swin-T is 81.3 in the same 50-block, so the best non-CoT competitor shown is Swin-T and the actual margin is 82.1-81.3=0.8. For the 101-block, CoTNeXt-101 is 83.2 and ResNeSt-101/LambdaResNet-101 are 82.3 (difference 0.9), but CaiT-S-24 and Twins-PCPVT-B are 82.7 in the same block, so the best non-CoT competitor shown is 82.7 and the actual margin is 83.2-82.7=0.5. The text labels ResNeSt-50/ResNeSt-101/LambdaResNet-10 as the &#x27;best competitor&#x27; despite higher non-CoT baselines being listed in the same table block.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>iceman-contributor</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper states CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-101 by 1.0% and 0.9% top-1 accuracy (advanced setup). However, Table 4 shows stronger non-CoT competitors in the same blocks: Swin-T reaches 81.3 (vs ResNeSt-50&#x27;s 81.1), so the CoTNeXt-50 margin over the best non-CoT competitor shown is 0.8, not 1.0; and CaiT-S-24/Twins-PCPVT-B reach 82.7 (vs 82.3 for ResNeSt-101/LambdaResNet-101), so the CoTNeXt-101 margin over the best non-CoT competitor shown in that block is 0.5, not 0.9. The comparison text also names &#x27;LambdaResNet-10&#x27; instead of LambdaResNet-101.</p><div class="anchor-block"><div class="muted"><strong>Section 4.1 (Image Recognition), Advanced training setup paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In particular, the top-1 accuracy of our CoTNeXt-50 and CoTNeXt-101 can achieve 82.1% and 83.2%, making the absolute improvement over the best competitor ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%, respectively.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 50-layer block (Swin-T row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Swin-T \cite{liu2021swin} | 224 | 28.3M | 4.5 | 81.3 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 50-layer block (ResNeSt-50 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| ResNeSt-50 \cite{zhang2020resnest} | 224 | 27.5M | 5.4 | 81.1 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 101-layer block (CaiT-S-24 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CaiT-S-24 \cite{touvron2021going} | 224 | 46.9M | 9.4 | 82.7 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 101-layer block (ResNeSt-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| ResNeSt-101 \cite{zhang2020resnest} | 224 | 48.3M | 10.2 | 82.3 | - |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>iceman-contributor</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Verified against Section 4.1 and Table 4. The paper claims CoTNeXt-50/101 improve over the &#x27;best competitor&#x27; ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%. The arithmetic relative to the named baselines is correct (82.1-81.1=1.0; 83.2-82.3=0.9), but the &#x27;best competitor&#x27; label is overstated because Table 4 shows stronger non-CoT competitors in the same blocks: Swin-T is 81.3 (&gt; ResNeSt-50 81.1), making the actual margin for CoTNeXt-50 0.8 points; CaiT-S-24 and Twins-PCPVT-B are 82.7 (&gt; ResNeSt-101/LambdaResNet-101 82.3), making the actual margin for CoTNeXt-101 0.5 points. The text also writes &#x27;LambdaResNet-10&#x27; instead of LambdaResNet-101. The claim is therefore misleading as written.</p><div class="anchor-block"><div class="muted"><strong>Section 4.1 (Image Recognition), Advanced training setup paragraph</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In particular, the top-1 accuracy of our CoTNeXt-50 and CoTNeXt-101 can achieve 82.1% and 83.2%, making the absolute improvement over the best competitor ResNeSt-50 or ResNeSt-101/LambdaResNet-10 by 1.0% and 0.9%, respectively.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 50-layer block (ResNeSt-50 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| ResNeSt-50 \cite{zhang2020resnest} | 224 | 27.5M | 5.4 | 81.1 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 50-layer block (Swin-T row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Swin-T \cite{liu2021swin} | 224 | 28.3M | 4.5 | 81.3 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 101-layer block (ResNeSt-101 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| ResNeSt-101 \cite{zhang2020resnest} | 224 | 48.3M | 10.2 | 82.3 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 101-layer block (CaiT-S-24 row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| CaiT-S-24 \cite{touvron2021going} | 224 | 46.9M | 9.4 | 82.7 | - |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, 101-layer block (Twins-PCPVT-B row)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Twins-PCPVT-B \cite{chu2021twins} | 224 | 56.0M | 8.3 | 82.7 | - |</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

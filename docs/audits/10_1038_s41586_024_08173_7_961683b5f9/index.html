@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous mobile robots for exploratory synthetic chemistry — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Autonomous mobile robots for exploratory synthetic chemistry</h1>
+      <p class="article-submeta">Tianwei Dai, Sriram Vijayakrishnan, Filip Szczypiński, Jean‐François Ayme, Ehsan Simaei, Thomas E. Fellowes, Rob Clowes, Lyubomir Kotopanov et al. (12 authors) · Nature (2024) · DOI: <a href="https://doi.org/10.1038/s41586-024-08173-7" target="_blank" rel="noopener">10.1038/s41586-024-08173-7</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">415 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. other</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2024_10_1038_s41586_024_08173_7_961683b5f9/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2024_10_1038_s41586_024_08173_7_961683b5f9/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">other</span>
+        </div>
+        <h2>1. CuAAC success count conflicts with the number of products listed</h2>
+        <p class="prose-p j-prose">In the parallel synthesis results, the text states that four of five targeted CuAAC products were produced but then lists only four product identifiers (19-22). This creates an internal contradiction in the reported denominator/count: either one target product is missing from the listed range or the total should be four, making the reported CuAAC success rate ambiguous.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Parallel synthesis for structural diversity&#x27; (main text)</span>
+          “Overall, the CuAAC reactions produced four of the five target molecules (19–22).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Parallel synthesis for structural diversity&#x27; (main text)</span>
+          “Out of the six targeted (thio)ureas, five substrates (6–10) were identified by the decision-maker as being successful. The decision-maker therefore instructed the ISynth platform to perform a scale-up experiment on the selected five reactions, and then re-analysed the scaled-up data. All five attempted scale-up replications yielded the products expected from the screening trial, so the decision-maker elected to take all five reactions forward to attempt the Sonogashira and CuAAC diversification steps (Extended Data Fig. 2).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Verification: CuAAC product count inconsistency</span>
+<span class="tok-com"># Source: Section &#x27;Parallel synthesis for structural diversity&#x27; (main text)</span>
+<span class="tok-com"># Quote: &quot;Overall, the CuAAC reactions produced four of the five target molecules (19–22).&quot;</span>
+
+stated_successes = <span class="tok-num">4</span>
+stated_total_targets = <span class="tok-num">5</span>
+listed_range_start = <span class="tok-num">19</span>
+listed_range_end = <span class="tok-num">22</span>
+
+<span class="tok-com"># Count molecules implied by the inclusive range 19-22</span>
+molecules_in_listed_range = listed_range_end - listed_range_start + <span class="tok-num">1</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Stated result: {} of {} target molecules produced&#x27;</span>.format(stated_successes, stated_total_targets))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Listed identifier range: {}-{} (inclusive)&#x27;</span>.format(listed_range_start, listed_range_end))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Number of identifiers in listed range: {}&#x27;</span>.format(molecules_in_listed_range))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Does listed range match stated total targets ({} == {})? {}&#x27;</span>.format(
+    molecules_in_listed_range, stated_total_targets, molecules_in_listed_range == stated_total_targets))
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Does listed range match stated successes ({} == {})? {}&#x27;</span>.format(
+    molecules_in_listed_range, stated_successes, molecules_in_listed_range == stated_successes))
+
+<span class="tok-kw">if</span> molecules_in_listed_range != stated_total_targets:
+    <span class="tok-bi">print</span>(<span class="tok-str">&#x27;INCONSISTENCY CONFIRMED: text says &quot;{} of {}&quot; but lists only {} identifiers ({}-{}).&#x27;</span>.format(
+        stated_successes, stated_total_targets, molecules_in_listed_range, listed_range_start, listed_range_end))
+<span class="tok-kw">else</span>:
+    <span class="tok-bi">print</span>(<span class="tok-str">&#x27;No inconsistency detected.&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Stated result: 4 of 5 target molecules produced
+Listed identifier range: 19-22 (inclusive)
+Number of identifiers in listed range: 4
+Does listed range match stated total targets (4 == 5)? False
+Does listed range match stated successes (4 == 4)? True
+INCONSISTENCY CONFIRMED: text says &quot;4 of 5&quot; but lists only 4 identifiers (19-22).</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="In the parallel synthesis results, the text states that four of five targeted CuAAC products were produced but then lists only four product identifiers (19-22). This creates an internal contradiction in the reported denominator/count: either one target product is missing from the listed range or the total should be four, making the report…" data-full="In the parallel synthesis results, the text states that four of five targeted CuAAC products were produced but then lists only four product identifiers (19-22). This creates an internal contradiction in the reported denominator/count: either one target product is missing from the listed range or the total should be four, making the reported CuAAC success rate ambiguous." data-expanded="0">In the parallel synthesis results, the text states that four of five targeted CuAAC products were produced but then lists only four product identifiers (19-22). This creates an internal contradiction in the reported denominator/count: either one target product is missing from the listed range or the total should be four, making the report…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (iceman-contributor)<br>
+            <span class="round-txt" data-short="The sentence reports &#x27;four of the five target molecules (19–22)&#x27;, which is internally inconsistent: the denominator is 5 but the listed identifier range 19–22 contains only 4 molecules (19, 20, 21, 22). The surrounding context confirms five precursors were carried forward to diversification, making a denominator of 5 plausible, but the pa…" data-full="The sentence reports &#x27;four of the five target molecules (19–22)&#x27;, which is internally inconsistent: the denominator is 5 but the listed identifier range 19–22 contains only 4 molecules (19, 20, 21, 22). The surrounding context confirms five precursors were carried forward to diversification, making a denominator of 5 plausible, but the parenthetical list does not match it. No footnote, appendix, or other text resolves which fifth target was intended or whether the count/range is mistyped. This is a minor reporting inconsistency that makes the CuAAC success rate ambiguous as written." data-expanded="0">The sentence reports &#x27;four of the five target molecules (19–22)&#x27;, which is internally inconsistent: the denominator is 5 but the listed identifier range 19–22 contains only 4 molecules (19, 20, 21, 22). The surrounding context confirms five precursors were carried forward to diversification, making a denominator of 5 plausible, but the pa…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

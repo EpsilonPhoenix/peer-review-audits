@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: 595</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: 595</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>595_5eff78d357</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Marlla Rúbya Ferreira Paiva, José Reginaldo Feijão Parente, Israel Rocha Brandão, Ana Helena Araújo Bomfim Queiroz</div><div class="meta-item"><span class="meta-label">Year</span>2016</div><div class="meta-item"><span class="meta-label">Venue</span>SANARE - Revista de Políticas Públicas</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Integrative literature review of 10 Portuguese-language articles (2010-2014) selected from BVS, Capes, and SciELO databases and qualitatively categorized using ATLAS.ti</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:11:13 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Metodologia, Table 1 and Quadro 1 (p. 3-4)]</span>: Ten articles published between 2010 and 2014 were selected for the integrative review: 3 from BVS, 5 from Capes, and 2 from SciELO.<blockquote>Foram selecionados 3 artigos na BVS, 5 artigos na Capes e 2 artigos na SciELO, totalizando 10 artigos (Tabela 1).</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Resultados e Discussão, Quadro 3 (p. 5)]</span>: Eight of the 10 selected articles (80%) report the use of active teaching-learning methodologies in Higher Education (primarily health professions), while only 2 of the 10 address Basic Education or Technical Training.<blockquote>Constatou-se que 8 dos 10 artigos selecionados apresentam uso das metodologias ativas de ensino-aprendizagem no Ensino Superior, com predomínio do contexto da educação em saúde.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Resultados e Discussão, Quadro 4 (p. 6)]</span>: At least 22 distinct types of operationalization of active teaching-learning methodologies were observed across the selected articles.<blockquote>Nos artigos selecionados foram observados ao menos 22 diferentes tipos de operacionalização de metodologias ativas.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Resultados e Discussão (p. 6)]</span>: Seven of the 10 selected articles reference Paulo Freire&#x27;s contributions, though only 2 apply them directly in the operationalization of the methodologies; neither &#x27;círculo de cultura&#x27; nor TBL appears explicitly in any article.<blockquote>Outro ponto que chama atenção nos resultados é o fato de que dos 10 artigos selecionados 7 fazem referência às contribuições de Paulo Freire, entretanto, apenas em 2 artigos isso ocorre diretamente na operacionalização das metodologias de ensino-aprendizagem aplicadas.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Resultados e Discussão (p. 7) and Conclusão (p. 7-8)]</span>: Six main benefits and four main challenges of active teaching-learning methodologies were identified across the included studies.<blockquote>Foram identificados quatro desafios principais: mudança do sistema tradicional de educação; dificuldade quanto à formação profissional do educador; dificuldade de contemplar os conhecimentos essenciais; e dificuldade para articular a parceria com outros profissionais no campo de atuação.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Systematization table (Quadro 1) omits 7 of the 10 selected review articles and 2 of the 3 listed articles are missing from References</h3></div><div class="ticket-meta">ID: <code>tkt_2e26c613c75c</code> &middot; Violation: <code>undisclosed_exclusion</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Metodologia, Tabela 1 states that 10 articles were selected across SciELO (2), Capes (5), and BVS (3), and introduces Quadro 1 as the systematization of the selected articles. However, Quadro 1 contains only 3 entries (Gomes MPC et al., 2010; Prado ML et al., 2012; Limberger JB, 2013)—omitting 7 of the 10 included studies (70%). In addition, only Prado ML et al. (2012) (Ref. 17) appears in the numbered References list (Refs. 1–19); Gomes MPC et al. (Ciênc Educ. 2010;16(1):1) and Limberger JB (Interface Comun Saúde Educ. 2013;17(47):969-75) are both missing from the bibliography (Ref. 14 is a different paper by Gomes AP et al. in Rev Bras Educ Méd). Together with Refs. 12–18 (7 papers), only 9 distinct articles can be identified across the entire paper, leaving the 10th selected article completely undocumented.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Metodologia (p. 3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Foram selecionados 3 artigos na BVS, 5 artigos na Capes e 2 artigos na SciELO, totalizando 10 artigos (Tabela 1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Metodologia (p. 3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>O Quadro 1 caracteriza a sistematização dos artigos selecionados11.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Quadro 1 (p. 4)</strong> (<code>table</code> &middot; <code>parsed/tables/table_2.json</code>)</div><blockquote>Gomes MPC</blockquote></div><div class="anchor-block"><div class="muted"><strong>Quadro 1 (p. 4)</strong> (<code>table</code> &middot; <code>parsed/tables/table_2.json</code>)</div><blockquote>Limberger</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Tabela 1 total = 2 (SciELO) + 5 (Capes) + 3 (BVS) = 10 selected articles. Quadro 1 rows = 3 (1 Capes, 1 SciELO, 1 BVS). Omitted from Quadro 1 = 10 - 3 = 7 articles (70%). Of the 3 articles in Quadro 1, only 1 (Prado ML et al., Ref. 17) appears in References 1–19; 2 (Gomes MPC et al., Limberger JB) are absent. Union of Quadro 1 (3 studies) and Refs. 12–18 (7 studies, overlapping only on Prado ML et al.) yields 9 identifiable studies, leaving 1 of the 10 claimed articles unidentified anywhere in the paper.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;db={&#x27;SciELO&#x27;:2,&#x27;Capes&#x27;:5,&#x27;BVS&#x27;:3}; q1=3; refs_q1=1; print(&#x27;claimed&#x27;, sum(db.values()), &#x27;q1&#x27;, q1, &#x27;omitted&#x27;, sum(db.values())-q1, &#x27;refs_q1&#x27;, refs_q1)&quot;</code></pre><p><strong>Observed summary:</strong> claimed 10 q1 3 omitted 7 refs_q1 1</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Metodologia, Tabela 1 states that 10 articles were selected across SciELO (2), Capes (5), and BVS (3), and introduces Quadro 1 as the systematization of the selected articles. However, Quadro 1 contains only 3 entries (Gomes MPC et al., 2010; Prado ML et al., 2012; Limberger JB, 2013)—omitting 7 of the 10 included studies (70%). In addition, only Prado ML et al. (2012) (Ref. 17) appears in the numbered References list (Refs. 1–19); Gomes MPC et al. (Ciênc Educ. 2010;16(1):1) and Limberger JB (Interface Comun Saúde Educ. 2013;17(47):969-75) are both missing from the bibliography (Ref. 14 is a different paper by Gomes AP et al. in Rev Bras Educ Méd). Together with Refs. 12–18 (7 papers), only 9 distinct articles can be identified across the entire paper, leaving the 10th selected article completely undocumented.</p><div class="anchor-block"><div class="muted"><strong>Metodologia (p. 3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Foram selecionados 3 artigos na BVS, 5 artigos na Capes e 2 artigos na SciELO, totalizando 10 artigos (Tabela 1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Metodologia (p. 3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>O Quadro 1 caracteriza a sistematização dos artigos selecionados11.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Quadro 1 (p. 4)</strong> (<code>table</code> &middot; <code>parsed/tables/table_2.json</code>)</div><blockquote>Gomes MPC</blockquote></div><div class="anchor-block"><div class="muted"><strong>Quadro 1 (p. 4)</strong> (<code>table</code> &middot; <code>parsed/tables/table_2.json</code>)</div><blockquote>Limberger</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;db={&#x27;SciELO&#x27;:2,&#x27;Capes&#x27;:5,&#x27;BVS&#x27;:3}; q1=3; refs_q1=1; print(&#x27;claimed&#x27;, sum(db.values()), &#x27;q1&#x27;, q1, &#x27;omitted&#x27;, sum(db.values())-q1, &#x27;refs_q1&#x27;, refs_q1)&quot;</code></pre><p><strong>Observed summary:</strong> claimed 10 q1 3 omitted 7 refs_q1 1</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against parsed/paper.md and parsed/tables/table_2.json: Tabela 1 reports 10 selected articles (2 SciELO, 5 Capes, 3 BVS), but Quadro 1 lists only 3 articles (Gomes MPC et al., Prado ML et al., Limberger JB) followed directly by &#x27;Fonte: Elaborado pelos autores.&#x27; Furthermore, References 1-19 contain only Prado ML et al. (Ref. 17); Gomes MPC et al. (Ciênc Educ. 2010;16(1):1) and Limberger JB (Interface Comun Saúde Educ. 2013;17(47):969-75) are absent (Ref. 14 is a different paper by Gomes AP et al.). The 10th selected article cannot be identified anywhere in the manuscript.</p><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;db={&#x27;SciELO&#x27;:2,&#x27;Capes&#x27;:5,&#x27;BVS&#x27;:3}; print(sum(db.values())-3)&quot;</code></pre><p><strong>Observed summary:</strong> 7</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Quadro 4 cites only 8 distinct author-year labels and conflates two different &#x27;Gomes et al. (2010)&#x27; papers</h3></div><div class="ticket-meta">ID: <code>tkt_beb83b413e86</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Quadro 4 lists 8 distinct author-year labels: Gomes et al. (2010), Marin et al. (2010), Paranhos e Mendes (2010), Pedrosa et al. (2011), Prado et al. (2012), Limberger (2013), Carraro et al. (2011), and Maia et al. (2012). Because the paper contains two distinct 2010 &#x27;Gomes et al.&#x27; publications—Gomes MPC et al. in Ciênc Educ. (Quadro 1) and Gomes AP et al. in Rev Bras Educ Méd (Ref. 14)—the table cannot disambiguate which paper (or both) supports each methodology row, and even counting both leaves at least 1 of the 10 selected articles unaccounted for.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Quadro 4 (p. 6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Gomes et al. (2010) e Marin et al. (2010)</blockquote></div><div class="anchor-block"><div class="muted"><strong>References, Ref. 14 (p. 9)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>14. Gomes AP, Arcuri MB, Cristel EC, Ribeiro RM, Souza LMBM,</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Distinct author-year labels in Quadro 4 = 8. Even if &#x27;Gomes et al. (2010)&#x27; represents 2 distinct papers (Gomes MPC et al. 2010 and Gomes AP et al. 2010), total = 9 &lt; 10 claimed selected articles. Furthermore, no disambiguation (e.g., 2010a/2010b) is provided.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Quadro 4 lists 8 distinct author-year labels: Gomes et al. (2010), Marin et al. (2010), Paranhos e Mendes (2010), Pedrosa et al. (2011), Prado et al. (2012), Limberger (2013), Carraro et al. (2011), and Maia et al. (2012). Because the paper contains two distinct 2010 &#x27;Gomes et al.&#x27; publications—Gomes MPC et al. in Ciênc Educ. (Quadro 1) and Gomes AP et al. in Rev Bras Educ Méd (Ref. 14)—the table cannot disambiguate which paper (or both) supports each methodology row, and even counting both leaves at least 1 of the 10 selected articles unaccounted for.</p><div class="anchor-block"><div class="muted"><strong>Quadro 4 (p. 6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Gomes et al. (2010) e Marin et al. (2010)</blockquote></div><div class="anchor-block"><div class="muted"><strong>References, Ref. 14 (p. 9)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>14. Gomes AP, Arcuri MB, Cristel EC, Ribeiro RM, Souza LMBM,</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified: Quadro 4 cites exactly 8 distinct author-year labels (Gomes et al. 2010, Marin et al. 2010, Paranhos e Mendes 2010, Pedrosa et al. 2011, Prado et al. 2012, Limberger 2013, Carraro et al. 2011, Maia et al. 2012), leaving at least 1 of the 10 selected studies unaccounted for and failing to disambiguate Gomes MPC et al. (Quadro 1) from Gomes AP et al. (Ref. 14).</p></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

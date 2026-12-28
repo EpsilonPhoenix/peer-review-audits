@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arXiv:1712.07384 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>arXiv:1712.07384</h1>
+      <p class="article-submeta">Ram Prabhakar Kathirvel, Vinjanampati Naga Sai Rama Srikar, R. Venkatesh Babu · IEEE/CVF International Conference on Computer Vision (ICCV) (2017) · DOI: <a href="https://doi.org/10.1109/iccv.2017.505" target="_blank" rel="noopener">10.1109/iccv.2017.505</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">852 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1712_07384_c205820ee5/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1712_07384_c205820ee5/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2017_arxiv_1712_07384_c205820ee5/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. DF-Baseline outperforms both Mertens09 and Li13 on 7 of 23 test sequences in Table 2, contradicting the text claim that it does not exceed both.</h2>
+        <p class="prose-p j-prose">In Section &#x27;DeepFuse - Baseline&#x27;, the text argues that supervised DF-Baseline is upper-bounded by its teacher algorithms and states: &#x27;We see from Table 2 that the baseline method does not exceed both of them.&#x27; However, direct inspection of Table 2 shows DF-Baseline exceeds BOTH Mertens09 and Li13 on 7/23 sequences: Balloons (0.9717 vs 0.9601/0.9366, +0.0116), SwissSunset (0.9736 vs 0.9623/0.9137, +0.0113), TestChart1 (0.9802 vs 0.9769/0.942, +0.0033), Corridor (0.9740 vs 0.9616/0.9708, +0.0032), Cadik lamp (0.9683 vs 0.9658/0.9434, +0.0025), Candle (0.9704 vs 0.9681/0.9017, +0.0023), and Belgium house (0.9677 vs 0.9655/0.9673, +0.0004). On average across all 23 sequences, DF-Baseline (0.9632) does trail Mertens09 (0.9729) and DF-UnSupervised (0.9783), so the core finding is unaffected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;DeepFuse - Baseline&#x27;</span>
+          “We see from Table \ref{tab:mef_ssim} that the baseline method does not exceed both of them.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2</span>
+          “Balloons | 0.9601 | 0.897 | 0.9464 | 0.9366 | 0.9252 | 0.9608 | 0.9348 | 0.9717 | 0.9766”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+rows = {
+    <span class="tok-str">&#x27;AgiaGalini&#x27;</span>: (<span class="tok-num">0.9721</span>, <span class="tok-num">0.9409</span>, <span class="tok-num">0.9477</span>, <span class="tok-num">0.9813</span>),
+    <span class="tok-str">&#x27;Balloons&#x27;</span>: (<span class="tok-num">0.9601</span>, <span class="tok-num">0.9366</span>, <span class="tok-num">0.9717</span>, <span class="tok-num">0.9766</span>),
+    <span class="tok-str">&#x27;Belgium house&#x27;</span>: (<span class="tok-num">0.9655</span>, <span class="tok-num">0.9673</span>, <span class="tok-num">0.9677</span>, <span class="tok-num">0.9727</span>),
+    <span class="tok-str">&#x27;Building&#x27;</span>: (<span class="tok-num">0.9801</span>, <span class="tok-num">0.9685</span>, <span class="tok-num">0.965</span>, <span class="tok-num">0.9826</span>),
+    <span class="tok-str">&#x27;Cadik lamp&#x27;</span>: (<span class="tok-num">0.9658</span>, <span class="tok-num">0.9434</span>, <span class="tok-num">0.9683</span>, <span class="tok-num">0.9638</span>),
+    <span class="tok-str">&#x27;Candle&#x27;</span>: (<span class="tok-num">0.9681</span>, <span class="tok-num">0.9017</span>, <span class="tok-num">0.9704</span>, <span class="tok-num">0.9893</span>),
+    <span class="tok-str">&#x27;Chinese garden&#x27;</span>: (<span class="tok-num">0.990</span>, <span class="tok-num">0.9887</span>, <span class="tok-num">0.9673</span>, <span class="tok-num">0.9838</span>),
+    <span class="tok-str">&#x27;Corridor&#x27;</span>: (<span class="tok-num">0.9616</span>, <span class="tok-num">0.9708</span>, <span class="tok-num">0.9740</span>, <span class="tok-num">0.9740</span>),
+    <span class="tok-str">&#x27;Garden&#x27;</span>: (<span class="tok-num">0.9715</span>, <span class="tok-num">0.932</span>, <span class="tok-num">0.9385</span>, <span class="tok-num">0.9872</span>),
+    <span class="tok-str">&#x27;Hostel&#x27;</span>: (<span class="tok-num">0.9678</span>, <span class="tok-num">0.9742</span>, <span class="tok-num">0.9715</span>, <span class="tok-num">0.985</span>),
+    <span class="tok-str">&#x27;House&#x27;</span>: (<span class="tok-num">0.9748</span>, <span class="tok-num">0.9556</span>, <span class="tok-num">0.9601</span>, <span class="tok-num">0.9607</span>),
+    <span class="tok-str">&#x27;Kluki Bartlomiej&#x27;</span>: (<span class="tok-num">0.9811</span>, <span class="tok-num">0.9645</span>, <span class="tok-num">0.9723</span>, <span class="tok-num">0.9742</span>),
+    <span class="tok-str">&#x27;Landscape&#x27;</span>: (<span class="tok-num">0.9778</span>, <span class="tok-num">0.943</span>, <span class="tok-num">0.9522</span>, <span class="tok-num">0.9913</span>),
+    <span class="tok-str">&#x27;Lighthouse&#x27;</span>: (<span class="tok-num">0.9783</span>, <span class="tok-num">0.9545</span>, <span class="tok-num">0.9728</span>, <span class="tok-num">0.9875</span>),
+    <span class="tok-str">&#x27;Madison capitol&#x27;</span>: (<span class="tok-num">0.9731</span>, <span class="tok-num">0.9668</span>, <span class="tok-num">0.9459</span>, <span class="tok-num">0.9749</span>),
+    <span class="tok-str">&#x27;Memorial&#x27;</span>: (<span class="tok-num">0.9676</span>, <span class="tok-num">0.9771</span>, <span class="tok-num">0.9727</span>, <span class="tok-num">0.9715</span>),
+    <span class="tok-str">&#x27;Office&#x27;</span>: (<span class="tok-num">0.9749</span>, <span class="tok-num">0.9495</span>, <span class="tok-num">0.9277</span>, <span class="tok-num">0.9749</span>),
+    <span class="tok-str">&#x27;Room&#x27;</span>: (<span class="tok-num">0.9645</span>, <span class="tok-num">0.9775</span>, <span class="tok-num">0.9767</span>, <span class="tok-num">0.9724</span>),
+    <span class="tok-str">&#x27;SwissSunset&#x27;</span>: (<span class="tok-num">0.9623</span>, <span class="tok-num">0.9137</span>, <span class="tok-num">0.9736</span>, <span class="tok-num">0.9753</span>),
+    <span class="tok-str">&#x27;Table&#x27;</span>: (<span class="tok-num">0.9803</span>, <span class="tok-num">0.9501</span>, <span class="tok-num">0.9468</span>, <span class="tok-num">0.9853</span>),
+    <span class="tok-str">&#x27;TestChart1&#x27;</span>: (<span class="tok-num">0.9769</span>, <span class="tok-num">0.942</span>, <span class="tok-num">0.9802</span>, <span class="tok-num">0.9831</span>),
+    <span class="tok-str">&#x27;Tower&#x27;</span>: (<span class="tok-num">0.9786</span>, <span class="tok-num">0.9779</span>, <span class="tok-num">0.9734</span>, <span class="tok-num">0.9738</span>),
+    <span class="tok-str">&#x27;Venice&#x27;</span>: (<span class="tok-num">0.9833</span>, <span class="tok-num">0.9608</span>, <span class="tok-num">0.9562</span>, <span class="tok-num">0.9787</span>),
+}
+exceeds = [(k, m, l, b) <span class="tok-kw">for</span> k, (m, l, b, u) <span class="tok-kw">in</span> rows.items() <span class="tok-kw">if</span> b &gt; <span class="tok-bi">max</span>(m, l)]
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;DF-Baseline &gt; max(Mertens09, Li13) in {len(exceeds)}/{len(rows)} sequences:&#x27;</span>)
+<span class="tok-kw">for</span> k, m, l, b <span class="tok-kw">in</span> exceeds:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&#x27;  {k}: M09={m}, Li13={l}, DF-B={b} (+{b - max(m, l):.4f})&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Mean DF-Baseline={np.mean([v[2] for v in rows.values()]):.4f}, M09={np.mean([v[0] for v in rows.values()]):.4f}, Li13={np.mean([v[1] for v in rows.values()]):.4f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Mean DF-UnSupervised={np.mean([v[3] for v in rows.values()]):.4f} (Table 1 Addition=0.9782)&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">DF-Baseline &gt; max(Mertens09, Li13) in 7/23 sequences:
+  Balloons: M09=0.9601, Li13=0.9366, DF-B=0.9717 (+0.0116)
+  Belgium house: M09=0.9655, Li13=0.9673, DF-B=0.9677 (+0.0004)
+  Cadik lamp: M09=0.9658, Li13=0.9434, DF-B=0.9683 (+0.0025)
+  Candle: M09=0.9681, Li13=0.9017, DF-B=0.9704 (+0.0023)
+  Corridor: M09=0.9616, Li13=0.9708, DF-B=0.974 (+0.0032)
+  SwissSunset: M09=0.9623, Li13=0.9137, DF-B=0.9736 (+0.0113)
+  TestChart1: M09=0.9769, Li13=0.942, DF-B=0.9802 (+0.0033)
+Mean DF-Baseline=0.9632, M09=0.9729, Li13=0.9547
+Mean DF-UnSupervised=0.9783 (Table 1 Addition=0.9782)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section &#x27;DeepFuse - Baseline&#x27;, the text argues that supervised DF-Baseline is upper-bounded by its teacher algorithms and states: &#x27;We see from Table 2 that the baseline method does not exceed both of them.&#x27; However, direct inspection of Table 2 shows DF-Baseline exceeds BOTH Mertens09 and Li13 on 7/23 sequences: Balloons (0.9717 vs 0.9…" data-full="In Section &#x27;DeepFuse - Baseline&#x27;, the text argues that supervised DF-Baseline is upper-bounded by its teacher algorithms and states: &#x27;We see from Table 2 that the baseline method does not exceed both of them.&#x27; However, direct inspection of Table 2 shows DF-Baseline exceeds BOTH Mertens09 and Li13 on 7/23 sequences: Balloons (0.9717 vs 0.9601/0.9366, +0.0116), SwissSunset (0.9736 vs 0.9623/0.9137, +0.0113), TestChart1 (0.9802 vs 0.9769/0.942, +0.0033), Corridor (0.9740 vs 0.9616/0.9708, +0.0032), Cadik lamp (0.9683 vs 0.9658/0.9434, +0.0025), Candle (0.9704 vs 0.9681/0.9017, +0.0023), and Belgium house (0.9677 vs 0.9655/0.9673, +0.0004). On average across all 23 sequences, DF-Baseline (0.9632) does trail Mertens09 (0.9729) and DF-UnSupervised (0.9783), so the core finding is unaffected." data-expanded="0">In Section &#x27;DeepFuse - Baseline&#x27;, the text argues that supervised DF-Baseline is upper-bounded by its teacher algorithms and states: &#x27;We see from Table 2 that the baseline method does not exceed both of them.&#x27; However, direct inspection of Table 2 shows DF-Baseline exceeds BOTH Mertens09 and Li13 on 7/23 sequences: Balloons (0.9717 vs 0.9…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified row-by-row against Table 2: DF-Baseline strictly exceeds both Mertens09 and Li13 on 7/23 sequences (Balloons +0.0116, SwissSunset +0.0113, TestChart1 +0.0033, Corridor +0.0032, Cadik lamp +0.0025, Candle +0.0023, Belgium house +0.0004), contradicting the literal sentence &#x27;does not exceed both of them.&#x27; Appropriately…" data-full="Independently verified row-by-row against Table 2: DF-Baseline strictly exceeds both Mertens09 and Li13 on 7/23 sequences (Balloons +0.0116, SwissSunset +0.0113, TestChart1 +0.0033, Corridor +0.0032, Cadik lamp +0.0025, Candle +0.0023, Belgium house +0.0004), contradicting the literal sentence &#x27;does not exceed both of them.&#x27; Appropriately graded as minor since the 23-sequence mean of DF-Baseline (0.9632) remains below Mertens09 (0.9729) and DF-UnSupervised (0.9783)." data-expanded="0">Independently verified row-by-row against Table 2: DF-Baseline strictly exceeds both Mertens09 and Li13 on 7/23 sequences (Balloons +0.0116, SwissSunset +0.0113, TestChart1 +0.0033, Corridor +0.0032, Cadik lamp +0.0025, Candle +0.0023, Belgium house +0.0004), contradicting the literal sentence &#x27;does not exceed both of them.&#x27; Appropriately…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

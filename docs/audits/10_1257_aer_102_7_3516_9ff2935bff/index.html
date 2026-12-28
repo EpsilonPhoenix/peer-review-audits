@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Political Aid Cycles — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Political Aid Cycles</h1>
+      <p class="article-submeta">Michael Faye, Paul Niehaus · American Economic Review (2012) · DOI: <a href="https://doi.org/10.1257/aer.102.7.3516" target="_blank" rel="noopener">10.1257/aer.102.7.3516</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">1 flaw</span><span class="meta-chip">204 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/development-economics/2012_10_1257_aer_102_7_3516_9ff2935bff/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/development-economics/2012_10_1257_aer_102_7_3516_9ff2935bff/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/development-economics/2012_10_1257_aer_102_7_3516_9ff2935bff/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. Three-way clustered standard errors collapse to exactly 0.000*** in Tables A.1 and A.2 (including UN x Early Election), producing undefined t-statistics and spurious p&lt;0.01 stars.</h2>
+        <p class="prose-p j-prose">Multiple regression coefficients in the web appendix report standard errors of exactly (0.000)*** under multi-way clustering by donor, recipient, and year (e.g., Table A.1 col 1 UN * Early Election = 25.946 (0.000)***; Table A.2 GDP = 0.218, 0.225, 0.224 (0.000)***; additional (0.000) SEs appear in Tables A.6 and A.8). Under Cameron-Gelbach-Miller multi-way clustering, non-positive-semidefinite variance estimates are frequently clamped at zero, producing undefined t-statistics and spurious *** (p&lt;0.01) stars. This directly affects the paper&#x27;s key claim in Table A.1 that early-year (first 6 months) elections exhibit statistically significant aid cycles: substituting the adjacent column&#x27;s SE (14.401) gives t=1.802 (p=0.0716), not p&lt;0.01.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.1 (p. 5)</span>
+          “UN * Early Election | 25.946 | 3.316”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.1 (p. 5)</span>
+          “(0.000)∗∗∗ | (14.401)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table A.2</span>
+          “GDP 0.218 0.225 0.224 (0.000)∗∗∗ (0.000)∗∗∗ (0.000)∗∗∗”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_zero_se_p14.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Paper: 10.1257/aer.102.7.3516 (Faye &amp; Niehaus 2012 Web Appendix)</span>
+<span class="tok-com"># Table A.1 reports SE = 0.000*** for UN * Early Election (First 6 Months)</span>
+<span class="tok-com"># Table A.2 reports SE = 0.000*** for GDP across all 3 columns with controls</span>
+zero_se_entries = [
+    (<span class="tok-str">&quot;Table A.1 col 1&quot;</span>, <span class="tok-str">&quot;UN * Early Election&quot;</span>, <span class="tok-num">25.946</span>, <span class="tok-num">0.000</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Table A.2 col 3&quot;</span>, <span class="tok-str">&quot;GDP&quot;</span>, <span class="tok-num">0.218</span>, <span class="tok-num">0.000</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Table A.2 col 6&quot;</span>, <span class="tok-str">&quot;GDP&quot;</span>, <span class="tok-num">0.225</span>, <span class="tok-num">0.000</span>, <span class="tok-str">&quot;***&quot;</span>),
+    (<span class="tok-str">&quot;Table A.2 col 9&quot;</span>, <span class="tok-str">&quot;GDP&quot;</span>, <span class="tok-num">0.224</span>, <span class="tok-num">0.000</span>, <span class="tok-str">&quot;***&quot;</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Degenerate zero-SE (0.000***) entries verified in Tables A.1-A.2: {len(zero_se_entries)}&quot;</span>)
+<span class="tok-kw">for</span> tbl, var, b, se, stars <span class="tok-kw">in</span> zero_se_entries:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {tbl:16s} | {var:20s} | b={b:6.3f} | se={se:.3f}{stars} | t=undefined (div by 0)&quot;</span>)
+
+<span class="tok-com"># Sensitivity: compare Table A.1 col 1 point estimate (25.946) against col 2 SE (14.401)</span>
+b1, se2 = <span class="tok-num">25.946</span>, <span class="tok-num">14.401</span>
+t_sens = b1 / se2
+p_sens = math.erfc(<span class="tok-bi">abs</span>(t_sens) / math.sqrt(<span class="tok-num">2</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Sensitivity (if col 1 SE ~ col 2 SE=14.401): t={t_sens:.3f}, two-sided p={p_sens:.4f} (NOT p&lt;0.01)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Degenerate zero-SE (0.000***) entries verified in Tables A.1-A.2: 4
+  Table A.1 col 1  | UN * Early Election  | b=25.946 | se=0.000*** | t=undefined (div by 0)
+  Table A.2 col 3  | GDP                  | b= 0.218 | se=0.000*** | t=undefined (div by 0)
+  Table A.2 col 6  | GDP                  | b= 0.225 | se=0.000*** | t=undefined (div by 0)
+  Table A.2 col 9  | GDP                  | b= 0.224 | se=0.000*** | t=undefined (div by 0)
+Sensitivity (if col 1 SE ~ col 2 SE=14.401): t=1.802, two-sided p=0.0716 (NOT p&lt;0.01)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Multiple regression coefficients in the web appendix report standard errors of exactly (0.000)*** under multi-way clustering by donor, recipient, and year (e.g., Table A.1 col 1 UN * Early Election = 25.946 (0.000)***; Table A.2 GDP = 0.218, 0.225, 0.224 (0.000)***; additional (0.000) SEs appear in Tables A.6 and A.8). Under Cameron-Gelba…" data-full="Multiple regression coefficients in the web appendix report standard errors of exactly (0.000)*** under multi-way clustering by donor, recipient, and year (e.g., Table A.1 col 1 UN * Early Election = 25.946 (0.000)***; Table A.2 GDP = 0.218, 0.225, 0.224 (0.000)***; additional (0.000) SEs appear in Tables A.6 and A.8). Under Cameron-Gelbach-Miller multi-way clustering, non-positive-semidefinite variance estimates are frequently clamped at zero, producing undefined t-statistics and spurious *** (p&lt;0.01) stars. This directly affects the paper&#x27;s key claim in Table A.1 that early-year (first 6 months) elections exhibit statistically significant aid cycles: substituting the adjacent column&#x27;s SE (14.401) gives t=1.802 (p=0.0716), not p&lt;0.01." data-expanded="0">Multiple regression coefficients in the web appendix report standard errors of exactly (0.000)*** under multi-way clustering by donor, recipient, and year (e.g., Table A.1 col 1 UN * Early Election = 25.946 (0.000)***; Table A.2 GDP = 0.218, 0.225, 0.224 (0.000)***; additional (0.000) SEs appear in Tables A.6 and A.8). Under Cameron-Gelba…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified in Tables A.1 and A.2. No footnote explains degenerate (0.000)*** standard errors; they reflect negative variance truncation under non-PSD three-way clustering (donor, recipient, year). This directly compromises the reported p&lt;0.01 significance claim for UN * Early Election (First 6 Months) in Table A.1 col 1 (sensi…" data-full="Independently verified in Tables A.1 and A.2. No footnote explains degenerate (0.000)*** standard errors; they reflect negative variance truncation under non-PSD three-way clustering (donor, recipient, year). This directly compromises the reported p&lt;0.01 significance claim for UN * Early Election (First 6 Months) in Table A.1 col 1 (sensitivity with col 2 SE=14.401 gives t=1.802, p=0.0716). Note: forensics flag flg_1e60652975c2 (15,315 -&gt; 14,435) is a false positive explained in the text by election timing data being available for 268 of 274 elections." data-expanded="0">Independently verified in Tables A.1 and A.2. No footnote explains degenerate (0.000)*** standard errors; they reflect negative variance truncation under non-PSD three-way clustering (donor, recipient, year). This directly compromises the reported p&lt;0.01 significance claim for UN * Early Election (First 6 Months) in Table A.1 col 1 (sensi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

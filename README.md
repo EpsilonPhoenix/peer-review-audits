@@ -37,7 +37,7 @@ Machine-readable metadata for all published audits is maintained in [`INDEX.json
 ## Published Audits
 
 <!-- APR_INDEX_START -->
-**Total audited papers:** 479 (`7` critical · `183` major · `110` minor · `179` clean) — [Browse interactive catalogue & Citation Map](https://epsilonphoenix.github.io/peer-review-audits/)
+**Total audited papers:** 504 (`7` critical · `187` major · `117` minor · `193` clean) — [Browse interactive catalogue & Citation Map](https://epsilonphoenix.github.io/peer-review-audits/)
 
 | Domain | Subfield | Year | Paper | Verdict | Flaws | Deadlocked | Withdrawn | Flags | Report |
 | --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -92,7 +92,7 @@ Machine-readable metadata for all published audits is maintained in [`INDEX.json
 | `Earth & Physical Sciences` | `general` | 2016 | The Cityscapes Dataset for Semantic Urban Scene Understanding (`10_1109_cvpr_2016_350_daeeaf63c1`) | `MAJOR` | 4 | 0 | 0 | 0 | [Markdown](audits/physical-sciences/general/2016_10_1109_cvpr_2016_350_daeeaf63c1/README.md) · [HTML](audits/physical-sciences/general/2016_10_1109_cvpr_2016_350_daeeaf63c1/report.html) · [JSON](audits/physical-sciences/general/2016_10_1109_cvpr_2016_350_daeeaf63c1/report.json) |
 | `Earth & Physical Sciences` | `general` | 2015 | Fully convolutional networks for semantic segmentation (`10_1109_cvpr_2015_7298965_4e6ed44b78`) | `MAJOR` | 4 | 0 | 0 | 0 | [Markdown](audits/physical-sciences/general/2015_10_1109_cvpr_2015_7298965_4e6ed44b78/README.md) · [HTML](audits/physical-sciences/general/2015_10_1109_cvpr_2015_7298965_4e6ed44b78/report.html) · [JSON](audits/physical-sciences/general/2015_10_1109_cvpr_2015_7298965_4e6ed44b78/report.json) |
 
-_Showing top 50 of 479 audits sorted by severity. Browse and search all 479 audits on the [interactive site](https://epsilonphoenix.github.io/peer-review-audits/)._
+_Showing top 50 of 504 audits sorted by severity. Browse and search all 504 audits on the [interactive site](https://epsilonphoenix.github.io/peer-review-audits/)._
 <!-- APR_INDEX_END -->
 
 ## License

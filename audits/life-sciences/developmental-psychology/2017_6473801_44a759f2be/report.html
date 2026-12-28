@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: 6473801</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: 6473801</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>6473801_44a759f2be</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Laurence D. Steinberg, Grace Icenogle, Elizabeth P. Shulman, Kaitlyn Breiner, Jason M. Chein, Dario Bacchini, Lei Chang, Nandita Chaudhary, Laura Di Giunta, Kenneth A. Dodge, Kostas A. Fanti, Jennifer E. Lansford, Patrick S. Malone, Paul Odhiambo Oburu, Concetta Pastorelli, Ann T. Skinner, Emma Sorbring, Sombat Tapanya, Liliana María Uribe Tirado, Liane Peña Alampay, Suha M. Al‐Hassan, Hanan M. S. Takash</div><div class="meta-item"><span class="meta-label">Year</span>2017</div><div class="meta-item"><span class="meta-label">Venue</span>Developmental Science</div><div class="meta-item"><span class="meta-label">Discipline</span>Life Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1111/desc.12532</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Cross-sectional multinational study (N=5,105, ages 10-30, 11 countries) using FIML and bootstrapped SEs/CIs (3,000 resamples) in Mplus 7.31 with quadratic age regressions controlling for parent education and WASI IQ.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:17:07 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">9</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[sec:procedures &amp; Table 1]</span>: After excluding 172 unusable assessments (3.18%), the final analytic sample comprises 5,105 participants (2,578 females, M age = 17.08, SD = 5.92) across 11 countries and 7 age groups.<blockquote>A small number of assessments (3.2%, N=172) were rated as unusable (e.g., the participant did not appear to understand the questions or tasks, did not pay attention to instructions, or was obviously disengaged); these cases were dropped from the sample. After accounting for unusable assessments and missing data on certain key variables (see the subsequent discussion of “missingness”), the final sample comprised 5,105 participants (2,578 females, M age = 17.08, SD = 5.92) (see Table 1).</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Results &amp; Table 4]</span>: Across the full sample, the sensation-seeking composite follows an inverted-U trajectory (b_age = 0.35, SE = 0.15, p = .02; b_age^2 = -0.19, SE = 0.03, p &lt; .001), peaking around age 19 and declining significantly from ages 20-30 (b = -2.00, SE = 0.47, p &lt; .001).<blockquote>As expected, the age pattern of the sensation-seeking composite within the whole sample followed an inverted-U pattern (bage = 0.35, SE = 0.15, p = .02; bage2 = −0.19, SE = 0.03 p &lt; .001), increasing across adolescence, peaking around age 19, and subsequently declining into adulthood (see Table 4).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract, Results &amp; Table 4]</span>: Across the full sample, the self-regulation composite increases steadily from preadolescence into young adulthood (b_age = 2.60, SE = 0.15, p &lt; .001; b_age^2 = -0.20, SE = 0.03, p &lt; .001), plateauing between ages 23 and 26 with a non-significant slope for ages 25-30 (b = -0.77, SE = 1.40, p = .59).<blockquote>whereas self-regulation increased steadily from preadolescence into young adulthood, reaching a plateau between ages 23 and 26.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (9)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_e43c46a72556</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:procedures</td><td>max_N=5105</td><td>min_analysis_N=172 (-4933, -96.6%)</td><td>Unexplained sample size drop from 5105 (sec:procedures) to 172 (sec:procedures): drop of 4933 observations (96.6%) with no nearby exclusion/attrition explanation. (5,105 participants (sec:procedures) -&gt; N=172 (sec:procedures))</td></tr><tr><td><code>flg_04e52eca95c1</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_1</td><td>1161</td><td>1052</td><td>Column total mismatch in table_1 [109]: reported total is 1161, but constituent rows sum to 1052 (tolerance ±0.5). (Total [109]: 1161)</td></tr><tr><td><code>flg_1269448de920</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_1</td><td>661</td><td>602</td><td>Column total mismatch in table_1 [59]: reported total is 661, but constituent rows sum to 602 (tolerance ±0.5). (Total [59]: 661)</td></tr><tr><td><code>flg_23c04ab9bb76</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_1</td><td>646</td><td>586</td><td>Column total mismatch in table_1 [60]: reported total is 646, but constituent rows sum to 586 (tolerance ±0.5). (Total [60]: 646)</td></tr><tr><td><code>flg_29b4c98f5e4c</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_1</td><td>5105</td><td>4617</td><td>Column total mismatch in table_1 [488]: reported total is 5105, but constituent rows sum to 4617 (tolerance ±0.5). (Total [488]: 5105)</td></tr><tr><td><code>flg_5604843d693c</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_1</td><td>615</td><td>555</td><td>Column total mismatch in table_1 [60]: reported total is 615, but constituent rows sum to 555 (tolerance ±0.5). (Total [60]: 615)</td></tr><tr><td><code>flg_ce79c9c8d2e6</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_1</td><td>677</td><td>616</td><td>Column total mismatch in table_1 [61]: reported total is 677, but constituent rows sum to 616 (tolerance ±0.5). (Total [61]: 677)</td></tr><tr><td><code>flg_ead9330c4f0f</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_1</td><td>647</td><td>587</td><td>Column total mismatch in table_1 [60]: reported total is 647, but constituent rows sum to 587 (tolerance ±0.5). (Total [60]: 647)</td></tr><tr><td><code>flg_f74df694775b</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_1</td><td>698</td><td>619</td><td>Column total mismatch in table_1 [79]: reported total is 698, but constituent rows sum to 619 (tolerance ±0.5). (Total [79]: 698)</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 0)</h2>
+<p class="muted">No confirmed flaws (<code>CONSENSUS_FLAW</code>).</p>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

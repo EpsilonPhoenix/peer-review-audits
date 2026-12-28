@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: paper</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: paper</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>paper_ca283fe54e</code></div><div class="meta-item"><span class="meta-label">Status</span><code>in_review</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Multinational retrospective and prospective longitudinal cohort validation of a pre-trained 12-lead ECG image deep-learning model (LVSD detector) for predicting incident heart failure hospitalization using Cox proportional hazards models, Fine-Gray competing-risk subdistribution hazard models, and Harrell&#x27;s c-statistic compared against PCP-HF.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (2 passed, 1 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:15:42 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div><div class="kpi-card"><span class="kpi-value">4</span><span class="kpi-label">In Progress</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Methods (sec:methods); Results (sec:results); Table 1]</span>: Across multinational cohorts free of baseline HF (YNHHS N=231,285, UKB N=42,141 [Abstract: 42,741], ELSA-Brasil N=13,454), 4,472, 46, and 31 primary HF hospitalizations occurred over median follow-ups of 4.5, 3.1, and 4.2 years, respectively.<blockquote>A total of 231,285 individuals constituted the study cohort at YNHHS, with a median
+age of 57 years (IQR 42, 70) and 130,941 (56.6%) were women, and 85,559 (37.0%)
+were non-White.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Results (sec:results); Table 2]</span>: A positive AI-ECG screen (&gt;0.1 probability) was associated with a 4-fold higher age- and sex-adjusted hazard of incident HF in YNHHS (aHR 3.88, 95% CI 3.63-4.14), 13-fold in UKB (aHR 12.85, 95% CI 6.87-24.02), and 24-fold in ELSA-Brasil (aHR 23.50, 95% CI 11.09-49.81).<blockquote>A positive AI-ECG screen portended a
+4-fold higher risk of incident HF among YNHHS patients (age-, sex-adjusted HR
+[aHR] 3.88 [95% CI, 3.63-4.14]).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Results (sec:results); Table 2]</span>: Associations remained consistent after additionally adjusting for hypertension and diabetes and accounting for the competing risk of death via Fine-Gray subdistribution hazard models.<blockquote>Accounting for the competing risk of death, in addition to age and sex, a positive
+screen was associated with an aHR of 3.54 (95% CI, 3.30-3.79) for incident HF
+(Table 2).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Results — Comparison with PCP-HF (sec:results); Table 3]</span>: AI-ECG discrimination (Harrell&#x27;s c-statistic) for incident HF was 0.718 (0.697-0.738) in YNHHS (vs 0.601 for PCP-HF, p&lt;0.001), 0.769 (0.670-0.867) in UKB (vs 0.740, p=0.71), and 0.810 (0.714-0.907) in ELSA-Brasil (vs 0.821, p=0.89).<blockquote>In YNHHS, the AI-ECG model had a model discrimination based on Harrel’s c-
+statistic of 0.718 (0.697-0.738), compared with 0.601 (0.581-0.621) for PCP-HF
+score (p &lt;0.001; Table 3).</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract; Results — Comparison with PCP-HF (sec:results); Table 3]</span>: Adding AI-ECG model output probability to PCP-HF significantly improved Harrell&#x27;s c-statistic across all three cohorts: +0.147 (0.124-0.170, p&lt;0.001) in YNHHS, +0.127 (0.032-0.223, p=0.008) in UKB, and +0.106 (0.030-0.181, p=0.006) in ELSA-Brasil.<blockquote>Across all cohorts, incorporating model probability with PCP-HF
+yielded a statistically significant improvement in discrimination over the use of PCP-
+HF alone (YNHHS: 0.147 [95% CI, 0.124-0.170]; UKB: 0.127 [95% CI, 0.032-0.223];
+ELSA-Brasil: 0.106 [95% CI, 0.030-0.181]; Table 3).</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_f425feb965e3</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:results</td><td>max_N=325319</td><td>min_analysis_N=31 (-325288, -100.0%)</td><td>Unexplained sample size drop from 325319 (sec:methods) to 31 (sec:results): drop of 325288 observations (100.0%) with no nearby exclusion/attrition explanation. (325,319 patients (sec:methods) -&gt; 31 people (sec:results))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 0)</h2>
+<p class="muted">No confirmed flaws (<code>CONSENSUS_FLAW</code>).</p>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+<section><h2>In-Progress Tickets (4)</h2><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">Two dropped minus signs in Table 3 (ELSA-Brasil c-statistic differences and 95% CI)</h3></div><div class="ticket-meta">ID: <code>tkt_1c1e56ea9251</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Table 3 (ELSA-Brasil column), the baseline PCP-HF c-statistic is 0.821. For AI-ECG alone (0.810), the difference is 0.810 - 0.821 = -0.011, yet the table prints +0.010 (-0.149 to 0.130), whose midpoint is -0.0095. For AI-ECG + Age + Sex (0.881, diff +0.060, P=0.23), the table prints a 95% CI of (0.039 to 0.159), which excludes zero and is severely asymmetric around 0.060; restoring the minus sign to -0.039 makes the CI exactly symmetric (0.060 +/- 0.099) and reproduces z=1.188, P=0.235 (matching reported P=0.23). Both errors are typographic sign omissions that do not alter the paper&#x27;s conclusions about AI-ECG + PCP-HF (+0.106, P=0.006).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 3 (page 28), ELSA-Brasil, AI-ECG Model Output Probability</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.810
+(0.714-0.907)
+0.010
+(-0.149-0.130)
+0.89</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (page 28), ELSA-Brasil, AI-ECG Model Output Probability + Age + Sex</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(0.039-0.159)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>ELSA-Brasil AI-ECG vs PCP-HF: 0.810 - 0.821 = -0.011 (midpoint of [-0.149, 0.130] is -0.0095); table prints 0.010. ELSA-Brasil AI-ECG+Age+Sex: printed CI [0.039, 0.159] has midpoint 0.099 != 0.060 and excludes 0 (implied p=0.050 vs reported p=0.23). Corrected CI [-0.039, 0.159] has midpoint 0.060, SE=(0.159-(-0.039))/(2*1.96)=0.0505, z=0.060/0.0505=1.188, p=0.2349.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_table3_signs.py</code></pre><p><strong>Observed summary:</strong> Confirmed both dropped minus signs in Table 3 ELSA-Brasil rows; restoring -0.039 reproduces reported P=0.23.</p></div><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 3 (ELSA-Brasil column), the baseline PCP-HF c-statistic is 0.821. For AI-ECG alone (0.810), the difference is 0.810 - 0.821 = -0.011, yet the table prints +0.010 (-0.149 to 0.130), whose midpoint is -0.0095. For AI-ECG + Age + Sex (0.881, diff +0.060, P=0.23), the table prints a 95% CI of (0.039 to 0.159), which excludes zero and is severely asymmetric around 0.060; restoring the minus sign to -0.039 makes the CI exactly symmetric (0.060 +/- 0.099) and reproduces z=1.188, P=0.235 (matching reported P=0.23). Both errors are typographic sign omissions that do not alter the paper&#x27;s conclusions about AI-ECG + PCP-HF (+0.106, P=0.006).</p><div class="anchor-block"><div class="muted"><strong>Table 3 (page 28), ELSA-Brasil, AI-ECG Model Output Probability</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.810
+(0.714-0.907)
+0.010
+(-0.149-0.130)
+0.89</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (page 28), ELSA-Brasil, AI-ECG Model Output Probability + Age + Sex</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(0.039-0.159)</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_table3_signs.py</code></pre><p><strong>Observed summary:</strong> Confirmed both dropped minus signs in Table 3 ELSA-Brasil rows; restoring -0.039 reproduces reported P=0.23.</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">UKB sample size reported as 42,741 in Abstract vs 42,141 in Methods, Results, and Table 1</h3></div><div class="ticket-meta">ID: <code>tkt_943307cb273f</code> &middot; Violation: <code>sample_size_drift</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> The Abstract reports 42,741 people in UKB, whereas Methods explicitly gives 42,366 identified minus 225 excluded = 42,141, matching Results (42,141) and Table 1 (42141). This 600-participant discrepancy appears to be a typo in the Abstract (e.g., transcribing &#x27;7&#x27; for &#x27;1&#x27;). It does not affect the underlying results.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In UKB and ELSA-Brasil,
+among 42,741 and 13,454 people, 46 and 31 developed HF over a follow-up of 3.1
+(2.1-4.5) and 4.2 (3.7-4.5) years, respectively.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methods — Study Population (sec:methods)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the UKB, we identified all 42,366 participants who had undergone a
+protocolized ECG as a part of the study procedures. Using the linked national EHR
+data from the UK, we excluded 225 participants who had been hospitalized with the
+record indicating an HF diagnosis code before the baseline ECG.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (sec:results)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In UKB, 42,141 included participants had a median age of 65 years (IQR 59-71),
+21795 (51.7%) were women, and 40,691 (96.6%) were of White race. Over a median
+follow-up of 3.1 years (IQR 2.1-4.5), 46 (0.1%) had a HF hospitalization event and
+346 (0.8%) died (Table 1).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Methods: 42,366 - 225 = 42,141. Abstract: 42,741. Difference: 42,741 - 42,141 = 600.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_cohorts_and_deaths.py</code></pre><p><strong>Observed summary:</strong> Confirmed UKB flow 42,366 - 225 = 42,141 vs Abstract 42,741 (diff = 600).</p></div><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Abstract reports 42,741 people in UKB, whereas Methods explicitly gives 42,366 identified minus 225 excluded = 42,141, matching Results (42,141) and Table 1 (42141). This 600-participant discrepancy appears to be a typo in the Abstract (e.g., transcribing &#x27;7&#x27; for &#x27;1&#x27;). It does not affect the underlying results.</p><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In UKB and ELSA-Brasil,
+among 42,741 and 13,454 people, 46 and 31 developed HF over a follow-up of 3.1
+(2.1-4.5) and 4.2 (3.7-4.5) years, respectively.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Methods — Study Population (sec:methods)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In the UKB, we identified all 42,366 participants who had undergone a
+protocolized ECG as a part of the study procedures. Using the linked national EHR
+data from the UK, we excluded 225 participants who had been hospitalized with the
+record indicating an HF diagnosis code before the baseline ECG.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (sec:results)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In UKB, 42,141 included participants had a median age of 65 years (IQR 59-71),
+21795 (51.7%) were women, and 40,691 (96.6%) were of White race. Over a median
+follow-up of 3.1 years (IQR 2.1-4.5), 46 (0.1%) had a HF hospitalization event and
+346 (0.8%) died (Table 1).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_cohorts_and_deaths.py</code></pre><p><strong>Observed summary:</strong> Confirmed UKB flow 42,366 - 225 = 42,141 vs Abstract 42,741 (diff = 600).</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">YNHHS death count mismatch: 17,542 in Results text vs 17,380 in Table 1</h3></div><div class="ticket-meta">ID: <code>tkt_26926f55b2da</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In the first paragraph of Results, the authors state 17,542 (7.5%) YNHHS patients died and cite Table 1, yet Table 1 lists 17,380 (7.5%) deaths. Using N=231,285, 17,542 corresponds to 7.58% (which rounds to 7.6%), whereas 17,380 corresponds to 7.51% (which rounds to 7.5%), indicating Table 1 is likely the updated figure and the Results prose was not updated.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results (sec:results)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Over a median follow-up of 4.5 years (IQR 2.5-6.6), 4472 (1.9%)
+had a primary HF hospitalization, 9645 (4.2%) had a primary HF hospitalization or an
+echocardiogram with a LVEF under 50% on subsequent echocardiogram, and
+17,542 (7.5%) died (Table 1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (page 26), YNHHS, Death N (%)</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>17380 (7.5)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>17,542 - 17,380 = 162 deaths. 17,542/231,285 = 7.585% (rounds to 7.6%); 17,380/231,285 = 7.515% (rounds to 7.5%).</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_cohorts_and_deaths.py</code></pre><p><strong>Observed summary:</strong> Confirmed 162-death discrepancy between Results text (17,542; 7.58%) and Table 1 (17,380; 7.51%).</p></div><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the first paragraph of Results, the authors state 17,542 (7.5%) YNHHS patients died and cite Table 1, yet Table 1 lists 17,380 (7.5%) deaths. Using N=231,285, 17,542 corresponds to 7.58% (which rounds to 7.6%), whereas 17,380 corresponds to 7.51% (which rounds to 7.5%), indicating Table 1 is likely the updated figure and the Results prose was not updated.</p><div class="anchor-block"><div class="muted"><strong>Results (sec:results)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Over a median follow-up of 4.5 years (IQR 2.5-6.6), 4472 (1.9%)
+had a primary HF hospitalization, 9645 (4.2%) had a primary HF hospitalization or an
+echocardiogram with a LVEF under 50% on subsequent echocardiogram, and
+17,542 (7.5%) died (Table 1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (page 26), YNHHS, Death N (%)</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>17380 (7.5)</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_cohorts_and_deaths.py</code></pre><p><strong>Observed summary:</strong> Confirmed 162-death discrepancy between Results text (17,542; 7.58%) and Table 1 (17,380; 7.51%).</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-progress">PROPOSED</span> <h3 class="ticket-title">1,366 ELSA-Brasil participants (9.0%) omitted from Methods exclusion accounting</h3></div><div class="ticket-meta">ID: <code>tkt_7f8844760d1e</code> &middot; Violation: <code>undisclosed_exclusion</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Methods states that 15,105 ELSA-Brasil participants had a baseline ECG, excluding 227 with HF at baseline and 58 with LVEF &lt;50%, referring readers to Figure S2. However, 15,105 - 227 - 58 = 14,820, leaving 1,366 participants (9.04%) unexplained in the main text before arriving at N=13,454 in the Abstract, Results, and Table 1. Because Supplementary Figure S2 is not included in the main preprint PDF, these exclusions may be documented in the supplement; we grade this as minor pending verification of Figure S2.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Methods — Study Population (sec:methods)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Similarly, in ELSA-
+Brasil, we identified all 15,105 participants with a protocolized ECG at baseline,
+excluding 227 with HF at baseline and 58 with an LVEF of less than 50% noted on
+the baseline echocardiogram (Figure S2).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (sec:results)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In ELSA-Brasil, the median age of the 13,454 included participants was 51 years
+(IQR 45-58) and 7348 (54.6%) women. A total of 31 people developed HF, and 229
+died over a median follow-up of 4.2 years (IQR 3.7-4.5).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>15,105 - 227 - 58 = 14,820. Reported final cohort N = 13,454. Unaccounted difference: 14,820 - 13,454 = 1,366 (9.04% of 15,105).</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_cohorts_and_deaths.py</code></pre><p><strong>Observed summary:</strong> Confirmed 15,105 - 227 - 58 = 14,820 vs reported 13,454 (1,366 unaccounted in main text).</p></div><details><summary>Deliberation Transcript (1 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Methods states that 15,105 ELSA-Brasil participants had a baseline ECG, excluding 227 with HF at baseline and 58 with LVEF &lt;50%, referring readers to Figure S2. However, 15,105 - 227 - 58 = 14,820, leaving 1,366 participants (9.04%) unexplained in the main text before arriving at N=13,454 in the Abstract, Results, and Table 1. Because Supplementary Figure S2 is not included in the main preprint PDF, these exclusions may be documented in the supplement; we grade this as minor pending verification of Figure S2.</p><div class="anchor-block"><div class="muted"><strong>Methods — Study Population (sec:methods)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Similarly, in ELSA-
+Brasil, we identified all 15,105 participants with a protocolized ECG at baseline,
+excluding 227 with HF at baseline and 58 with an LVEF of less than 50% noted on
+the baseline echocardiogram (Figure S2).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (sec:results)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In ELSA-Brasil, the median age of the 13,454 included participants was 51 years
+(IQR 45-58) and 7348 (54.6%) women. A total of 31 people developed HF, and 229
+died over a median follow-up of 4.2 years (IQR 3.7-4.5).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_cohorts_and_deaths.py</code></pre><p><strong>Observed summary:</strong> Confirmed 15,105 - 227 - 58 = 14,820 vs reported 13,454 (1,366 unaccounted in main text).</p></div></div></details></article></section>
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

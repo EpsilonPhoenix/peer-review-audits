@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arXiv:2008.07281 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>arXiv:2008.07281</h1>
+      <p class="article-submeta">Jun Qi, Jun Du, Sabato Marco Siniscalchi, Xiaoli Ma, Chin-Hui Lee · IEEE Signal Processing Letters (2020) · DOI: <a href="https://doi.org/10.1109/lsp.2020.3016837" target="_blank" rel="noopener">10.1109/lsp.2020.3016837</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">439 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2008_07281_4dbb8c2f24/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2020_arxiv_2008_07281_4dbb8c2f24/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2020_arxiv_2008_07281_4dbb8c2f24/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. The paper&#x27;s Laplacian and Gaussian negative log-likelihood formulas mix a 1/N-averaged error term with an un-normalized N*sum(ln alpha) term and omit the Gaussian 1/2 factor.</h2>
+        <p class="prose-p j-prose">In Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27;, the authors form the Laplacian-distribution (L_LD) and Gaussian-distribution (L_GD) losses by adding an un-normalized N * sum_{m=1}^d ln(alpha_m) term to the 1/N-averaged L_MAE and L_MSE data terms, creating a factor-of-N mismatch relative to the true average negative log-likelihood (and shifting the MLE scale alpha* by N x for Laplace and sqrt(N/2) x for Gaussian). Additionally, L_GD omits the factor of 1/2 in front of the Gaussian quadratic term and omits ln(sqrt(2*pi)), while the text defines alpha_m as the &#x27;variance&#x27; of dimension m even though the formulas divide by alpha_m (Laplace scale) and alpha_m^2 (Gaussian standard deviation squared).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27;</span>
+          “\mathcal{L}_{LD}(S, S^{*}) = \mathcal{L}_{MAE}(S, S^{*}) + N\sum\limits_{m=1}^{d} \ln \alpha_{m}.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27;</span>
+          “\mathcal{L}_{GD}(S, S^{*}) = \mathcal{L}_{MSE}(S, S^{*}) + N\sum\limits_{m=1}^{d} \ln \alpha_{m}.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27;</span>
+          “where $\hat{f}_{m}(x_{n}) = \alpha_{m} f_{m}(x_{n})$, $\hat{y}_{n, m} = \alpha_{m} y_{n, m}$, and $\alpha_{m}$ is the variance of dimension $m$.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_ld_gd_scaling.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+N, d, err, alpha = <span class="tok-num">100</span>, <span class="tok-num">10</span>, <span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>
+paper_L_LD = (<span class="tok-num">1.0</span> / N) * (N * d * err / alpha) + N * d * math.log(alpha)
+true_avg_L_LD = (<span class="tok-num">1.0</span> / N) * (N * d * err / alpha) + d * math.log(<span class="tok-num">2.0</span> * alpha)
+true_sum_L_LD = (N * d * err / alpha) + N * d * math.log(<span class="tok-num">2.0</span> * alpha)
+paper_L_GD = (<span class="tok-num">1.0</span> / N) * (N * d * err**<span class="tok-num">2</span> / alpha**<span class="tok-num">2</span>) + N * d * math.log(alpha)
+true_avg_L_GD = (<span class="tok-num">0.5</span> / N) * (N * d * err**<span class="tok-num">2</span> / alpha**<span class="tok-num">2</span>) + d * math.log(math.sqrt(<span class="tok-num">2.0</span> * math.pi) * alpha)
+alpha_star_paper_LD = err / N
+alpha_star_paper_GD = math.sqrt(<span class="tok-num">2.0</span> / N) * err
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;L_LD (N={N}, d={d}, |e|={err}, alpha={alpha}): paper={paper_L_LD:.4f}, true_avg_NLL={true_avg_L_LD:.4f}, true_sum_NLL={true_sum_L_LD:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Laplace optimal scale: paper alpha*={alpha_star_paper_LD:.4f} vs true MLE={err:.4f} (ratio={err/alpha_star_paper_LD:.1f}x)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;L_GD (N={N}, d={d}, |e|={err}, alpha={alpha}): paper={paper_L_GD:.4f}, true_avg_NLL={true_avg_L_GD:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Gaussian optimal std:  paper alpha*={alpha_star_paper_GD:.4f} vs true MLE={err:.4f} (ratio={err/alpha_star_paper_GD:.2f}x)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">L_LD (N=100, d=10, |e|=1.0, alpha=2.0): paper=698.1472, true_avg_NLL=18.8629, true_sum_NLL=1886.2944
+Laplace optimal scale: paper alpha*=0.0100 vs true MLE=1.0000 (ratio=100.0x)
+L_GD (N=100, d=10, |e|=1.0, alpha=2.0): paper=695.6472, true_avg_NLL=17.3709
+Gaussian optimal std:  paper alpha*=0.1414 vs true MLE=1.0000 (ratio=7.07x)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27;, the authors form the Laplacian-distribution (L_LD) and Gaussian-distribution (L_GD) losses by adding an un-normalized N * sum_{m=1}^d ln(alpha_m) term to the 1/N-averaged L_MAE and L_MSE data terms, creating a factor-of-N mismatch relative to the true average negative…" data-full="In Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27;, the authors form the Laplacian-distribution (L_LD) and Gaussian-distribution (L_GD) losses by adding an un-normalized N * sum_{m=1}^d ln(alpha_m) term to the 1/N-averaged L_MAE and L_MSE data terms, creating a factor-of-N mismatch relative to the true average negative log-likelihood (and shifting the MLE scale alpha* by N x for Laplace and sqrt(N/2) x for Gaussian). Additionally, L_GD omits the factor of 1/2 in front of the Gaussian quadratic term and omits ln(sqrt(2*pi)), while the text defines alpha_m as the &#x27;variance&#x27; of dimension m even though the formulas divide by alpha_m (Laplace scale) and alpha_m^2 (Gaussian standard deviation squared)." data-expanded="0">In Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27;, the authors form the Laplacian-distribution (L_LD) and Gaussian-distribution (L_GD) losses by adding an un-normalized N * sum_{m=1}^d ln(alpha_m) term to the 1/N-averaged L_MAE and L_MSE data terms, creating a factor-of-N mismatch relative to the true average negative…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27; in parsed/paper.md. No footnote, appendix, or alternative normalization explains adding an un-normalized N * sum_{m=1}^d ln(alpha_m) term to a (1/N)-averaged data term. The missing factor of 1/2 in the Gaussian quadratic term and the mislabe…" data-full="Independently verified against Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27; in parsed/paper.md. No footnote, appendix, or alternative normalization explains adding an un-normalized N * sum_{m=1}^d ln(alpha_m) term to a (1/N)-averaged data term. The missing factor of 1/2 in the Gaussian quadratic term and the mislabeling of alpha_m as &#x27;variance&#x27; while dividing by alpha_m (Laplace) and alpha_m^2 (Gaussian) are confirmed real derivation errors." data-expanded="0">Independently verified against Section &#x27;Connection of MAE Loss Function to Laplacian Distribution&#x27; in parsed/paper.md. No footnote, appendix, or alternative normalization explains adding an un-normalized N * sum_{m=1}^d ln(alpha_m) term to a (1/N)-averaged data term. The missing factor of 1/2 in the Gaussian quadratic term and the mislabe…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. Lemma 2&#x27;s proof that MSE is not Lipschitz continuous only shows the loss difference exceeds the squared distance with constant 1, which does not rule out any finite Lipschitz constant beta &gt; 1.</h2>
+        <p class="prose-p j-prose">Lemma 2 claims to prove that the MSE loss function is not Lipschitz continuous by showing | ||x1 - x||_2^2 - ||x2 - x||_2^2 | &gt; ||x1 - x2||_2^2 for x = 2*x2. While MSE is indeed not globally Lipschitz continuous on unbounded R^q, this proof is logically invalid: it only shows the difference exceeds the squared distance with constant 1, rather than showing the ratio |L(x1,x) - L(x2,x)| / ||x1 - x2||_2 is unbounded over all finite Lipschitz constants beta &gt; 0.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;MAE Loss Function for Upper Bounding Empirical Rademacher Complexity&#x27;, Lemma 2 proof</span>
+          “\left| ||x_{1} - x||_{2}^{2} - ||x_{2} - x ||_{2}^{2} \right| &gt; ||x_{1} - x_{2}||_{2}^{2},”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_lemma2_proof.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2">x1, x2 = <span class="tok-num">0.0</span>, <span class="tok-num">1.0</span>
+f = <span class="tok-kw">lambda</span> t: <span class="tok-num">2.0</span> * t
+lhs_f = <span class="tok-bi">abs</span>(f(x1) - f(x2))
+dist_sq = (x1 - x2) ** <span class="tok-num">2</span>
+dist_l2 = <span class="tok-bi">abs</span>(x1 - x2)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;f(x)=2x at ({x1},{x2}): |f(x1)-f(x2)|={lhs_f:.2f} &gt; ||x1-x2||^2={dist_sq:.2f}, yet |f(x1)-f(x2)|/||x1-x2||={lhs_f/dist_l2:.2f} &lt;= 2 (Lipschitz!)&quot;</span>)
+x = <span class="tok-num">2.0</span> * x2
+mse_diff = <span class="tok-bi">abs</span>((x1 - x) ** <span class="tok-num">2</span> - (x2 - x) ** <span class="tok-num">2</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Paper&#x27;s Lemma 2 setup (x1={x1}, x2={x2}, x=2*x2={x}): |MSE diff|={mse_diff:.2f}, ||x1-x2||^2={dist_sq:.2f}, ratio vs L2={mse_diff/dist_l2:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Note: MSE IS genuinely non-Lipschitz on unbounded R^q, because setting x1=0, x2=t, x=2t gives ratio 3t -&gt; inf as t -&gt; inf.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">f(x)=2x at (0.0,1.0): |f(x1)-f(x2)|=2.00 &gt; ||x1-x2||^2=1.00, yet |f(x1)-f(x2)|/||x1-x2||=2.00 &lt;= 2 (Lipschitz!)
+Paper&#x27;s Lemma 2 setup (x1=0.0, x2=1.0, x=2*x2=2.0): |MSE diff|=3.00, ||x1-x2||^2=1.00, ratio vs L2=3.00
+Note: MSE IS genuinely non-Lipschitz on unbounded R^q, because setting x1=0, x2=t, x=2t gives ratio 3t -&gt; inf as t -&gt; inf.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Lemma 2 claims to prove that the MSE loss function is not Lipschitz continuous by showing | ||x1 - x||_2^2 - ||x2 - x||_2^2 | &gt; ||x1 - x2||_2^2 for x = 2*x2. While MSE is indeed not globally Lipschitz continuous on unbounded R^q, this proof is logically invalid: it only shows the difference exceeds the squared distance with constant 1, ra…" data-full="Lemma 2 claims to prove that the MSE loss function is not Lipschitz continuous by showing | ||x1 - x||_2^2 - ||x2 - x||_2^2 | &gt; ||x1 - x2||_2^2 for x = 2*x2. While MSE is indeed not globally Lipschitz continuous on unbounded R^q, this proof is logically invalid: it only shows the difference exceeds the squared distance with constant 1, rather than showing the ratio |L(x1,x) - L(x2,x)| / ||x1 - x2||_2 is unbounded over all finite Lipschitz constants beta &gt; 0." data-expanded="0">Lemma 2 claims to prove that the MSE loss function is not Lipschitz continuous by showing | ||x1 - x||_2^2 - ||x2 - x||_2^2 | &gt; ||x1 - x2||_2^2 for x = 2*x2. While MSE is indeed not globally Lipschitz continuous on unbounded R^q, this proof is logically invalid: it only shows the difference exceeds the squared distance with constant 1, ra…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified Lemma 2&#x27;s proof in parsed/paper.md. The proof establishes | ||x1-x||_2^2 - ||x2-x||_2^2 | &gt; ||x1-x2||_2^2 under x = 2*x2 and ||x2||_2^2 &gt; ||x1||_2^2, which only violates 1-Lipschitzness with respect to the squared distance rather than showing the ratio against ||x1-x2||_2 is unbounded across all finite beta &gt; 0. Not…" data-full="Independently verified Lemma 2&#x27;s proof in parsed/paper.md. The proof establishes | ||x1-x||_2^2 - ||x2-x||_2^2 | &gt; ||x1-x2||_2^2 under x = 2*x2 and ||x2||_2^2 &gt; ||x1||_2^2, which only violates 1-Lipschitzness with respect to the squared distance rather than showing the ratio against ||x1-x2||_2 is unbounded across all finite beta &gt; 0. Note that the ticket correctly acknowledges MSE is genuinely non-Lipschitz on unbounded R^q, so the impact is minor." data-expanded="0">Independently verified Lemma 2&#x27;s proof in parsed/paper.md. The proof establishes | ||x1-x||_2^2 - ||x2-x||_2^2 | &gt; ||x1-x2||_2^2 under x = 2*x2 and ||x2||_2^2 &gt; ||x1||_2^2, which only violates 1-Lipschitzness with respect to the squared distance rather than showing the ratio against ||x1-x2||_2 is unbounded across all finite beta &gt; 0. Not…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

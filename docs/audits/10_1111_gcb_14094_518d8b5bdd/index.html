@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediction of enteric methane production, yield, and intensity in dairy cattle using an intercontinental database — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biomedical &amp; Health</span></nav>
+    <header class="article-header">
+      <h1>Prediction of enteric methane production, yield, and intensity in dairy cattle using an intercontinental database</h1>
+      <p class="article-submeta">Mutian Niu, Ermias Kebreab, Alexander Nikolov Hristov, Joonpyo Oh, Claudia Arndt, A. Bannink, A.R. Bayat, André F. Brito et al. (36 authors) · Global Change Biology (2018) · DOI: <a href="https://doi.org/10.1111/gcb.14094" target="_blank" rel="noopener">10.1111/gcb.14094</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">401 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/life-sciences/general/2018_10_1111_gcb_14094_518d8b5bdd/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/life-sciences/general/2018_10_1111_gcb_14094_518d8b5bdd/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. In Table 4 Eq. (35) US, RMSPE=21.1% implies RSR=0.66, contradicting the reported RSR=0.72 (sole mismatch among 153 rows).</h2>
+        <p class="prose-p j-prose">Across 153 evaluation rows in Tables 2-6, 152 satisfy the identity RSR = (RMSPE%/100) * mean_obs / SD_obs within +/-0.025 using Table 1&#x27;s regional means and SDs. The sole outlier is Table 4, Eq. (35) (Animal_no_DMI_C) evaluated on US (mean=340, SD=109.3), where RMSPE=21.1% implies RSR=0.656 (0.66) rather than the reported 0.72 (diff +0.064). Equivalently, RSR=0.72 implies RMSPE=23.1%, which aligns more closely with the lower CCC=0.66 reported on that row.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Equation (35), US row</span>
+          “1,084 | US | 21.1 | 0.72 | 0.08 | 0.23 | 0.66”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, CH4 (g/day per cow) row</span>
+          “CH4 (g/day per cow) | 369 | 79 | 729 | 100.7 | 392 | 169 | 701 | 88.8 | 340 | 79 | 729 | 109.3”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1">mean_us, sd_us = <span class="tok-num">340.0</span>, <span class="tok-num">109.3</span>
+rmspe_rep, rsr_rep = <span class="tok-num">21.1</span>, <span class="tok-num">0.72</span>
+rsr_calc = (rmspe_rep / <span class="tok-num">100.0</span>) * mean_us / sd_us
+rmspe_imp = rsr_rep * sd_us / mean_us * <span class="tok-num">100.0</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Eq(35) US: RMSPE={rmspe_rep}% -&gt; RSR={rsr_calc:.3f} vs reported {rsr_rep} (diff {rsr_rep-rsr_calc:+.3f})&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Implied RMSPE% for RSR={rsr_rep}: {rmspe_imp:.2f}% vs reported {rmspe_rep}%&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Eq(35) US: RMSPE=21.1% -&gt; RSR=0.656 vs reported 0.72 (diff +0.064)
+Implied RMSPE% for RSR=0.72: 23.15% vs reported 21.1%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Across 153 evaluation rows in Tables 2-6, 152 satisfy the identity RSR = (RMSPE%/100) * mean_obs / SD_obs within +/-0.025 using Table 1&#x27;s regional means and SDs. The sole outlier is Table 4, Eq. (35) (Animal_no_DMI_C) evaluated on US (mean=340, SD=109.3), where RMSPE=21.1% implies RSR=0.656 (0.66) rather than the reported 0.72 (diff +0.06…" data-full="Across 153 evaluation rows in Tables 2-6, 152 satisfy the identity RSR = (RMSPE%/100) * mean_obs / SD_obs within +/-0.025 using Table 1&#x27;s regional means and SDs. The sole outlier is Table 4, Eq. (35) (Animal_no_DMI_C) evaluated on US (mean=340, SD=109.3), where RMSPE=21.1% implies RSR=0.656 (0.66) rather than the reported 0.72 (diff +0.064). Equivalently, RSR=0.72 implies RMSPE=23.1%, which aligns more closely with the lower CCC=0.66 reported on that row." data-expanded="0">Across 153 evaluation rows in Tables 2-6, 152 satisfy the identity RSR = (RMSPE%/100) * mean_obs / SD_obs within +/-0.025 using Table 1&#x27;s regional means and SDs. The sole outlier is Table 4, Eq. (35) (Animal_no_DMI_C) evaluated on US (mean=340, SD=109.3), where RMSPE=21.1% implies RSR=0.656 (0.66) rather than the reported 0.72 (diff +0.06…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 1 (US CH4 mean=340, SD=109.3) and Table 4 Eq. (35) US (RMSPE=21.1%, RSR=0.72). By Eq. (vii), RSR = 0.211 * 340 / 109.3 = 0.656 (~0.66), differing from reported 0.72 by +0.064—the sole mismatch among 153 checked rows across Tables 2-6." data-full="Independently verified against Table 1 (US CH4 mean=340, SD=109.3) and Table 4 Eq. (35) US (RMSPE=21.1%, RSR=0.72). By Eq. (vii), RSR = 0.211 * 340 / 109.3 = 0.656 (~0.66), differing from reported 0.72 by +0.064—the sole mismatch among 153 checked rows across Tables 2-6." data-expanded="0">Independently verified against Table 1 (US CH4 mean=340, SD=109.3) and Table 4 Eq. (35) US (RMSPE=21.1%, RSR=0.72). By Eq. (vii), RSR = 0.211 * 340 / 109.3 = 0.656 (~0.66), differing from reported 0.72 by +0.064—the sole mismatch among 153 checked rows across Tables 2-6.</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

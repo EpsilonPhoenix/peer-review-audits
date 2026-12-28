@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Prediction of enteric methane production, yield, and intensity in dairy cattle using an intercontinental database</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Prediction of enteric methane production, yield, and intensity in dairy cattle using an intercontinental database</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1111_gcb_14094_518d8b5bdd</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Mutian Niu, Ermias Kebreab, Alexander Nikolov Hristov, Joonpyo Oh, Claudia Arndt, A. Bannink, A.R. Bayat, André F. Brito, Tommy M. Boland, D. P. Casper, Les A. Crompton, Jan Dijkstra, Maguy Eugène, Philip C. Garnsworthy, Md Najmul Haque, Anne Louise Frydendahl Hellwing, Pekka J Huhtanen, Michael Kreuzer, Bjoern Kuhla, Peter Lund, Jørgen Øgaard Madsen, Cécile Martin, Shelby C. McClelland, Mark McGee, Peter J. Moate, Stefan M. Muetzel, Camila Muñoz, Padraig O’Kiely, Nico Peiren, C.K. Reynolds, Angela Schwarm, Kevin J. Shingfield, Tonje Marie Storlien, Martin Riis Weisbjerg, David R. Yáñez-Ruíz, Zhongtang Yu</div><div class="meta-item"><span class="meta-label">Year</span>2018</div><div class="meta-item"><span class="meta-label">Venue</span>Global Change Biology</div><div class="meta-item"><span class="meta-label">Discipline</span>Life Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1111/gcb.14094</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC6055644</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Linear mixed-effects regression models (random study effect) predicting enteric methane production, yield, and intensity across an intercontinental dairy cattle database (EU, US, AU), evaluated via cross-validation metrics (RMSPE%, RSR, MB%, SB%, CCC)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:20:07 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 2 / Table 1]</span>: The refined complete intercontinental database comprises n=2,566 records (EU n=1,423, US n=1,084, plus AU), with mean CH4 production of 369 g/day (SD 100.7), EU 392 g/day (SD 88.8), and US 340 g/day (SD 109.3).<blockquote>Table 1: Summary statistics of the refined complete data set in different regions</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Results / Tables 2-4]</span>: Intercontinental, EU, and US CH4 production prediction equations (Equations 1-35) achieve RMSPE of 14.8%-23.8% and RSR of 0.62-0.81 across regions, including US Equation (35) (Animal_no_DMI_C, n=1,084).<blockquote>The RMSPE to standard deviation of observed values ratio (RSR) was calculated as shown in Equation (vii),</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Results / Tables 5-6]</span>: Intercontinental prediction equations for CH4 yield (g/kg DMI, Table 5) and CH4 intensity (g/kg ECM, Table 6) show lower predictive power (RSR 0.88-1.00, CCC 0.04-0.37) than production equations.<blockquote>Similarly, smaller RSR indicates better model predictive ability given the variability of data.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_2c5ca28bc410</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:gcb14094_sec_0003</td><td>max_N=3015</td><td>min_analysis_N=32 (-2983, -98.9%)</td><td>Unexplained sample size drop from 3015 (sec:gcb14094_sec_0003) to 32 (sec:gcb14094_sec_0003): drop of 2983 observations (98.9%) with no nearby exclusion/attrition explanation. (n = 3,015 (sec:gcb14094_sec_0003) -&gt; n = 32 (sec:gcb14094_sec_0003))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 4 Eq. (35) US reports RSR=0.72 despite RMSPE=21.1% implying RSR=0.66</h3></div><div class="ticket-meta">ID: <code>tkt_cca13b232c26</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Across 153 evaluation rows in Tables 2-6, 152 satisfy the identity RSR = (RMSPE%/100) * mean_obs / SD_obs within +/-0.025 using Table 1&#x27;s regional means and SDs. The sole outlier is Table 4, Eq. (35) (Animal_no_DMI_C) evaluated on US (mean=340, SD=109.3), where RMSPE=21.1% implies RSR=0.656 (0.66) rather than the reported 0.72 (diff +0.064). Equivalently, RSR=0.72 implies RMSPE=23.1%, which aligns more closely with the lower CCC=0.66 reported on that row.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 4, Equation (35), US row</strong> (<code>table</code> &middot; <code>parsed/tables/gcb14094_tbl_0004.json</code>)</div><blockquote>1,084 | US | 21.1 | 0.72 | 0.08 | 0.23 | 0.66</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, CH4 (g/day per cow) row</strong> (<code>table</code> &middot; <code>parsed/tables/gcb14094_tbl_0001.json</code>)</div><blockquote>CH4 (g/day per cow) | 369 | 79 | 729 | 100.7 | 392 | 169 | 701 | 88.8 | 340 | 79 | 729 | 109.3</blockquote></div><h4>Math / Logic Trace</h4><pre><code>By definition (Eq. vii), RSR = RMSPE / S_o = (RMSPE% / 100) * mean_o / S_o. For US CH4 production (Table 1: mean_o = 340 g/day, S_o = 109.3 g/day), RMSPE% = 21.1% yields RSR = 0.211 * 340 / 109.3 = 0.656 (~0.66), differing from reported 0.72 by +0.064. Conversely, RSR = 0.72 implies RMSPE% = 0.72 * 109.3 / 340 * 100 = 23.15%. By contrast, Eq. (25) US has RMSPE=21.0% and RSR=0.65.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Across 153 evaluation rows in Tables 2-6, 152 satisfy the identity RSR = (RMSPE%/100) * mean_obs / SD_obs within +/-0.025 using Table 1&#x27;s regional means and SDs. The sole outlier is Table 4, Eq. (35) (Animal_no_DMI_C) evaluated on US (mean=340, SD=109.3), where RMSPE=21.1% implies RSR=0.656 (0.66) rather than the reported 0.72 (diff +0.064). Equivalently, RSR=0.72 implies RMSPE=23.1%, which aligns more closely with the lower CCC=0.66 reported on that row.</p><div class="anchor-block"><div class="muted"><strong>Table 4, Equation (35), US row</strong> (<code>table</code> &middot; <code>parsed/tables/gcb14094_tbl_0004.json</code>)</div><blockquote>1,084 | US | 21.1 | 0.72 | 0.08 | 0.23 | 0.66</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1, CH4 (g/day per cow) row</strong> (<code>table</code> &middot; <code>parsed/tables/gcb14094_tbl_0001.json</code>)</div><blockquote>CH4 (g/day per cow) | 369 | 79 | 729 | 100.7 | 392 | 169 | 701 | 88.8 | 340 | 79 | 729 | 109.3</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Table 1 (US CH4 mean=340, SD=109.3) and Table 4 Eq. (35) US (RMSPE=21.1%, RSR=0.72). By Eq. (vii), RSR = 0.211 * 340 / 109.3 = 0.656 (~0.66), differing from reported 0.72 by +0.064—the sole mismatch among 153 checked rows across Tables 2-6.</p></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

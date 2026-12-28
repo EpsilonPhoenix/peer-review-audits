@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arXiv:1406.5774 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>arXiv:1406.5774</h1>
+      <p class="article-submeta">Hossein Azizpour, Ali Sharif Razavian, Josephine Sullivan, Atsuto Maki, Stefan Carlsson · IEEE Transactions on Pattern Analysis and Machine Intelligence (2015) · DOI: <a href="https://doi.org/10.1109/tpami.2015.2500224" target="_blank" rel="noopener">10.1109/tpami.2015.2500224</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">409 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. code table mismatch</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_arxiv_1406_5774_3b75ca4881/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_arxiv_1406_5774_3b75ca4881/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2015_arxiv_1406_5774_3b75ca4881/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>1. In Table 5, the H3D column appears to be copy-pasted from the Pet column (45.0 for SUN and 49.9 for Places), creating an 18.1-point contradiction with Table 3&#x27;s Places H3D score of 68.0.</h2>
+        <p class="prose-p j-prose">Every other shared column between Table 3 (Source Task, Places row) and Table 5 (Additional data, Places row) matches identically (VOC07 68.5, MIT 69.3, UIUC 88.8, Pet 49.9, Flower 82.4, Oxf. 70.0, Scul. 44.2). However, for H3D, Table 3 reports Places = 68.0 while Table 5 reports Places = 49.9 — identical to Pet = 49.9. Likewise, in Table 5&#x27;s SUN row, H3D = 45.0 is identical to Pet = 45.0. This strongly indicates a copy-paste error overwriting both H3D entries in Table 5 with the Pet column.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3</span>
+          “Places | 68.5 | 69.3 | 55.7 | 68.0 | 88.8 | 49.9 | 42.2 | 82.4 | 53.0 | 70.0 | 44.2 | 88.7”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5</span>
+          “SUN | 57.8 | 62.6 | 45.0 | 86.3 | 45.0 | 75.9 | 64.5 | 39.2”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5</span>
+          “Places | 68.5 | 69.3 | 49.9 | 88.8 | 49.9 | 82.4 | 70.0 | 44.2”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_t5_h3d_copy.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Cross-table audit: Table 5 vs Table 3 (Places row) and H3D vs Pet duplication</span>
+table3_places = {<span class="tok-str">&quot;VOC07&quot;</span>: <span class="tok-num">68.5</span>, <span class="tok-str">&quot;MIT&quot;</span>: <span class="tok-num">69.3</span>, <span class="tok-str">&quot;H3D&quot;</span>: <span class="tok-num">68.0</span>, <span class="tok-str">&quot;UIUC&quot;</span>: <span class="tok-num">88.8</span>, <span class="tok-str">&quot;Pet&quot;</span>: <span class="tok-num">49.9</span>, <span class="tok-str">&quot;Flower&quot;</span>: <span class="tok-num">82.4</span>, <span class="tok-str">&quot;Oxf.&quot;</span>: <span class="tok-num">70.0</span>, <span class="tok-str">&quot;Scul.&quot;</span>: <span class="tok-num">44.2</span>}
+table5_places = {<span class="tok-str">&quot;VOC07&quot;</span>: <span class="tok-num">68.5</span>, <span class="tok-str">&quot;MIT&quot;</span>: <span class="tok-num">69.3</span>, <span class="tok-str">&quot;H3D&quot;</span>: <span class="tok-num">49.9</span>, <span class="tok-str">&quot;UIUC&quot;</span>: <span class="tok-num">88.8</span>, <span class="tok-str">&quot;Pet&quot;</span>: <span class="tok-num">49.9</span>, <span class="tok-str">&quot;Flower&quot;</span>: <span class="tok-num">82.4</span>, <span class="tok-str">&quot;Oxf.&quot;</span>: <span class="tok-num">70.0</span>, <span class="tok-str">&quot;Scul.&quot;</span>: <span class="tok-num">44.2</span>}
+table5_sun = {<span class="tok-str">&quot;VOC07&quot;</span>: <span class="tok-num">57.8</span>, <span class="tok-str">&quot;MIT&quot;</span>: <span class="tok-num">62.6</span>, <span class="tok-str">&quot;H3D&quot;</span>: <span class="tok-num">45.0</span>, <span class="tok-str">&quot;UIUC&quot;</span>: <span class="tok-num">86.3</span>, <span class="tok-str">&quot;Pet&quot;</span>: <span class="tok-num">45.0</span>, <span class="tok-str">&quot;Flower&quot;</span>: <span class="tok-num">75.9</span>, <span class="tok-str">&quot;Oxf.&quot;</span>: <span class="tok-num">64.5</span>, <span class="tok-str">&quot;Scul.&quot;</span>: <span class="tok-num">39.2</span>}
+
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> table3_places:
+    <span class="tok-kw">if</span> table3_places[k] != table5_places[k]:
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;MISMATCH Places {k}: Table3={table3_places[k]} vs Table5={table5_places[k]} (diff={table5_places[k]-table3_places[k]:.1f})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table5 SUN: H3D={table5_sun[&#x27;H3D&#x27;]} == Pet={table5_sun[&#x27;Pet&#x27;]} ({table5_sun[&#x27;H3D&#x27;]==table5_sun[&#x27;Pet&#x27;]})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table5 Places: H3D={table5_places[&#x27;H3D&#x27;]} == Pet={table5_places[&#x27;Pet&#x27;]} ({table5_places[&#x27;H3D&#x27;]==table5_places[&#x27;Pet&#x27;]})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">MISMATCH Places H3D: Table3=68.0 vs Table5=49.9 (diff=-18.1)
+Table5 SUN: H3D=45.0 == Pet=45.0 (True)
+Table5 Places: H3D=49.9 == Pet=49.9 (True)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Every other shared column between Table 3 (Source Task, Places row) and Table 5 (Additional data, Places row) matches identically (VOC07 68.5, MIT 69.3, UIUC 88.8, Pet 49.9, Flower 82.4, Oxf. 70.0, Scul. 44.2). However, for H3D, Table 3 reports Places = 68.0 while Table 5 reports Places = 49.9 — identical to Pet = 49.9. Likewise, in Table…" data-full="Every other shared column between Table 3 (Source Task, Places row) and Table 5 (Additional data, Places row) matches identically (VOC07 68.5, MIT 69.3, UIUC 88.8, Pet 49.9, Flower 82.4, Oxf. 70.0, Scul. 44.2). However, for H3D, Table 3 reports Places = 68.0 while Table 5 reports Places = 49.9 — identical to Pet = 49.9. Likewise, in Table 5&#x27;s SUN row, H3D = 45.0 is identical to Pet = 45.0. This strongly indicates a copy-paste error overwriting both H3D entries in Table 5 with the Pet column." data-expanded="0">Every other shared column between Table 3 (Source Task, Places row) and Table 5 (Additional data, Places row) matches identically (VOC07 68.5, MIT 69.3, UIUC 88.8, Pet 49.9, Flower 82.4, Oxf. 70.0, Scul. 44.2). However, for H3D, Table 3 reports Places = 68.0 while Table 5 reports Places = 49.9 — identical to Pet = 49.9. Likewise, in Table…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 3 and Table 5: all 7 other shared columns for Places match identically, while H3D drops 18.1 points from 68.0 (Table 3) to 49.9 (Table 5) — matching Table 5&#x27;s Pet column identically for both SUN (45.0) and Places (49.9). Unambiguous copy-paste error in Table 5 H3D; qualitative Places &gt; SUN finding rema…" data-full="Independently verified against Table 3 and Table 5: all 7 other shared columns for Places match identically, while H3D drops 18.1 points from 68.0 (Table 3) to 49.9 (Table 5) — matching Table 5&#x27;s Pet column identically for both SUN (45.0) and Places (49.9). Unambiguous copy-paste error in Table 5 H3D; qualitative Places &gt; SUN finding remains unaffected across all other tasks." data-expanded="0">Independently verified against Table 3 and Table 5: all 7 other shared columns for Places match identically, while H3D drops 18.1 points from 68.0 (Table 3) to 49.9 (Table 5) — matching Table 5&#x27;s Pet column identically for both SUN (45.0) and Places (49.9). Unambiguous copy-paste error in Table 5 H3D; qualitative Places &gt; SUN finding rema…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. In Table 6, H3D&#x27;s relative error reduction is reported as 4% instead of 3% ((74.6 - 73.8) / (100 - 73.8) = 3.05%), and Table 2/3 captions misstate task and dataset counts.</h2>
+        <p class="prose-p j-prose">Recomputing all 17 relative error reduction values in Table 6 using (Deep Optimized - Deep Standard) / (100 - Deep Standard) matches 16 of 17 entries within standard integer rounding. The sole exception is H3D: (74.6 - 73.8) / (100 - 73.8) = 0.8 / 26.2 = 3.05%, which rounds to 3% rather than the reported 4%. In addition, Table 2&#x27;s caption says &#x27;15 visual recognition tasks&#x27; while the paper evaluates 17, and Table 3&#x27;s caption lists Places as &#x27;3.5M images&#x27; while Table 5&#x27;s caption and the prose list &#x27;2.5M images&#x27;.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6</span>
+          “Err. Reduction | 32% | 18% | 13% | 13% | 10% | 4% | 45% | 12% | 8% | 17% | 18% | 22% | 28% | 47% | 22% | 20% | 31%”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6</span>
+          “Deep Standard | 71.8 | 64.9 | 49.6 | 91.4 | 90.6 | 73.8 | 78.5 | 62.8 | 90.5 | 69.2 | 58.9 | 77.3 | 86.2 | 93.0 | 73.0 | 81.3 | 53.7”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6</span>
+          “80.7 | 71.3 | 56.0 | 92.5 | 91.5 | 74.6 | 88.1 | 67.1 | 91.3 | 74.3 | 66.4 | 82.3 | 90.0 | 96.3 | 79.0 | 85.1 | 67.9”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_t6_err_reduction.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Audit of Table 6 relative error reduction: (opt - std) / (100 - std) * 100</span>
+rows = [
+    (<span class="tok-str">&quot;VOC07&quot;</span>, <span class="tok-num">71.8</span>, <span class="tok-num">80.7</span>, <span class="tok-num">32</span>), (<span class="tok-str">&quot;MIT&quot;</span>, <span class="tok-num">64.9</span>, <span class="tok-num">71.3</span>, <span class="tok-num">18</span>), (<span class="tok-str">&quot;SUN&quot;</span>, <span class="tok-num">49.6</span>, <span class="tok-num">56.0</span>, <span class="tok-num">13</span>),
+    (<span class="tok-str">&quot;SunAtt&quot;</span>, <span class="tok-num">91.4</span>, <span class="tok-num">92.5</span>, <span class="tok-num">13</span>), (<span class="tok-str">&quot;UIUC&quot;</span>, <span class="tok-num">90.6</span>, <span class="tok-num">91.5</span>, <span class="tok-num">10</span>), (<span class="tok-str">&quot;H3D&quot;</span>, <span class="tok-num">73.8</span>, <span class="tok-num">74.6</span>, <span class="tok-num">4</span>),
+    (<span class="tok-str">&quot;Pet&quot;</span>, <span class="tok-num">78.5</span>, <span class="tok-num">88.1</span>, <span class="tok-num">45</span>), (<span class="tok-str">&quot;CUB&quot;</span>, <span class="tok-num">62.8</span>, <span class="tok-num">67.1</span>, <span class="tok-num">12</span>), (<span class="tok-str">&quot;Flower&quot;</span>, <span class="tok-num">90.5</span>, <span class="tok-num">91.3</span>, <span class="tok-num">8</span>),
+    (<span class="tok-str">&quot;VOCa.&quot;</span>, <span class="tok-num">69.2</span>, <span class="tok-num">74.3</span>, <span class="tok-num">17</span>), (<span class="tok-str">&quot;Act40&quot;</span>, <span class="tok-num">58.9</span>, <span class="tok-num">66.4</span>, <span class="tok-num">18</span>), (<span class="tok-str">&quot;Phrase&quot;</span>, <span class="tok-num">77.3</span>, <span class="tok-num">82.3</span>, <span class="tok-num">22</span>),
+    (<span class="tok-str">&quot;Holid.&quot;</span>, <span class="tok-num">86.2</span>, <span class="tok-num">90.0</span>, <span class="tok-num">28</span>), (<span class="tok-str">&quot;UKB&quot;</span>, <span class="tok-num">93.0</span>, <span class="tok-num">96.3</span>, <span class="tok-num">47</span>), (<span class="tok-str">&quot;Oxf.&quot;</span>, <span class="tok-num">73.0</span>, <span class="tok-num">79.0</span>, <span class="tok-num">22</span>),
+    (<span class="tok-str">&quot;Paris&quot;</span>, <span class="tok-num">81.3</span>, <span class="tok-num">85.1</span>, <span class="tok-num">20</span>), (<span class="tok-str">&quot;Scul.&quot;</span>, <span class="tok-num">53.7</span>, <span class="tok-num">67.9</span>, <span class="tok-num">31</span>),
+]
+<span class="tok-kw">for</span> name, std, opt, rep <span class="tok-kw">in</span> rows:
+    calc = (opt - std) / (<span class="tok-num">100.0</span> - std) * <span class="tok-num">100.0</span>
+    <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(calc - rep) &gt;= <span class="tok-num">0.6</span>:
+        <span class="tok-bi">print</span>(<span class="tok-str">f&quot;ROUNDING MISMATCH {name}: ({opt}-{std})/(100-{std}) = {calc:.2f}% (rounds to {round(calc)}%, reported {rep}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Max reported Err. Reduction = {max(r for _,_,_,r in rows)}% (UKB)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">ROUNDING MISMATCH H3D: (74.6-73.8)/(100-73.8) = 3.05% (rounds to 3%, reported 4%)
+Max reported Err. Reduction = 47% (UKB)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Recomputing all 17 relative error reduction values in Table 6 using (Deep Optimized - Deep Standard) / (100 - Deep Standard) matches 16 of 17 entries within standard integer rounding. The sole exception is H3D: (74.6 - 73.8) / (100 - 73.8) = 0.8 / 26.2 = 3.05%, which rounds to 3% rather than the reported 4%. In addition, Table 2&#x27;s caption…" data-full="Recomputing all 17 relative error reduction values in Table 6 using (Deep Optimized - Deep Standard) / (100 - Deep Standard) matches 16 of 17 entries within standard integer rounding. The sole exception is H3D: (74.6 - 73.8) / (100 - 73.8) = 0.8 / 26.2 = 3.05%, which rounds to 3% rather than the reported 4%. In addition, Table 2&#x27;s caption says &#x27;15 visual recognition tasks&#x27; while the paper evaluates 17, and Table 3&#x27;s caption lists Places as &#x27;3.5M images&#x27; while Table 5&#x27;s caption and the prose list &#x27;2.5M images&#x27;." data-expanded="0">Recomputing all 17 relative error reduction values in Table 6 using (Deep Optimized - Deep Standard) / (100 - Deep Standard) matches 16 of 17 entries within standard integer rounding. The sole exception is H3D: (74.6 - 73.8) / (100 - 73.8) = 0.8 / 26.2 = 3.05%, which rounds to 3% rather than the reported 4%. In addition, Table 2&#x27;s caption…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified: (74.6 - 73.8) / (100 - 73.8) = 3.05% (rounds to 3%, not 4%). All other 16 columns in Table 6 match standard integer rounding. Minor rounding error with no substantive impact." data-full="Independently verified: (74.6 - 73.8) / (100 - 73.8) = 3.05% (rounds to 3%, not 4%). All other 16 columns in Table 6 match standard integer rounding. Minor rounding error with no substantive impact." data-expanded="0">Independently verified: (74.6 - 73.8) / (100 - 73.8) = 3.05% (rounds to 3%, not 4%). All other 16 columns in Table 6 match standard integer rounding. Minor rounding error with no substantive impact.</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

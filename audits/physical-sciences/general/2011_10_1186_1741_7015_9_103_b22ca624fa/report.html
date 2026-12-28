@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Developing risk prediction models for type 2 diabetes: a systematic review of methodology and reporting</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Developing risk prediction models for type 2 diabetes: a systematic review of methodology and reporting</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1186_1741_7015_9_103_b22ca624fa</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Gary S. Collins, Susan Mallett, Omar Omar, Ly‐Mee Yu</div><div class="meta-item"><span class="meta-label">Year</span>2011</div><div class="meta-item"><span class="meta-label">Venue</span>BMC Medicine</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1186/1741-7015-9-103</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC3180398</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Systematic methodological review of 39 studies (43 multivariable risk prediction models) for prevalent or incident type 2 diabetes identified in PubMed and EMBASE before May 2011</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:19:17 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract and Results (sec9)]</span>: Thirty-nine studies comprising 43 risk prediction models were included: 17 (44%) incident, 15 (38%) prevalent/undiagnosed; by geography: 8 USA, 13 Europe, 13 Asia, 2 Africa, 1 Australia, 1 Brazil.<blockquote>Thirty-nine studies comprising 43 risk prediction models were included.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract, Results (sec12), and Discussion (sec20)]</span>: Events per variable (EPV) was &lt;10 in 9 studies (23% in Abstract) / 9 models (21% in Results) and could not be calculated in 14 studies/models (33% in Discussion).<blockquote>The number of events per variable could not be calculated for 14 models. Nine risk prediction models (21%) were developed in which the number of events per variable was &lt; 10.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Results (sec15), Table 4, and Discussion (sec20)]</span>: Automated variable selection (stepwise, forward, backward) was reported in 22 studies (56%) in Results, 20 studies (51%) in Table 4, and 50% in Discussion.<blockquote>Twenty-two studies (56%) reported using automated variable selection (forward selection, backward elimination and stepwise) procedures to derive the final multivariable model (Table 4).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract and Results (sec15)]</span>: Univariate screening was used in 8 studies (21%), while predictor selection was unclear in 10 studies (26%) in the Abstract vs 9 studies (23%) in Results.<blockquote>A method, not recommended to select risk predictors for inclusion in the multivariate model, using statistical significance from univariate screening was carried out in eight studies (21%), whilst the selection procedure was unclear in ten studies (26%).</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Results (sec17) and Table 5]</span>: All 39 studies reported C-statistics: 31 (79%) on development data and 13 (33%) on internal validation data in Results, vs 30 (77%) apparent and 15 (38%) internal validation in Table 5.<blockquote>All studies reported C-statistics, with 31 studies (79%) reporting C-statistics on the data used to derive the model</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_7f39c6c1a92d</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:sec11</td><td>max_N=38</td><td>min_analysis_N=10 (-28, -73.7%)</td><td>Unexplained sample size drop from 38 (sec:sec11) to 10 (sec:sec11): drop of 28 observations (73.7%) with no nearby exclusion/attrition explanation. (n = 38 (sec:sec11) -&gt; n = 10 (sec:sec11))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Automated variable selection reported as 22 (56%) in Results, 20 (51%) in Table 4, and 50% in Discussion</h3></div><div class="ticket-meta">ID: <code>tkt_571026c5d438</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Results (Model building), the authors report that 22 of 39 studies (56%) used automated variable selection (9 backward + 7 forward + 6 stepwise = 22). However, Table 4 (cited in the very same sentence) reports 20 studies (51%) for &#x27;Stepwise, forward selection, backward elimination&#x27;, and the Discussion cites &#x27;50% in our review&#x27;. These three figures cannot all be true of the same 39-study denominator.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results, Model building (sec15)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Twenty-two studies (56%) reported using automated variable selection (forward selection, backward elimination and stepwise) procedures to derive the final multivariable model (Table 4).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Stepwise, forward selection, backward elimination</strong> (<code>table</code> &middot; <code>parsed/tables/t4.json</code>)</div><blockquote>20 (51%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion, Main findings (sec20)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(50% in our review).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Results lists 9 (backward) + 7 (forward) + 6 (stepwise) = 22 studies; 22/39 = 56.4% (reported 56%). Table 4 reports 20 studies; 20/39 = 51.3% (reported 51%). Discussion states 50%. Three conflicting values for the same metric across Table 4, Results, and Discussion.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(9+7+6, round(22/39*100,1), round(20/39*100,1))&quot;</code></pre><p><strong>Observed summary:</strong> 22 56.4 51.3</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Results (Model building), the authors report that 22 of 39 studies (56%) used automated variable selection (9 backward + 7 forward + 6 stepwise = 22). However, Table 4 (cited in the very same sentence) reports 20 studies (51%) for &#x27;Stepwise, forward selection, backward elimination&#x27;, and the Discussion cites &#x27;50% in our review&#x27;. These three figures cannot all be true of the same 39-study denominator.</p><div class="anchor-block"><div class="muted"><strong>Results, Model building (sec15)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Twenty-two studies (56%) reported using automated variable selection (forward selection, backward elimination and stepwise) procedures to derive the final multivariable model (Table 4).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 4, Stepwise, forward selection, backward elimination</strong> (<code>table</code> &middot; <code>parsed/tables/t4.json</code>)</div><blockquote>20 (51%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion, Main findings (sec20)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>(50% in our review).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(9+7+6, round(22/39*100,1), round(20/39*100,1))&quot;</code></pre><p><strong>Observed summary:</strong> 22 56.4 51.3</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified across Results (9+7+6 = 22 studies, 56%), Table 4 (20 studies, 51%), and Discussion (50%). Clear three-way internal inconsistency for the same metric.</p><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(9+7+6, round(22/39*100,1), round(20/39*100,1))&quot;</code></pre><p><strong>Observed summary:</strong> 22 56.4 51.3</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Apparent and internal validation counts disagree between Table 5 and Results text</h3></div><div class="ticket-meta">ID: <code>tkt_89c2a9922b33</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Results (Model performance), the paper cites Table 5 and states that 31 studies (79%) reported C-statistics on derivation data (apparent validation) and 13 studies (33%) calculated C-statistics on an internal validation data set. Table 5 reports 30 (77%) for Apparent validation and 15 (38%) for Internal validation.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results, Model performance (sec17)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>All studies reported C-statistics, with 31 studies (79%) reporting C-statistics on the data used to derive the model</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results, Model performance (sec17)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>13 studies (33%) calculating C-statistics on an internal validation data set</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 5, Apparent</strong> (<code>table</code> &middot; <code>parsed/tables/t5.json</code>)</div><blockquote>30 (77%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 5, Internal</strong> (<code>table</code> &middot; <code>parsed/tables/t5.json</code>)</div><blockquote>15 (38%)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Apparent validation: Results=31 (31/39=79.5%) vs Table 5=30 (30/39=76.9%). Internal validation: Results=13 (13/39=33.3%) vs Table 5=15 (15/39=38.5%). Differences of 1 study (2 pp) and 2 studies (5 pp).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Results (Model performance), the paper cites Table 5 and states that 31 studies (79%) reported C-statistics on derivation data (apparent validation) and 13 studies (33%) calculated C-statistics on an internal validation data set. Table 5 reports 30 (77%) for Apparent validation and 15 (38%) for Internal validation.</p><div class="anchor-block"><div class="muted"><strong>Results, Model performance (sec17)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>All studies reported C-statistics, with 31 studies (79%) reporting C-statistics on the data used to derive the model</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results, Model performance (sec17)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>13 studies (33%) calculating C-statistics on an internal validation data set</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 5, Apparent</strong> (<code>table</code> &middot; <code>parsed/tables/t5.json</code>)</div><blockquote>30 (77%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 5, Internal</strong> (<code>table</code> &middot; <code>parsed/tables/t5.json</code>)</div><blockquote>15 (38%)</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified verbatim: Results (sec17) states 31 (79%) apparent and 13 (33%) internal validation studies, whereas Table 5 states 30 (77%) apparent and 15 (38%) internal validation studies.</p></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Internal count and denominator mismatches across Abstract, Results, and Discussion</h3></div><div class="ticket-meta">ID: <code>tkt_2bdc43d5f0db</code> &middot; Violation: <code>other</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Multiple minor count and denominator inconsistencies appear in the text: (1) Abstract reports &#x27;ten studies (26%)&#x27; with unclear predictor selection, while Results reports &#x27;nine studies (23%)&#x27; with 9 citations; (2) Results geography counts sum to 38 instead of 39 (8 USA + 13 Europe + 13 Asia + 2 Africa + 1 Australia + 1 Brazil = 38), with Europe and Asia each listing 12 citations; (3) Results states candidate predictors were unclear in &#x27;seven studies&#x27; but cites 8 references [27,31,37,47,48,52,54,60]; (4) Results cites 16 refs for &#x27;Seventeen studies&#x27; (incident) and 13 refs for &#x27;fifteen&#x27; (undiagnosed); and (5) EPV &lt;10 is reported as &#x27;9 studies (23%)&#x27; in Abstract, &#x27;9 risk prediction models (21%)&#x27; in Results, and &#x27;21%&#x27; of &#x27;studies&#x27; in Discussion.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>whilst the selection procedure was unclear in ten studies (26%).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results, Model building (sec15)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>whilst it was unclear how the risk predictors were reduced prior to development of the multivariable model in nine studies (23%) [23,29,31,35,37,47,48,55,58].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results, Number of risk predictors (sec11)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The number of candidate risk predictors was not reported or was unclear in seven studies [27,31,37,47,48,52,54,60].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion, Main findings (sec20)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Of the studies included in this review, 21% had fewer than 10 EPV, whilst there was insufficient detail reported for an EPV to be calculated in 33% of the risk prediction models.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Geography: 8+13+13+2+1+1 = 38 != 39. Unclear selection: Abstract=10 (25.6%) vs Results=9 (23.1%). Unclear candidate predictors: 8 refs != 7. EPV &lt;10: 9/39=23.1% (studies) vs 9/43=20.9% (models); Discussion mixes &#x27;studies&#x27; label with 21% model-level percentage.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Multiple minor count and denominator inconsistencies appear in the text: (1) Abstract reports &#x27;ten studies (26%)&#x27; with unclear predictor selection, while Results reports &#x27;nine studies (23%)&#x27; with 9 citations; (2) Results geography counts sum to 38 instead of 39 (8 USA + 13 Europe + 13 Asia + 2 Africa + 1 Australia + 1 Brazil = 38), with Europe and Asia each listing 12 citations; (3) Results states candidate predictors were unclear in &#x27;seven studies&#x27; but cites 8 references [27,31,37,47,48,52,54,60]; (4) Results cites 16 refs for &#x27;Seventeen studies&#x27; (incident) and 13 refs for &#x27;fifteen&#x27; (undiagnosed); and (5) EPV &lt;10 is reported as &#x27;9 studies (23%)&#x27; in Abstract, &#x27;9 risk prediction models (21%)&#x27; in Results, and &#x27;21%&#x27; of &#x27;studies&#x27; in Discussion.</p><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>whilst the selection procedure was unclear in ten studies (26%).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results, Model building (sec15)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>whilst it was unclear how the risk predictors were reduced prior to development of the multivariable model in nine studies (23%) [23,29,31,35,37,47,48,55,58].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results, Number of risk predictors (sec11)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The number of candidate risk predictors was not reported or was unclear in seven studies [27,31,37,47,48,52,54,60].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion, Main findings (sec20)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Of the studies included in this review, 21% had fewer than 10 EPV, whilst there was insufficient detail reported for an EPV to be calculated in 33% of the risk prediction models.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified: Abstract (10/26%) vs Results (9/23%) on unclear predictor selection; geography sum 8+13+13+2+1+1 = 38 != 39; &#x27;seven studies&#x27; with 8 citations [27,31,37,47,48,52,54,60]; EPV &lt;10 mixes &#x27;studies&#x27; label with 21% (9/43 models) denominator.</p></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

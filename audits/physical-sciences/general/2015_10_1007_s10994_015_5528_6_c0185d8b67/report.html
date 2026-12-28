@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Supersparse linear integer models for optimized medical scoring systems</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Supersparse linear integer models for optimized medical scoring systems</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1007_s10994_015_5528_6_c0185d8b67</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Berk Ustun, Cynthia D Rudin</div><div class="meta-item"><span class="meta-label">Year</span>2015</div><div class="meta-item"><span class="meta-label">Venue</span>Machine Learning</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1007/s10994-015-5528-6</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1502.04269</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Integer-programming method (SLIM) evaluated via 10-fold cross-validation against baseline classifiers on a Massachusetts General Hospital sleep apnea dataset (Tables 1-3) and 8 UCI/benchmark datasets (Tables 4-5).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (3 passed, 1 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:18:58 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">7</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Tables 1-3 (pp. 16-17)]</span>: SLIM produces a 5-feature integer scoring system for sleep apnea screening that achieves 61.4% mean 10-CV test TPR and 20.9% mean test FPR, satisfying 100% of operational constraints (Max FPR, Model Size, Signs) with a single instance (no parameter tuning).<blockquote>SLIM scoring systems are built by solving an integer program that directly encodes measures of accuracy (the 0–1 loss) and sparsity (the l0-seminorm) while restricting coefficients to coprime integers.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Table 1 (p. 16)]</span>: Table 1 reports the hyperparameter grid sizes (# Instances) used to train baseline models, including 975000 instances for Elastic Net from 39 values of W+, 1000 values of lambda, and 19 values of alpha.<blockquote>39 values of W + ∈{0.025, 0.05, . . . , 0.975} × 1000 values of λ chosen by glmnet × 19 values of α ∈{0.05, 0.10, . . . , 0.95}</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Tables 4 &amp; 5 (pp. 20-21)]</span>: The paper benchmarks SLIM against 8 baseline classifiers across 8 standard datasets (adult, breastcancer, bankruptcy, haberman, heart, mammo, mushroom, spambase) ranging from N=250 to N=32,561.<blockquote>Table 4: Datasets used in the numerical experiments.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (7)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_18093db4f08b</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_2</td><td>expected 100%</td><td>27.40%</td><td>Percentage column &#x27;CONSTRAINTS&#x27; in table_2 sums to 27.40% instead of 100% (tolerance ±0.10%). (Column &#x27;CONSTRAINTS&#x27; percentages (2 rows))</td></tr><tr><td><code>flg_3cc8b4caa671</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_2</td><td>expected 100%</td><td>73.50%</td><td>Percentage column &#x27;OBJECTIVE&#x27; in table_2 sums to 73.50% instead of 100% (tolerance ±0.10%). (Column &#x27;OBJECTIVE&#x27; percentages (2 rows))</td></tr><tr><td><code>flg_43e8a02dea72</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_3</td><td>expected 100%</td><td>105.80%</td><td>Percentage column &#x27;% of Instances that Satisfied&#x27; in table_3 sums to 105.80% instead of 100% (tolerance ±0.45%). (Column &#x27;% of Instances that Satisfied&#x27; percentages (9 rows))</td></tr><tr><td><code>flg_9c6a2d05848a</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_3</td><td>expected 100%</td><td>105.80%</td><td>Percentage column &#x27;col_4&#x27; in table_3 sums to 105.80% instead of 100% (tolerance ±0.45%). (Column &#x27;col_4&#x27; percentages (9 rows))</td></tr><tr><td><code>flg_a116de0b2362</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_3</td><td>expected 100%</td><td>193.30%</td><td>Percentage column &#x27;col_2&#x27; in table_3 sums to 193.30% instead of 100% (tolerance ±0.45%). (Column &#x27;col_2&#x27; percentages (9 rows))</td></tr><tr><td><code>flg_c06622da872f</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_2</td><td>expected 100%</td><td>76.40%</td><td>Percentage column &#x27;col_7&#x27; in table_2 sums to 76.40% instead of 100% (tolerance ±0.10%). (Column &#x27;col_7&#x27; percentages (2 rows))</td></tr><tr><td><code>flg_f0c77d220f0e</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_2</td><td>expected 100%</td><td>24.50%</td><td>Percentage column &#x27;col_8&#x27; in table_2 sums to 24.50% instead of 100% (tolerance ±0.10%). (Column &#x27;col_8&#x27; percentages (2 rows))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 1 Elastic Net hyperparameter grid reports 975,000 instances instead of 741,000 (39 x 1,000 x 19)</h3></div><div class="ticket-meta">ID: <code>tkt_729f0940a311</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Table 1 (p. 16), the Elastic Net row lists &#x27;# Instances&#x27; as 975000 while specifying the parameter grid as 39 values of W+ x 1000 values of lambda x 19 values of alpha, which equals 741,000 (a discrepancy of +234,000, equal to 39 x 1000 x 25 from the adjacent SVM rows&#x27; 25-value C grid). All other 8 rows of Table 1 match their stated grid products exactly. This is a minor reporting arithmetic error that does not affect SLIM&#x27;s sleep-apnea model or main findings.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 16), Elastic Net row</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>39 values of W + ∈{0.025, 0.05, . . . , 0.975}</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 16), Elastic Net row</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>× 19 values of α ∈{0.05, 0.10, . . . , 0.95}</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 16), Elastic Net &#x27;# Instances&#x27; cell</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>975000</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Number of grid points for W+ in {0.025, 0.05, ..., 0.975} = 0.975 / 0.025 = 39. Number of lambda values = 1000. Number of alpha values in {0.05, 0.10, ..., 0.95} = 0.95 / 0.05 = 19. Product = 39 * 1000 * 19 = 741,000. Reported value = 975,000 = 39 * 1000 * 25. Difference = +234,000.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>.</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 analysis/verify_table1_instances.py</code></pre><p><strong>Observed summary:</strong> All rows match except Elastic Net: reported=975000, computed=741000, diff=+234000.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 1 (p. 16), the Elastic Net row lists &#x27;# Instances&#x27; as 975000 while specifying the parameter grid as 39 values of W+ x 1000 values of lambda x 19 values of alpha, which equals 741,000 (a discrepancy of +234,000, equal to 39 x 1000 x 25 from the adjacent SVM rows&#x27; 25-value C grid). All other 8 rows of Table 1 match their stated grid products exactly. This is a minor reporting arithmetic error that does not affect SLIM&#x27;s sleep-apnea model or main findings.</p><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 16), Elastic Net row</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>39 values of W + ∈{0.025, 0.05, . . . , 0.975}</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 16), Elastic Net row</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>× 19 values of α ∈{0.05, 0.10, . . . , 0.95}</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 1 (p. 16), Elastic Net &#x27;# Instances&#x27; cell</strong> (<code>table</code> &middot; <code>parsed/tables/table_1.json</code>)</div><blockquote>975000</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>.</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 analysis/verify_table1_instances.py</code></pre><p><strong>Observed summary:</strong> All rows match except Elastic Net: reported=975000, computed=741000, diff=+234000.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Table 1 (p. 16) in both parsed/tables/table_1.json and parsed/paper.md. The Elastic Net row specifies 39 values of W+ x 1000 values of lambda x 19 values of alpha = 741,000, yet reports &#x27;# Instances&#x27; as 975000 (off by +234,000, matching 39 x 1000 x 25 from the adjacent SVM rows). All other 8 rows match exactly. Minor reporting arithmetic error that does not affect SLIM&#x27;s sleep-apnea model or main findings.</p><div class="verification-block"><div class="muted">Working dir: <code>.</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 analysis/verify_table1_instances.py</code></pre><p><strong>Observed summary:</strong> Confirmed Elastic Net mismatch: reported=975000, computed=741000, diff=+234000.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

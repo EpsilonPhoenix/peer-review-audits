@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside-Outside Net: Detecting Objects in Context with Skip Pooling and Recurrent Neural Networks — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Inside-Outside Net: Detecting Objects in Context with Skip Pooling and Recurrent Neural Networks</h1>
+      <p class="article-submeta">Sean Bell, C. Lawrence Zitnick, Kavita Bala, Ross Girshick · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2015) · DOI: <a href="https://doi.org/10.1109/cvpr.2016.314" target="_blank" rel="noopener">10.1109/cvpr.2016.314</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,480 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_arxiv_1512_04143_458c34ab2b/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_arxiv_1512_04143_458c34ab2b/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Minor receptive-field miscount: two stacked 5x5 convolutions add 4 cells per side (9x9 window), not 6.</h2>
+        <p class="prose-p j-prose">In Section &#x27;How should we incorporate context?&#x27;, the text states that &#x27;stacked 3x3 convolutions add two cells worth of context, and stacked 5x5 convolutions add 6 cells.&#x27; However, two stacked stride-1 5x5 convolutions have an effective receptive field of 9x9 (radius 4 cells per side, or 8 total extra cells per axis), not 6. The accompanying figure caption in the same section correctly states a 5x5 window for two stacked 3x3 convolutions and a 9x9 window for 5x5 convolutions. This is a localized prose error and does not affect any reported experiments or conclusions.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section Design evaluation &gt; How should we incorporate context?</span>
+          “As shown in Figure \ref{fig:global}, stacked 3x3 convolutions add two cells worth of context, and stacked 5x5 convolutions add 6 cells.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Figure caption (fig:global), Section Design evaluation &gt; How should we incorporate context?</span>
+          “(a) If we add two stacked 3x3 convolutions on top of conv5, then a cell in the input influences a 5x5 window in the output. (b) Similarly, for a 5x5 convolution, one cell influences a 9x9 window in the output.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">def</span> rf(num_layers, kernel_size):
+    <span class="tok-kw">return</span> <span class="tok-num">1</span> + num_layers * (kernel_size - <span class="tok-num">1</span>)
+
+<span class="tok-kw">def</span> half_width(num_layers, kernel_size):
+    <span class="tok-kw">return</span> (rf(num_layers, kernel_size) - <span class="tok-num">1</span>) // <span class="tok-num">2</span>
+
+rf_3x3 = rf(<span class="tok-num">2</span>, <span class="tok-num">3</span>)
+rf_5x5 = rf(<span class="tok-num">2</span>, <span class="tok-num">5</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;2x 3x3 conv: RF={rf_3x3}x{rf_3x3}, context_per_side={half_width(2,3)} cells, extra_total_per_axis={rf_3x3-1}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;2x 5x5 conv: RF={rf_5x5}x{rf_5x5}, context_per_side={half_width(2,5)} cells, extra_total_per_axis={rf_5x5-1}&quot;</span>)
+<span class="tok-kw">assert</span> half_width(<span class="tok-num">2</span>, <span class="tok-num">3</span>) == <span class="tok-num">2</span>
+<span class="tok-kw">assert</span> half_width(<span class="tok-num">2</span>, <span class="tok-num">5</span>) == <span class="tok-num">4</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;MISMATCH: text claims 2x 5x5 adds 6 cells, actual is 4 per side (8 total per axis)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">2x 3x3 conv: RF=5x5, context_per_side=2 cells, extra_total_per_axis=4
+2x 5x5 conv: RF=9x9, context_per_side=4 cells, extra_total_per_axis=8
+MISMATCH: text claims 2x 5x5 adds 6 cells, actual is 4 per side (8 total per axis)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section &#x27;How should we incorporate context?&#x27;, the text states that &#x27;stacked 3x3 convolutions add two cells worth of context, and stacked 5x5 convolutions add 6 cells.&#x27; However, two stacked stride-1 5x5 convolutions have an effective receptive field of 9x9 (radius 4 cells per side, or 8 total extra cells per axis), not 6. The accompanyi…" data-full="In Section &#x27;How should we incorporate context?&#x27;, the text states that &#x27;stacked 3x3 convolutions add two cells worth of context, and stacked 5x5 convolutions add 6 cells.&#x27; However, two stacked stride-1 5x5 convolutions have an effective receptive field of 9x9 (radius 4 cells per side, or 8 total extra cells per axis), not 6. The accompanying figure caption in the same section correctly states a 5x5 window for two stacked 3x3 convolutions and a 9x9 window for 5x5 convolutions. This is a localized prose error and does not affect any reported experiments or conclusions." data-expanded="0">In Section &#x27;How should we incorporate context?&#x27;, the text states that &#x27;stacked 3x3 convolutions add two cells worth of context, and stacked 5x5 convolutions add 6 cells.&#x27; However, two stacked stride-1 5x5 convolutions have an effective receptive field of 9x9 (radius 4 cells per side, or 8 total extra cells per axis), not 6. The accompanyi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against both the main text and the accompanying Figure fig:global caption. For two stacked stride-1 k x k convolutions, the effective receptive field side length is 1 + 2*(k-1), adding k-1 cells per side (2*(k-1) total per axis). For k=3 this is 5x5 (2 cells per side), and for k=5 this is 9x9 (4 cells per side, 8 to…" data-full="Independently verified against both the main text and the accompanying Figure fig:global caption. For two stacked stride-1 k x k convolutions, the effective receptive field side length is 1 + 2*(k-1), adding k-1 cells per side (2*(k-1) total per axis). For k=3 this is 5x5 (2 cells per side), and for k=5 this is 9x9 (4 cells per side, 8 total per axis), not 6 cells. The figure caption correctly states 5x5 and 9x9 windows. No footnote or appendix explanation alters this arithmetic. Correctly classified as a minor localized prose error with no impact on any empirical results." data-expanded="0">Independently verified against both the main text and the accompanying Figure fig:global caption. For two stacked stride-1 k x k convolutions, the effective receptive field side length is 1 + 2*(k-1), adding k-1 cells per side (2*(k-1) total per axis). For k=3 this is 5x5 (2 cells per side), and for k=5 this is 9x9 (4 cells per side, 8 to…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

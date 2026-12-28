@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fully Convolutional Instance-aware Semantic Segmentation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Fully Convolutional Instance-aware Semantic Segmentation</h1>
+      <p class="article-submeta">Yi Li, Haozhi Qi, Jifeng Dai, Xiangyang Ji, Yichen Wei · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2016) · DOI: <a href="https://doi.org/10.1109/cvpr.2017.472" target="_blank" rel="noopener">10.1109/cvpr.2017.472</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,249 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_arxiv_1611_07709_9a51a0cb59/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_arxiv_1611_07709_9a51a0cb59/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2016_arxiv_1611_07709_9a51a0cb59/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. The Introduction claims FCIS beat the COCO 2016 runner-up by 12% relatively, whereas Table 4 and the Experiments section report 37.6% vs. 33.8% (11.24%, rounded to 11%).</h2>
+        <p class="prose-p j-prose">In the Introduction, the paper states that FCIS wins 1st place in the COCO 2016 segmentation competition by outperforming the 2nd-place entry by 12% relatively. However, Table 4 (COCO test-dev) reports FCIS +ensemble at 37.6% mAP^r@[0.5:0.95] and 2nd-place G-RMI (2016) at 33.8%, and the Experiments section computes this gap as 3.8% absolute (11% relative). Directly computing (37.6 - 33.8) / 33.8 gives 11.24%, which rounds to 11%, not 12%. (Note: the 12% figure could potentially refer to the official COCO test-std leaderboard rather than test-dev, though the paper does not report test-std numbers or clarify the split difference.) This is a localized, minor inconsistency that does not affect the winning margin or main conclusions.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Introduction&#x27;</span>
+          “It wins the 1st place in COCO 2016 segmentation competition, outperforming the 2nd place entry by $12%$ in accuracy relatively.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Experiments on COCO&#x27; (COCO Segmentation Challenge 2016 Entry)</span>
+          “The final result is 37.6%, which is 3.8% (11% relatively) higher than G-RMI, the 2nd place entry in 2016, and 9.2% (32% relatively) higher than MNC+++, the 1st place entry in 2015.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_fcis_arithmetic.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone verification of FCIS (arXiv:1611.07709) Table 4 &amp; Intro arithmetic</span>
+<span class="tok-com"># Source: Introduction vs. Section &quot;COCO Segmentation Challenge 2016 Entry&quot; &amp; Table 4 (COCO test-dev)</span>
+fcis_ensemble = <span class="tok-num">37.6</span>  <span class="tok-com"># Table 4: FCIS +ensemble mAP^r@[0.5:0.95] (%)</span>
+g_rmi_2016 = <span class="tok-num">33.8</span>     <span class="tok-com"># Table 4: G-RMI (2016) mAP^r@[0.5:0.95] (%)</span>
+mnc_ppp_2015 = <span class="tok-num">28.4</span>   <span class="tok-com"># Table 4: MNC+++ (2015) mAP^r@[0.5:0.95] (%)</span>
+
+abs_vs_grmi = fcis_ensemble - g_rmi_2016
+rel_vs_grmi = abs_vs_grmi / g_rmi_2016 * <span class="tok-num">100.0</span>
+rel_vs_grmi_max = (<span class="tok-num">37.65</span> - <span class="tok-num">33.75</span>) / <span class="tok-num">33.75</span> * <span class="tok-num">100.0</span>
+rel_vs_mnc = (fcis_ensemble - mnc_ppp_2015) / mnc_ppp_2015 * <span class="tok-num">100.0</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FCIS vs G-RMI (Table 4): abs={abs_vs_grmi:.1f}%, rel={rel_vs_grmi:.2f}% (rounds to {round(rel_vs_grmi)}%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Paper Intro claim: 12% relative | Sec 4.2 claim: 11% relative&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Worst-case 1-decimal rounding bound: (37.65-33.75)/33.75 = {rel_vs_grmi_max:.2f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;FCIS vs MNC+++ (Table 4): abs={fcis_ensemble - mnc_ppp_2015:.1f}%, rel={rel_vs_mnc:.2f}% (claimed 32%)&quot;</span>)
+
+<span class="tok-com"># Table 2: COCO test-dev random sampling size breakdown</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;\nTable 2 (random sampling) size-split comparison (FCIS vs MNC):&quot;</span>)
+<span class="tok-kw">for</span> label, mnc_v, fcis_v <span class="tok-kw">in</span> [(<span class="tok-str">&quot;small&quot;</span>, <span class="tok-num">4.7</span>, <span class="tok-num">6.8</span>), (<span class="tok-str">&quot;mid&quot;</span>, <span class="tok-num">25.9</span>, <span class="tok-num">30.8</span>), (<span class="tok-str">&quot;large&quot;</span>, <span class="tok-num">43.6</span>, <span class="tok-num">49.5</span>)]:
+    diff = fcis_v - mnc_v
+    rel = diff / mnc_v * <span class="tok-num">100.0</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {label:5s}: MNC={mnc_v:4.1f}, FCIS={fcis_v:4.1f}, abs={diff:+4.1f} pp, rel={rel:+5.2f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">FCIS vs G-RMI (Table 4): abs=3.8%, rel=11.24% (rounds to 11%)
+Paper Intro claim: 12% relative | Sec 4.2 claim: 11% relative
+Worst-case 1-decimal rounding bound: (37.65-33.75)/33.75 = 11.56%
+FCIS vs MNC+++ (Table 4): abs=9.2%, rel=32.39% (claimed 32%)
+
+Table 2 (random sampling) size-split comparison (FCIS vs MNC):
+  small: MNC= 4.7, FCIS= 6.8, abs=+2.1 pp, rel=+44.68%
+  mid  : MNC=25.9, FCIS=30.8, abs=+4.9 pp, rel=+18.92%
+  large: MNC=43.6, FCIS=49.5, abs=+5.9 pp, rel=+13.53%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In the Introduction, the paper states that FCIS wins 1st place in the COCO 2016 segmentation competition by outperforming the 2nd-place entry by 12% relatively. However, Table 4 (COCO test-dev) reports FCIS +ensemble at 37.6% mAP^r@[0.5:0.95] and 2nd-place G-RMI (2016) at 33.8%, and the Experiments section computes this gap as 3.8% absolu…" data-full="In the Introduction, the paper states that FCIS wins 1st place in the COCO 2016 segmentation competition by outperforming the 2nd-place entry by 12% relatively. However, Table 4 (COCO test-dev) reports FCIS +ensemble at 37.6% mAP^r@[0.5:0.95] and 2nd-place G-RMI (2016) at 33.8%, and the Experiments section computes this gap as 3.8% absolute (11% relative). Directly computing (37.6 - 33.8) / 33.8 gives 11.24%, which rounds to 11%, not 12%. (Note: the 12% figure could potentially refer to the official COCO test-std leaderboard rather than test-dev, though the paper does not report test-std numbers or clarify the split difference.) This is a localized, minor inconsistency that does not affect the winning margin or main conclusions." data-expanded="0">In the Introduction, the paper states that FCIS wins 1st place in the COCO 2016 segmentation competition by outperforming the 2nd-place entry by 12% relatively. However, Table 4 (COCO test-dev) reports FCIS +ensemble at 37.6% mAP^r@[0.5:0.95] and 2nd-place G-RMI (2016) at 33.8%, and the Experiments section computes this gap as 3.8% absolu…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against the full paper text and Table 4. The Introduction explicitly states FCIS outperforms the 2nd-place COCO 2016 entry by 12% relatively, whereas Section &#x27;Experiments on COCO&#x27; and Table 4 report 37.6% vs. 33.8% mAP^r@[0.5:0.95] on COCO test-dev, yielding (37.6 - 33.8) / 33.8 = 11.24% (explicitly reported as &#x27;11%…" data-full="Independently verified against the full paper text and Table 4. The Introduction explicitly states FCIS outperforms the 2nd-place COCO 2016 entry by 12% relatively, whereas Section &#x27;Experiments on COCO&#x27; and Table 4 report 37.6% vs. 33.8% mAP^r@[0.5:0.95] on COCO test-dev, yielding (37.6 - 33.8) / 33.8 = 11.24% (explicitly reported as &#x27;11% relatively&#x27; in Section 4.2). No footnote, caption, or appendix explains the 12% figure as a separate test-std split. Confirming as a genuine localized minor inconsistency (impact_tier=minor, severity=low)." data-expanded="0">Independently verified against the full paper text and Table 4. The Introduction explicitly states FCIS outperforms the 2nd-place COCO 2016 entry by 12% relatively, whereas Section &#x27;Experiments on COCO&#x27; and Table 4 report 37.6% vs. 33.8% mAP^r@[0.5:0.95] on COCO test-dev, yielding (37.6 - 33.8) / 33.8 = 11.24% (explicitly reported as &#x27;11%…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

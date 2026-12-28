@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Relation Networks for Object Detection</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Relation Networks for Object Detection</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_1711_11575_b0b77d44cf</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Han Hu, Jiayuan Gu, Zheng Zhang, Jifeng Dai, Yichen Wei</div><div class="meta-item"><span class="meta-label">Year</span>2017</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/cvpr.2018.00378</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1711.11575</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Controlled ablation and benchmark evaluation on COCO (80k train + 35k val training split; 5k minival and test-dev evaluation)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (4 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:48:05 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 4.1 (Relation for Instance Recognition), Table 1]</span>: Adding the proposed object relation module (RM) to the 2fc instance recognition head improves Faster R-CNN ResNet-50 mAP on COCO minival from 29.6 to 31.9 (+2.3 mAP) with default parameters (Nr=16, r1=1, r2=1), and up to 32.8 mAP (+3.2) with {r1,r2}={4,4}.<blockquote>Using more relations steadily improves the accuracy. The improvement saturates at $N_r=16$, where +2.3 mAP gain is achieved.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 4.1 (Relation for Instance Recognition), Table 2]</span>: The mAP improvement from the object relation module cannot be explained by increased parameter count or depth alone: matched-complexity wider 2fc (1432-d), deeper 3fc, residual blocks, and global context baselines achieve 29.0–29.9 mAP vs 31.9 mAP for 2fc+RM {1,1}.<blockquote>The comparison indicates that the relation module is effective and the effect is beyond increasing network capacity.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 3 (Eq. 7-8), Section 4.1 (Complexity), Section 4.2, Table 5]</span>: Each instance-recognition relation module (df=1024, dk=64, dg=64, Nr=16) adds about 3M parameters and 1.2B FLOPs (&lt;2% overhead for Faster R-CNN/DCN, ~8% for FPN), while the duplicate removal network (df=128, dk=64, dg=64, Nr=16, N=100) has 0.33M parameters and ~0.3B FLOPs.<blockquote>When $N_r=16$, a module has about 3 million parameters and 1.2 billion FLOPs, as from Eq. (\ref{eq.space_complexity}) and (\ref{eq.compute_complexity}).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 4.2 (Relation for Duplicate Removal), Section 4.3, Table 3, Table 4]</span>: The learned duplicate removal network surpasses NMS and SoftNMS on COCO minival (30.5 mAP with multi-threshold eta in [0.5, 0.9] vs 29.6 best NMS and 30.2 best SoftNMS), and end-to-end training further improves accuracy to 31.0 mAP (+0.5).<blockquote>Our final mAP accuracy is better than NMS and SoftNMS, establishing the new state-of-the-art.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section 4.3 (End-to-End Object Detection), Table 5]</span>: With stronger ResNet-101 backbones and OHEM, adding RM and end-to-end duplicate removal consistently improves Faster R-CNN, FPN, and DCN on COCO minival and test-dev (e.g., Faster R-CNN test-dev 32.7 -&gt; 35.2 -&gt; 35.4; FPN 37.2 -&gt; 38.3 -&gt; 38.9; DCN 38.1 -&gt; 38.8 -&gt; 39.0).<blockquote>Using faster RCNN with ResNet-101, by replacing the 2fc head with 2fc+RM head in Table \ref{table.exp_feature_enhance_module_structure} (default parameters), our approach improves by 2.5 mAP on COCO minival. Further using duplicate removal network with end2end training, the accuracy improves further by 0.5 mAP.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Duplicate removal network FLOPs (0.3B) and parameters (0.33M) do not match Eq. (7)–(8) at stated N=100</h3></div><div class="ticket-meta">ID: <code>tkt_c6895895956c</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Section 4.2 states the duplicate removal relation module uses d_f=128, d_k=64, d_g=64, N_r=16, and N=100 and reports 0.33M parameters and about 0.3B FLOPs. Evaluating Eq. (8) at N=100 yields only 0.0498B FLOPs (0.0646B adding W_f, W_fR, and W_s), whereas N=300 gives 0.2808B (0.3253B with projections)—consistent with Table 5&#x27;s +0.3B delta for Faster R-CNN and DCN, though FPN adds only +0.4B despite using N=1000 proposals (which would give 2.47B under Eq. 8). Similarly, Eq. (7) gives 0.280M parameters for the RM alone (0.428M with W_f, W_fR, and W_s) versus the reported 0.33M.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Relation for Duplicate Removal)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In our approach, the relation module parameters are set as $d_f=128, d_k=64, d_g=64, N_r=16, N=100$. Using larger values no longer increases accuracy. The duplicate removal network has 0.33 million parameters and about 0.3 billion FLOPs.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3 (Object Relation Module), Eq. (8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>O(Comp.)=N d_f (2N_rd_k+d_f)+N^2N_r(d_g+d_k+d_f/N_r+1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3 (Object Relation Module), Eq. (7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>O(Space)=N_r(2d_f d_k+d_g)+d_f^2.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1. Verify Eq. (8) matches the paper&#x27;s FLOP convention on the instance recognition RM (Section 4.1): d_f=1024, d_k=64, d_g=64, N_r=16, N=300 gives 1,221,638,400 = 1.222B (reported ~1.2B; Table 2 delta/2 = 1.2B); N=1000 gives 6.234B (Table 5 FPN delta/2 = 6.0B). 2. Evaluate Eq. (8) on the duplicate removal RM (Section 4.2: d_f=128, d_k=64, d_g=64, N_r=16, N=100): 49,772,800 = 0.0498B (+100*(1024*128 + 128*128 + 128*5) = 0.0646B). The reported ~0.3B is 6.03x higher than the RM formula and 4.65x higher with projections. 3. At N=300, Eq. (8) gives 0.2808B (0.3253B with projections), matching Table 5&#x27;s +0.3B delta on Faster R-CNN (124.9-124.6) and DCN (127.7-127.4), suggesting N=300 may have been used in FLOPs accounting; for FPN (N=1000), Eq. (8) yields 2.4705B vs Table 5&#x27;s +0.4B (158.2-157.8). 4. Evaluate Eq. (7) for params: 16*(2*128*64+64)+128^2 = 279,552 (0.280M), vs 0.428M including W_f, W_fR, W_s, vs reported 0.33M.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_complexity.py</code></pre><p><strong>Observed summary:</strong> Eq. (8) yields 0.0498B FLOPs at N=100 (0.0646B with projections) vs reported ~0.3B (4.65x–6.03x discrepancy), while N=300 gives 0.2808B (0.3253B with projections).</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 4.2 states the duplicate removal relation module uses d_f=128, d_k=64, d_g=64, N_r=16, and N=100 and reports 0.33M parameters and about 0.3B FLOPs. Evaluating Eq. (8) at N=100 yields only 0.0498B FLOPs (0.0646B adding W_f, W_fR, and W_s), whereas N=300 gives 0.2808B (0.3253B with projections)—consistent with Table 5&#x27;s +0.3B delta for Faster R-CNN and DCN, though FPN adds only +0.4B despite using N=1000 proposals (which would give 2.47B under Eq. 8). Similarly, Eq. (7) gives 0.280M parameters for the RM alone (0.428M with W_f, W_fR, and W_s) versus the reported 0.33M.</p><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Relation for Duplicate Removal)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In our approach, the relation module parameters are set as $d_f=128, d_k=64, d_g=64, N_r=16, N=100$. Using larger values no longer increases accuracy. The duplicate removal network has 0.33 million parameters and about 0.3 billion FLOPs.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3 (Object Relation Module), Eq. (8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>O(Comp.)=N d_f (2N_rd_k+d_f)+N^2N_r(d_g+d_k+d_f/N_r+1).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 3 (Object Relation Module), Eq. (7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>O(Space)=N_r(2d_f d_k+d_g)+d_f^2.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_complexity.py</code></pre><p><strong>Observed summary:</strong> Eq. (8) yields 0.0498B FLOPs at N=100 (0.0646B with projections) vs reported ~0.3B (4.65x–6.03x discrepancy), while N=300 gives 0.2808B (0.3253B with projections).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Eq. (7), Eq. (8), Section 4.1, Section 4.2, Table 2, Table 5, and Appendix A1. Eq. (8) matches the paper&#x27;s stated FLOP convention on the instance recognition RM (N=300: 1.222B vs reported ~1.2B; Table 2 delta/2 = 1.2B; FPN N=1000: 6.234B vs Table 5 delta/2 = 6.0B). On the duplicate removal network (df=128, dk=64, dg=64, Nr=16, N=100), Eq. (8) gives only 0.0498B FLOPs (0.0646B with projections), 4.65x–6.03x below the reported ~0.3B. Appendix A1 does not resolve the discrepancy (N=300 would yield 0.281B/0.325B, matching Faster R-CNN/DCN +0.3B in Table 5, while FPN N=1000 would yield 2.47B vs +0.4B). Confirmed as a genuine minor reporting inconsistency that does not affect the paper&#x27;s accuracy claims.</p><div class="anchor-block"><div class="muted"><strong>Section 4.2 (Relation for Duplicate Removal)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>In our approach, the relation module parameters are set as $d_f=128, d_k=64, d_g=64, N_r=16, N=100$. Using larger values no longer increases accuracy. The duplicate removal network has 0.33 million parameters and about 0.3 billion FLOPs.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_complexity.py</code></pre><p><strong>Observed summary:</strong> Confirmed 4.65x–6.03x mismatch between Eq. (8) at N=100 (0.0498B–0.0646B) and reported ~0.3B FLOPs.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">Relative geometry embedding in Eq. (5) contains an unregularized log(0) singularity</h3></div><div class="ticket-meta">ID: <code>tkt_5bc838f3443d</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Section 3 defines the pairwise relative geometry feature using log(|x_m - x_n|/w_m) and log(|y_m - y_n|/h_m) before passing it into a sinusoidal embedding. Because Eq. (2)–(3) sum over all m including m=n (and distinct proposals can also share x_m=x_n or y_m=y_n), the logarithm receives 0 and produces -inf/domain error unless clamped with an epsilon (which the paper omits to specify).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 3 (Object Relation Module), Eq. (5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>To make it invariant to translation and scale transformations, a 4-dimensional relative geometry feature is used, as $\left(\log(\frac{|x_m-x_n|}{w_m}), \log (\frac{|y_m-y_n|}{h_m}), \log(\frac{w_n}{w_m}), \log(\frac{h_n}{h_m})\right)^T$</blockquote></div><h4>Math / Logic Trace</h4><pre><code>When m = n (self-relation in the sum over all m in Eq. 2–3), |x_m - x_n|/w_m = 0 and |y_m - y_n|/h_m = 0. Evaluating log(0) is undefined (-inf in floating point, ValueError in Python math.log), and sinusoidal embedding sin(-inf)/cos(-inf) yields NaN/domain error. In practice an epsilon floor (e.g., max(|x_m - x_n|/w_m, eps)) is required, though not documented in the text.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_geom_log0.py</code></pre><p><strong>Observed summary:</strong> Demonstrates math domain error for log(0) and sin(-inf) at m==n in Eq. (5).</p></div><details><summary>Deliberation Transcript (3 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 3 defines the pairwise relative geometry feature using log(|x_m - x_n|/w_m) and log(|y_m - y_n|/h_m) before passing it into a sinusoidal embedding. Because Eq. (2)–(3) sum over all m including m=n (and distinct proposals can also share x_m=x_n or y_m=y_n), the logarithm receives 0 and produces -inf/domain error unless clamped with an epsilon (which the paper omits to specify).</p><div class="anchor-block"><div class="muted"><strong>Section 3 (Object Relation Module), Eq. (5)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>To make it invariant to translation and scale transformations, a 4-dimensional relative geometry feature is used, as $\left(\log(\frac{|x_m-x_n|}{w_m}), \log (\frac{|y_m-y_n|}{h_m}), \log(\frac{w_n}{w_m}), \log(\frac{h_n}{h_m})\right)^T$</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_geom_log0.py</code></pre><p><strong>Observed summary:</strong> Demonstrates math domain error for log(0) and sin(-inf) at m==n in Eq. (5).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>While Eq. (5) literally omits an epsilon clamp inside log(|x_m-x_n|/w_m) and log(|y_m-y_n|/h_m), classifying this as a math_derivation_error overstates a routine deep-learning implementation convention (e.g., clamping to eps before log, as standard in bounding-box regression targets cited in the paper&#x27;s own footnote). No mathematical derivation, gradient, or empirical result in the paper depends on evaluating log(0) literally, and the authors explicitly note code availability for exact implementation details.</p><div class="anchor-block"><div class="muted"><strong>Section 3 (Object Relation Module), Footnote 1</strong> (<code>footnote</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>It is a modified version of the widely used bounding box regression target \cite{girshick2014rich}. The first two elements are transformed using $\log(\cdot)$ to count more on close-by objects.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Code is available at \url{https://github.com/msracver/Relation-Networks-for-Object-Detection}.</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>CHALLENGED</code> &rarr; <code>WITHDRAWN</code></div><p>Accepting the Meta-Reviewer&#x27;s challenge: while Eq. (5) literally omits an epsilon clamp inside log(|x_m-x_n|/w_m) and log(|y_m-y_n|/h_m), classifying it as a math_derivation_error overstates a routine implementation detail for which the authors reference the standard bounding-box regression target convention and release official code. No empirical result or downstream derivation is affected.</p><div class="anchor-block"><div class="muted"><strong>Section 3 (Object Relation Module), Footnote 1</strong> (<code>footnote</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>It is a modified version of the widely used bounding box regression target \cite{girshick2014rich}. The first two elements are transformed using $\log(\cdot)$ to count more on close-by objects.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Code is available at \url{https://github.com/msracver/Relation-Networks-for-Object-Detection}.</blockquote></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

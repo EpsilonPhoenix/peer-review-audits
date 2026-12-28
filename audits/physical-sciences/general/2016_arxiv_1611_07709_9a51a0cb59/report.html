@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Fully Convolutional Instance-aware Semantic Segmentation</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Fully Convolutional Instance-aware Semantic Segmentation</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_1611_07709_9a51a0cb59</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Yi Li, Haozhi Qi, Jifeng Dai, Xiangyang Ji, Yichen Wei</div><div class="meta-item"><span class="meta-label">Year</span>2016</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/cvpr.2017.472</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1611.07709</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Controlled benchmark evaluation and ablation study comparing FCIS against baseline methods (naive MNC, InstFCN+R-FCN, translation-invariant FCIS, separate-score-maps FCIS, MNC) on PASCAL VOC 2012 val (mAP^r@0.5, mAP^r@0.7) and MS COCO test-dev (mAP^r@[0.5:0.95], mAP^r@0.5, size splits, train/test time per image on Nvidia K40 GPU).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:47:58 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section &#x27;Ablation Study on PASCAL VOC&#x27; &amp; Table 1 (tab:ablation_voc)]</span>: On PASCAL VOC 2012 val, FCIS achieves 65.7% mAP^r@0.5 and 52.1% mAP^r@0.7, outperforming naive MNC (59.1%, 36.0%), InstFCN+R-FCN (62.7%, 41.5%), translation-invariant FCIS (52.5%, 38.5%), and separate-score-maps FCIS (63.9%, 49.7%).<blockquote>The proposed FCIS method achieves the best result. This verifies the effectiveness of our end-to-end solution.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section &#x27;Experiments on COCO&#x27; (Comparison with MNC) &amp; Table 2 (tab:comparison_mnc_coco)]</span>: On COCO test-dev using ResNet-101 without OHEM, FCIS achieves 28.8% mAP^r@[0.5:0.95], 4.2% absolute (17% relative) higher than MNC (24.6%), with 0.24s/img inference (~6x faster than MNC&#x27;s 1.37s/img) and 0.53s/img training (~4x faster than MNC&#x27;s 2.05s/img).<blockquote>When OHEM is not used, FCIS achieves an mAP$^r$@[0.5:0.95] score of 28.8% on COCO test-dev set, which is 4.2% absolutely (17% relatively) higher than that of MNC.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section &#x27;Experiments on COCO&#x27; (Comparison with MNC) &amp; Table 2]</span>: The accuracy improvement of FCIS over MNC on COCO test-dev is more significant for larger objects (small: 4.7-&gt;6.8, mid: 25.9-&gt;30.8, large: 43.6-&gt;49.5).<blockquote>According to the COCO standard split of object sizes, the accuracy improvement is more significant for larger objects, indicating that FCIS can capture the detailed spatial information better.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section &#x27;Experiments on COCO&#x27; &amp; Table 3 (tab:depth_coco)]</span>: With OHEM, FCIS reaches 29.2% mAP^r@[0.5:0.95] on COCO test-dev (ResNet-101); increasing depth to ResNet-152 yields 29.5% (+0.3%), while ResNet-50 yields 27.1%.<blockquote>The accuracy is improved when the network depth is increased from 50 to 101, and gets saturated when the depth reaches 152.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section &#x27;Introduction&#x27;, Section &#x27;Experiments on COCO&#x27; (COCO Segmentation Challenge 2016 Entry), &amp; Table 4 (tab:challenge_coco)]</span>: FCIS wins 1st place in the COCO 2016 segmentation competition; the Introduction states it outperforms 2nd place by 12% relatively, while the Experiments section reports 37.6% vs G-RMI&#x27;s 33.8% (3.8% absolute, 11% relative) on COCO test-dev and 9.2% (32% relative) above MNC+++ (28.4%).<blockquote>The final result is 37.6%, which is 3.8% (11% relatively) higher than G-RMI, the 2nd place entry in 2016, and 9.2% (32% relatively) higher than MNC+++, the 1st place entry in 2015.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Internal discrepancy in relative gain over COCO 2016 runner-up (12% in Introduction vs. 11% / 11.24% in Experiments and Table 4)</h3></div><div class="ticket-meta">ID: <code>tkt_0ffbb316dcc3</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In the Introduction, the paper states that FCIS wins 1st place in the COCO 2016 segmentation competition by outperforming the 2nd-place entry by 12% relatively. However, Table 4 (COCO test-dev) reports FCIS +ensemble at 37.6% mAP^r@[0.5:0.95] and 2nd-place G-RMI (2016) at 33.8%, and the Experiments section computes this gap as 3.8% absolute (11% relative). Directly computing (37.6 - 33.8) / 33.8 gives 11.24%, which rounds to 11%, not 12%. (Note: the 12% figure could potentially refer to the official COCO test-std leaderboard rather than test-dev, though the paper does not report test-std numbers or clarify the split difference.) This is a localized, minor inconsistency that does not affect the winning margin or main conclusions.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section &#x27;Introduction&#x27;</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>It wins the 1st place in COCO 2016 segmentation competition, outperforming the 2nd place entry by $12%$ in accuracy relatively.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section &#x27;Experiments on COCO&#x27; (COCO Segmentation Challenge 2016 Entry)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The final result is 37.6%, which is 3.8% (11% relatively) higher than G-RMI, the 2nd place entry in 2016, and 9.2% (32% relatively) higher than MNC+++, the 1st place entry in 2015.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>From Table 4 (COCO test-dev, mAP^r@[0.5:0.95]): FCIS +ensemble = 37.6%, G-RMI (2016) = 33.8%. Absolute gain = 37.6 - 33.8 = 3.8 percentage points. Relative gain = (37.6 - 33.8) / 33.8 * 100% = 11.2426%, which rounds to 11%, matching the Experiments section (&#x27;11% relatively&#x27;) but conflicting with the Introduction (&#x27;$12%$ in accuracy relatively&#x27;). Even accounting for 1-decimal rounding only reaches (37.65 - 33.75) / 33.75 = 11.56%, which barely crosses 11.5% under the most extreme rounding assumption.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>.</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 analysis/verify_fcis_arithmetic.py</code></pre><p><strong>Observed summary:</strong> FCIS vs G-RMI (Table 4): abs=3.8%, rel=11.24% (rounds to 11%); Paper Intro claim: 12% relative | Sec 4.2 claim: 11% relative.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the Introduction, the paper states that FCIS wins 1st place in the COCO 2016 segmentation competition by outperforming the 2nd-place entry by 12% relatively. However, Table 4 (COCO test-dev) reports FCIS +ensemble at 37.6% mAP^r@[0.5:0.95] and 2nd-place G-RMI (2016) at 33.8%, and the Experiments section computes this gap as 3.8% absolute (11% relative). Directly computing (37.6 - 33.8) / 33.8 gives 11.24%, which rounds to 11%, not 12%. (Note: the 12% figure could potentially refer to the official COCO test-std leaderboard rather than test-dev, though the paper does not report test-std numbers or clarify the split difference.) This is a localized, minor inconsistency that does not affect the winning margin or main conclusions.</p><div class="anchor-block"><div class="muted"><strong>Section &#x27;Introduction&#x27;</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>It wins the 1st place in COCO 2016 segmentation competition, outperforming the 2nd place entry by $12%$ in accuracy relatively.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section &#x27;Experiments on COCO&#x27; (COCO Segmentation Challenge 2016 Entry)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The final result is 37.6%, which is 3.8% (11% relatively) higher than G-RMI, the 2nd place entry in 2016, and 9.2% (32% relatively) higher than MNC+++, the 1st place entry in 2015.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>.</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 analysis/verify_fcis_arithmetic.py</code></pre><p><strong>Observed summary:</strong> FCIS vs G-RMI (Table 4): abs=3.8%, rel=11.24% (rounds to 11%); Paper Intro claim: 12% relative | Sec 4.2 claim: 11% relative.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against the full paper text and Table 4. The Introduction explicitly states FCIS outperforms the 2nd-place COCO 2016 entry by 12% relatively, whereas Section &#x27;Experiments on COCO&#x27; and Table 4 report 37.6% vs. 33.8% mAP^r@[0.5:0.95] on COCO test-dev, yielding (37.6 - 33.8) / 33.8 = 11.24% (explicitly reported as &#x27;11% relatively&#x27; in Section 4.2). No footnote, caption, or appendix explains the 12% figure as a separate test-std split. Confirming as a genuine localized minor inconsistency (impact_tier=minor, severity=low).</p><div class="anchor-block"><div class="muted"><strong>Section &#x27;Introduction&#x27;</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>It wins the 1st place in COCO 2016 segmentation competition, outperforming the 2nd place entry by $12%$ in accuracy relatively.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section &#x27;Experiments on COCO&#x27; (COCO Segmentation Challenge 2016 Entry)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The final result is 37.6%, which is 3.8% (11% relatively) higher than G-RMI, the 2nd place entry in 2016, and 9.2% (32% relatively) higher than MNC+++, the 1st place entry in 2015.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>.</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 analysis/verify_fcis_arithmetic.py</code></pre><p><strong>Observed summary:</strong> Confirmed: (37.6 - 33.8) / 33.8 = 11.24% (rounds to 11%), matching Sec 4.2 (&#x27;11%&#x27;) and contradicting Intro (&#x27;$12%$&#x27;).</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

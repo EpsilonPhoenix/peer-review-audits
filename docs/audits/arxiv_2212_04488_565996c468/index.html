@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Concept Customization of Text-to-Image Diffusion — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Multi-Concept Customization of Text-to-Image Diffusion</h1>
+      <p class="article-submeta">Nupur Kumari, Bingliang Zhang, Richard Zhang, Eli Shechtman, Jun-Yan Zhu · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2022) · DOI: <a href="https://doi.org/10.1109/cvpr52729.2023.00192" target="_blank" rel="noopener">10.1109/cvpr52729.2023.00192</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,670 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_arxiv_2212_04488_565996c468/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2022_arxiv_2212_04488_565996c468/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Summary rows in Tables 1 and 7 silently drop the Moongate dataset when averaging CLIP alignment scores (N=9) but retain it when averaging validation KID (N=10), simultaneously improving both reported metrics.</h2>
+        <p class="prose-p j-prose">Recomputing the Mean column of Table 7 (Appendix) and comparing against the headline aggregates in Table 1 reveals an undisclosed sample-set mismatch inside the same table rows. For all four Image-alignment rows (Textual Inversion, DreamBooth, Ours w/ fine-tune all, Ours) and the Ours / Ours (w/ fine-tune all) Text-alignment rows, the reported Mean matches the 9-dataset average excluding Moongate (raising Image-alignment by +0.008 to +0.016 relative to the 10-dataset mean, because Moongate has the lowest Image-alignment across all methods). In contrast, for all five validation KID rows in the exact same tables, the reported Mean matches the 10-dataset average including Moongate (lowering KID by -1.13 to -1.48 relative to the 9-dataset mean, because Moongate has one of the lowest KIDs). In Table 5 (V* ablation), where Moongate is omitted from the table columns, the authors instead report the 9-dataset KID mean for Ours (22.43 vs 20.96). While the qualitative ordering of methods is unchanged, Table 1 mixes incompatible dataset denominators (N=9 vs N=10) within the same row without disclosure.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 (Single-Concept results)</span>
+          “Ours | 0.795 | 0.775 | 20.96”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 (Single-Concept results)</span>
+          “Textual Inversion | 0.670 | 0.827 | 22.27”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1 (Single-Concept results)</span>
+          “DreamBooth | 0.781 | 0.776 | 32.53”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Verify Table 1 &amp; Table 7 Mean column: N=9 (excl. Moongate) vs N=10 (incl. Moongate)</span>
+<span class="tok-com"># Data from Table 7 (Appendix): [Moongate, Barn, Tortoise, Teddy, Pot, Dog, Cat, Flower, Table, Chair]</span>
+text_ours = [<span class="tok-num">0.772</span>, <span class="tok-num">0.791</span>, <span class="tok-num">0.828</span>, <span class="tok-num">0.848</span>, <span class="tok-num">0.798</span>, <span class="tok-num">0.764</span>, <span class="tok-num">0.768</span>, <span class="tok-num">0.800</span>, <span class="tok-num">0.787</span>, <span class="tok-num">0.771</span>]
+text_ftall = [<span class="tok-num">0.762</span>, <span class="tok-num">0.782</span>, <span class="tok-num">0.822</span>, <span class="tok-num">0.854</span>, <span class="tok-num">0.820</span>, <span class="tok-num">0.752</span>, <span class="tok-num">0.792</span>, <span class="tok-num">0.803</span>, <span class="tok-num">0.763</span>, <span class="tok-num">0.767</span>]
+img_ti = [<span class="tok-num">0.740</span>, <span class="tok-num">0.753</span>, <span class="tok-num">0.755</span>, <span class="tok-num">0.885</span>, <span class="tok-num">0.802</span>, <span class="tok-num">0.760</span>, <span class="tok-num">0.909</span>, <span class="tok-num">0.815</span>, <span class="tok-num">0.891</span>, <span class="tok-num">0.872</span>]
+img_db = [<span class="tok-num">0.608</span>, <span class="tok-num">0.679</span>, <span class="tok-num">0.847</span>, <span class="tok-num">0.822</span>, <span class="tok-num">0.788</span>, <span class="tok-num">0.674</span>, <span class="tok-num">0.786</span>, <span class="tok-num">0.688</span>, <span class="tok-num">0.846</span>, <span class="tok-num">0.863</span>]
+img_ftall = [<span class="tok-num">0.662</span>, <span class="tok-num">0.699</span>, <span class="tok-num">0.822</span>, <span class="tok-num">0.804</span>, <span class="tok-num">0.767</span>, <span class="tok-num">0.669</span>, <span class="tok-num">0.810</span>, <span class="tok-num">0.670</span>, <span class="tok-num">0.725</span>, <span class="tok-num">0.772</span>]
+img_ours = [<span class="tok-num">0.665</span>, <span class="tok-num">0.744</span>, <span class="tok-num">0.784</span>, <span class="tok-num">0.829</span>, <span class="tok-num">0.769</span>, <span class="tok-num">0.684</span>, <span class="tok-num">0.849</span>, <span class="tok-num">0.735</span>, <span class="tok-num">0.767</span>, <span class="tok-num">0.814</span>]
+kid_pre = [<span class="tok-num">11.33</span>, <span class="tok-num">11.18</span>, <span class="tok-num">33.51</span>, <span class="tok-num">39.82</span>, <span class="tok-num">12.88</span>, <span class="tok-num">25.40</span>, <span class="tok-num">35.01</span>, <span class="tok-num">30.96</span>, <span class="tok-num">13.35</span>, <span class="tok-num">9.26</span>]
+kid_db = [<span class="tok-num">20.80</span>, <span class="tok-num">12.975</span>, <span class="tok-num">36.45</span>, <span class="tok-num">42.93</span>, <span class="tok-num">15.80</span>, <span class="tok-num">44.14</span>, <span class="tok-num">67.41</span>, <span class="tok-num">37.55</span>, <span class="tok-num">21.07</span>, <span class="tok-num">26.16</span>]
+kid_ftall = [<span class="tok-num">9.04</span>, <span class="tok-num">9.35</span>, <span class="tok-num">28.55</span>, <span class="tok-num">42.78</span>, <span class="tok-num">10.60</span>, <span class="tok-num">19.58</span>, <span class="tok-num">14.79</span>, <span class="tok-num">22.95</span>, <span class="tok-num">18.69</span>, <span class="tok-num">16.34</span>]
+kid_ours = [<span class="tok-num">7.65</span>, <span class="tok-num">9.00</span>, <span class="tok-num">26.82</span>, <span class="tok-num">40.33</span>, <span class="tok-num">8.77</span>, <span class="tok-num">19.46</span>, <span class="tok-num">27.39</span>, <span class="tok-num">36.47</span>, <span class="tok-num">15.77</span>, <span class="tok-num">17.94</span>]
+
+rows = [
+    (<span class="tok-str">&quot;Text Ours&quot;</span>, text_ours, <span class="tok-num">0.795</span>),
+    (<span class="tok-str">&quot;Text FT-all&quot;</span>, text_ftall, <span class="tok-num">0.795</span>),
+    (<span class="tok-str">&quot;Image TI&quot;</span>, img_ti, <span class="tok-num">0.827</span>),
+    (<span class="tok-str">&quot;Image DB&quot;</span>, img_db, <span class="tok-num">0.776</span>),
+    (<span class="tok-str">&quot;Image FT-all&quot;</span>, img_ftall, <span class="tok-num">0.748</span>),
+    (<span class="tok-str">&quot;Image Ours&quot;</span>, img_ours, <span class="tok-num">0.775</span>),
+    (<span class="tok-str">&quot;KID Pretrained&quot;</span>, kid_pre, <span class="tok-num">22.27</span>),
+    (<span class="tok-str">&quot;KID DB&quot;</span>, kid_db, <span class="tok-num">32.53</span>),
+    (<span class="tok-str">&quot;KID FT-all&quot;</span>, kid_ftall, <span class="tok-num">19.27</span>),
+    (<span class="tok-str">&quot;KID Ours&quot;</span>, kid_ours, <span class="tok-num">20.96</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Metric          | N=10 mean | N=9 mean  | Reported (Tbl 1 &amp; 7) | Match&quot;</span>)
+<span class="tok-kw">for</span> name, vals, rep <span class="tok-kw">in</span> rows:
+    m10 = <span class="tok-bi">sum</span>(vals) / <span class="tok-num">10</span>
+    m9 = <span class="tok-bi">sum</span>(vals[<span class="tok-num">1</span>:]) / <span class="tok-num">9</span>
+    match = <span class="tok-str">&quot;N=9 (excl Moongate)&quot;</span> <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(m9 - rep) &lt; <span class="tok-bi">abs</span>(m10 - rep) <span class="tok-kw">else</span> <span class="tok-str">&quot;N=10 (incl Moongate)&quot;</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{name:15s} | {m10:9.4f} | {m9:9.4f} | {rep:20.3f} | {match}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Metric          | N=10 mean | N=9 mean  | Reported (Tbl 1 &amp; 7) | Match
+Text Ours       |    0.7927 |    0.7950 |                0.795 | N=9 (excl Moongate)
+Text FT-all     |    0.7917 |    0.7950 |                0.795 | N=9 (excl Moongate)
+Image TI        |    0.8182 |    0.8269 |                0.827 | N=9 (excl Moongate)
+Image DB        |    0.7601 |    0.7770 |                0.776 | N=9 (excl Moongate)
+Image FT-all    |    0.7400 |    0.7487 |                0.748 | N=9 (excl Moongate)
+Image Ours      |    0.7640 |    0.7750 |                0.775 | N=9 (excl Moongate)
+KID Pretrained  |   22.2700 |   23.4856 |               22.270 | N=10 (incl Moongate)
+KID DB          |   32.5285 |   33.8317 |               32.530 | N=10 (incl Moongate)
+KID FT-all      |   19.2670 |   20.4033 |               19.270 | N=10 (incl Moongate)
+KID Ours        |   20.9600 |   22.4389 |               20.960 | N=10 (incl Moongate)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Recomputing the Mean column of Table 7 (Appendix) and comparing against the headline aggregates in Table 1 reveals an undisclosed sample-set mismatch inside the same table rows. For all four Image-alignment rows (Textual Inversion, DreamBooth, Ours w/ fine-tune all, Ours) and the Ours / Ours (w/ fine-tune all) Text-alignment rows, the rep…" data-full="Recomputing the Mean column of Table 7 (Appendix) and comparing against the headline aggregates in Table 1 reveals an undisclosed sample-set mismatch inside the same table rows. For all four Image-alignment rows (Textual Inversion, DreamBooth, Ours w/ fine-tune all, Ours) and the Ours / Ours (w/ fine-tune all) Text-alignment rows, the reported Mean matches the 9-dataset average excluding Moongate (raising Image-alignment by +0.008 to +0.016 relative to the 10-dataset mean, because Moongate has the lowest Image-alignment across all methods). In contrast, for all five validation KID rows in the exact same tables, the reported Mean matches the 10-dataset average including Moongate (lowering KID by -1.13 to -1.48 relative to the 9-dataset mean, because Moongate has one of the lowest KIDs). In Table 5 (V* ablation), where Moongate is omitted from the table columns, the authors instead report the 9-dataset KID mean for Ours (22.43 vs 20.96). While the qualitative ordering of methods is unchanged, Table 1 mixes incompatible dataset denominators (N=9 vs N=10) within the same row without disclosure." data-expanded="0">Recomputing the Mean column of Table 7 (Appendix) and comparing against the headline aggregates in Table 1 reveals an undisclosed sample-set mismatch inside the same table rows. For all four Image-alignment rows (Textual Inversion, DreamBooth, Ours w/ fine-tune all, Ours) and the Ours / Ours (w/ fine-tune all) Text-alignment rows, the rep…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 1, Table 5, Table 7, and a full-text search of the paper and appendix. There is zero disclosure anywhere in the paper that Moongate is excluded from the CLIP text/image-alignment averages (N=9) while retained in the validation KID averages (N=10). In Table 7, all four Image-alignment rows and Ours / Ou…" data-full="Independently verified against Table 1, Table 5, Table 7, and a full-text search of the paper and appendix. There is zero disclosure anywhere in the paper that Moongate is excluded from the CLIP text/image-alignment averages (N=9) while retained in the validation KID averages (N=10). In Table 7, all four Image-alignment rows and Ours / Ours (w/ fine-tune all) Text-alignment rows match the 9-dataset mean excluding Moongate (e.g., Ours Image-alignment: m9 = 0.7750 vs m10 = 0.7640; Ours Text-alignment: m9 = 0.7950 vs m10 = 0.7927), whereas all five validation KID rows match the 10-dataset mean including Moongate (e.g., Ours KID: m10 = 20.9600 vs m9 = 22.4389). Table 5 further confirms this discrepancy by omitting Moongate and reporting KID = 22.43 for Ours (matching m9). Because Moongate has the lowest Image-alignment and among the lowest KIDs, mixing N=9 and N=10 in the same Table 1 row shifts both reported metrics in the favorable direction without disclosure." data-expanded="0">Independently verified against Table 1, Table 5, Table 7, and a full-text search of the paper and appendix. There is zero disclosure anywhere in the paper that Moongate is excluded from the CLIP text/image-alignment averages (N=9) while retained in the validation KID averages (N=10). In Table 7, all four Image-alignment rows and Ours / Ou…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

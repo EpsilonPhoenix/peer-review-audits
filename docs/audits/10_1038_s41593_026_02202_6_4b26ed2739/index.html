@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A generalizable foundation model for analysis of human brain MRI — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>A generalizable foundation model for analysis of human brain MRI</h1>
+      <p class="article-submeta">Divyanshu Tak, Biniam A. Garomsa, Anna Zapaishchykova, Tafadzwa Lawrence Chaunzwa, Juan Carlos Pardo, Zezhong Ye, John Zielke, Yashwanth Ravipati et al. (25 authors) · Nature Neuroscience (2026) · DOI: <a href="https://doi.org/10.1038/s41593-026-02202-6" target="_blank" rel="noopener">10.1038/s41593-026-02202-6</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">141 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. non significant spin</a></li><li><a href="#flaw-2">2. sample size drift</a></li><li><a href="#flaw-3">3. sample size drift</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2026_10_1038_s41593_026_02202_6_4b26ed2739/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2026_10_1038_s41593_026_02202_6_4b26ed2739/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2026_10_1038_s41593_026_02202_6_4b26ed2739/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">non significant spin</span>
+        </div>
+        <h2>1. The text claims BrainIAC achieved superior performance in both few-shot time-to-stroke settings, yet at K=5 its MAE (69.46 days) is worse than both BrainSegFounder (65.15) and Scratch (65.63).</h2>
+        <p class="prose-p j-prose">In Section &#x27;Few-shot adaptation analysis&#x27;, the paper states that for time-to-stroke prediction, &#x27;BrainIAC demonstrated superior performance in both few-shot settings.&#x27; For mean absolute error (MAE), lower values indicate better performance (as confirmed in Fig. 2 caption). At K=1, BrainIAC achieves the lowest MAE (66.10 days). However, at K=5, BrainIAC&#x27;s reported MAE of 69.46 days is worse than both BrainSegFounder (65.15 days, +4.31 days higher error) and Scratch (65.63 days, +3.83 days higher error), beating only MedicalNet (85.15 days). This directly contradicts the text claim for K=5.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Few-shot adaptation analysis&#x27; (sec:sec10)</span>
+          “BrainIAC demonstrated superior performance in both few-shot settings, achieving MAE of 66.10 days versus 83.97 (Scratch), 75.98 (BrainSegFounder) and 85.97 (MedicalNet) for K = 1 and 69.46 days versus 65.63 (Scratch), 65.15 (BrainSegFounder) and 85.15 (MedicalNet) for K = 5 (Fig. 3f and Supplementary Table 23).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_brainiac.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone verification of BrainIAC (Nat. Neurosci. 2026, doi:10.1038/s41593-026-02202-6)</span>
+<span class="tok-com"># 1. Time-to-stroke few-shot K=5 MAE (lower is better; Sec. &#x27;Few-shot adaptation analysis&#x27;)</span>
+k5_mae = {<span class="tok-str">&quot;BrainIAC&quot;</span>: <span class="tok-num">69.46</span>, <span class="tok-str">&quot;Scratch&quot;</span>: <span class="tok-num">65.63</span>, <span class="tok-str">&quot;BrainSegFounder&quot;</span>: <span class="tok-num">65.15</span>, <span class="tok-str">&quot;MedicalNet&quot;</span>: <span class="tok-num">85.15</span>}
+best_k5 = <span class="tok-bi">min</span>(k5_mae, key=k5_mae.get)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Stroke K=5 MAE (lower=better): {k5_mae}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Best model at K=5: {best_k5} ({k5_mae[best_k5]} days)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;BrainIAC vs BrainSegFounder: {k5_mae[&#x27;BrainIAC&#x27;] - k5_mae[&#x27;BrainSegFounder&#x27;]:+.2f} days (WORSE)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;BrainIAC vs Scratch:         {k5_mae[&#x27;BrainIAC&#x27;] - k5_mae[&#x27;Scratch&#x27;]:+.2f} days (WORSE)&quot;</span>)
+
+<span class="tok-com"># 2. Curated MRI pool sum (Methods -&gt; Dataset)</span>
+seq_counts = {<span class="tok-str">&quot;T1W&quot;</span>: <span class="tok-num">24504</span>, <span class="tok-str">&quot;T2W&quot;</span>: <span class="tok-num">5389</span>, <span class="tok-str">&quot;T2FLAIR&quot;</span>: <span class="tok-num">15372</span>, <span class="tok-str">&quot;T1CE&quot;</span>: <span class="tok-num">3254</span>}
+seq_sum = <span class="tok-bi">sum</span>(seq_counts.values())
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;\nMRI pool stated: 48965 | sum of 4 sequences: {seq_sum} | missing: {48965 - seq_sum}&quot;</span>)
+
+<span class="tok-com"># 3. UPENN-GBM overall survival split (Results -&gt; Overall survival vs Fig. 2d / Fig. 4 captions)</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;\nUPENN-GBM total: 671, included: 668 | text split: 534 + 134 = {534 + 134}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Fig. 2d / Fig. 4a-c captions: 545 + 134 = {545 + 134} (exceeds total 671 by {545 + 134 - 671})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Stroke K=5 MAE (lower=better): {&#x27;BrainIAC&#x27;: 69.46, &#x27;Scratch&#x27;: 65.63, &#x27;BrainSegFounder&#x27;: 65.15, &#x27;MedicalNet&#x27;: 85.15}
+Best model at K=5: BrainSegFounder (65.15 days)
+BrainIAC vs BrainSegFounder: +4.31 days (WORSE)
+BrainIAC vs Scratch:         +3.83 days (WORSE)
+
+MRI pool stated: 48965 | sum of 4 sequences: 48519 | missing: 446
+
+UPENN-GBM total: 671, included: 668 | text split: 534 + 134 = 668
+Fig. 2d / Fig. 4a-c captions: 545 + 134 = 679 (exceeds total 671 by 8)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section &#x27;Few-shot adaptation analysis&#x27;, the paper states that for time-to-stroke prediction, &#x27;BrainIAC demonstrated superior performance in both few-shot settings.&#x27; For mean absolute error (MAE), lower values indicate better performance (as confirmed in Fig. 2 caption). At K=1, BrainIAC achieves the lowest MAE (66.10 days). However, at…" data-full="In Section &#x27;Few-shot adaptation analysis&#x27;, the paper states that for time-to-stroke prediction, &#x27;BrainIAC demonstrated superior performance in both few-shot settings.&#x27; For mean absolute error (MAE), lower values indicate better performance (as confirmed in Fig. 2 caption). At K=1, BrainIAC achieves the lowest MAE (66.10 days). However, at K=5, BrainIAC&#x27;s reported MAE of 69.46 days is worse than both BrainSegFounder (65.15 days, +4.31 days higher error) and Scratch (65.63 days, +3.83 days higher error), beating only MedicalNet (85.15 days). This directly contradicts the text claim for K=5." data-expanded="0">In Section &#x27;Few-shot adaptation analysis&#x27;, the paper states that for time-to-stroke prediction, &#x27;BrainIAC demonstrated superior performance in both few-shot settings.&#x27; For mean absolute error (MAE), lower values indicate better performance (as confirmed in Fig. 2 caption). At K=1, BrainIAC achieves the lowest MAE (66.10 days). However, at…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified. For MAE (lower is better), K=5 time-to-stroke shows BrainIAC = 69.46 days, worse than BrainSegFounder (65.15, +4.31 days) and Scratch (65.63, +3.83 days). Only MedicalNet (85.15) is worse. This directly contradicts the text claim of &#x27;superior performance in both few-shot settings.&#x27; Confirmed as CONSENSUS_FLAW (majo…" data-full="Independently verified. For MAE (lower is better), K=5 time-to-stroke shows BrainIAC = 69.46 days, worse than BrainSegFounder (65.15, +4.31 days) and Scratch (65.63, +3.83 days). Only MedicalNet (85.15) is worse. This directly contradicts the text claim of &#x27;superior performance in both few-shot settings.&#x27; Confirmed as CONSENSUS_FLAW (major)." data-expanded="0">Independently verified. For MAE (lower is better), K=5 time-to-stroke shows BrainIAC = 69.46 days, worse than BrainSegFounder (65.15, +4.31 days) and Scratch (65.63, +3.83 days). Only MedicalNet (85.15) is worse. This directly contradicts the text claim of &#x27;superior performance in both few-shot settings.&#x27; Confirmed as CONSENSUS_FLAW (majo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">sample size drift</span>
+        </div>
+        <h2>2. The four MRI sequence counts in Methods sum to 48,519, which is 446 scans short of the headline total of 48,965.</h2>
+        <p class="prose-p j-prose">In Methods -&gt; Dataset, the paper states that 48,965 brain MRI scans were curated across four structural sequences (24,504 T1W, 5,389 T2W, 15,372 T2FLAIR, and 3,254 T1CE). These four counts sum to 48,519, leaving 446 scans (0.91%) unaccounted for with no &#x27;other&#x27; sequence category listed.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Methods&#x27; -&gt; &#x27;Dataset&#x27; (sec:sec14)</span>
+          “We curated a dataset pool of 48,965 brain MRI scans, including 24,504 T1W, 5,389 T2W, 15,372 T2FLAIR and 3,254 T1CE sequences.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_brainiac.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone check of BrainIAC curated MRI sequence counts</span>
+seq_sum = <span class="tok-num">24504</span> + <span class="tok-num">5389</span> + <span class="tok-num">15372</span> + <span class="tok-num">3254</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Sum={seq_sum}, Stated=48965, Missing={48965 - seq_sum}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Sum=48519, Stated=48965, Missing=446</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Methods -&gt; Dataset, the paper states that 48,965 brain MRI scans were curated across four structural sequences (24,504 T1W, 5,389 T2W, 15,372 T2FLAIR, and 3,254 T1CE). These four counts sum to 48,519, leaving 446 scans (0.91%) unaccounted for with no &#x27;other&#x27; sequence category listed." data-full="In Methods -&gt; Dataset, the paper states that 48,965 brain MRI scans were curated across four structural sequences (24,504 T1W, 5,389 T2W, 15,372 T2FLAIR, and 3,254 T1CE). These four counts sum to 48,519, leaving 446 scans (0.91%) unaccounted for with no &#x27;other&#x27; sequence category listed." data-expanded="0">In Methods -&gt; Dataset, the paper states that 48,965 brain MRI scans were curated across four structural sequences (24,504 T1W, 5,389 T2W, 15,372 T2FLAIR, and 3,254 T1CE). These four counts sum to 48,519, leaving 446 scans (0.91%) unaccounted for with no &#x27;other&#x27; sequence category listed.</span>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified: 24,504 + 5,389 + 15,372 + 3,254 = 48,519, leaving 446 scans unaccounted for relative to the stated total of 48,965 in Methods -&gt; Dataset. Confirmed as CONSENSUS_FLAW (minor)." data-full="Independently verified: 24,504 + 5,389 + 15,372 + 3,254 = 48,519, leaving 446 scans unaccounted for relative to the stated total of 48,965 in Methods -&gt; Dataset. Confirmed as CONSENSUS_FLAW (minor)." data-expanded="0">Independently verified: 24,504 + 5,389 + 15,372 + 3,254 = 48,519, leaving 446 scans unaccounted for relative to the stated total of 48,965 in Methods -&gt; Dataset. Confirmed as CONSENSUS_FLAW (minor).</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">sample size drift</span>
+        </div>
+        <h2>3. Figures 2d and 4 report ntrain=545 and ntest=134 (sum 679) for UPENN-GBM survival, exceeding the 671 total patients and contradicting Results (534+134=668).</h2>
+        <p class="prose-p j-prose">In Section &#x27;Overall survival prediction&#x27;, the text states that of 671 UPENN-GBM patients, 668 had complete survival data and were split 534 (80%) training / 134 (20%) test. However, the captions of Fig. 2d and Fig. 4a-c state ntrain (100%) = 545 and ntest = 134 (internal), summing to 679 — 11 more than the 668 included patients and 8 more than the 671 total patients in UPENN-GBM.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Overall survival prediction&#x27; (sec:sec6)</span>
+          “Of 671 patients in total, 668 patients with complete survival information were included (Supplementary Table 16). We split the dataset randomly, with 534 (80%) patients for fine-tuning and 134 (20%) reserved as a test set.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_brainiac.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone check of UPENN-GBM survival split counts</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Text split: {534+134} vs Fig captions: {545+134} (total UPENN-GBM=671, diff={545+134-671})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Text split: 668 vs Fig captions: 679 (total UPENN-GBM=671, diff=8)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section &#x27;Overall survival prediction&#x27;, the text states that of 671 UPENN-GBM patients, 668 had complete survival data and were split 534 (80%) training / 134 (20%) test. However, the captions of Fig. 2d and Fig. 4a-c state ntrain (100%) = 545 and ntest = 134 (internal), summing to 679 — 11 more than the 668 included patients and 8 more…" data-full="In Section &#x27;Overall survival prediction&#x27;, the text states that of 671 UPENN-GBM patients, 668 had complete survival data and were split 534 (80%) training / 134 (20%) test. However, the captions of Fig. 2d and Fig. 4a-c state ntrain (100%) = 545 and ntest = 134 (internal), summing to 679 — 11 more than the 668 included patients and 8 more than the 671 total patients in UPENN-GBM." data-expanded="0">In Section &#x27;Overall survival prediction&#x27;, the text states that of 671 UPENN-GBM patients, 668 had complete survival data and were split 534 (80%) training / 134 (20%) test. However, the captions of Fig. 2d and Fig. 4a-c state ntrain (100%) = 545 and ntest = 134 (internal), summing to 679 — 11 more than the 668 included patients and 8 more…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified: text states 668 of 671 UPENN-GBM patients split 534+134=668, while Fig. 2d and Fig. 4a-c captions report ntrain=545 and ntest=134 (sum=679, exceeding the 671 total cohort). Confirmed as CONSENSUS_FLAW (minor)." data-full="Independently verified: text states 668 of 671 UPENN-GBM patients split 534+134=668, while Fig. 2d and Fig. 4a-c captions report ntrain=545 and ntest=134 (sum=679, exceeding the 671 total cohort). Confirmed as CONSENSUS_FLAW (minor)." data-expanded="0">Independently verified: text states 668 of 671 UPENN-GBM patients split 534+134=668, while Fig. 2d and Fig. 4a-c captions report ntrain=545 and ntest=134 (sum=679, exceeding the 671 total cohort). Confirmed as CONSENSUS_FLAW (minor).</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air quality modelling using the Met Office Unified Model (AQUM OS24-26): model description and initial evaluation — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Air quality modelling using the Met Office Unified Model (AQUM OS24-26): model description and initial evaluation</h1>
+      <p class="article-submeta">Nick Savage, Paul Agnew, L. S. Davis, Carlos Ordóñez, R. Thorpe, C. E. Johnson, Fiona M. O’Connor, Mohit Dalvi · Geoscientific model development (2013) · DOI: <a href="https://doi.org/10.5194/gmd-6-353-2013" target="_blank" rel="noopener">10.5194/gmd-6-353-2013</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">158 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2013_10_5194_gmd_6_353_2013_b298c839bf/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2013_10_5194_gmd_6_353_2013_b298c839bf/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Table 7 reports AQUM&#x27;s mean observed ozone as 44.71 μg m⁻³ instead of 47.71 μg m⁻³, creating a 3.00 μg m⁻³ contradiction with its reported bias (13.28) and mean model (60.99).</h2>
+        <p class="prose-p j-prose">In Table 7 (page 16), AQUM reports Mean observation = 44.71 μg m⁻³, Mean model = 60.99 μg m⁻³, and Bias = 13.28 μg m⁻³. Exact arithmetic gives Mean model − Mean observation = 60.99 − 44.71 = 16.28 μg m⁻³, which differs from the reported Bias by exactly 3.00 μg m⁻³ (while the other 17/18 columns across Tables 2–7 satisfy Bias = Mean model − Mean observation within 0.02 μg m⁻³). The exact RMSE identity (RMSE² = Bias² + SD_obs² + SD_mod² − 2r·SD_obs·SD_mod) confirms Bias = 13.28 (yielding RMSE = 22.73 vs. reported 22.66; using 16.28 yields 24.61) and implies Mean observation should be 47.71 μg m⁻³, matching the MACC Ensemble Mean observation of 47.75 on the same 60 sites.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 7, AQUM Bias (page 16)</span>
+          “13.28”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 7, AQUM Mean observation (page 16)</span>
+          “44.71”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 7, AQUM Mean model (page 16)</span>
+          “60.99”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Table 7 (page 16): AQUM vs MACC Ensemble ozone forecast evaluation (60 sites)</span>
+aq_r, aq_bias, aq_rmse = <span class="tok-num">0.62</span>, <span class="tok-num">13.28</span>, <span class="tok-num">22.66</span>
+aq_mo, aq_mm, aq_so, aq_sm = <span class="tok-num">44.71</span>, <span class="tok-num">60.99</span>, <span class="tok-num">21.04</span>, <span class="tok-num">21.29</span>
+
+mc_r, mc_bias, mc_rmse = <span class="tok-num">0.71</span>, <span class="tok-num">4.10</span>, <span class="tok-num">15.71</span>
+mc_mo, mc_mm, mc_so, mc_sm = <span class="tok-num">47.75</span>, <span class="tok-num">51.85</span>, <span class="tok-num">21.09</span>, <span class="tok-num">17.55</span>
+
+aq_bias_implied = aq_mm - aq_mo
+mc_bias_implied = mc_mm - mc_mo
+
+aq_rmse_from_rep_b = math.sqrt(aq_bias**<span class="tok-num">2</span> + aq_so**<span class="tok-num">2</span> + aq_sm**<span class="tok-num">2</span> - <span class="tok-num">2</span> * aq_r * aq_so * aq_sm)
+aq_rmse_from_imp_b = math.sqrt(aq_bias_implied**<span class="tok-num">2</span> + aq_so**<span class="tok-num">2</span> + aq_sm**<span class="tok-num">2</span> - <span class="tok-num">2</span> * aq_r * aq_so * aq_sm)
+mc_rmse_from_rep_b = math.sqrt(mc_bias**<span class="tok-num">2</span> + mc_so**<span class="tok-num">2</span> + mc_sm**<span class="tok-num">2</span> - <span class="tok-num">2</span> * mc_r * mc_so * mc_sm)
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;AQUM: reported Bias={aq_bias:.2f}, Mean_mod-Mean_obs={aq_mm:.2f}-{aq_mo:.2f}={aq_bias_implied:.2f} (diff={aq_bias - aq_bias_implied:+.2f})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;AQUM: reported RMSE={aq_rmse:.2f}, identity(Bias=13.28)={aq_rmse_from_rep_b:.2f}, identity(Bias=16.28)={aq_rmse_from_imp_b:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;MACC: reported Bias={mc_bias:.2f}, Mean_mod-Mean_obs={mc_mm:.2f}-{mc_mo:.2f}={mc_bias_implied:.2f} (diff={mc_bias - mc_bias_implied:+.2f})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;MACC: reported RMSE={mc_rmse:.2f}, identity(Bias=4.10)={mc_rmse_from_rep_b:.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Expected AQUM Mean_obs = {aq_mm - aq_bias:.2f} (consistent with MACC Mean_obs={mc_mo:.2f} on same 60 sites; digit typo 44.71 vs 47.71)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">AQUM: reported Bias=13.28, Mean_mod-Mean_obs=60.99-44.71=16.28 (diff=-3.00)
+AQUM: reported RMSE=22.66, identity(Bias=13.28)=22.73, identity(Bias=16.28)=24.61
+MACC: reported Bias=4.10, Mean_mod-Mean_obs=51.85-47.75=4.10 (diff=-0.00)
+MACC: reported RMSE=15.71, identity(Bias=4.10)=15.62
+Expected AQUM Mean_obs = 47.71 (consistent with MACC Mean_obs=47.75 on same 60 sites; digit typo 44.71 vs 47.71)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Table 7 (page 16), AQUM reports Mean observation = 44.71 μg m⁻³, Mean model = 60.99 μg m⁻³, and Bias = 13.28 μg m⁻³. Exact arithmetic gives Mean model − Mean observation = 60.99 − 44.71 = 16.28 μg m⁻³, which differs from the reported Bias by exactly 3.00 μg m⁻³ (while the other 17/18 columns across Tables 2–7 satisfy Bias = Mean model…" data-full="In Table 7 (page 16), AQUM reports Mean observation = 44.71 μg m⁻³, Mean model = 60.99 μg m⁻³, and Bias = 13.28 μg m⁻³. Exact arithmetic gives Mean model − Mean observation = 60.99 − 44.71 = 16.28 μg m⁻³, which differs from the reported Bias by exactly 3.00 μg m⁻³ (while the other 17/18 columns across Tables 2–7 satisfy Bias = Mean model − Mean observation within 0.02 μg m⁻³). The exact RMSE identity (RMSE² = Bias² + SD_obs² + SD_mod² − 2r·SD_obs·SD_mod) confirms Bias = 13.28 (yielding RMSE = 22.73 vs. reported 22.66; using 16.28 yields 24.61) and implies Mean observation should be 47.71 μg m⁻³, matching the MACC Ensemble Mean observation of 47.75 on the same 60 sites." data-expanded="0">In Table 7 (page 16), AQUM reports Mean observation = 44.71 μg m⁻³, Mean model = 60.99 μg m⁻³, and Bias = 13.28 μg m⁻³. Exact arithmetic gives Mean model − Mean observation = 60.99 − 44.71 = 16.28 μg m⁻³, which differs from the reported Bias by exactly 3.00 μg m⁻³ (while the other 17/18 columns across Tables 2–7 satisfy Bias = Mean model…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 7 (page 16): AQUM reports Mean observation = 44.71, Mean model = 60.99, and Bias = 13.28, leaving a 3.00 μg m⁻³ discrepancy (60.99 - 44.71 = 16.28). The exact RMSE identity matches Bias = 13.28 (22.73 vs reported 22.66; using 16.28 gives 24.61), and MACC Ensemble on the same 60 sites has Mean observati…" data-full="Independently verified against Table 7 (page 16): AQUM reports Mean observation = 44.71, Mean model = 60.99, and Bias = 13.28, leaving a 3.00 μg m⁻³ discrepancy (60.99 - 44.71 = 16.28). The exact RMSE identity matches Bias = 13.28 (22.73 vs reported 22.66; using 16.28 gives 24.61), and MACC Ensemble on the same 60 sites has Mean observation = 47.75, confirming 44.71 is a digit typo for 47.71. Severity is minor because it is a localized typo that does not alter conclusions." data-expanded="0">Independently verified against Table 7 (page 16): AQUM reports Mean observation = 44.71, Mean model = 60.99, and Bias = 13.28, leaving a 3.00 μg m⁻³ discrepancy (60.99 - 44.71 = 16.28). The exact RMSE identity matches Bias = 13.28 (22.73 vs reported 22.66; using 16.28 gives 24.61), and MACC Ensemble on the same 60 sites has Mean observati…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Reporting quality of studies using machine learning models for medical diagnosis: a systematic review</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Reporting quality of studies using machine learning models for medical diagnosis: a systematic review</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1136_bmjopen_2019_034568_9a35edb81b</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Mohamed Yusuf, Ignacio Atal, Jacques Li, Philip Smith, Philippe Ravaud, Martin Fergie, Michael James Callaghan, James Selfe</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>BMJ Open</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1136/bmjopen-2019-034568</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC7103817</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>PRISMA systematic review of N=28 ML diagnostic studies in Medline Core Clinical Journals (July 2015–July 2018), scored against a TRIPOD-derived reporting quality checklist</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (3 passed, 1 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:23:49 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract, Results - Study characteristics (s3_1), Table 2]</span>: The systematic review identified 28 eligible ML diagnostic studies from 161 screened papers (mostly 2017 [43%], Radiology [29%], Oncology [47%], development and evaluation [97%]).<blockquote>The search yielded 161 papers, of which 28 conformed to the eligibility criteria, see figure 1.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Results - Reporting quality (s3_2), Table 3]</span>: Reporting quality was high for data split methods (28/28, 100%), data source (24/28, 86%), eligibility criteria (23/28, 82%), and diagnosis classification (23/28, 82%), but poor for reporting guidelines (0/28, 0%), disease severity (8/28, 29%), flow diagram (10/28, 36%), and alternative diagnoses (10/28, 36%).<blockquote>The least-reported items were use of reporting guideline (0%), distribution of disease severity (29%), patient flow diagram (36%), distribution of alternative diagnosis (36%) and baseline characteristic (61%).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Results - Presence of bias (s3_3), Table 4]</span>: Most studies (23/28, 82%) had a time interval between the reference standard and ML test, and for 15/28 (54%) it was unclear whether the test population matched the target clinical setting (8/28, 29% did not).<blockquote>Within the eligible studies, 82% had a a time interval between the conduct of the reference standard and ML test (table 4).</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 2 Journals section sums to 27 studies (89%) instead of 28 studies (100%)</h3></div><div class="ticket-meta">ID: <code>tkt_09a65a05802a</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Table 2 (Study characteristics), Year (4+9+12+3=28), Clinical Specialty (13+5+2+2+6=28), and Task (27+1=28) all account for the 28 eligible studies, whereas the Journals section lists only 17 journals summing to 27 studies (Radiology 8, JAMA 2, Brain 2, AJR 2, plus 13 single-study journals). One eligible study&#x27;s journal is omitted. In addition, 1/28 (3.57%) is truncated to 3% throughout Table 2 (whereas Tables 3 and 4 round 1/28 to 4%), causing the Journals percentage column to sum to only 89% (29+21+39=89%).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 2, Journals - Radiology</strong> (<code>table</code> &middot; <code>parsed/tables/t2.json</code>)</div><blockquote>Radiology | 8 (29)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Journals - last entry</strong> (<code>table</code> &middot; <code>parsed/tables/t2.json</code>)</div><blockquote>Pediatrics | 1 (3)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (s3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The search yielded 161 papers, of which 28 conformed to the eligibility criteria, see figure 1.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Journals counts: 8 + 2 + 2 + 2 + 13*1 = 27 != 28 (1 study missing). Reported percentages: 29 + 3*7 + 13*3 = 29 + 21 + 39 = 89% (11 pp short of 100%). Exact 1/28 = 3.57% (rounds to 4%, matching Tables 3 and 4).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 2 (Study characteristics), Year (4+9+12+3=28), Clinical Specialty (13+5+2+2+6=28), and Task (27+1=28) all account for the 28 eligible studies, whereas the Journals section lists only 17 journals summing to 27 studies (Radiology 8, JAMA 2, Brain 2, AJR 2, plus 13 single-study journals). One eligible study&#x27;s journal is omitted. In addition, 1/28 (3.57%) is truncated to 3% throughout Table 2 (whereas Tables 3 and 4 round 1/28 to 4%), causing the Journals percentage column to sum to only 89% (29+21+39=89%).</p><div class="anchor-block"><div class="muted"><strong>Table 2, Journals - Radiology</strong> (<code>table</code> &middot; <code>parsed/tables/t2.json</code>)</div><blockquote>Radiology | 8 (29)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Journals - last entry</strong> (<code>table</code> &middot; <code>parsed/tables/t2.json</code>)</div><blockquote>Pediatrics | 1 (3)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (s3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The search yielded 161 papers, of which 28 conformed to the eligibility criteria, see figure 1.</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Table 2: Journals counts sum to 8+2+2+2+13*1=27 (missing 1 of the 28 included studies), and truncating 1/28=3.57% to 3% (unlike Tables 3 and 4 which round 1/28 to 4%) produces a percentage sum of 89%.</p></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

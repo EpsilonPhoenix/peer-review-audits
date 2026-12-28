@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparison of visual vs. automated detection of lipemic, icteric and hemolyzed specimens: can we rely on a human eye? — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biomedical &amp; Health</span></nav>
+    <header class="article-header">
+      <h1>Comparison of visual vs. automated detection of lipemic, icteric and hemolyzed specimens: can we rely on a human eye?</h1>
+      <p class="article-submeta">Ana-Maria Šimundić, Nora Nikolac, Valentina Ivankovic, Dragica Ferenec-Ružić, Bojana Magdic, Marina Kvaternik, Elizabeta Topić · Clinical Chemistry and Laboratory Medicine (CCLM) (2009) · DOI: <a href="https://doi.org/10.1515/cclm.2009.306" target="_blank" rel="noopener">10.1515/cclm.2009.306</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">3 flaws</span><span class="meta-chip">138 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 3</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. code table mismatch</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. impossible statistic</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2009_10_1515_cclm_2009_306_22789a2a92/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2009_10_1515_cclm_2009_306_22789a2a92/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/health-sciences/general/2009_10_1515_cclm_2009_306_22789a2a92/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">code table mismatch</span>
+        </div>
+        <h2>1. Recomputing kappa from the 3x3 matrices in Tables 3-5 shows the paper&#x27;s headline &#x27;weighted k&#x27; values (0.555, 0.529, 0.638) match unweighted Cohen&#x27;s kappa to 3 decimal places, not linear or quadratic weighted kappa.</h2>
+        <p class="prose-p j-prose">The Abstract, Methods, and Results explicitly state that agreement was quantified using a weighted kappa coefficient, reporting 0.555 (lipemia), 0.529 (icteria), and 0.638 (hemolysis). Exact recomputation from the contingency tables in Tables 3-5 (using cell (1,1)=21 in Table 3 to match the printed margins) shows unweighted kappa equals 0.555, 0.529, and 0.638 identically to 3 decimal places, whereas linearly weighted kappa is 0.599, 0.596, and 0.706, and quadratically weighted kappa is 0.664, 0.678, and 0.781. All three primary agreement metrics are systematically understated by 0.04–0.14 compared with weighted kappa.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract — Results</span>
+          “Results: Weighted k coefficients for comparability of visual and automated detection were: 0.555, 0.529 and 0.638, for lipemic, icteric and hemolyzed samples, respectively.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results (Table 4)</span>
+          “0.529 (95% CIs 0.427–0.630), showing moderate agreement.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results (Table 5)</span>
+          “0.638 (95% CIs0.569– 0.707), showing substantial agreement.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_kappas.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone verification of Cohen&#x27;s kappa (unweighted, linear, quadratic) for Tables 3-5</span>
+<span class="tok-com"># Matrices from Simundic et al. (2009), Clin Chem Lab Med 47(11):1361-1365</span>
+<span class="tok-kw">def</span> kappas(mat):
+    n = <span class="tok-bi">sum</span>(<span class="tok-bi">sum</span>(r) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> mat)
+    k = <span class="tok-bi">len</span>(mat)
+    rs = [<span class="tok-bi">sum</span>(r) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> mat]
+    cs = [<span class="tok-bi">sum</span>(mat[i][j] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    po_u = <span class="tok-bi">sum</span>(mat[i][i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / n
+    pe_u = <span class="tok-bi">sum</span>(rs[i] * cs[i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / (n * n)
+    ku = (po_u - pe_u) / (<span class="tok-num">1.0</span> - pe_u)
+    wl = [[<span class="tok-bi">abs</span>(i - j) / (k - <span class="tok-num">1</span>) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    kl = <span class="tok-num">1.0</span> - <span class="tok-bi">sum</span>(wl[i][j] * mat[i][j] / n <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / <span class="tok-bi">sum</span>(wl[i][j] * rs[i] * cs[j] / (n * n) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k))
+    wq = [[((i - j) / (k - <span class="tok-num">1</span>)) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    kq = <span class="tok-num">1.0</span> - <span class="tok-bi">sum</span>(wq[i][j] * mat[i][j] / n <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / <span class="tok-bi">sum</span>(wq[i][j] * rs[i] * cs[j] / (n * n) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k))
+    <span class="tok-kw">return</span> n, rs, cs, ku, kl, kq
+
+t3_printed = [[<span class="tok-num">1642</span>, <span class="tok-num">27</span>, <span class="tok-num">0</span>], [<span class="tok-num">5</span>, <span class="tok-num">27</span>, <span class="tok-num">7</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]]
+t3_fixed   = [[<span class="tok-num">1642</span>, <span class="tok-num">27</span>, <span class="tok-num">0</span>], [<span class="tok-num">5</span>, <span class="tok-num">21</span>, <span class="tok-num">7</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]]
+t4 = [[<span class="tok-num">1586</span>, <span class="tok-num">41</span>, <span class="tok-num">3</span>], [<span class="tok-num">17</span>, <span class="tok-num">31</span>, <span class="tok-num">11</span>], [<span class="tok-num">0</span>, <span class="tok-num">7</span>, <span class="tok-num">8</span>]]
+t5 = [[<span class="tok-num">1529</span>, <span class="tok-num">26</span>, <span class="tok-num">1</span>], [<span class="tok-num">27</span>, <span class="tok-num">59</span>, <span class="tok-num">18</span>], [<span class="tok-num">2</span>, <span class="tok-num">25</span>, <span class="tok-num">17</span>]]
+
+n3, rs3, cs3, *_ = kappas(t3_printed)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 3 (printed): N={n3} (printed 1704), row1={rs3[1]} (printed 33), col1={cs3[1]} (printed 49)&quot;</span>)
+<span class="tok-kw">for</span> label, mat, rep <span class="tok-kw">in</span> [
+    (<span class="tok-str">&quot;Table 3 Lipemia (cell 1,1=21)&quot;</span>, t3_fixed, <span class="tok-num">0.555</span>),
+    (<span class="tok-str">&quot;Table 4 Icteria&quot;</span>, t4, <span class="tok-num">0.529</span>),
+    (<span class="tok-str">&quot;Table 5 Hemolysis&quot;</span>, t5, <span class="tok-num">0.638</span>),
+]:
+    n, rs, cs, ku, kl, kq = kappas(mat)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label:30s}: N={n}, unwt={ku:.3f}, lin_wt={kl:.3f}, quad_wt={kq:.3f} (reported &#x27;weighted k&#x27;={rep:.3f})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 3 (printed): N=1710 (printed 1704), row1=39 (printed 33), col1=55 (printed 49)
+Table 3 Lipemia (cell 1,1=21) : N=1704, unwt=0.555, lin_wt=0.599, quad_wt=0.664 (reported &#x27;weighted k&#x27;=0.555)
+Table 4 Icteria               : N=1704, unwt=0.529, lin_wt=0.596, quad_wt=0.678 (reported &#x27;weighted k&#x27;=0.529)
+Table 5 Hemolysis             : N=1704, unwt=0.638, lin_wt=0.706, quad_wt=0.781 (reported &#x27;weighted k&#x27;=0.638)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="The Abstract, Methods, and Results explicitly state that agreement was quantified using a weighted kappa coefficient, reporting 0.555 (lipemia), 0.529 (icteria), and 0.638 (hemolysis). Exact recomputation from the contingency tables in Tables 3-5 (using cell (1,1)=21 in Table 3 to match the printed margins) shows unweighted kappa equals 0…" data-full="The Abstract, Methods, and Results explicitly state that agreement was quantified using a weighted kappa coefficient, reporting 0.555 (lipemia), 0.529 (icteria), and 0.638 (hemolysis). Exact recomputation from the contingency tables in Tables 3-5 (using cell (1,1)=21 in Table 3 to match the printed margins) shows unweighted kappa equals 0.555, 0.529, and 0.638 identically to 3 decimal places, whereas linearly weighted kappa is 0.599, 0.596, and 0.706, and quadratically weighted kappa is 0.664, 0.678, and 0.781. All three primary agreement metrics are systematically understated by 0.04–0.14 compared with weighted kappa." data-expanded="0">The Abstract, Methods, and Results explicitly state that agreement was quantified using a weighted kappa coefficient, reporting 0.555 (lipemia), 0.529 (icteria), and 0.638 (hemolysis). Exact recomputation from the contingency tables in Tables 3-5 (using cell (1,1)=21 in Table 3 to match the printed margins) shows unweighted kappa equals 0…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws." data-full="Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws." data-expanded="0">Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. In Table 3, row 1 sums to 39 (printed 33), column 1 sums to 55 (printed 49), and all 9 cells sum to 1,710 (printed 1,704) due to cell (1,1) being printed as 27 instead of 21.</h2>
+        <p class="prose-p j-prose">In Table 3 (Lipemia confusion matrix), row 1 reads 5, 27, 7 (sum = 39, printed margin = 33) and column 1 reads 27, 27, 1 (sum = 55, printed margin = 49), giving a grand total of 1,710 instead of 1,704 (1,727 - 23 ABN). Replacing the diagonal cell (1,1)=27 with 21 simultaneously restores row 1 (33), column 1 (49), grand total (1,704), and yields the exact reported kappa of 0.555.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3 (Lipemia)</span>
+          “1642 27 0 1669 (97.9%) 1 5 27 7 33 (1.9%) 2 0 1 1 2 (0.1%) 1647 (96.7%) 49 (2.9%) 8 (0.5%) 1704”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_kappas.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone verification of Cohen&#x27;s kappa (unweighted, linear, quadratic) for Tables 3-5</span>
+<span class="tok-com"># Matrices from Simundic et al. (2009), Clin Chem Lab Med 47(11):1361-1365</span>
+<span class="tok-kw">def</span> kappas(mat):
+    n = <span class="tok-bi">sum</span>(<span class="tok-bi">sum</span>(r) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> mat)
+    k = <span class="tok-bi">len</span>(mat)
+    rs = [<span class="tok-bi">sum</span>(r) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> mat]
+    cs = [<span class="tok-bi">sum</span>(mat[i][j] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    po_u = <span class="tok-bi">sum</span>(mat[i][i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / n
+    pe_u = <span class="tok-bi">sum</span>(rs[i] * cs[i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / (n * n)
+    ku = (po_u - pe_u) / (<span class="tok-num">1.0</span> - pe_u)
+    wl = [[<span class="tok-bi">abs</span>(i - j) / (k - <span class="tok-num">1</span>) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    kl = <span class="tok-num">1.0</span> - <span class="tok-bi">sum</span>(wl[i][j] * mat[i][j] / n <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / <span class="tok-bi">sum</span>(wl[i][j] * rs[i] * cs[j] / (n * n) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k))
+    wq = [[((i - j) / (k - <span class="tok-num">1</span>)) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    kq = <span class="tok-num">1.0</span> - <span class="tok-bi">sum</span>(wq[i][j] * mat[i][j] / n <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / <span class="tok-bi">sum</span>(wq[i][j] * rs[i] * cs[j] / (n * n) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k))
+    <span class="tok-kw">return</span> n, rs, cs, ku, kl, kq
+
+t3_printed = [[<span class="tok-num">1642</span>, <span class="tok-num">27</span>, <span class="tok-num">0</span>], [<span class="tok-num">5</span>, <span class="tok-num">27</span>, <span class="tok-num">7</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]]
+t3_fixed   = [[<span class="tok-num">1642</span>, <span class="tok-num">27</span>, <span class="tok-num">0</span>], [<span class="tok-num">5</span>, <span class="tok-num">21</span>, <span class="tok-num">7</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]]
+t4 = [[<span class="tok-num">1586</span>, <span class="tok-num">41</span>, <span class="tok-num">3</span>], [<span class="tok-num">17</span>, <span class="tok-num">31</span>, <span class="tok-num">11</span>], [<span class="tok-num">0</span>, <span class="tok-num">7</span>, <span class="tok-num">8</span>]]
+t5 = [[<span class="tok-num">1529</span>, <span class="tok-num">26</span>, <span class="tok-num">1</span>], [<span class="tok-num">27</span>, <span class="tok-num">59</span>, <span class="tok-num">18</span>], [<span class="tok-num">2</span>, <span class="tok-num">25</span>, <span class="tok-num">17</span>]]
+
+n3, rs3, cs3, *_ = kappas(t3_printed)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 3 (printed): N={n3} (printed 1704), row1={rs3[1]} (printed 33), col1={cs3[1]} (printed 49)&quot;</span>)
+<span class="tok-kw">for</span> label, mat, rep <span class="tok-kw">in</span> [
+    (<span class="tok-str">&quot;Table 3 Lipemia (cell 1,1=21)&quot;</span>, t3_fixed, <span class="tok-num">0.555</span>),
+    (<span class="tok-str">&quot;Table 4 Icteria&quot;</span>, t4, <span class="tok-num">0.529</span>),
+    (<span class="tok-str">&quot;Table 5 Hemolysis&quot;</span>, t5, <span class="tok-num">0.638</span>),
+]:
+    n, rs, cs, ku, kl, kq = kappas(mat)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label:30s}: N={n}, unwt={ku:.3f}, lin_wt={kl:.3f}, quad_wt={kq:.3f} (reported &#x27;weighted k&#x27;={rep:.3f})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 3 (printed): N=1710 (printed 1704), row1=39 (printed 33), col1=55 (printed 49)
+Table 3 Lipemia (cell 1,1=21) : N=1704, unwt=0.555, lin_wt=0.599, quad_wt=0.664 (reported &#x27;weighted k&#x27;=0.555)
+Table 4 Icteria               : N=1704, unwt=0.529, lin_wt=0.596, quad_wt=0.678 (reported &#x27;weighted k&#x27;=0.529)
+Table 5 Hemolysis             : N=1704, unwt=0.638, lin_wt=0.706, quad_wt=0.781 (reported &#x27;weighted k&#x27;=0.638)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Table 3 (Lipemia confusion matrix), row 1 reads 5, 27, 7 (sum = 39, printed margin = 33) and column 1 reads 27, 27, 1 (sum = 55, printed margin = 49), giving a grand total of 1,710 instead of 1,704 (1,727 - 23 ABN). Replacing the diagonal cell (1,1)=27 with 21 simultaneously restores row 1 (33), column 1 (49), grand total (1,704), and…" data-full="In Table 3 (Lipemia confusion matrix), row 1 reads 5, 27, 7 (sum = 39, printed margin = 33) and column 1 reads 27, 27, 1 (sum = 55, printed margin = 49), giving a grand total of 1,710 instead of 1,704 (1,727 - 23 ABN). Replacing the diagonal cell (1,1)=27 with 21 simultaneously restores row 1 (33), column 1 (49), grand total (1,704), and yields the exact reported kappa of 0.555." data-expanded="0">In Table 3 (Lipemia confusion matrix), row 1 reads 5, 27, 7 (sum = 39, printed margin = 33) and column 1 reads 27, 27, 1 (sum = 55, printed margin = 49), giving a grand total of 1,710 instead of 1,704 (1,727 - 23 ABN). Replacing the diagonal cell (1,1)=27 with 21 simultaneously restores row 1 (33), column 1 (49), grand total (1,704), and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws." data-full="Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws." data-expanded="0">Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>3. In Table 6, four upper 95% confidence interval bounds for Cohen&#x27;s kappa exceed the mathematical maximum of 1.0 (1.016 for Lipemia observers B, D, F; 1.273 for observer D&#x27;s mean kappa).</h2>
+        <p class="prose-p j-prose">Cohen&#x27;s kappa is bounded above by 1.0. Table 6 reports unclipped symmetric Wald upper CI bounds of 1.016 (Lipemia: technicians B, D, and F) and 1.273 (Mean k: technician D), which lie outside the valid parameter space of kappa. This is a minor statistical reporting artifact (unclipped normal-approximation CIs on n=25 samples) that does not change the paper&#x27;s qualitative conclusion.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6 (inter-observer variability)</span>
+          “(0.470–1.016) (0.322–0.964) (0.470–1.016) (0.292–0.962) (0.448–1.016) (0.626–0.769) Icteria 0.655 0.594 0.160 0.446 0.527 0.476 (0.345–0.965) (0.276–0.912) (–0.321–0.640) (0.098–0.794) (0.197–0.857) (0.237–0.716) Mean k 0.661 0.654 0.508 0.547 0.614 (0.463–0.859) (0.489–0.820) (–0.256–1.273)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-com"># Standalone verification of Cohen&#x27;s kappa (unweighted, linear, quadratic) for Tables 3-5</span>
+<span class="tok-com"># Matrices from Simundic et al. (2009), Clin Chem Lab Med 47(11):1361-1365</span>
+<span class="tok-kw">def</span> kappas(mat):
+    n = <span class="tok-bi">sum</span>(<span class="tok-bi">sum</span>(r) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> mat)
+    k = <span class="tok-bi">len</span>(mat)
+    rs = [<span class="tok-bi">sum</span>(r) <span class="tok-kw">for</span> r <span class="tok-kw">in</span> mat]
+    cs = [<span class="tok-bi">sum</span>(mat[i][j] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    po_u = <span class="tok-bi">sum</span>(mat[i][i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / n
+    pe_u = <span class="tok-bi">sum</span>(rs[i] * cs[i] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / (n * n)
+    ku = (po_u - pe_u) / (<span class="tok-num">1.0</span> - pe_u)
+    wl = [[<span class="tok-bi">abs</span>(i - j) / (k - <span class="tok-num">1</span>) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    kl = <span class="tok-num">1.0</span> - <span class="tok-bi">sum</span>(wl[i][j] * mat[i][j] / n <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / <span class="tok-bi">sum</span>(wl[i][j] * rs[i] * cs[j] / (n * n) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k))
+    wq = [[((i - j) / (k - <span class="tok-num">1</span>)) ** <span class="tok-num">2</span> <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)]
+    kq = <span class="tok-num">1.0</span> - <span class="tok-bi">sum</span>(wq[i][j] * mat[i][j] / n <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k)) / <span class="tok-bi">sum</span>(wq[i][j] * rs[i] * cs[j] / (n * n) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(k))
+    <span class="tok-kw">return</span> n, rs, cs, ku, kl, kq
+
+t3_printed = [[<span class="tok-num">1642</span>, <span class="tok-num">27</span>, <span class="tok-num">0</span>], [<span class="tok-num">5</span>, <span class="tok-num">27</span>, <span class="tok-num">7</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]]
+t3_fixed   = [[<span class="tok-num">1642</span>, <span class="tok-num">27</span>, <span class="tok-num">0</span>], [<span class="tok-num">5</span>, <span class="tok-num">21</span>, <span class="tok-num">7</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]]
+t4 = [[<span class="tok-num">1586</span>, <span class="tok-num">41</span>, <span class="tok-num">3</span>], [<span class="tok-num">17</span>, <span class="tok-num">31</span>, <span class="tok-num">11</span>], [<span class="tok-num">0</span>, <span class="tok-num">7</span>, <span class="tok-num">8</span>]]
+t5 = [[<span class="tok-num">1529</span>, <span class="tok-num">26</span>, <span class="tok-num">1</span>], [<span class="tok-num">27</span>, <span class="tok-num">59</span>, <span class="tok-num">18</span>], [<span class="tok-num">2</span>, <span class="tok-num">25</span>, <span class="tok-num">17</span>]]
+
+n3, rs3, cs3, *_ = kappas(t3_printed)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 3 (printed): N={n3} (printed 1704), row1={rs3[1]} (printed 33), col1={cs3[1]} (printed 49)&quot;</span>)
+<span class="tok-kw">for</span> label, mat, rep <span class="tok-kw">in</span> [
+    (<span class="tok-str">&quot;Table 3 Lipemia (cell 1,1=21)&quot;</span>, t3_fixed, <span class="tok-num">0.555</span>),
+    (<span class="tok-str">&quot;Table 4 Icteria&quot;</span>, t4, <span class="tok-num">0.529</span>),
+    (<span class="tok-str">&quot;Table 5 Hemolysis&quot;</span>, t5, <span class="tok-num">0.638</span>),
+]:
+    n, rs, cs, ku, kl, kq = kappas(mat)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label:30s}: N={n}, unwt={ku:.3f}, lin_wt={kl:.3f}, quad_wt={kq:.3f} (reported &#x27;weighted k&#x27;={rep:.3f})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 3 (printed): N=1710 (printed 1704), row1=39 (printed 33), col1=55 (printed 49)
+Table 3 Lipemia (cell 1,1=21) : N=1704, unwt=0.555, lin_wt=0.599, quad_wt=0.664 (reported &#x27;weighted k&#x27;=0.555)
+Table 4 Icteria               : N=1704, unwt=0.529, lin_wt=0.596, quad_wt=0.678 (reported &#x27;weighted k&#x27;=0.529)
+Table 5 Hemolysis             : N=1704, unwt=0.638, lin_wt=0.706, quad_wt=0.781 (reported &#x27;weighted k&#x27;=0.638)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Cohen&#x27;s kappa is bounded above by 1.0. Table 6 reports unclipped symmetric Wald upper CI bounds of 1.016 (Lipemia: technicians B, D, and F) and 1.273 (Mean k: technician D), which lie outside the valid parameter space of kappa. This is a minor statistical reporting artifact (unclipped normal-approximation CIs on n=25 samples) that does no…" data-full="Cohen&#x27;s kappa is bounded above by 1.0. Table 6 reports unclipped symmetric Wald upper CI bounds of 1.016 (Lipemia: technicians B, D, and F) and 1.273 (Mean k: technician D), which lie outside the valid parameter space of kappa. This is a minor statistical reporting artifact (unclipped normal-approximation CIs on n=25 samples) that does not change the paper&#x27;s qualitative conclusion." data-expanded="0">Cohen&#x27;s kappa is bounded above by 1.0. Table 6 reports unclipped symmetric Wald upper CI bounds of 1.016 (Lipemia: technicians B, D, and F) and 1.273 (Mean k: technician D), which lie outside the valid parameter space of kappa. This is a minor statistical reporting artifact (unclipped normal-approximation CIs on n=25 samples) that does no…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws." data-full="Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws." data-expanded="0">Independently verified via verify_kappas.py. Exact 3-decimal match proves unweighted kappa was reported as weighted kappa across all three primary tables (major). Table 3 cell (1,1)=27 vs 21 typo and Table 6 unclipped CIs &gt; 1.0 are confirmed minor flaws.</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

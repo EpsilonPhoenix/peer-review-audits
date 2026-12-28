@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No rationale for 1 variable per 10 events criterion for binary logistic regression analysis — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>No rationale for 1 variable per 10 events criterion for binary logistic regression analysis</h1>
+      <p class="article-submeta">Maarten van Smeden, Joris A. H. de Groot, Karel G.M. Moons, Gary S. Collins, Douglas G. Altman, Marinus J.C. Eijkemans, Johannes B. Reitsma · BMC Medical Research Methodology (2016) · DOI: <a href="https://doi.org/10.1186/s12874-016-0267-3" target="_blank" rel="noopener">10.1186/s12874-016-0267-3</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">787 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li><li><a href="#flaw-3">3. table arithmetic error</a></li><li><a href="#flaw-4">4. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_10_1186_s12874_016_0267_3_97f6e2abe2/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2016_10_1186_s12874_016_0267_3_97f6e2abe2/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Table 3 labels fractional relative bias as percentages (100x scaling error) and uses inconsistent EPV column headers.</h2>
+        <p class="prose-p j-prose">In Table 3 (Study IIa, single binary covariate), the rows labeled &#x27;Average relative bias (%)&#x27; (and its max/min) are actually unscaled proportions (bias / beta_1), off by a factor of 100 from percentages (e.g., max bias 7.074 / log(4) = 5.103 reported as &#x27;5.103&#x27; rather than &#x27;510.3%&#x27;). In addition, Table 3 column headers state EPV ranges &#x27;15 to 30&#x27;, &#x27;35 to 50&#x27;, and &#x27;55 to 150&#x27;, which contradict Methods Study IIa (&#x27;EPV values between 6 and 30, at incremental steps of size 2&#x27;) and Results Part II (&#x27;EPV values between 4 and 18&#x27;).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Average relative bias (%) row</span>
+          “Average relative bias (%) | -0.087 | 2.110 | 0.079 | 0.145 | 0.048 | 0.049”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, max relative bias (%) row</span>
+          “max | 0.091 | 5.103 | 0.095 | 0.317 | 0.061 | 0.069”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, column headers</span>
+          “EPV / Separated data removed | 15 to 30 / Yes | 15 to 30 / No | 35 to 50 / Yes | 35 to 50 / No | 55 to 150 / Yes | 55 to 150 / No”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+ln2, ln4 = math.log(<span class="tok-num">2</span>), math.log(<span class="tok-num">4</span>)
+checks = [
+    (<span class="tok-str">&#x27;15-30/Yes min&#x27;</span>, -<span class="tok-num">0.556</span>, ln4, -<span class="tok-num">0.401</span>),
+    (<span class="tok-str">&#x27;15-30/No  max&#x27;</span>,  <span class="tok-num">7.074</span>, ln4,  <span class="tok-num">5.103</span>),
+    (<span class="tok-str">&#x27;15-30/No  min&#x27;</span>,  <span class="tok-num">0.234</span>, ln2,  <span class="tok-num">0.338</span>),
+    (<span class="tok-str">&#x27;35-50/No  max&#x27;</span>,  <span class="tok-num">0.439</span>, ln4,  <span class="tok-num">0.317</span>),
+    (<span class="tok-str">&#x27;35-50/No  min&#x27;</span>,  <span class="tok-num">0.056</span>, ln2,  <span class="tok-num">0.081</span>),
+    (<span class="tok-str">&#x27;55-150/No max&#x27;</span>,  <span class="tok-num">0.096</span>, ln4,  <span class="tok-num">0.069</span>),
+    (<span class="tok-str">&#x27;55-150/No min&#x27;</span>,  <span class="tok-num">0.022</span>, ln2,  <span class="tok-num">0.032</span>),
+]
+<span class="tok-kw">for</span> name, b, beta, rep <span class="tok-kw">in</span> checks:
+    ratio = b / beta
+    <span class="tok-kw">assert</span> <span class="tok-bi">abs</span>(ratio - rep) &lt; <span class="tok-num">0.001</span>, (name, ratio, rep)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&#x27;{name}: {b}/{beta:.4f} = {ratio:.4f} (rep {rep}, i.e. {ratio*100:.1f}%)&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">15-30/Yes min: -0.556/1.3863 = -0.4011 (rep -0.401, i.e. -40.1%)
+15-30/No  max: 7.074/1.3863 = 5.1028 (rep 5.103, i.e. 510.3%)
+15-30/No  min: 0.234/0.6931 = 0.3376 (rep 0.338, i.e. 33.8%)
+35-50/No  max: 0.439/1.3863 = 0.3167 (rep 0.317, i.e. 31.7%)
+35-50/No  min: 0.056/0.6931 = 0.0808 (rep 0.081, i.e. 8.1%)
+55-150/No max: 0.096/1.3863 = 0.0692 (rep 0.069, i.e. 6.9%)
+55-150/No min: 0.022/0.6931 = 0.0317 (rep 0.032, i.e. 3.2%)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Table 3 (Study IIa, single binary covariate), the rows labeled &#x27;Average relative bias (%)&#x27; (and its max/min) are actually unscaled proportions (bias / beta_1), off by a factor of 100 from percentages (e.g., max bias 7.074 / log(4) = 5.103 reported as &#x27;5.103&#x27; rather than &#x27;510.3%&#x27;). In addition, Table 3 column headers state EPV ranges &#x27;1…" data-full="In Table 3 (Study IIa, single binary covariate), the rows labeled &#x27;Average relative bias (%)&#x27; (and its max/min) are actually unscaled proportions (bias / beta_1), off by a factor of 100 from percentages (e.g., max bias 7.074 / log(4) = 5.103 reported as &#x27;5.103&#x27; rather than &#x27;510.3%&#x27;). In addition, Table 3 column headers state EPV ranges &#x27;15 to 30&#x27;, &#x27;35 to 50&#x27;, and &#x27;55 to 150&#x27;, which contradict Methods Study IIa (&#x27;EPV values between 6 and 30, at incremental steps of size 2&#x27;) and Results Part II (&#x27;EPV values between 4 and 18&#x27;)." data-expanded="0">In Table 3 (Study IIa, single binary covariate), the rows labeled &#x27;Average relative bias (%)&#x27; (and its max/min) are actually unscaled proportions (bias / beta_1), off by a factor of 100 from percentages (e.g., max bias 7.074 / log(4) = 5.103 reported as &#x27;5.103&#x27; rather than &#x27;510.3%&#x27;). In addition, Table 3 column headers state EPV ranges &#x27;1…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 3 and Methods/Results text. All relative bias values in Table 3 equal bias/log(2) or bias/log(4) without multiplying by 100 (e.g., 7.074/log(4)=5.1028 vs reported 5.103), confirming a 100x scaling/labeling error. No footnote explains unscaled proportions. Likewise, Table 3 column headers (&#x27;15 to 30&#x27;, &#x27;…" data-full="Independently verified against Table 3 and Methods/Results text. All relative bias values in Table 3 equal bias/log(2) or bias/log(4) without multiplying by 100 (e.g., 7.074/log(4)=5.1028 vs reported 5.103), confirming a 100x scaling/labeling error. No footnote explains unscaled proportions. Likewise, Table 3 column headers (&#x27;15 to 30&#x27;, &#x27;35 to 50&#x27;, &#x27;55 to 150&#x27;) contradict Methods Study IIa (&#x27;EPV values between 6 and 30&#x27;) and Results (&#x27;EPV values between 4 and 18&#x27;)." data-expanded="0">Independently verified against Table 3 and Methods/Results text. All relative bias values in Table 3 equal bias/log(2) or bias/log(4) without multiplying by 100 (e.g., 7.074/log(4)=5.1028 vs reported 5.103), confirming a 100x scaling/labeling error. No footnote explains unscaled proportions. Likewise, Table 3 column headers (&#x27;15 to 30&#x27;, &#x27;…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. Study IIb reports 5.8% separated datasets in text but 8.06% removed in Table 4 for the same tracing method.</h2>
+        <p class="prose-p j-prose">In Study IIb (single continuous covariate, EPV=4, beta_1=log(4), 10,000 simulated datasets), the Results text states that the prevalence of separated datasets detected via the preferred re-estimation process was 5.8%, whereas Table 4 (&#x27;Tracing / Default&#x27;, footnote b defining the same re-estimation process) reports 8.06% of datasets removed—a discrepancy of 2.26 percentage points (226 datasets, ratio 1.39x).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Part II, paragraph 3</span>
+          “In this single scenario study, the prevalence of separated data sets was 5.8% (as detected through the preferred re-estimation process, see Appendix).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Data sets removed (%) row</span>
+          “Data sets removed (%) | 0 | 8.06 | 16.64 | 5.12 | 0.34 | 6.29 | 0.09”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 footnote b</span>
+          “bcriterion: re-estimation process, variance of scaled standard errors &gt;20 (see Appendix)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2">text_pct, tab4_pct, n_sim = <span class="tok-num">5.8</span>, <span class="tok-num">8.06</span>, <span class="tok-num">10000</span>
+diff_pp = tab4_pct - text_pct
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Text={text_pct}% ({text_pct/100*n_sim:.0f}/{n_sim}), Table4={tab4_pct}% ({tab4_pct/100*n_sim:.0f}/{n_sim})&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Diff={diff_pp:.2f} pp ({diff_pp/100*n_sim:.0f} datasets), ratio={tab4_pct/text_pct:.3f}&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Text=5.8% (580/10000), Table4=8.06% (806/10000)
+Diff=2.26 pp (226 datasets), ratio=1.390</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Study IIb (single continuous covariate, EPV=4, beta_1=log(4), 10,000 simulated datasets), the Results text states that the prevalence of separated datasets detected via the preferred re-estimation process was 5.8%, whereas Table 4 (&#x27;Tracing / Default&#x27;, footnote b defining the same re-estimation process) reports 8.06% of datasets remove…" data-full="In Study IIb (single continuous covariate, EPV=4, beta_1=log(4), 10,000 simulated datasets), the Results text states that the prevalence of separated datasets detected via the preferred re-estimation process was 5.8%, whereas Table 4 (&#x27;Tracing / Default&#x27;, footnote b defining the same re-estimation process) reports 8.06% of datasets removed—a discrepancy of 2.26 percentage points (226 datasets, ratio 1.39x)." data-expanded="0">In Study IIb (single continuous covariate, EPV=4, beta_1=log(4), 10,000 simulated datasets), the Results text states that the prevalence of separated datasets detected via the preferred re-estimation process was 5.8%, whereas Table 4 (&#x27;Tracing / Default&#x27;, footnote b defining the same re-estimation process) reports 8.06% of datasets remove…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Results Part II paragraph 3, Table 4, footnote b, and the Appendix. Both refer to the identical single-scenario Study IIb and the identical re-estimation tracing method (variance of scaled SE &gt; 20), yet text reports 5.8% separated datasets while Table 4 reports 8.06% removed (a 2.26 pp / 226-dataset discrepa…" data-full="Independently verified against Results Part II paragraph 3, Table 4, footnote b, and the Appendix. Both refer to the identical single-scenario Study IIb and the identical re-estimation tracing method (variance of scaled SE &gt; 20), yet text reports 5.8% separated datasets while Table 4 reports 8.06% removed (a 2.26 pp / 226-dataset discrepancy)." data-expanded="0">Independently verified against Results Part II paragraph 3, Table 4, footnote b, and the Appendix. Both refer to the identical single-scenario Study IIb and the identical re-estimation tracing method (variance of scaled SE &gt; 20), yet text reports 5.8% separated datasets while Table 4 reports 8.06% removed (a 2.26 pp / 226-dataset discrepa…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>3. Table 2&#x27;s EPV 6-10 ML average bias (0.069) implies 9.95% relative bias, not the reported 8.4%.</h2>
+        <p class="prose-p j-prose">All scenarios in Studies Ic and Id use a single fixed true effect size of exp(beta_1) = 2 (beta_1 = log(2) = 0.6931). Therefore, average relative bias (%) must equal (average bias / log(2)) * 100. For the &#x27;Study Ic and Id / 6 to 10 / beta1ML&#x27; column, average bias = 0.069 implies 9.95% relative bias rather than the reported 8.4% (a -1.55 pp discrepancy), whereas all other ML cells and max/min bounds agree within rounding error.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Average bias row</span>
+          “Average bias | 0.084 | 0.002 | 0.038 | 0.001 | 0.016 | 0.000 | 0.069 | 0.002 | 0.033 | 0.000 | 0.020 | 0.000”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Average relative bias (%) row</span>
+          “Average relative bias (%) | 7.8 | 0.1 | 3.6 | 0.1 | 1.5 | 0.0 | 8.4 | 0.4 | 4.8 | 0 | 2.9 | 0”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+ln2 = math.log(<span class="tok-num">2</span>)
+<span class="tok-kw">for</span> label, bias, rep <span class="tok-kw">in</span> [
+    (<span class="tok-str">&#x27;6-10 ML avg&#x27;</span>, <span class="tok-num">0.069</span>, <span class="tok-num">8.4</span>),
+    (<span class="tok-str">&#x27;6-10 ML max&#x27;</span>, <span class="tok-num">0.217</span>, <span class="tok-num">31.2</span>),
+    (<span class="tok-str">&#x27;6-10 ML min&#x27;</span>, <span class="tok-num">0.023</span>, <span class="tok-num">3.3</span>),
+    (<span class="tok-str">&#x27;12-18 ML avg&#x27;</span>, <span class="tok-num">0.033</span>, <span class="tok-num">4.8</span>),
+    (<span class="tok-str">&#x27;20-30 ML avg&#x27;</span>, <span class="tok-num">0.020</span>, <span class="tok-num">2.9</span>),
+]:
+    calc = bias / ln2 * <span class="tok-num">100</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&#x27;{label:13s}: bias={bias:.3f}, calc_rel={calc:.2f}%, rep_rel={rep:.1f}%, diff={rep-calc:+.2f} pp&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Implied bias for 8.4%: {0.084*ln2:.4f} vs reported 0.069&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">6-10 ML avg  : bias=0.069, calc_rel=9.95%, rep_rel=8.4%, diff=-1.55 pp
+6-10 ML max  : bias=0.217, calc_rel=31.31%, rep_rel=31.2%, diff=-0.11 pp
+6-10 ML min  : bias=0.023, calc_rel=3.32%, rep_rel=3.3%, diff=-0.02 pp
+12-18 ML avg : bias=0.033, calc_rel=4.76%, rep_rel=4.8%, diff=+0.04 pp
+20-30 ML avg : bias=0.020, calc_rel=2.89%, rep_rel=2.9%, diff=+0.01 pp
+Implied bias for 8.4%: 0.0582 vs reported 0.069</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="All scenarios in Studies Ic and Id use a single fixed true effect size of exp(beta_1) = 2 (beta_1 = log(2) = 0.6931). Therefore, average relative bias (%) must equal (average bias / log(2)) * 100. For the &#x27;Study Ic and Id / 6 to 10 / beta1ML&#x27; column, average bias = 0.069 implies 9.95% relative bias rather than the reported 8.4% (a -1.55 p…" data-full="All scenarios in Studies Ic and Id use a single fixed true effect size of exp(beta_1) = 2 (beta_1 = log(2) = 0.6931). Therefore, average relative bias (%) must equal (average bias / log(2)) * 100. For the &#x27;Study Ic and Id / 6 to 10 / beta1ML&#x27; column, average bias = 0.069 implies 9.95% relative bias rather than the reported 8.4% (a -1.55 pp discrepancy), whereas all other ML cells and max/min bounds agree within rounding error." data-expanded="0">All scenarios in Studies Ic and Id use a single fixed true effect size of exp(beta_1) = 2 (beta_1 = log(2) = 0.6931). Therefore, average relative bias (%) must equal (average bias / log(2)) * 100. For the &#x27;Study Ic and Id / 6 to 10 / beta1ML&#x27; column, average bias = 0.069 implies 9.95% relative bias rather than the reported 8.4% (a -1.55 p…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Tables 1 and 2. Every scenario in Studies Ic and Id uses fixed beta_1 = log(2), so average relative bias (%) must equal average bias / log(2) * 100. For EPV 6-10 ML, 0.069 / log(2) * 100 = 9.95% rather than the reported 8.4% (-1.55 pp discrepancy), well beyond rounding error." data-full="Independently verified against Tables 1 and 2. Every scenario in Studies Ic and Id uses fixed beta_1 = log(2), so average relative bias (%) must equal average bias / log(2) * 100. For EPV 6-10 ML, 0.069 / log(2) * 100 = 9.95% rather than the reported 8.4% (-1.55 pp discrepancy), well beyond rounding error." data-expanded="0">Independently verified against Tables 1 and 2. Every scenario in Studies Ic and Id uses fixed beta_1 = log(2), so average relative bias (%) must equal average bias / log(2) * 100. For EPV 6-10 ML, 0.069 / log(2) * 100 = 9.95% rather than the reported 8.4% (-1.55 pp discrepancy), well beyond rounding error.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>4. Table 1 reports N=60-300 for Study Id, but P=2, EPV=6-30, and prevalence 1/4 yield N=48-240.</h2>
+        <p class="prose-p j-prose">Table 1 lists Study Id with P = 2 covariates, EPV = 6 to 30, and outcome prevalence = 1/4. With P = 2, events range from 12 to 60, so at prevalence 1/4 the total sample size range is N = 48 to 240, not 60 to 300 (which corresponds to prevalence 1/5).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, Outcome prevalence row</span>
+          “Outcome prevalence | 1/2 | 1/2 | 1/2,1/3,1/4,1/5,1/10 | 1/4”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, Range sample size row</span>
+          “Range sample size | 30 to 300 | 60 to 1200 | 24 to 600 | 60 to 300”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4">p_cov, prev_id = <span class="tok-num">2</span>, <span class="tok-num">1</span>/<span class="tok-num">4</span>
+n_min = <span class="tok-bi">int</span>(<span class="tok-bi">round</span>(p_cov * <span class="tok-num">6</span> / prev_id))
+n_max = <span class="tok-bi">int</span>(<span class="tok-bi">round</span>(p_cov * <span class="tok-num">30</span> / prev_id))
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Study Id (P=2, EPV=6..30, prev=1/4): N={n_min}..{n_max} vs Table 1 reported 60..300&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;If prev=1/5: N={int(round(p_cov*6/(1/5)))}..{int(round(p_cov*30/(1/5)))} (matches reported 60..300)&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Study Id (P=2, EPV=6..30, prev=1/4): N=48..240 vs Table 1 reported 60..300
+If prev=1/5: N=60..300 (matches reported 60..300)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Table 1 lists Study Id with P = 2 covariates, EPV = 6 to 30, and outcome prevalence = 1/4. With P = 2, events range from 12 to 60, so at prevalence 1/4 the total sample size range is N = 48 to 240, not 60 to 300 (which corresponds to prevalence 1/5)." data-full="Table 1 lists Study Id with P = 2 covariates, EPV = 6 to 30, and outcome prevalence = 1/4. With P = 2, events range from 12 to 60, so at prevalence 1/4 the total sample size range is N = 48 to 240, not 60 to 300 (which corresponds to prevalence 1/5)." data-expanded="0">Table 1 lists Study Id with P = 2 covariates, EPV = 6 to 30, and outcome prevalence = 1/4. With P = 2, events range from 12 to 60, so at prevalence 1/4 the total sample size range is N = 48 to 240, not 60 to 300 (which corresponds to prevalence 1/5).</span>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 1. With P=2 covariates, EPV 6 to 30 yields 12 to 60 events; at prevalence 1/4, total N must be 48 to 240, not 60 to 300 (which corresponds to prevalence 1/5)." data-full="Independently verified against Table 1. With P=2 covariates, EPV 6 to 30 yields 12 to 60 events; at prevalence 1/4, total N must be 48 to 240, not 60 to 300 (which corresponds to prevalence 1/5)." data-expanded="0">Independently verified against Table 1. With P=2 covariates, EPV 6 to 30 yields 12 to 60 events; at prevalence 1/4, total N must be 48 to 240, not 60 to 300 (which corresponds to prevalence 1/5).</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: What is an evidence map? A systematic review of published evidence maps and their definitions, methods, and products</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: What is an evidence map? A systematic review of published evidence maps and their definitions, methods, and products</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1186_s13643_016_0204_x_7850dc9b08</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Isomi M Miake-Lye, Susanne Hempel, Roberta M. Shanman, Paul G Shekelle</div><div class="meta-item"><span class="meta-label">Year</span>2016</div><div class="meta-item"><span class="meta-label">Venue</span>Systematic Reviews</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1186/s13643-016-0204-x</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC4750281</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Systematic review of published evidence maps across 10 electronic databases through 2015-08-21, plus reference mining and expert recommendations; dual independent screening and verified data abstraction with narrative synthesis (no meta-analysis).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:10:16 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Results (sec:sec7); Table 1]</span>: Thirty-nine publications met inclusion criteria out of 147 screened titles (145 from database searches, 1 from reference mining, 1 from expert recommendations), comprising 26 explicit published maps, 8 online database maps, and 5 methodology-only publications.<blockquote>Having met inclusion criteria, thirty-nine publications were included at the full text review. Of these, 34 publications presented evidence maps explicitly and five publications used a mapping methodology without presenting a map</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Results — Definition of evidence map (sec:sec8)]</span>: Of the 31 evidence maps with elements of a definition (after collapsing duplicate project publications), 67% (21/31) identified gaps or future research needs, 58% (18/31) referenced audience engagement/user-friendly products, 55% (17/31) described a broad field, 48% (15/31) stated a systematic process, and 23% (7/31) stated a visual depiction; 68% (21/31) included 4 or 5 components.<blockquote>Thus, of the 31 evidence maps with elements of a definition, the most commonly stated component of the definition was a review of evidence to identify gaps or future research needs (67 %, 21/31).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Discussion (sec:sec14); Results — Definition of evidence map (sec:sec8)]</span>: Only four of 31 evidence maps (12%) satisfied all five components of the implied definition.<blockquote>However, only four of 31 studies (12 %) satisfied all five of these components.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Results — Domains used to classify data in evidence maps (sec:sec9); Table 2]</span>: Across 26 collapsed evidence maps presenting domains, the most common domain was literature size (13/26, 50%), followed by intervention (12/26, 46%), study design (10/26, 38%), sample size (10/26, 38%), disorder/condition (9/26, 35%), and outcomes (9/26, 35%), with an average of 4 domains (range 2 to 7).<blockquote>Thirteen evidence maps categorized their literature by the amount of literature relevant to a particular domain (literature size domain, 50 %, see Table 2). Other popular domains included intervention (N = 12, 46 %), study design (N = 10, 38 %), sample size (N = 10, 38 %), disorder/condition (N = 9, 35 %), and outcomes (N = 9, 35 %).</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Results — Visual representation of data (sec:sec11); Table 2]</span>: Among 24 collapsed published visual evidence maps, cross-tabular format was most common (10/24, 42%), followed by bubble plots (8/24, 33%), flow charts (2/24, 8%), bar charts (2/24, 8%), and conceptual frameworks (2/24, 8%); 16/24 (67%) presented more than one table or graphic.<blockquote>Most of the 24 published evidence maps used some variant of a cross-tabular format for their main findings, with counts or sums of publications arrayed across various domains (N = 10, 42 %). Eight bubble plots (33 %), two flow charts (8 %), and two bar charts (8 %) were used as the main findings diagram in evidence mapping publications.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Inconsistent percentage rounding for 21/31 (67% vs 68%) and 4/31 (12% vs 13%)</h3></div><div class="ticket-meta">ID: <code>tkt_dc558174d010</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In the Results section (&#x27;Definition of evidence map&#x27;) and Abstract, the fraction 21/31 (67.74%) is reported as 67% for identifying gaps/future research needs, whereas one paragraph later the exact same fraction 21/31 is reported as 68% for including four or five definition components. In the Discussion, 4/31 (12.90%) is reported as 12% instead of 13%. All other reported percentages in the section round correctly to the nearest integer. These are minor presentation/truncation errors that do not affect the qualitative findings.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results — Definition of evidence map (sec:sec8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Thus, of the 31 evidence maps with elements of a definition, the most commonly stated component of the definition was a review of evidence to identify gaps or future research needs (67 %, 21/31).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results — Definition of evidence map (sec:sec8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Thus, 68 % (21/31) evidence maps with definitions included four or five of the five most common components.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion (sec:sec14)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>However, only four of 31 studies (12 %) satisfied all five of these components.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>21/31 = 0.677419... -&gt; 67.74%, rounds to 68% (not 67%). Reported as 67% for gaps and 68% for 4-of-5/5-of-5 components. 4/31 = 0.129032... -&gt; 12.90%, rounds to 13% (not 12%).</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_percentages.py</code></pre><p><strong>Observed summary:</strong> Confirmed 21/31 = 67.74% (rounds to 68%, reported as both 67% and 68%) and 4/31 = 12.90% (rounds to 13%, reported as 12%).</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the Results section (&#x27;Definition of evidence map&#x27;) and Abstract, the fraction 21/31 (67.74%) is reported as 67% for identifying gaps/future research needs, whereas one paragraph later the exact same fraction 21/31 is reported as 68% for including four or five definition components. In the Discussion, 4/31 (12.90%) is reported as 12% instead of 13%. All other reported percentages in the section round correctly to the nearest integer. These are minor presentation/truncation errors that do not affect the qualitative findings.</p><div class="anchor-block"><div class="muted"><strong>Results — Definition of evidence map (sec:sec8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Thus, of the 31 evidence maps with elements of a definition, the most commonly stated component of the definition was a review of evidence to identify gaps or future research needs (67 %, 21/31).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results — Definition of evidence map (sec:sec8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Thus, 68 % (21/31) evidence maps with definitions included four or five of the five most common components.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Discussion (sec:sec14)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>However, only four of 31 studies (12 %) satisfied all five of these components.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_percentages.py</code></pre><p><strong>Observed summary:</strong> Confirmed 21/31 = 67.74% (rounds to 68%, reported as both 67% and 68%) and 4/31 = 12.90% (rounds to 13%, reported as 12%).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against the Abstract, Results (&#x27;Definition of evidence map&#x27;), and Discussion: 21/31 = 67.74% is reported as 67% for identifying gaps/future research needs and as 68% one paragraph later for including 4 or 5 components; 4/31 = 12.90% is reported as 12% in the Discussion instead of 13%. No footnote or appendix explains truncation versus rounding. Confirmed as a genuine minor reporting inconsistency.</p><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_percentages.py</code></pre><p><strong>Observed summary:</strong> Confirmed 21/31 = 67.74% (reported as both 67% and 68%) and 4/31 = 12.90% (reported as 12%).</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Denominator mismatch (30 vs 31) and citation-list count mismatch (16 vs 17) in definition synthesis</h3></div><div class="ticket-meta">ID: <code>tkt_d04bec5aa8d8</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In &#x27;Definition of evidence map&#x27;, the authors start from 39 included publications, collapse 8 online publications into 2 projects (GEM and headspace, -6) and 2 dual-publication pairs [41, 48, 49, 58] into 2 maps (-2), and state that 1 publication [32] provided neither definition nor citation (-1). That leaves 30 evidence maps with definitions/citations, yet the narrative immediately reports all proportions over a denominator of 31 (consistent with including [32] in Table 1&#x27;s 24+2+5=31 collapsed entries). In the next paragraph, the text states &#x27;Seventeen of the evidence maps included four of the five definition components&#x27; but lists 16 bracketed references ([16, 35–38, 40–42, 44–47, 51–53, 56]), so 1 + 3 + 16 = 20 rather than 21. These minor counting discrepancies do not change the review&#x27;s main conclusion.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results — Definition of evidence map (sec:sec8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Of the 39 included studies, eight were associated with two evidence mapping projects: GEM [16, 62, 64, 65] and headspace [17, 61, 63, 66]; these publications were grouped by project in the following discussion since publications from the same project employ the same definition. In two instances, there were two publications from a single mapping project, and these were also grouped, resulting in two evidence maps from these four publications [41, 48, 49, 58]. One publication provided neither definition nor citation [32].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results — Definition of evidence map (sec:sec8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Seventeen of the evidence maps included four of the five definition components, including those that used a systematic process or visual depiction without explicitly stating this [16, 35–38, 40–42, 44–47, 51–53, 56].</blockquote></div><h4>Math / Logic Trace</h4><pre><code>39 included - (8 - 2) online collapsing - (4 - 2) duplicate-pair collapsing = 31 total distinct maps (matching Table 1: 24 + 2 + 5 = 31). Subtracting 1 publication with neither definition nor citation [32] yields 30, not 31. Citation count in [16, 35-38, 40-42, 44-47, 51-53, 56] = 1 + 4 + 3 + 4 + 3 + 1 = 16, not 17.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_def_counts.py</code></pre><p><strong>Observed summary:</strong> Confirmed 39 - 6 - 2 - 1 = 30 vs reported denominator 31, and 16 cited refs in the 4-of-5 list vs text claim of 17.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In &#x27;Definition of evidence map&#x27;, the authors start from 39 included publications, collapse 8 online publications into 2 projects (GEM and headspace, -6) and 2 dual-publication pairs [41, 48, 49, 58] into 2 maps (-2), and state that 1 publication [32] provided neither definition nor citation (-1). That leaves 30 evidence maps with definitions/citations, yet the narrative immediately reports all proportions over a denominator of 31 (consistent with including [32] in Table 1&#x27;s 24+2+5=31 collapsed entries). In the next paragraph, the text states &#x27;Seventeen of the evidence maps included four of the five definition components&#x27; but lists 16 bracketed references ([16, 35–38, 40–42, 44–47, 51–53, 56]), so 1 + 3 + 16 = 20 rather than 21. These minor counting discrepancies do not change the review&#x27;s main conclusion.</p><div class="anchor-block"><div class="muted"><strong>Results — Definition of evidence map (sec:sec8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Of the 39 included studies, eight were associated with two evidence mapping projects: GEM [16, 62, 64, 65] and headspace [17, 61, 63, 66]; these publications were grouped by project in the following discussion since publications from the same project employ the same definition. In two instances, there were two publications from a single mapping project, and these were also grouped, resulting in two evidence maps from these four publications [41, 48, 49, 58]. One publication provided neither definition nor citation [32].</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results — Definition of evidence map (sec:sec8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Seventeen of the evidence maps included four of the five definition components, including those that used a systematic process or visual depiction without explicitly stating this [16, 35–38, 40–42, 44–47, 51–53, 56].</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_def_counts.py</code></pre><p><strong>Observed summary:</strong> Confirmed 39 - 6 - 2 - 1 = 30 vs reported denominator 31, and 16 cited refs in the 4-of-5 list vs text claim of 17.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified: 39 included publications minus 6 (8 online pubs collapsed into GEM and headspace) minus 2 (2 dual-publication pairs [41,48,49,58]) equals 31 collapsed maps (matching Table 1&#x27;s 24+2+5=31 entries). Although retention of [32] in the total denominator explains why N=31 was used in the &#x27;no citations&#x27; count (15/31), calling all 31 &#x27;evidence maps with elements of a definition&#x27; contradicts the prior sentence stating [32] had neither definition nor citation. Furthermore, the sentence claiming &#x27;Seventeen&#x27; 4-component maps lists exactly 16 references ([16, 35-38, 40-42, 44-47, 51-53, 56]), so 1 + 3 + 16 = 20, not 21. Confirmed as a genuine minor counting/reporting flaw.</p><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_def_counts.py</code></pre><p><strong>Observed summary:</strong> Confirmed 39 - 6 - 2 - 1 = 30 vs reported 31 denominator and 16 cited refs vs 17 claimed.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

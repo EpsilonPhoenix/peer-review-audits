@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross‐Sectional Studies: Strengths, Limitations, and Methodological Considerations — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Cross‐Sectional Studies: Strengths, Limitations, and Methodological Considerations</h1>
+      <p class="article-submeta">Sebastian‐Edgar Baumeister, Thomas Kocher, Panos N. Papapanou, Birte Holtfreter, Ryan T. Demmer · Journal of Periodontal Research (2026) · DOI: <a href="https://doi.org/10.1111/jre.70063" target="_blank" rel="noopener">10.1111/jre.70063</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">110 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. citation misrepresentation</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2026_10_1111_jre_70063_99878f37ad/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2026_10_1111_jre_70063_99878f37ad/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2026_10_1111_jre_70063_99878f37ad/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Section 3 misranks Mexican-Americans (2.3 pp drop) ahead of non-Hispanic whites (2.9 pp drop) in absolute severe periodontitis reduction.</h2>
+        <p class="prose-p j-prose">In Section 3 (Trend and Time-Series Studies), the authors cite Borrell et al. [29] and report that non-Hispanic blacks showed the largest absolute reduction in severe periodontitis prevalence (11.4% to 6.8%), followed by Mexican-Americans (6.9% to 4.6%) and non-Hispanic whites (6.7% to 3.8%). Subtracting the endpoints yields 4.6 percentage points for non-Hispanic blacks, 2.3 percentage points for Mexican-Americans, and 2.9 percentage points for non-Hispanic whites. Thus, non-Hispanic whites actually experienced a larger absolute reduction than Mexican-Americans (2.9 pp vs. 2.3 pp). Non-Hispanic whites also had a larger relative reduction (43.3% vs. 33.3%). This is a localized arithmetic/ordering error that does not affect the tutorial&#x27;s methodological guidance.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3 (Trend and Time-Series Studies), paragraph 2</span>
+          “This decline occurred across all racial/ethnic groups, with non‐Hispanic blacks showing the largest absolute reduction (from 11.4% to 6.8%), followed by Mexican‐Americans (6.9% to 4.6%) and non‐Hispanic whites (6.7% to 3.8%).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_borrell.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1">groups = {
+    <span class="tok-str">&quot;Non-Hispanic blacks&quot;</span>: (<span class="tok-num">11.4</span>, <span class="tok-num">6.8</span>),
+    <span class="tok-str">&quot;Mexican-Americans&quot;</span>: (<span class="tok-num">6.9</span>, <span class="tok-num">4.6</span>),
+    <span class="tok-str">&quot;Non-Hispanic whites&quot;</span>: (<span class="tok-num">6.7</span>, <span class="tok-num">3.8</span>),
+}
+abs_reds = {g: <span class="tok-bi">round</span>(a - b, <span class="tok-num">4</span>) <span class="tok-kw">for</span> g, (a, b) <span class="tok-kw">in</span> groups.items()}
+rel_reds = {g: <span class="tok-bi">round</span>((a - b) / a * <span class="tok-num">100</span>, <span class="tok-num">2</span>) <span class="tok-kw">for</span> g, (a, b) <span class="tok-kw">in</span> groups.items()}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Absolute reductions (pp):&quot;</span>, abs_reds)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Relative reductions (%):&quot;</span>, rel_reds)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ranked by absolute reduction:&quot;</span>, <span class="tok-bi">sorted</span>(abs_reds.items(), key=<span class="tok-kw">lambda</span> x: -x[<span class="tok-num">1</span>]))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ranked by relative reduction:&quot;</span>, <span class="tok-bi">sorted</span>(rel_reds.items(), key=<span class="tok-kw">lambda</span> x: -x[<span class="tok-num">1</span>]))
+<span class="tok-kw">assert</span> abs_reds[<span class="tok-str">&quot;Non-Hispanic whites&quot;</span>] &gt; abs_reds[<span class="tok-str">&quot;Mexican-Americans&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CONFIRMED: NH whites (-2.9 pp) &gt; Mexican-Americans (-2.3 pp), contradicting text order.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Absolute reductions (pp): {&#x27;Non-Hispanic blacks&#x27;: 4.6, &#x27;Mexican-Americans&#x27;: 2.3, &#x27;Non-Hispanic whites&#x27;: 2.9}
+Relative reductions (%): {&#x27;Non-Hispanic blacks&#x27;: 40.35, &#x27;Mexican-Americans&#x27;: 33.33, &#x27;Non-Hispanic whites&#x27;: 43.28}
+Ranked by absolute reduction: [(&#x27;Non-Hispanic blacks&#x27;, 4.6), (&#x27;Non-Hispanic whites&#x27;, 2.9), (&#x27;Mexican-Americans&#x27;, 2.3)]
+Ranked by relative reduction: [(&#x27;Non-Hispanic whites&#x27;, 43.28), (&#x27;Non-Hispanic blacks&#x27;, 40.35), (&#x27;Mexican-Americans&#x27;, 33.33)]
+CONFIRMED: NH whites (-2.9 pp) &gt; Mexican-Americans (-2.3 pp), contradicting text order.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section 3 (Trend and Time-Series Studies), the authors cite Borrell et al. [29] and report that non-Hispanic blacks showed the largest absolute reduction in severe periodontitis prevalence (11.4% to 6.8%), followed by Mexican-Americans (6.9% to 4.6%) and non-Hispanic whites (6.7% to 3.8%). Subtracting the endpoints yields 4.6 percentag…" data-full="In Section 3 (Trend and Time-Series Studies), the authors cite Borrell et al. [29] and report that non-Hispanic blacks showed the largest absolute reduction in severe periodontitis prevalence (11.4% to 6.8%), followed by Mexican-Americans (6.9% to 4.6%) and non-Hispanic whites (6.7% to 3.8%). Subtracting the endpoints yields 4.6 percentage points for non-Hispanic blacks, 2.3 percentage points for Mexican-Americans, and 2.9 percentage points for non-Hispanic whites. Thus, non-Hispanic whites actually experienced a larger absolute reduction than Mexican-Americans (2.9 pp vs. 2.3 pp). Non-Hispanic whites also had a larger relative reduction (43.3% vs. 33.3%). This is a localized arithmetic/ordering error that does not affect the tutorial&#x27;s methodological guidance." data-expanded="0">In Section 3 (Trend and Time-Series Studies), the authors cite Borrell et al. [29] and report that non-Hispanic blacks showed the largest absolute reduction in severe periodontitis prevalence (11.4% to 6.8%), followed by Mexican-Americans (6.9% to 4.6%) and non-Hispanic whites (6.7% to 3.8%). Subtracting the endpoints yields 4.6 percentag…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified by subtracting the reported NHANES III and NHANES 1999-2000 severe periodontitis prevalences: non-Hispanic blacks 11.4% - 6.8% = 4.6 pp, Mexican-Americans 6.9% - 4.6% = 2.3 pp, non-Hispanic whites 6.7% - 3.8% = 2.9 pp. Neither absolute nor relative (40.35%, 33.33%, 43.28%) ordering places Mexican-Americans ahead of…" data-full="Independently verified by subtracting the reported NHANES III and NHANES 1999-2000 severe periodontitis prevalences: non-Hispanic blacks 11.4% - 6.8% = 4.6 pp, Mexican-Americans 6.9% - 4.6% = 2.3 pp, non-Hispanic whites 6.7% - 3.8% = 2.9 pp. Neither absolute nor relative (40.35%, 33.33%, 43.28%) ordering places Mexican-Americans ahead of non-Hispanic whites. No footnote or correction resolves this; confirmed as a localized minor error." data-expanded="0">Independently verified by subtracting the reported NHANES III and NHANES 1999-2000 severe periodontitis prevalences: non-Hispanic blacks 11.4% - 6.8% = 4.6 pp, Mexican-Americans 6.9% - 4.6% = 2.3 pp, non-Hispanic whites 6.7% - 3.8% = 2.9 pp. Neither absolute nor relative (40.35%, 33.33%, 43.28%) ordering places Mexican-Americans ahead of…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>2. Table 3&#x27;s final row erroneously assigns &#x27;tooth loss, dental visits&#x27; as the outcome of Eichmeyer &amp; Zhang&#x27;s (2022) opioid dependence study.</h2>
+        <p class="prose-p j-prose">In the final row of Table 3, the Characteristics column lists &#x27;Outcome: tooth loss, dental visits&#x27; for the cited example Eichmeyer and Zhang (2022) [16] on low- versus high-intensity opioid prescriptions using arbitrary emergency-department provider assignment. Reference [16] is titled &#x27;Pathways Into Opioid Dependence: Evidence From Practice Variation in Emergency Departments&#x27; (AEJ: Applied Economics), so &#x27;tooth loss, dental visits&#x27; appears to be a copy-paste error carried over from the immediately preceding row (Baumeister et al., 2025 [15]). This is a localized table labeling error and does not undermine the tutorial&#x27;s methodological content.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, final row (Characteristics column)</span>
+          “Outcome: tooth loss, dental visits”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · References, item 16</span>
+          “Eichmeyer S. and Zhang J., “Pathways Into Opioid Dependence: Evidence From Practice Variation in Emergency Departments,” American Economic Journal: Applied Economics”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Standalone verification of Section 3 (Trend and Time-Series Studies), para 2</span>
+<span class="tok-com"># Severe periodontitis prevalence from Borrell et al. [29]: NHANES III -&gt; 1999-2000</span>
+groups = {
+    <span class="tok-str">&quot;Non-Hispanic blacks&quot;</span>: (<span class="tok-num">11.4</span>, <span class="tok-num">6.8</span>),
+    <span class="tok-str">&quot;Mexican-Americans&quot;</span>: (<span class="tok-num">6.9</span>, <span class="tok-num">4.6</span>),
+    <span class="tok-str">&quot;Non-Hispanic whites&quot;</span>: (<span class="tok-num">6.7</span>, <span class="tok-num">3.8</span>),
+}
+abs_reds = {g: <span class="tok-bi">round</span>(a - b, <span class="tok-num">4</span>) <span class="tok-kw">for</span> g, (a, b) <span class="tok-kw">in</span> groups.items()}
+rel_reds = {g: <span class="tok-bi">round</span>((a - b) / a * <span class="tok-num">100</span>, <span class="tok-num">2</span>) <span class="tok-kw">for</span> g, (a, b) <span class="tok-kw">in</span> groups.items()}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Absolute reductions (pp):&quot;</span>, abs_reds)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Relative reductions (%):&quot;</span>, rel_reds)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ranked by absolute reduction:&quot;</span>, <span class="tok-bi">sorted</span>(abs_reds.items(), key=<span class="tok-kw">lambda</span> x: -x[<span class="tok-num">1</span>]))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Ranked by relative reduction:&quot;</span>, <span class="tok-bi">sorted</span>(rel_reds.items(), key=<span class="tok-kw">lambda</span> x: -x[<span class="tok-num">1</span>]))
+<span class="tok-kw">assert</span> abs_reds[<span class="tok-str">&quot;Non-Hispanic whites&quot;</span>] &gt; abs_reds[<span class="tok-str">&quot;Mexican-Americans&quot;</span>]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;CONFIRMED: NH whites (-2.9 pp) &gt; Mexican-Americans (-2.3 pp), contradicting text order.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Absolute reductions (pp): {&#x27;Non-Hispanic blacks&#x27;: 4.6, &#x27;Mexican-Americans&#x27;: 2.3, &#x27;Non-Hispanic whites&#x27;: 2.9}
+Relative reductions (%): {&#x27;Non-Hispanic blacks&#x27;: 40.35, &#x27;Mexican-Americans&#x27;: 33.33, &#x27;Non-Hispanic whites&#x27;: 43.28}
+Ranked by absolute reduction: [(&#x27;Non-Hispanic blacks&#x27;, 4.6), (&#x27;Non-Hispanic whites&#x27;, 2.9), (&#x27;Mexican-Americans&#x27;, 2.3)]
+Ranked by relative reduction: [(&#x27;Non-Hispanic whites&#x27;, 43.28), (&#x27;Non-Hispanic blacks&#x27;, 40.35), (&#x27;Mexican-Americans&#x27;, 33.33)]
+CONFIRMED: NH whites (-2.9 pp) &gt; Mexican-Americans (-2.3 pp), contradicting text order.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In the final row of Table 3, the Characteristics column lists &#x27;Outcome: tooth loss, dental visits&#x27; for the cited example Eichmeyer and Zhang (2022) [16] on low- versus high-intensity opioid prescriptions using arbitrary emergency-department provider assignment. Reference [16] is titled &#x27;Pathways Into Opioid Dependence: Evidence From Pract…" data-full="In the final row of Table 3, the Characteristics column lists &#x27;Outcome: tooth loss, dental visits&#x27; for the cited example Eichmeyer and Zhang (2022) [16] on low- versus high-intensity opioid prescriptions using arbitrary emergency-department provider assignment. Reference [16] is titled &#x27;Pathways Into Opioid Dependence: Evidence From Practice Variation in Emergency Departments&#x27; (AEJ: Applied Economics), so &#x27;tooth loss, dental visits&#x27; appears to be a copy-paste error carried over from the immediately preceding row (Baumeister et al., 2025 [15]). This is a localized table labeling error and does not undermine the tutorial&#x27;s methodological content." data-expanded="0">In the final row of Table 3, the Characteristics column lists &#x27;Outcome: tooth loss, dental visits&#x27; for the cited example Eichmeyer and Zhang (2022) [16] on low- versus high-intensity opioid prescriptions using arbitrary emergency-department provider assignment. Reference [16] is titled &#x27;Pathways Into Opioid Dependence: Evidence From Pract…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 3 and References item 16. Row 12 repeats &#x27;Outcome: tooth loss, dental visits&#x27; verbatim from row 11 while describing low- vs. high-intensity opioid prescriptions and citing Eichmeyer &amp; Zhang (2022), &#x27;Pathways Into Opioid Dependence: Evidence From Practice Variation in Emergency Departments.&#x27; No footnote…" data-full="Independently verified against Table 3 and References item 16. Row 12 repeats &#x27;Outcome: tooth loss, dental visits&#x27; verbatim from row 11 while describing low- vs. high-intensity opioid prescriptions and citing Eichmeyer &amp; Zhang (2022), &#x27;Pathways Into Opioid Dependence: Evidence From Practice Variation in Emergency Departments.&#x27; No footnote explains this discrepancy; confirmed as a localized copy-paste labeling error (minor)." data-expanded="0">Independently verified against Table 3 and References item 16. Row 12 repeats &#x27;Outcome: tooth loss, dental visits&#x27; verbatim from row 11 while describing low- vs. high-intensity opioid prescriptions and citing Eichmeyer &amp; Zhang (2022), &#x27;Pathways Into Opioid Dependence: Evidence From Practice Variation in Emergency Departments.&#x27; No footnote…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

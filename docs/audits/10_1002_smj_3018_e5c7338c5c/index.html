@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate governance and the rise of integrating corporate social responsibility criteria in executive compensation: Effectiveness and implications for firm outcomes — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Corporate governance and the rise of integrating corporate social responsibility criteria in executive compensation: Effectiveness and implications for firm outcomes</h1>
+      <p class="article-submeta">Caroline Flammer, Bryan Hong, Dylan B. Minor · Strategic Management Journal (2019) · DOI: <a href="https://doi.org/10.1002/smj.3018" target="_blank" rel="noopener">10.1002/smj.3018</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">1 flaw</span><span class="meta-chip">875 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. identification flaw</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2019_10_1002_smj_3018_e5c7338c5c/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2019_10_1002_smj_3018_e5c7338c5c/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2019_10_1002_smj_3018_e5c7338c5c/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">identification flaw</span>
+        </div>
+        <h2>1. Reported 2SLS estimates match OLS nearly identically across Tables 4-7 despite relying on a single binary instrument that switches in only two states.</h2>
+        <p class="prose-p j-prose">The paper claims causal identification via two-stage least squares (2SLS) using state-level enactment of constituency statutes, which only switched in Texas (2006) and Nebraska (2007) during 2004-2013. Yet across all 9 outcomes in Table 4 (OLS) vs Table 5 (2SLS), 6 of 9 main coefficients are identical to 3 decimal places (r = 0.9999, max diff = 0.003), all 9 R-squared values are identical to 2 decimal places, and median SE inflation is only 1.12x (while several control SEs drop sharply, e.g., ROA SE in Tobin&#x27;s Q falls from 1.375 to 0.609). The text explicitly describes a manual two-step plug-in regression rather than joint 2SLS, and Table 6b instruments two endogenous regressors (CSR contracting and CSR contracting x Specific) with only one reported instrument and no second first stage.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · sec:two_stage_least_squares_2sls_regressions</span>
+          “Two of them adopted a constituency statute during the sample period—Texas in 2006 and Nebraska in 2007.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · sec:csr_contractingit_ai_at_b_constituency_statuteit</span>
+          “In the second-stage regression, we then re-estimate equation (1) using CSR contracting (instrumented) instead of CSR contracting:”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 (p. 39)</span>
+          “CSR contracting | 0.012 | 0.062 | 0.208 | 0.130 0.079 | -0.087 | 0.028 | 0.018 | 0.010”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_2sls_vs_ols.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Table 4 (OLS) vs Table 5 (2SLS) main CSR contracting coefficients &amp; SEs (pp. 39-40)</span>
+cols = [<span class="tok-str">&quot;LT-idx&quot;</span>, <span class="tok-str">&quot;TobinQ&quot;</span>, <span class="tok-str">&quot;KLD&quot;</span>, <span class="tok-str">&quot;KLD_env&quot;</span>, <span class="tok-str">&quot;KLD_emp&quot;</span>, <span class="tok-str">&quot;logTRI&quot;</span>, <span class="tok-str">&quot;Green&quot;</span>, <span class="tok-str">&quot;Poll&quot;</span>, <span class="tok-str">&quot;Renew&quot;</span>]
+b_ols = np.array([<span class="tok-num">0.012</span>, <span class="tok-num">0.062</span>, <span class="tok-num">0.208</span>, <span class="tok-num">0.130</span>, <span class="tok-num">0.079</span>, -<span class="tok-num">0.087</span>, <span class="tok-num">0.028</span>, <span class="tok-num">0.018</span>, <span class="tok-num">0.010</span>])
+b_2sls = np.array([<span class="tok-num">0.012</span>, <span class="tok-num">0.062</span>, <span class="tok-num">0.211</span>, <span class="tok-num">0.129</span>, <span class="tok-num">0.082</span>, -<span class="tok-num">0.087</span>, <span class="tok-num">0.028</span>, <span class="tok-num">0.018</span>, <span class="tok-num">0.010</span>])
+se_ols = np.array([<span class="tok-num">0.004</span>, <span class="tok-num">0.031</span>, <span class="tok-num">0.109</span>, <span class="tok-num">0.061</span>, <span class="tok-num">0.079</span>, <span class="tok-num">0.024</span>, <span class="tok-num">0.012</span>, <span class="tok-num">0.010</span>, <span class="tok-num">0.016</span>])
+se_2sls = np.array([<span class="tok-num">0.005</span>, <span class="tok-num">0.034</span>, <span class="tok-num">0.122</span>, <span class="tok-num">0.065</span>, <span class="tok-num">0.090</span>, <span class="tok-num">0.042</span>, <span class="tok-num">0.013</span>, <span class="tok-num">0.011</span>, <span class="tok-num">0.024</span>])
+r2_ols = np.array([<span class="tok-num">0.53</span>, <span class="tok-num">0.87</span>, <span class="tok-num">0.84</span>, <span class="tok-num">0.79</span>, <span class="tok-num">0.79</span>, <span class="tok-num">0.93</span>, <span class="tok-num">0.84</span>, <span class="tok-num">0.81</span>, <span class="tok-num">0.60</span>])
+r2_2sls = np.array([<span class="tok-num">0.53</span>, <span class="tok-num">0.87</span>, <span class="tok-num">0.84</span>, <span class="tok-num">0.79</span>, <span class="tok-num">0.79</span>, <span class="tok-num">0.93</span>, <span class="tok-num">0.84</span>, <span class="tok-num">0.81</span>, <span class="tok-num">0.60</span>])
+
+<span class="tok-com"># Control SE anomaly: ROA SE in Tobin&#x27;s Q (col 2), Size SE in Green patents (col 7)</span>
+roa_se_ols, roa_se_2sls = <span class="tok-num">1.375</span>, <span class="tok-num">0.609</span>
+size_se_ols, size_se_2sls = <span class="tok-num">0.032</span>, <span class="tok-num">0.016</span>
+
+<span class="tok-com"># Table 7 (OLS vs 2SLS share of CSR comp, p. 42)</span>
+t7_ols = np.array([<span class="tok-num">0.173</span>, <span class="tok-num">1.090</span>, <span class="tok-num">4.115</span>, <span class="tok-num">3.537</span>, <span class="tok-num">0.578</span>, -<span class="tok-num">0.920</span>, <span class="tok-num">0.733</span>, <span class="tok-num">0.488</span>, <span class="tok-num">0.244</span>])
+t7_2sls = np.array([<span class="tok-num">0.175</span>, <span class="tok-num">1.084</span>, <span class="tok-num">4.188</span>, <span class="tok-num">3.526</span>, <span class="tok-num">0.662</span>, -<span class="tok-num">0.920</span>, <span class="tok-num">0.736</span>, <span class="tok-num">0.491</span>, <span class="tok-num">0.245</span>])
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;T4 vs T5 coef corr: {np.corrcoef(b_ols, b_2sls)[0,1]:.6f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;T4 vs T5 max abs diff: {np.max(np.abs(b_ols - b_2sls)):.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;T4 vs T5 exact matches (3 dp): {int(np.sum(b_ols == b_2sls))}/9&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;T4 vs T5 R2 exact matches (2 dp): {int(np.sum(r2_ols == r2_2sls))}/9&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;T4 vs T5 SE_2SLS/SE_OLS min={np.min(se_2sls/se_ols):.2f} median={np.median(se_2sls/se_ols):.2f} max={np.max(se_2sls/se_ols):.2f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;ROA SE ratio (col 2, 2SLS/OLS): {roa_se_2sls/roa_se_ols:.2f} (1.375 -&gt; 0.609)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Size SE ratio (col 7, 2SLS/OLS): {size_se_2sls/size_se_ols:.2f} (0.032 -&gt; 0.016)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;T7 coef corr: {np.corrcoef(t7_ols, t7_2sls)[0,1]:.6f}, max rel diff: {np.max(np.abs(t7_ols-t7_2sls)/np.maximum(np.abs(t7_ols),1e-9)):.3f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">T4 vs T5 coef corr: 0.999893
+T4 vs T5 max abs diff: 0.0030
+T4 vs T5 exact matches (3 dp): 6/9
+T4 vs T5 R2 exact matches (2 dp): 9/9
+T4 vs T5 SE_2SLS/SE_OLS min=1.07 median=1.12 max=1.75
+ROA SE ratio (col 2, 2SLS/OLS): 0.44 (1.375 -&gt; 0.609)
+Size SE ratio (col 7, 2SLS/OLS): 0.50 (0.032 -&gt; 0.016)
+T7 coef corr: 0.999790, max rel diff: 0.145</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="The paper claims causal identification via two-stage least squares (2SLS) using state-level enactment of constituency statutes, which only switched in Texas (2006) and Nebraska (2007) during 2004-2013. Yet across all 9 outcomes in Table 4 (OLS) vs Table 5 (2SLS), 6 of 9 main coefficients are identical to 3 decimal places (r = 0.9999, max…" data-full="The paper claims causal identification via two-stage least squares (2SLS) using state-level enactment of constituency statutes, which only switched in Texas (2006) and Nebraska (2007) during 2004-2013. Yet across all 9 outcomes in Table 4 (OLS) vs Table 5 (2SLS), 6 of 9 main coefficients are identical to 3 decimal places (r = 0.9999, max diff = 0.003), all 9 R-squared values are identical to 2 decimal places, and median SE inflation is only 1.12x (while several control SEs drop sharply, e.g., ROA SE in Tobin&#x27;s Q falls from 1.375 to 0.609). The text explicitly describes a manual two-step plug-in regression rather than joint 2SLS, and Table 6b instruments two endogenous regressors (CSR contracting and CSR contracting x Specific) with only one reported instrument and no second first stage." data-expanded="0">The paper claims causal identification via two-stage least squares (2SLS) using state-level enactment of constituency statutes, which only switched in Texas (2006) and Nebraska (2007) during 2004-2013. Yet across all 9 outcomes in Table 4 (OLS) vs Table 5 (2SLS), 6 of 9 main coefficients are identical to 3 decimal places (r = 0.9999, max…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against the full paper text, footnotes, Tables 4-7, and Appendix Table A1. No footnote, appendix, or discussion explains why all 27 R-squared values match OLS to 2 decimal places across Tables 4-5, 6a-6b, and 7a-7b, why 6/9 Table 4 vs 5 main coefficients match identically to 3 decimal places (r=0.9999, max diff 0.00…" data-full="Independently verified against the full paper text, footnotes, Tables 4-7, and Appendix Table A1. No footnote, appendix, or discussion explains why all 27 R-squared values match OLS to 2 decimal places across Tables 4-5, 6a-6b, and 7a-7b, why 6/9 Table 4 vs 5 main coefficients match identically to 3 decimal places (r=0.9999, max diff 0.003) despite identification relying solely on two states (TX 2006, NE 2007), or why control SEs drop sharply in 2SLS (e.g., ROA SE in Tobin&#x27;s Q drops from 1.375 to 0.609). The text explicitly specifies a manual two-step plug-in procedure rather than joint 2SLS, and Table 6b includes two endogenous regressors (CSR contracting and CSR contracting x Specific) with only a single instrument defined and no second first stage. This is a genuine major identification/implementation flaw affecting the paper&#x27;s causal 2SLS claims (while the underlying OLS associations remain internally consistent)." data-expanded="0">Independently verified against the full paper text, footnotes, Tables 4-7, and Appendix Table A1. No footnote, appendix, or discussion explains why all 27 R-squared values match OLS to 2 decimal places across Tables 4-5, 6a-6b, and 7a-7b, why 6/9 Table 4 vs 5 main coefficients match identically to 3 decimal places (r=0.9999, max diff 0.00…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

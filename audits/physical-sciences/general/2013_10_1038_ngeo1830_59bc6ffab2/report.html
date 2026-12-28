@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Anthropogenic perturbation of the carbon fluxes from land to ocean</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Anthropogenic perturbation of the carbon fluxes from land to ocean</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1038_ngeo1830_59bc6ffab2</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Pierre A. G. Regnier, Pierre Friedlingstein, Philippe Ciais, Fred T. Mackenzie, Nicolas Gruber, Ivan A. Janssens, Goulven Gildas Laruelle, Ronny Lauerwald, Sebastiaan Luyssaert, Andreas J. Andersson, Sandra Arndt, Carol Arnosti, Alberto Vieira Borges, Andrew W. Dale, Angela V. Gallego-Sala, Yves Goddéris, Nicolas Goossens, Jens Hartmann, Christoph Heinze, Tatiana Ilyina, Fortunat Joos, Douglas Edward LaRowe, Jens Leifeld, Filip J. R. Meysman, Guy Munhoven, Peter A. Raymond, Renato Spahni, Parvadha Suntharalingam, Martin Thullner</div><div class="meta-item"><span class="meta-label">Year</span>2013</div><div class="meta-item"><span class="meta-label">Venue</span>Nature Geoscience</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1038/ngeo1830</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Literature synthesis and steady-state / perturbation mass-balance accounting along the land-ocean aquatic continuum (inland waters, estuaries, coastal ocean, open ocean), comparing pre-industrial (~1750) and present-day (2000-2010) carbon budgets with SOCCR-based categorical uncertainty propagation.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>6 total (4 passed, 2 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:11:36 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">11</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract (p. 1) and Anthropogenic perturbation: Inland waters (p. 6)]</span>: Anthropogenic perturbation may have increased the lateral flux of carbon to inland waters by up to 1.0 Pg C yr-1 since pre-industrial times, mainly from enhanced carbon export from soils.<blockquote>We show that anthropogenic perturbation may have increased the flux of carbon to inland waters by as much as 1.0 Pg C yr-1 since pre-industrial times, mainly owing to enhanced carbon export from soils.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract (p. 1), Coastal ocean summary (p. 7), and Figure 3b (p. 7)]</span>: Most of the additional anthropogenic carbon entering inland waters is emitted back to the atmosphere as CO2 (~0.4 Pg C yr-1 in abstract; ~0.55 Pg C yr-1 gross / 0.35 Pg C yr-1 net in Fig. 3b) or sequestered in sediments (~0.5 Pg C yr-1 in abstract; 0.55 Pg C yr-1 in Fig. 3b), leaving ~0.1 Pg C yr-1 perturbation export to the open ocean.<blockquote>Most of this additional carbon input to upstream rivers is either emitted back to the atmosphere as carbon dioxide (~0.4 Pg C yr-1) or sequestered in sediments (~0.5 Pg C yr-1) along the continuum of freshwater bodies, estuaries and coastal waters, leaving only a perturbation carbon input of ~0.1 Pg C yr-1 to the open ocean.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract (p. 1), Figure 3 (p. 7), and Implications for the global carbon budget (p. 8)]</span>: Present-day terrestrial ecosystems store ~0.9 Pg C yr-1 (0.9 +- 1.4 Pg C yr-1 in Fig. 3b), consistent with forest inventories (~0.8 Pg C yr-1) but substantially lower than the traditional Global Carbon Project estimate of 1.5 +- 1.2 Pg C yr-1 that ignores lateral carbon flux perturbations.<blockquote>According to our analysis, terrestrial ecosystems store ~0.9 Pg C yr-1 at present, which is in agreement with results from forest inventories but significantly differs from the figure of 1.5 Pg C yr-1 previously estimated when ignoring changes in lateral carbon fluxes.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Contemporary estimates: Inland waters (pp. 2-4)]</span>: Present-day bulk carbon inputs to freshwaters are estimated at 2.7-2.9 Pg C yr-1 (median 2.8 Pg C yr-1), yielding 1.9 Pg C yr-1 soil-derived C (F1), 1.1 Pg C yr-1 CO2 outgassing (F7), 0.6 Pg C yr-1 sediment burial (F8), and 1.0 Pg C yr-1 riverine export to estuaries (F9).<blockquote>The present-day bulk C input (natural plus anthro</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Implications for the global carbon budget (p. 8)]</span>: The net anthropogenic CO2 budget including the boundless carbon cycle implies a net land anthropogenic CO2 uptake (terrestrial + freshwaters + estuaries) of ~1.3 Pg C yr-1 and ocean uptake (coastal + open ocean) of ~2.5 Pg C yr-1.<blockquote>ecosystems is only about 1.3 Pg C yr–1, while the ocean uptake of</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (11)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_04cd87191a48</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_8</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_0a0e9831d909</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_6</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_1873ab28a376</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_5</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_2067cb5fa63b</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_11</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_257766fa786f</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_9</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_381cdc307bfc</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_1</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE PUBLISHED ONLINE: 9 JUNE 2013 |)</td></tr><tr><td><code>flg_8ba5d63a1f7b</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_7</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_8e55336ec7cb</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_3</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_c1876515c70c</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_4</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_e5dcb9323daa</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_2</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr><tr><td><code>flg_f09ad8bd7f54</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_10</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (REVIEW ARTICLE NATURE GEOSCIENCE)</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Abstract claims terrestrial storage &#x27;significantly differs&#x27; from 1.5 Pg C yr-1 despite overlapping 1-sigma uncertainties</h3></div><div class="ticket-meta">ID: <code>tkt_3564b99f5ce5</code> &middot; Violation: <code>non_significant_spin</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> The abstract states that terrestrial ecosystems store ~0.9 Pg C yr-1, which &#x27;significantly differs from the figure of 1.5 Pg C yr-1 previously estimated when ignoring changes in lateral carbon fluxes.&#x27; In Figure 3 (p. 7), however, the paper reports 1-sigma Gaussian uncertainties of 1.5 +- 1.2 Pg C yr-1 (traditional GCP) and 0.9 +- 1.4 Pg C yr-1 (boundless carbon cycle). Treating the two estimates marginally yields z = 0.325 (p = 0.745). Even after cancelling all shared GCP terms (fossil fuels, LUC, atmospheric growth, and open-ocean uptake) so the difference depends solely on the LOAC perturbation fluxes (FEOBCC - COUBCC - export = 0.55 - 0.20 - 0.95 = -0.60 Pg C yr-1), the propagated 1-sigma uncertainty is sqrt(0.28^2 + 0.10^2 + 0.50^2) = 0.582 Pg C yr-1, giving z = 1.031 (two-sided p = 0.302).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Abstract (p. 1)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>but significantly differs from the figure of 1.5 Pg C yr-1 previously estimated when ignoring changes in lateral carbon fluxes.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3a (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ΔC = 1.5 ± 1.2</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3b (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ΔC = 0.9 ± 1.4</blockquote></div><h4>Math / Logic Trace</h4><pre><code>diff = 1.5 - 0.9 = 0.60 Pg C yr-1. Marginal: sigma = sqrt(1.2^2 + 1.4^2) = 1.844, z = 0.60/1.844 = 0.325, two-sided p = 0.745. Paired (cancelling shared FF, LUC, atmosphere, and open-ocean terms): dC_bound - dC_trad = FEOBCC - COUBCC - E_LOAC = 0.55 - 0.20 - 0.95 = -0.60 Pg C yr-1; sigma = sqrt(0.28^2 + 0.10^2 + 0.50^2) = 0.582 Pg C yr-1, z = 0.60/0.582 = 1.031, two-sided p = 0.302. Neither test approaches conventional statistical significance, though the qualitative point change is large (-40%).</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_t1_significance.py</code></pre><p><strong>Observed summary:</strong> diff=0.60 Pg C yr^-1; marginal z=0.325 (p=0.745); paired LOAC-only z=1.031 (p=0.302).</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The abstract states that terrestrial ecosystems store ~0.9 Pg C yr-1, which &#x27;significantly differs from the figure of 1.5 Pg C yr-1 previously estimated when ignoring changes in lateral carbon fluxes.&#x27; In Figure 3 (p. 7), however, the paper reports 1-sigma Gaussian uncertainties of 1.5 +- 1.2 Pg C yr-1 (traditional GCP) and 0.9 +- 1.4 Pg C yr-1 (boundless carbon cycle). Treating the two estimates marginally yields z = 0.325 (p = 0.745). Even after cancelling all shared GCP terms (fossil fuels, LUC, atmospheric growth, and open-ocean uptake) so the difference depends solely on the LOAC perturbation fluxes (FEOBCC - COUBCC - export = 0.55 - 0.20 - 0.95 = -0.60 Pg C yr-1), the propagated 1-sigma uncertainty is sqrt(0.28^2 + 0.10^2 + 0.50^2) = 0.582 Pg C yr-1, giving z = 1.031 (two-sided p = 0.302).</p><div class="anchor-block"><div class="muted"><strong>Abstract (p. 1)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>but significantly differs from the figure of 1.5 Pg C yr-1 previously estimated when ignoring changes in lateral carbon fluxes.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3a (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ΔC = 1.5 ± 1.2</blockquote></div><div class="anchor-block"><div class="muted"><strong>Figure 3b (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>ΔC = 0.9 ± 1.4</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_t1_significance.py</code></pre><p><strong>Observed summary:</strong> diff=0.60 Pg C yr^-1; marginal z=0.325 (p=0.745); paired LOAC-only z=1.031 (p=0.302).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified the math: using Fig. 3&#x27;s 1-sigma Gaussian uncertainties, 0.9 +- 1.4 vs 1.5 +- 1.2 yields marginal z = 0.325 (p = 0.745), and even after cancelling all shared GCP terms (leaving only FEOBCC - COUBCC - E_LOAC = -0.60 +- 0.582 Pg C yr-1), z = 1.031 (p = 0.302). Although the Abstract may intend &#x27;significantly differs&#x27; in a substantive sense (-40% point estimate) and the authors acknowledge large LOAC uncertainties on p. 7, using &#x27;significantly differs&#x27; unqualified in the Abstract overstates statistical precision. Confirmed at minor impact.</p><div class="anchor-block"><div class="muted"><strong>Abstract (p. 1)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>but significantly differs from the figure of 1.5 Pg C yr-1 previously estimated when ignoring changes in lateral carbon fluxes.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Coastal ocean summary (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The uncertainties associated with our breakdown are large</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_t1_significance.py</code></pre><p><strong>Observed summary:</strong> Confirmed: marginal z=0.325 (p=0.745); paired LOAC-only z=1.031 (p=0.302).</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 1)</h2>
+<p class="muted">Preserved for precision auditing, false-positive analysis, and prompt tuning.</p><details><summary>Expand 1 withdrawn ticket(s)</summary><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-withdrawn">WITHDRAWN</span> <h3 class="ticket-title">Minor cross-section inconsistencies in anthropogenic LOAC perturbation totals and riverine export F9 (0.05-0.1 Pg C yr-1)</h3></div><div class="ticket-meta">ID: <code>tkt_5b3dbd070b76</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> The paper reports slightly different perturbation totals across sections: (1) the Abstract (p. 1) states 1.0 Pg C yr-1 perturbation input split into ~0.4 CO2 evasion, ~0.5 sediment burial, and ~0.1 open-ocean export; (2) the Coastal ocean summary (p. 7) sums four components (0.8 soils + 0.1 weathering + 0.1 sewage + 0.1 inland fixation) to ~1.1 Pg C yr-1; (3) Figure 3b and p. 8 text give gross freshwater/estuarine outgassing FEOBCC = 0.55 Pg C yr-1, coastal uptake COUBCC = 0.20 Pg C yr-1 (net evasion = 0.35, vs ~0.4 in abstract), and sediment burial = 0.55 Pg C yr-1 (vs ~0.5 in abstract); (4) present-day riverine export F9 is given as 1.0 Pg C yr-1 on p. 4 (a 33% increase over 0.75) vs 0.9-0.95 Pg C yr-1 on p. 6 (~20% increase over 0.75).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Coastal ocean summary (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Our analysis suggests that out of the ~1.1 Pg C yr–1 of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Anthropogenic perturbation: Inland waters (p. 6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.9–0.95 Pg C yr–1 at present.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Implications for the global carbon budget (p. 8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>anthropogenic C storage in sediments of 0.55 Pg C yr–1 (Fig. 3b).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Abstract (p. 1): 1.0 = 0.4 + 0.5 + 0.1. p. 7 summary: 0.8 + 0.1 + 0.1 + 0.1 = 1.1 (0.1 Pg C yr-1 higher due to inland photosynthetic fixation F5). Fig. 3b / p. 8: net evasion = 0.55 - 0.20 = 0.35 (vs ~0.4 abstract), burial = 0.55 (vs ~0.5 abstract), 0.35 + 0.55 + 0.10 = 1.00. F9: 1.00 on p. 4 vs 0.90-0.95 on p. 6 (20-26.7% vs 33.3% above 0.75). All differences are within the paper&#x27;s +-0.05 Pg C yr-1 rounding tolerance or reflect optional inclusion of F5.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_t2_budget_rounding.py</code></pre><p><strong>Observed summary:</strong> p.7 components sum to 1.10 vs 1.00; Fig.3b net evasion 0.35 vs ~0.4 and burial 0.55 vs ~0.5; F9 1.00 (p.4) vs 0.90-0.95 (p.6).</p></div><details><summary>Deliberation Transcript (3 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The paper reports slightly different perturbation totals across sections: (1) the Abstract (p. 1) states 1.0 Pg C yr-1 perturbation input split into ~0.4 CO2 evasion, ~0.5 sediment burial, and ~0.1 open-ocean export; (2) the Coastal ocean summary (p. 7) sums four components (0.8 soils + 0.1 weathering + 0.1 sewage + 0.1 inland fixation) to ~1.1 Pg C yr-1; (3) Figure 3b and p. 8 text give gross freshwater/estuarine outgassing FEOBCC = 0.55 Pg C yr-1, coastal uptake COUBCC = 0.20 Pg C yr-1 (net evasion = 0.35, vs ~0.4 in abstract), and sediment burial = 0.55 Pg C yr-1 (vs ~0.5 in abstract); (4) present-day riverine export F9 is given as 1.0 Pg C yr-1 on p. 4 (a 33% increase over 0.75) vs 0.9-0.95 Pg C yr-1 on p. 6 (~20% increase over 0.75).</p><div class="anchor-block"><div class="muted"><strong>Coastal ocean summary (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Our analysis suggests that out of the ~1.1 Pg C yr–1 of</blockquote></div><div class="anchor-block"><div class="muted"><strong>Anthropogenic perturbation: Inland waters (p. 6)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.9–0.95 Pg C yr–1 at present.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Implications for the global carbon budget (p. 8)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>anthropogenic C storage in sediments of 0.55 Pg C yr–1 (Fig. 3b).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_t2_budget_rounding.py</code></pre><p><strong>Observed summary:</strong> p.7 components sum to 1.10 vs 1.00; Fig.3b net evasion 0.35 vs ~0.4 and burial 0.55 vs ~0.5; F9 1.00 (p.4) vs 0.90-0.95 (p.6).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CHALLENGED</code></div><p>Challenged as an overstated rounding/presentation nitpick rather than a substantive arithmetic flaw. The Fig. 1 caption explicitly discloses that all fluxes are rounded to +-0.05 Pg C yr-1, and the Abstract prefixes its summary numbers with tildes (~0.4, ~0.5, ~0.1) consistent with rounding 0.35, 0.55, and 0.10 to one decimal place. The 1.1 Pg C yr-1 total on p. 7 explicitly adds 0.1 Pg C yr-1 of autochthonous inland C fixation (F5), which is outside the 1.0 Pg C yr-1 external land-to-water input cited in the Abstract. The small 0.05-0.1 Pg C yr-1 difference in F9 (1.0 on p. 4 vs 0.9-0.95 from box models on p. 6) reflects distinct estimation approaches (mass balance vs literature box models) well inside the +-1.0 Pg C yr-1 inland uncertainty.</p><div class="anchor-block"><div class="muted"><strong>Figure 1 caption (p. 3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>All fluxes are in Pg C yr–1, rounded to ±0.05 Pg C yr–1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Coastal ocean summary (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.1 Pg C yr–1 from enhanced C</blockquote></div></div><div class="transition-item"><div><strong>R3</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>CHALLENGED</code> &rarr; <code>WITHDRAWN</code></div><p>Withdrawing tkt_5b3dbd070b76. The Meta-Reviewer&#x27;s citations validly account for the 0.05-0.1 Pg C yr-1 shifts: Fig. 1 caption explicitly discloses rounding to +-0.05 Pg C yr-1, the Abstract uses tilde approximations (~0.4, ~0.5, ~0.1) consistent with rounding 0.35, 0.55, and 0.10 to one decimal place, and the p. 7 summary explicitly lists the additional 0.1 Pg C yr-1 autochthonous inland C fixation (F5). The 0.05-0.1 Pg C yr-1 variation in F9 reflects distinct estimation sources (mass balance vs box models) within the stated +-1.0 Pg C yr-1 uncertainty.</p><div class="anchor-block"><div class="muted"><strong>Figure 1 caption (p. 3)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>All fluxes are in Pg C yr–1, rounded to ±0.05 Pg C yr–1</blockquote></div><div class="anchor-block"><div class="muted"><strong>Coastal ocean summary (p. 7)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>0.1 Pg C yr–1 from enhanced C</blockquote></div></div></details></article></details>
+</section>
+</main>
+</body>
+</html>

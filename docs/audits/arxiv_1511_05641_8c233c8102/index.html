@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arXiv:1511.05641 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>arXiv:1511.05641</h1>
+      <p class="article-submeta">Tianqi Chen, Ian Goodfellow, Jonathon Shlens · arXiv (2015) · DOI: <a href="https://doi.org/10.48550/arxiv.1511.05641" target="_blank" rel="noopener">10.48550/arxiv.1511.05641</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">826 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_arxiv_1511_05641_8c233c8102/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2015_arxiv_1511_05641_8c233c8102/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2015_arxiv_1511_05641_8c233c8102/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Algorithm 1 (Net2WiderNet) indexes the replication count by output unit j rather than mapped input unit g^(i-1)(k), breaking function preservation.</h2>
+        <p class="prose-p j-prose">In Section &#x27;Net2WiderNet&#x27;, Algorithm 1 updates the transformed weight matrix via U^(i)_{k,j} &lt;- (1/c_j) * W^(i)_{g^(i-1)(k), g^(i)(j)}. However, the vector c counts how many times each teacher unit from the previous layer (i-1) is replicated, so the correct denominator given in the displayed equation immediately below is c_{g^(i-1)(k)} = |{x | g^(i-1)(x) = g^(i-1)(k)}|. Using c_j scales each column j of U^(i) by an unrelated unit&#x27;s count (breaking exact function preservation) and triggers an out-of-bounds or division-by-zero error whenever output index j exceeds the previous layer&#x27;s teacher width. Additionally, the counting loop iterates j up to q (the student width) without specifying whether q is layer i-1&#x27;s width or omitting the loop over input index k. Because the displayed equation in the text states the correct index, this is a localized pseudocode error (minor impact) rather than a failure of the method or reported experiments.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Net2WiderNet&#x27;, Algorithm 1</span>
+          “$\mU^{(i)}_{k,j} \leftarrow \frac{1}{c_j} \mW^{(i)}_{g^{(i-1)}(k), g^{(i)}(j)}$”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section &#x27;Net2WiderNet&#x27;, displayed equation</span>
+          “\mU^{(i)}_{k,j} = \frac{1}{|\{x| g^{(i-1)}(x) = g^{(i-1)}(k)\}|} \mW^{(i)}_{g^{(i-1)}(k), g^{(i)}(j)}”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_alg1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone stdlib check of Net2WiderNet Algorithm 1 vs text equation</span>
+x = [<span class="tok-num">1.2</span>, <span class="tok-num">0.7</span>]
+W1 = [[<span class="tok-num">0.5</span>, -<span class="tok-num">0.3</span>], [<span class="tok-num">0.8</span>, <span class="tok-num">0.6</span>]]   <span class="tok-com"># 2x2: input(2) -&gt; hidden1(2)</span>
+W2 = [[<span class="tok-num">0.4</span>, <span class="tok-num">0.9</span>], [-<span class="tok-num">0.2</span>, <span class="tok-num">0.7</span>]]   <span class="tok-com"># 2x2: hidden1(2) -&gt; output(2)</span>
+
+<span class="tok-kw">def</span> relu_mv(W, v):
+    m, n = <span class="tok-bi">len</span>(W), <span class="tok-bi">len</span>(W[<span class="tok-num">0</span>])
+    <span class="tok-kw">return</span> [<span class="tok-bi">max</span>(<span class="tok-num">0.0</span>, <span class="tok-bi">sum</span>(W[r][c] * v[r] <span class="tok-kw">for</span> r <span class="tok-kw">in</span> <span class="tok-bi">range</span>(m))) <span class="tok-kw">for</span> c <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n)]
+
+<span class="tok-com"># Teacher forward pass</span>
+h1_t = relu_mv(W1, x)
+y_t = relu_mv(W2, h1_t)
+
+<span class="tok-com"># Widen hidden layer 1 from n1=2 to q1=4: g1 = [0, 1, 0, 0]</span>
+g0, g1, g2 = [<span class="tok-num">0</span>, <span class="tok-num">1</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>]
+c = [<span class="tok-num">0</span>, <span class="tok-num">0</span>]
+<span class="tok-kw">for</span> j <span class="tok-kw">in</span> g1:
+    c[j] += <span class="tok-num">1</span>  <span class="tok-com"># c = [3, 1] (replication counts of teacher hidden units)</span>
+
+U1 = [[W1[g0[k]][g1[j]] <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">4</span>)] <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>)]
+h1_s = relu_mv(U1, x)
+
+<span class="tok-com"># Text equation (correct): divide by c[g1[k]] (input unit replication count)</span>
+U2_eq = [[(<span class="tok-num">1.0</span> / c[g1[k]]) * W2[g1[k]][g2[j]] <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>)] <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">4</span>)]
+y_eq = relu_mv(U2_eq, h1_s)
+
+<span class="tok-com"># Algorithm 1 pseudocode (buggy): divide by c[j] (output index j instead of g1[k])</span>
+U2_alg1 = [[(<span class="tok-num">1.0</span> / c[j]) * W2[g1[k]][g2[j]] <span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>)] <span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">4</span>)]
+y_alg1 = relu_mv(U2_alg1, h1_s)
+
+err_eq = <span class="tok-bi">max</span>(<span class="tok-bi">abs</span>(a - b) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(y_eq, y_t))
+err_alg1 = <span class="tok-bi">max</span>(<span class="tok-bi">abs</span>(a - b) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(y_alg1, y_t))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;c = {c}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Teacher y     = {[round(v, 6) for v in y_t]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Text eq y     = {[round(v, 6) for v in y_eq]}  max_err={err_eq:.2e}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Algorithm 1 y = {[round(v, 6) for v in y_alg1]}  max_err={err_alg1:.6f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">c = [3, 1]
+Teacher y     = [0.452, 1.086]
+Text eq y     = [0.452, 1.086]  max_err=2.22e-16
+Algorithm 1 y = [0.46, 3.174]  max_err=2.088000</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section &#x27;Net2WiderNet&#x27;, Algorithm 1 updates the transformed weight matrix via U^(i)_{k,j} &lt;- (1/c_j) * W^(i)_{g^(i-1)(k), g^(i)(j)}. However, the vector c counts how many times each teacher unit from the previous layer (i-1) is replicated, so the correct denominator given in the displayed equation immediately below is c_{g^(i-1)(k)} =…" data-full="In Section &#x27;Net2WiderNet&#x27;, Algorithm 1 updates the transformed weight matrix via U^(i)_{k,j} &lt;- (1/c_j) * W^(i)_{g^(i-1)(k), g^(i)(j)}. However, the vector c counts how many times each teacher unit from the previous layer (i-1) is replicated, so the correct denominator given in the displayed equation immediately below is c_{g^(i-1)(k)} = |{x | g^(i-1)(x) = g^(i-1)(k)}|. Using c_j scales each column j of U^(i) by an unrelated unit&#x27;s count (breaking exact function preservation) and triggers an out-of-bounds or division-by-zero error whenever output index j exceeds the previous layer&#x27;s teacher width. Additionally, the counting loop iterates j up to q (the student width) without specifying whether q is layer i-1&#x27;s width or omitting the loop over input index k. Because the displayed equation in the text states the correct index, this is a localized pseudocode error (minor impact) rather than a failure of the method or reported experiments." data-expanded="0">In Section &#x27;Net2WiderNet&#x27;, Algorithm 1 updates the transformed weight matrix via U^(i)_{k,j} &lt;- (1/c_j) * W^(i)_{g^(i-1)(k), g^(i)(j)}. However, the vector c counts how many times each teacher unit from the previous layer (i-1) is replicated, so the correct denominator given in the displayed equation immediately below is c_{g^(i-1)(k)} =…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against the LaTeX source in Section &#x27;Net2WiderNet&#x27; and by executing the standalone Python counterexample. Algorithm 1 indeed divides by c_j (the output column index) instead of c_{g^(i-1)(k)} (the replication count of the mapped input unit from layer i-1). Running verify_alg1.py confirms exact function preservation…" data-full="Independently verified against the LaTeX source in Section &#x27;Net2WiderNet&#x27; and by executing the standalone Python counterexample. Algorithm 1 indeed divides by c_j (the output column index) instead of c_{g^(i-1)(k)} (the replication count of the mapped input unit from layer i-1). Running verify_alg1.py confirms exact function preservation for the displayed text equation (max_err=2.22e-16) and a large discrepancy for Algorithm 1 (y=[0.46, 3.174] vs teacher y=[0.452, 1.086], max_err=2.088000). Because the displayed equation in the text gives the correct denominator, this is properly classified as a minor localized pseudocode error that does not invalidate the paper&#x27;s core Net2WiderNet method or experimental conclusions." data-expanded="0">Independently verified against the LaTeX source in Section &#x27;Net2WiderNet&#x27; and by executing the standalone Python counterexample. Algorithm 1 indeed divides by c_j (the output column index) instead of c_{g^(i-1)(k)} (the replication count of the mapped input unit from layer i-1). Running verify_alg1.py confirms exact function preservation…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

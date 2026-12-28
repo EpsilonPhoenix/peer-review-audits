@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: External validation of multivariable prediction models: a systematic review of methodological conduct and reporting</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: External validation of multivariable prediction models: a systematic review of methodological conduct and reporting</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1186_1471_2288_14_40_8141e17246</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Gary S. Collins, Joris A. H. de Groot, Susan J. Dutton, Omar Omar, Milensu Shanyinde, Abdelouahid Tajar, Merryn Voysey, Rose M. Wharton, Ly‐Mee Yu, Karel G.M. Moons, Douglas G. Altman</div><div class="meta-item"><span class="meta-label">Year</span>2014</div><div class="meta-item"><span class="meta-label">Venue</span>BMC Medical Research Methodology</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1186/1471-2288-14-40</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC3999945</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Systematic review of published external validation studies (2010 PubMed core clinical journals, n=78 articles evaluating 120 multivariable prediction models)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:11:08 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Results, paragraphs 1-4; Table 1]</span>: From 11,826 retrieved PubMed articles, 78 articles evaluating 120 prediction models were included: 33 combined development+validation articles and 45 external validation-only articles (reported as 67 models in Results vs. 68 in Table 1).<blockquote>Forty-five articles (45/78; 58% 95% CI to 46% to 69%) described the evaluation (only) of 67 existing published prediction models (Table 1). Of these, 30 evaluated only a single model, whilst ten studies evaluated two models, four studies evaluated three models, and one study evaluated five prediction models.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Results (Model presentation; Model validation: study design); Table 2]</span>: The Abstract reports that 16% of articles failed to report outcome events in validation datasets and 57% of models were presented and evaluated as simplified scoring systems, whereas Results/Table 2 report 16/78 articles (21%) missing events and 62/120 models (52%) as simplified scoring systems.<blockquote>Fifty-seven percent of the prediction models were presented and evaluated as simplified scoring systems. Sixteen percent of articles failed to report the number of outcome events in the validation datasets.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Results (Model validation: handling of missing data); Table 3]</span>: Forty-two studies (54%) made no explicit mention of missing data, 50 (64%) explicitly or implicitly conducted complete-case analyses, and Results reports 7 studies used multiple imputation while Table 3 counts 2 + 7 = 9 validation studies.<blockquote>Seven studies used multiple imputation to replace missing values.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract; Results (Model validation: model performance measures); Table 4]</span>: Fifty-three articles (68%) did not report evaluating calibration (Abstract: 67%); Results says 15 studies (15/78; 21%) calculated the Hosmer-Lemeshow test, whereas Table 4 lists 16 (21%) including one Grønnesby-Borgan test.<blockquote>Fifteen studies (15/78; 21%; 95% CI 12% to 30%) calculated the Hosmer-Lemeshow goodness-of-fit test, and only 11 studies (11/78; 14% 95% CI 8% to 24%) presented a calibration plot.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Results (para 1; Model validation: study design); Discussion (paras 3, 6)]</span>: The term &#x27;validation&#x27; or &#x27;validity&#x27; appeared in the title of 21/78 articles (27%) in Results, vs. 24% in Discussion; and datasets with &lt;100 events are reported as 48% in Results vs. 46% in Discussion.<blockquote>Twenty-one articles (21/78; 27%; 95% CI 18% to 38%) had the term ‘validation’ or ‘validity’ in the title of the article</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_b96a3dd9e303</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>document</td><td>max_N=120</td><td>min_analysis_N=18 (-102, -85.0%)</td><td>Unexplained sample size drop from 120 (document) to 18 (document): drop of 102 observations (85.0%) with no nearby exclusion/attrition explanation. (n = 120 (document) -&gt; n = 18 (document))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Abstract confuses count (16 articles) with percentage (16%) for missing outcome events</h3></div><div class="ticket-meta">ID: <code>tkt_20eaa8293c1d</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> The Abstract states that &#x27;Sixteen percent of articles failed to report the number of outcome events in the validation datasets.&#x27; However, the Results section and Table 2 show that 16 out of 78 articles (20.5%, reported as 21%) failed to report outcome events (7 of 33 development+validation articles and 9 of 45 validation-only articles). The Abstract appears to have transcribed the raw count (16) as a percentage (16%).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Abstract, Results</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Sixteen percent of articles failed to report the number of outcome events in the validation datasets.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (Model validation: study design)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>16 articles (16/78; 21% 95% CI 13% to 31%) failed to report the number of events in the validation datasets, see Table 2.</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 2 validation columns report events in 26/33 (79%) dev+val articles and 36/45 (80%) val-only articles. Missing count = (33 - 26) + (45 - 36) = 7 + 9 = 16 articles. 16 / 78 = 20.51% (rounds to 21%), not 16%.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_events_pct.py</code></pre><p><strong>Observed summary:</strong> 16 / 78 = 20.51% (rounds to 21%), contradicting Abstract&#x27;s 16%.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Abstract states that &#x27;Sixteen percent of articles failed to report the number of outcome events in the validation datasets.&#x27; However, the Results section and Table 2 show that 16 out of 78 articles (20.5%, reported as 21%) failed to report outcome events (7 of 33 development+validation articles and 9 of 45 validation-only articles). The Abstract appears to have transcribed the raw count (16) as a percentage (16%).</p><div class="anchor-block"><div class="muted"><strong>Abstract, Results</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Sixteen percent of articles failed to report the number of outcome events in the validation datasets.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (Model validation: study design)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>16 articles (16/78; 21% 95% CI 13% to 31%) failed to report the number of events in the validation datasets, see Table 2.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_events_pct.py</code></pre><p><strong>Observed summary:</strong> 16 / 78 = 20.51% (rounds to 21%), contradicting Abstract&#x27;s 16%.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Results and Table 2: (33-26) + (45-36) = 16 articles failed to report outcome events, which is 16/78 = 20.51% (reported as 21% in Results), not 16% as stated in the Abstract. No footnote or explanation resolves this count-vs-percentage error.</p><div class="anchor-block"><div class="muted"><strong>Abstract, Results</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Sixteen percent of articles failed to report the number of outcome events in the validation datasets.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_events_pct.py</code></pre><p><strong>Observed summary:</strong> 16/78 = 20.51% (21%), confirming count-vs-percentage error in Abstract.</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Abstract reports 57% simplified scoring systems vs. 52% (62/120) in Results</h3></div><div class="ticket-meta">ID: <code>tkt_6ba8b19cafa3</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> The Abstract reports that &#x27;Fifty-seven percent of the prediction models were presented and evaluated as simplified scoring systems.&#x27; In contrast, the Results section (&#x27;Model presentation (development) &amp; evaluation (validation)&#x27;) reports 62/120 models (52%; 95% CI 42% to 61%). The 57% figure matches Table 1&#x27;s percentage for &#x27;External validation only&#x27; models (68/120 = 56.7%), suggesting a cross-reference slip.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Abstract, Results</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Fifty-seven percent of the prediction models were presented and evaluated as simplified scoring systems.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (Model presentation (development) &amp; evaluation (validation))</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Sixty-two of the models evaluated (62/120; 52%; 95% CI 42% to 61%) were presented in the original development articles as simplified scoring systems</blockquote></div><h4>Math / Logic Trace</h4><pre><code>62 / 120 = 51.67% (rounds to 52%), a 5 percentage-point gap from the Abstract&#x27;s 57%. (Note: Table 1 lists 68/120 = 56.67% ≈ 57% for external-validation-only models.)</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_hl_and_mi.py</code></pre><p><strong>Observed summary:</strong> 62/120 = 51.67% (rounds to 52%), vs. Abstract 57%.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Abstract reports that &#x27;Fifty-seven percent of the prediction models were presented and evaluated as simplified scoring systems.&#x27; In contrast, the Results section (&#x27;Model presentation (development) &amp; evaluation (validation)&#x27;) reports 62/120 models (52%; 95% CI 42% to 61%). The 57% figure matches Table 1&#x27;s percentage for &#x27;External validation only&#x27; models (68/120 = 56.7%), suggesting a cross-reference slip.</p><div class="anchor-block"><div class="muted"><strong>Abstract, Results</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Fifty-seven percent of the prediction models were presented and evaluated as simplified scoring systems.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (Model presentation (development) &amp; evaluation (validation))</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Sixty-two of the models evaluated (62/120; 52%; 95% CI 42% to 61%) were presented in the original development articles as simplified scoring systems</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_hl_and_mi.py</code></pre><p><strong>Observed summary:</strong> 62/120 = 51.67% (rounds to 52%), vs. Abstract 57%.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified: Abstract states 57% of prediction models were presented and evaluated as simplified scoring systems, whereas Results states 62/120 = 51.67% (52%). No explanation reconciles this 5 pp gap (57% matches Table 1&#x27;s 68/120 external-validation-only share).</p><div class="anchor-block"><div class="muted"><strong>Results (Model presentation (development) &amp; evaluation (validation))</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Sixty-two of the models evaluated (62/120; 52%; 95% CI 42% to 61%) were presented in the original development articles as simplified scoring systems</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Internal count discrepancies: validation-only models (67 vs. 68), multiple imputation (7 vs. 9), and Hosmer-Lemeshow (15/78 = 19% vs. 16/78 = 21%)</h3></div><div class="ticket-meta">ID: <code>tkt_f57e20dec931</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Three localized count discrepancies exist between the Results prose and Tables 1, 3, and 4: (1) Results states 45 validation-only articles evaluated 67 models (explicit breakdown 30×1 + 10×2 + 4×3 + 1×5 = 67), whereas Table 1 lists 68 models (sum 14 + 38 + 68 = 120); (2) Results states &#x27;Seven studies used multiple imputation&#x27;, whereas Table 3&#x27;s two validation columns sum to 2 + 7 = 9 studies; (3) Results reports &#x27;Fifteen studies (15/78; 21%)&#x27; for the Hosmer-Lemeshow test, whereas 15/78 = 19.2% and Table 4 lists 16 (21%) including one Grønnesby-Borgan test. Additionally, Discussion cites 24% with &#x27;validation&#x27; in the title (vs. 21/78 = 27% in Results) and 46% of datasets with &lt;100 events (vs. 48% in Results).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results, paragraph 3</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Forty-five articles (45/78; 58% 95% CI to 46% to 69%) described the evaluation (only) of 67 existing published prediction models (Table 1). Of these, 30 evaluated only a single model, whilst ten studies evaluated two models, four studies evaluated three models, and one study evaluated five prediction models.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (Model validation: handling of missing data)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Seven studies used multiple imputation to replace missing values.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (Model validation: model performance measures)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Fifteen studies (15/78; 21%; 95% CI 12% to 30%) calculated the Hosmer-Lemeshow goodness-of-fit test</blockquote></div><h4>Math / Logic Trace</h4><pre><code>1) 30*1 + 10*2 + 4*3 + 1*5 = 67 models vs. Table 1 row &#x27;External validation only&#x27; = 68 models (14+38+68 = 120). 2) Table 3 validation columns: 2 (dev+val) + 7 (val-only) = 9 studies vs. Results &#x27;Seven studies&#x27;. 3) 15/78 = 19.23% (not 21%); 16/78 = 20.51% (21%), matching Table 4&#x27;s &#x27;16 (21)&#x27;.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_model_counts.py</code></pre><p><strong>Observed summary:</strong> Results breakdown = 67 models across 45 articles; Table 1 = 68 models (column sum 120).</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Three localized count discrepancies exist between the Results prose and Tables 1, 3, and 4: (1) Results states 45 validation-only articles evaluated 67 models (explicit breakdown 30×1 + 10×2 + 4×3 + 1×5 = 67), whereas Table 1 lists 68 models (sum 14 + 38 + 68 = 120); (2) Results states &#x27;Seven studies used multiple imputation&#x27;, whereas Table 3&#x27;s two validation columns sum to 2 + 7 = 9 studies; (3) Results reports &#x27;Fifteen studies (15/78; 21%)&#x27; for the Hosmer-Lemeshow test, whereas 15/78 = 19.2% and Table 4 lists 16 (21%) including one Grønnesby-Borgan test. Additionally, Discussion cites 24% with &#x27;validation&#x27; in the title (vs. 21/78 = 27% in Results) and 46% of datasets with &lt;100 events (vs. 48% in Results).</p><div class="anchor-block"><div class="muted"><strong>Results, paragraph 3</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Forty-five articles (45/78; 58% 95% CI to 46% to 69%) described the evaluation (only) of 67 existing published prediction models (Table 1). Of these, 30 evaluated only a single model, whilst ten studies evaluated two models, four studies evaluated three models, and one study evaluated five prediction models.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (Model validation: handling of missing data)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Seven studies used multiple imputation to replace missing values.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results (Model validation: model performance measures)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Fifteen studies (15/78; 21%; 95% CI 12% to 30%) calculated the Hosmer-Lemeshow goodness-of-fit test</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_model_counts.py</code></pre><p><strong>Observed summary:</strong> Results breakdown = 67 models across 45 articles; Table 1 = 68 models (column sum 120).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>All three internal count discrepancies between Results prose and Tables 1, 3, and 4 are independently confirmed: (1) 30*1+10*2+4*3+1*5 = 67 validation-only models vs. 68 in Table 1; (2) 2+7 = 9 validation studies using multiple imputation in Table 3 vs. 7 in Results; (3) 15/78 = 19.23% in Results text labeled &#x27;21%&#x27; vs. 16/78 = 20.51% (21%) in Table 4 (footnote 7 notes 1 Grønnesby-Borgan test). None undermine the paper&#x27;s overarching conclusion that external validation reporting is poor.</p><div class="anchor-block"><div class="muted"><strong>Results (Model validation: model performance measures)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Fifteen studies (15/78; 21%; 95% CI 12% to 30%) calculated the Hosmer-Lemeshow goodness-of-fit test</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_model_counts.py</code></pre><p><strong>Observed summary:</strong> Results breakdown = 67 models across 45 articles vs. Table 1 = 68 models.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: ESG disclosure and firm performance before and after IR: The moderating role of governance mechanisms</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: ESG disclosure and firm performance before and after IR: The moderating role of governance mechanisms</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1108_ijaim_09_2019_0108_a6dc2fa4b4</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Khaldoon Albitar, Khaled Hussainey, Nasir Kolade, Ali Meftah Gerged</div><div class="meta-item"><span class="meta-label">Year</span>2020</div><div class="meta-item"><span class="meta-label">Venue</span>International Journal of Accounting and Information Management</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1108/ijaim-09-2019-0108</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>OLS and firm fixed-effects panel regressions with year/industry dummies on FTSE 350 (2009-2018 excluding 2013), supplemented by subsample analysis and claimed 2SLS robustness checks.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (3 passed, 1 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:10:23 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">4</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 4, Table V]</span>: ESG disclosure score (ESGDS) is positively and significantly associated with firm performance (Tobin&#x27;s Q) before 2013 (2009-2012), after 2013 (2014-2018), and in the pooled sample.<blockquote>The findings of the study discovered that ESDS enhances firm performance before and after the introduction of IR, which can also be explained by stakeholder theory consistent with the results of previous studies</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 4, Table VI]</span>: In subsample analysis, firms with high ESGDS (&gt;40%) exhibit a larger positive coefficient (reported in text as 0.266) than low (&lt;30%) and medium (30%-40%) ESGDS firms.<blockquote>The coefficients of low ESGDS, Medium ESDS and High ESGDS are positive; however, the coefficient of the high ESGDS firms is 0.266, which is larger than the coefficients of the low ESGDS, and the medium ESGDS samples.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4, Table VII (Model 2)]</span>: Ownership concentration moderates the relationship between ESGDS and firm performance (claimed significant at 5% in Table VII).<blockquote>Moreover, the results from Table VII indicate that the coefficient of the interaction between ownership concentration and ESGDS is significant at 5%; so this confirms that ownership concentration moderates the relationship between ESDS and firm performance.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 4, Table VII (Models 3 and 4)]</span>: Board gender diversity (Women%) and board size (Bsize) positively moderate the ESGDS-firm performance nexus.<blockquote>Furthermore, the results when running Model 3 show that gender diversity moderates the effect of ESDS on firm performance</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section 4, Tables I-IV]</span>: Mean ESGDS, ENV, Soc, Gov, Hold, Women%, TobinsQ, and LogFS increased after 2013; descriptive stats and correlations are presented in Tables I-IV.<blockquote>The mean of ESG disclosure score for the pre-2013 sample is 36.304% which reflects that many firms don’t provide high-level of ESG information according to Bloomberg measurement.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 4)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-critical">CRITICAL</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Non-significant H2 interaction claimed significant at 5% plus pervasive significance-star inflation across Tables V-VII</h3></div><div class="ticket-meta">ID: <code>tkt_038debac283c</code> &middot; Violation: <code>non_significant_spin</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Section 4 claims that the interaction between ownership concentration and ESGDS in Table VII is significant at the 5% level, confirming H2. However, Table VII reports ESGDS*Hold = 0.096 (t=0.76, p=0.4473) in Model 2 and 0.098 (t=0.63, p=0.5289) in Model 5. Across Tables V, VI, and VII, 19 reported significance stars are inflated relative to the stated two-tailed thresholds (* p&lt;0.10, ** p&lt;0.05, *** p&lt;0.01), including Bsize pooled in Table V/VI (t=1.621, p=0.1052, marked ***), LowESG in Table VI (t=1.13, 1.02, 0.54, all marked *), Hold (t=1.06) and IR (t=1.10) in Table VII Model 5 (marked *), and ESGDS*IR (t=1.81, p=0.0706, marked **).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4, p. 9</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the coefficient of the interaction between ownership concentration and ESGDS is significant at 5%; so this confirms that ownership concentration moderates the relationship between ESDS and firm performance.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table VII, p. 18</strong> (<code>table</code> &middot; <code>parsed/tables/table_8.json</code>)</div><blockquote>0.096 0.098</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Using two-tailed Student-t p-values with conservative df = N - k - 1 (df=1025 for 2009-2012, df=904 for 2014-2018, df=1936 for Pooled, df=1937/902 for Table VII), the footnote thresholds (* p&lt;0.10, ** p&lt;0.05, *** p&lt;0.01) are violated 19 times, and ESGDS*Hold has p=0.4473 (Model 2) and p=0.5289 (Model 5), refuting H2.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Section 4 claims that the interaction between ownership concentration and ESGDS in Table VII is significant at the 5% level, confirming H2. However, Table VII reports ESGDS*Hold = 0.096 (t=0.76, p=0.4473) in Model 2 and 0.098 (t=0.63, p=0.5289) in Model 5. Across Tables V, VI, and VII, 19 reported significance stars are inflated relative to the stated two-tailed thresholds (* p&lt;0.10, ** p&lt;0.05, *** p&lt;0.01), including Bsize pooled in Table V/VI (t=1.621, p=0.1052, marked ***), LowESG in Table VI (t=1.13, 1.02, 0.54, all marked *), Hold (t=1.06) and IR (t=1.10) in Table VII Model 5 (marked *), and ESGDS*IR (t=1.81, p=0.0706, marked **).</p><div class="anchor-block"><div class="muted"><strong>Section 4, p. 9</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the coefficient of the interaction between ownership concentration and ESGDS is significant at 5%; so this confirms that ownership concentration moderates the relationship between ESDS and firm performance.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table VII, p. 18</strong> (<code>table</code> &middot; <code>parsed/tables/table_8.json</code>)</div><blockquote>0.096 0.098</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against the raw PDF (pages 9 and 17-19). Table footnotes explicitly state &#x27;* p&lt;0.10, ** p&lt;0.05, *** p&lt;0.01&#x27; with no mention of one-tailed tests anywhere in the text or footnotes. ESGDS*Hold has t=0.76 (p=0.4473) in Model 2 and t=0.63 (p=0.5289) in Model 5, directly contradicting the claim of 5% significance. Even if one-tailed tests were assumed, LowESG (t=1.13, 1.02, 0.54), Hold M5 (t=1.06), and IR M5 (t=1.10) still fail p&lt;0.10, and Bsize pooled (t=1.621) fails p&lt;0.01.</p></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-critical">CRITICAL</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">26 coefficient/t-statistic sign inversions across Tables V, VI, and VII</h3></div><div class="ticket-meta">ID: <code>tkt_5609d1bdc074</code> &middot; Violation: <code>impossible_statistic</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Because t = coef / SE and SE &gt; 0, a coefficient and its t-statistic must have the same sign. Across Tables V, VI, and VII, all Lev, LogFS (in Tables V and VI), and _cons entries report strictly positive coefficients with strictly negative t-statistics (26/26 inversions), such as Table V Lev (1.817***, t=-11.65), LogFS (7.787***, t=-11.79), and _cons (178.0***, t=-13.37). Notably, Table VII LogFS entries are correctly negative (-1.052***, t=-9.06), indicating likely dropped minus signs or corrupted manual transcription across the regression tables.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table V, p. 17</strong> (<code>table</code> &middot; <code>parsed/tables/table_6.json</code>)</div><blockquote>Lev 1.817*** 0.0780*** 0.0962***</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For any regression coefficient beta_hat with standard error SE(beta_hat) &gt; 0, sgn(t) = sgn(beta_hat / SE) = sgn(beta_hat). In Tables V, VI, and VII, 26 entries have beta_hat &gt; 0 and t &lt; 0, which is mathematically impossible.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Because t = coef / SE and SE &gt; 0, a coefficient and its t-statistic must have the same sign. Across Tables V, VI, and VII, all Lev, LogFS (in Tables V and VI), and _cons entries report strictly positive coefficients with strictly negative t-statistics (26/26 inversions), such as Table V Lev (1.817***, t=-11.65), LogFS (7.787***, t=-11.79), and _cons (178.0***, t=-13.37). Notably, Table VII LogFS entries are correctly negative (-1.052***, t=-9.06), indicating likely dropped minus signs or corrupted manual transcription across the regression tables.</p><div class="anchor-block"><div class="muted"><strong>Table V, p. 17</strong> (<code>table</code> &middot; <code>parsed/tables/table_6.json</code>)</div><blockquote>Lev 1.817*** 0.0780*** 0.0962***</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in the raw PDF (pages 17-19), ruling out parser artifacts. All 26 flagged Lev, LogFS (Tables V-VI), and _cons entries print strictly positive coefficients with strictly negative t-statistics, which is mathematically impossible since SE &gt; 0. No footnote or explanation addresses dropped minus signs.</p></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table IV post-2013 correlation matrix contains duplicated constant rows</h3></div><div class="ticket-meta">ID: <code>tkt_6937bb42a2cc</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Table IV (post-2013 correlation matrix, p. 16), the lower-triangular off-diagonal correlations are identically repeated horizontally across rows: Hold (0.096, 0.096), Women% (0.079, 0.079, 0.079), Bsize (0.014, 0.014, 0.014, 0.014), and Lev (0.288, 0.288, 0.288, 0.288, 0.288). In addition, the Hold-ESGDS correlation shifts dramatically from 0.880 in Table III (pre-2013) to 0.096 in Table IV (post-2013).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table IV, p. 16</strong> (<code>table</code> &middot; <code>parsed/tables/table_iv.json</code>)</div><blockquote>(3) Hold | 0.096 | 0.096 | 1.000</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table IV, p. 16</strong> (<code>table</code> &middot; <code>parsed/tables/table_iv.json</code>)</div><blockquote>(6) Lev | 0.288 | 0.288 | 0.288 | 0.288 | 0.288 | 1.000</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Four consecutive rows (Hold, Women%, Bsize, Lev) in the post-2013 correlation matrix have 14/14 off-diagonal cells identically equal to column (1) of that row, confirming a corrupted/copy-pasted correlation matrix rather than genuine empirical pairwise correlations.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table IV (post-2013 correlation matrix, p. 16), the lower-triangular off-diagonal correlations are identically repeated horizontally across rows: Hold (0.096, 0.096), Women% (0.079, 0.079, 0.079), Bsize (0.014, 0.014, 0.014, 0.014), and Lev (0.288, 0.288, 0.288, 0.288, 0.288). In addition, the Hold-ESGDS correlation shifts dramatically from 0.880 in Table III (pre-2013) to 0.096 in Table IV (post-2013).</p><div class="anchor-block"><div class="muted"><strong>Table IV, p. 16</strong> (<code>table</code> &middot; <code>parsed/tables/table_iv.json</code>)</div><blockquote>(3) Hold | 0.096 | 0.096 | 1.000</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table IV, p. 16</strong> (<code>table</code> &middot; <code>parsed/tables/table_iv.json</code>)</div><blockquote>(6) Lev | 0.288 | 0.288 | 0.288 | 0.288 | 0.288 | 1.000</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in the raw PDF (page 16). Rows 3 (Hold), 4 (Women%), 5 (Bsize), and 6 (Lev) of Table IV repeat a single constant value horizontally across all off-diagonal lower-triangular columns (0.096, 0.079, 0.014, 0.288 respectively). Confirmed parser-independent.</p></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Impossible observation counts in Tables V-VI and duplicated/mismatched Table VI statistics</h3></div><div class="ticket-meta">ID: <code>tkt_3b81951c4794</code> &middot; Violation: <code>sample_size_drift</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Table I reports 1017 observations for Hold (15 missing compared to 1032 for all other pre-2013 variables), yet Tables V and VI include Hold in the 2009-2012 regression and report 1032 observations (and 1943 pooled = 1032 + 911 instead of at most 1928). Additionally, Section 4 text states the HighESG coefficient is 0.266 while Table VI reports 0.166 (pooled), 0.174 (2009-2012), and 0.197 (2014-2018); and Table VI repeats Table V&#x27;s exact Bsize coefficients (0.062, 0.053, 0.067) and LogFS t-statistics (-11.79, -10.05).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4, p. 8</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the coefficient of the high ESGDS firms is 0.266, which is larger than the coefficients of the low ESGDS, and the medium ESGDS samples.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table V, p. 17</strong> (<code>table</code> &middot; <code>parsed/tables/table_6.json</code>)</div><blockquote>Obs 1032 911 1943</blockquote></div><h4>Math / Logic Trace</h4><pre><code>With complete-case listwise deletion, any regression including Hold in 2009-2012 cannot exceed N=1017 (and pooled cannot exceed 1017 + 911 = 1928). Tables V and VI report N=1032 and N=1943 (+15 excess observations). Text also misstates HighESG as 0.266 vs 0.166 in Table VI (diff = 0.100).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Table I reports 1017 observations for Hold (15 missing compared to 1032 for all other pre-2013 variables), yet Tables V and VI include Hold in the 2009-2012 regression and report 1032 observations (and 1943 pooled = 1032 + 911 instead of at most 1928). Additionally, Section 4 text states the HighESG coefficient is 0.266 while Table VI reports 0.166 (pooled), 0.174 (2009-2012), and 0.197 (2014-2018); and Table VI repeats Table V&#x27;s exact Bsize coefficients (0.062, 0.053, 0.067) and LogFS t-statistics (-11.79, -10.05).</p><div class="anchor-block"><div class="muted"><strong>Section 4, p. 8</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>the coefficient of the high ESGDS firms is 0.266, which is larger than the coefficients of the low ESGDS, and the medium ESGDS samples.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table V, p. 17</strong> (<code>table</code> &middot; <code>parsed/tables/table_6.json</code>)</div><blockquote>Obs 1032 911 1943</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in the raw PDF (pages 8, 16-18). Table I reports Hold Obs=1017 (15 missing vs 1032 for all other pre-2013 variables), yet Tables V and VI include Hold and report Obs=1032 (pre-2013) and 1943 (pooled) with no mention of imputation anywhere in the paper. Text misreports HighESG as 0.266 vs 0.166 in Table VI, and Table VI repeats Table V&#x27;s Bsize coefficients identically.</p></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

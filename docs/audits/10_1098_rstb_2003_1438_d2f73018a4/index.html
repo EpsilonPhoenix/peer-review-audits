@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern and process in Amazon tree turnover, 1976–2001 — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biomedical &amp; Health</span></nav>
+    <header class="article-header">
+      <h1>Pattern and process in Amazon tree turnover, 1976–2001</h1>
+      <p class="article-submeta">Oliver Lawrence Phillips, Timothy R. Baker, Luzmila Arroyo, Níro Higuchi, Timothy J. Killeen, William F. Laurance, Simon L. Lewis, Jon Lloyd et al. (34 authors) · Philosophical Transactions of the Royal Society B: Biological Sciences (2004) · DOI: <a href="https://doi.org/10.1098/rstb.2003.1438" target="_blank" rel="noopener">10.1098/rstb.2003.1438</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">568 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. statcheck decision error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/life-sciences/general/2004_10_1098_rstb_2003_1438_d2f73018a4/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/life-sciences/general/2004_10_1098_rstb_2003_1438_d2f73018a4/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/life-sciences/general/2004_10_1098_rstb_2003_1438_d2f73018a4/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">statcheck decision error</span>
+        </div>
+        <h2>1. In Table 3(b), east and central Amazonia raw recruitment reports t=1.91, d.f.=6, p=0.07, whereas two-tailed p(t=1.91, df=6)=0.1047 (df=16 gives p=0.0742).</h2>
+        <p class="prose-p j-prose">In Table 3(b), the raw-data comparison for east and central Amazonia recruitment (n1=10, n2=14) reports &#x27;+0.55 ± 0.60, t = 1.91, p = 0.07, d.f. = 6&#x27;. Two-tailed Student-t(df=6) gives p=0.1047, crossing the p=0.10 threshold. With n1=10 and n2=14, Welch&#x27;s approximate d.f. is plausibly 16 (yielding p=0.0742), suggesting a dropped leading &#x27;1&#x27; in &#x27;d.f. = 6&#x27;. This does not affect the corrected analysis (t=2.64, p=0.014, n=27) or main conclusions.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3(b), p. 16</span>
+          “+0.55 ± 0.60, t = 1.91, p = 0.07, d.f. = 6”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+p_df6 = <span class="tok-num">2</span> * stats.t.sf(<span class="tok-num">1.91</span>, <span class="tok-num">6</span>)
+p_df16 = <span class="tok-num">2</span> * stats.t.sf(<span class="tok-num">1.91</span>, <span class="tok-num">16</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;E&amp;C raw recruitment: t=1.91, df=6 -&gt; p={p_df6:.4f} (reported p=0.07; diff={p_df6-0.07:.4f})&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;If typo df=16 (likely Welch df with n1=10, n2=14): p={p_df16:.4f}&#x27;</span>)
+<span class="tok-kw">for</span> label, W, n, p_rep <span class="tok-kw">in</span> [(<span class="tok-str">&#x27;poorer mort&#x27;</span>, <span class="tok-num">365</span>, <span class="tok-num">31</span>, <span class="tok-num">0.023</span>), (<span class="tok-str">&#x27;seasonal mort&#x27;</span>, <span class="tok-num">763</span>, <span class="tok-num">45</span>, <span class="tok-num">0.006</span>)]:
+    mu = n * (n + <span class="tok-num">1</span>) / <span class="tok-num">4</span>
+    sd = (n * (n + <span class="tok-num">1</span>) * (<span class="tok-num">2</span> * n + <span class="tok-num">1</span>) / <span class="tok-num">24</span>) ** <span class="tok-num">0.5</span>
+    p_w = <span class="tok-num">2</span> * stats.norm.sf(<span class="tok-bi">abs</span>((W - mu) / sd))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Wilcoxon {label}: W={W}, n={n}, approx p={p_w:.4f} (reported {p_rep})&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">E&amp;C raw recruitment: t=1.91, df=6 -&gt; p=0.1047 (reported p=0.07; diff=0.0347)
+If typo df=16 (likely Welch df with n1=10, n2=14): p=0.0742
+Wilcoxon poorer mort: W=365, n=31, approx p=0.0219 (reported 0.023)
+Wilcoxon seasonal mort: W=763, n=45, approx p=0.0056 (reported 0.006)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Table 3(b), the raw-data comparison for east and central Amazonia recruitment (n1=10, n2=14) reports &#x27;+0.55 ± 0.60, t = 1.91, p = 0.07, d.f. = 6&#x27;. Two-tailed Student-t(df=6) gives p=0.1047, crossing the p=0.10 threshold. With n1=10 and n2=14, Welch&#x27;s approximate d.f. is plausibly 16 (yielding p=0.0742), suggesting a dropped leading &#x27;1&#x27;…" data-full="In Table 3(b), the raw-data comparison for east and central Amazonia recruitment (n1=10, n2=14) reports &#x27;+0.55 ± 0.60, t = 1.91, p = 0.07, d.f. = 6&#x27;. Two-tailed Student-t(df=6) gives p=0.1047, crossing the p=0.10 threshold. With n1=10 and n2=14, Welch&#x27;s approximate d.f. is plausibly 16 (yielding p=0.0742), suggesting a dropped leading &#x27;1&#x27; in &#x27;d.f. = 6&#x27;. This does not affect the corrected analysis (t=2.64, p=0.014, n=27) or main conclusions." data-expanded="0">In Table 3(b), the raw-data comparison for east and central Amazonia recruitment (n1=10, n2=14) reports &#x27;+0.55 ± 0.60, t = 1.91, p = 0.07, d.f. = 6&#x27;. Two-tailed Student-t(df=6) gives p=0.1047, crossing the p=0.10 threshold. With n1=10 and n2=14, Welch&#x27;s approximate d.f. is plausibly 16 (yielding p=0.0742), suggesting a dropped leading &#x27;1&#x27;…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified in Table 3(b): east and central Amazonia raw recruitment reports t=1.91, p=0.07, d.f.=6, which yields two-tailed p=0.1047 (whereas df=16 yields p=0.0742, consistent with a dropped leading &#x27;1&#x27; typo). Appropriately graded as minor since the bias-corrected result (t=2.64, p=0.014, n=27) and all main conclusions are una…" data-full="Independently verified in Table 3(b): east and central Amazonia raw recruitment reports t=1.91, p=0.07, d.f.=6, which yields two-tailed p=0.1047 (whereas df=16 yields p=0.0742, consistent with a dropped leading &#x27;1&#x27; typo). Appropriately graded as minor since the bias-corrected result (t=2.64, p=0.014, n=27) and all main conclusions are unaffected. Confirmed all 6 forensics statcheck flags on Z=360/365/763 are Wilcoxon signed-rank false positives." data-expanded="0">Independently verified in Table 3(b): east and central Amazonia raw recruitment reports t=1.91, p=0.07, d.f.=6, which yields two-tailed p=0.1047 (whereas df=16 yields p=0.0742, consistent with a dropped leading &#x27;1&#x27; typo). Appropriately graded as minor since the bias-corrected result (t=2.64, p=0.014, n=27) and all main conclusions are una…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

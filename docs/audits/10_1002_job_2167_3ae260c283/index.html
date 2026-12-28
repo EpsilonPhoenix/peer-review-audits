@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building work engagement: A systematic review and meta‐analysis investigating the effectiveness of work engagement interventions — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Building work engagement: A systematic review and meta‐analysis investigating the effectiveness of work engagement interventions</h1>
+      <p class="article-submeta">Caroline Knight, Malcolm G. Patterson, Jeremy Dawson · Journal of Organizational Behavior (2016) · DOI: <a href="https://doi.org/10.1002/job.2167" target="_blank" rel="noopener">10.1002/job.2167</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">4 flaws</span><span class="meta-chip">876 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 4</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. impossible statistic</a></li><li><a href="#flaw-2">2. impossible statistic</a></li><li><a href="#flaw-3">3. table arithmetic error</a></li><li><a href="#flaw-4">4. statcheck decision error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/industrial-organization/2016_10_1002_job_2167_3ae260c283/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/industrial-organization/2016_10_1002_job_2167_3ae260c283/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>1. Table 4&#x27;s Public organisation subgroup reports g=0.12 (SE=0.10), CI=[-0.03, 0.38], and p=0.90—three mutually incompatible numbers.</h2>
+        <p class="prose-p j-prose">In Table 4 (Type of organisation: Public, k=4), the paper reports g=0.12, SE=0.10, 95% CI=-0.03 to 0.38, and p=0.90. From g=0.12 and SE=0.10, z=1.20 gives a two-tailed p=0.230 (not 0.90) and a symmetric 95% CI of [-0.08, 0.32]. Conversely, the CI [-0.03, 0.38] has midpoint 0.175 and half-width 0.205 (implied SE=0.105), corresponding to p=0.094 (likely transposed as 0.90 alongside a misreported point estimate).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Public row</span>
+          “Public | 4 | 549 | 676 | 0.12 | 0.10 | −0.03–0.38 | 0.90 | 8.41 | 3 | 0.04 | 64.31”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+g, se, lo, hi, p_rep = <span class="tok-num">0.12</span>, <span class="tok-num">0.10</span>, -<span class="tok-num">0.03</span>, <span class="tok-num">0.38</span>, <span class="tok-num">0.90</span>
+z = g / se
+p_calc = <span class="tok-num">2</span> * stats.norm.sf(<span class="tok-bi">abs</span>(z))
+lo_c, hi_c = g - <span class="tok-num">1.96</span>*se, g + <span class="tok-num">1.96</span>*se
+mid = (lo + hi) / <span class="tok-num">2</span>
+se_imp = (hi - lo) / (<span class="tok-num">2</span> * <span class="tok-num">1.96</span>)
+p_imp = <span class="tok-num">2</span> * stats.norm.sf(<span class="tok-bi">abs</span>(mid / se_imp))
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;From g={g}, SE={se}: z={z:.2f}, p={p_calc:.4f} (rep {p_rep}), CI=[{lo_c:.2f}, {hi_c:.2f}] (rep [{lo}, {hi}])&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;From CI [{lo}, {hi}]: midpoint={mid:.3f}, implied_SE={se_imp:.3f}, implied_p={p_imp:.4f}&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">From g=0.12, SE=0.1: z=1.20, p=0.2301 (rep 0.9), CI=[-0.08, 0.32] (rep [-0.03, 0.38])
+From CI [-0.03, 0.38]: midpoint=0.175, implied_SE=0.105, implied_p=0.0943</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Table 4 (Type of organisation: Public, k=4), the paper reports g=0.12, SE=0.10, 95% CI=-0.03 to 0.38, and p=0.90. From g=0.12 and SE=0.10, z=1.20 gives a two-tailed p=0.230 (not 0.90) and a symmetric 95% CI of [-0.08, 0.32]. Conversely, the CI [-0.03, 0.38] has midpoint 0.175 and half-width 0.205 (implied SE=0.105), corresponding to p=…" data-full="In Table 4 (Type of organisation: Public, k=4), the paper reports g=0.12, SE=0.10, 95% CI=-0.03 to 0.38, and p=0.90. From g=0.12 and SE=0.10, z=1.20 gives a two-tailed p=0.230 (not 0.90) and a symmetric 95% CI of [-0.08, 0.32]. Conversely, the CI [-0.03, 0.38] has midpoint 0.175 and half-width 0.205 (implied SE=0.105), corresponding to p=0.094 (likely transposed as 0.90 alongside a misreported point estimate)." data-expanded="0">In Table 4 (Type of organisation: Public, k=4), the paper reports g=0.12, SE=0.10, 95% CI=-0.03 to 0.38, and p=0.90. From g=0.12 and SE=0.10, z=1.20 gives a two-tailed p=0.230 (not 0.90) and a symmetric 95% CI of [-0.08, 0.32]. Conversely, the CI [-0.03, 0.38] has midpoint 0.175 and half-width 0.205 (implied SE=0.105), corresponding to p=…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 4. For Public organisation (k=4), g=0.12 and SE=0.10 yield z=1.20, p=0.2301, and symmetric 95% CI=[-0.08, 0.32], contradicting reported p=0.90 and CI=[-0.03, 0.38] (which implies midpoint 0.175, SE=0.105, p=0.094)." data-full="Independently verified against Table 4. For Public organisation (k=4), g=0.12 and SE=0.10 yield z=1.20, p=0.2301, and symmetric 95% CI=[-0.08, 0.32], contradicting reported p=0.90 and CI=[-0.03, 0.38] (which implies midpoint 0.175, SE=0.105, p=0.094)." data-expanded="0">Independently verified against Table 4. For Public organisation (k=4), g=0.12 and SE=0.10 yield z=1.20, p=0.2301, and symmetric 95% CI=[-0.08, 0.32], contradicting reported p=0.90 and CI=[-0.03, 0.38] (which implies midpoint 0.175, SE=0.105, p=0.094).</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">impossible statistic</span>
+        </div>
+        <h2>2. Table 3 has two incompatible 95% CIs (Absorption T3 lower bound 0.19 vs 0.02; WE T2 upper bound 0.45 vs 0.51) and duplicates Q=55.84 from Table 2.</h2>
+        <p class="prose-p j-prose">In Table 3, two reported 95% confidence intervals are incompatible with their own point estimates and standard errors: Absorption T3 (g=0.67, SE=0.33) reports [0.19, 1.33] instead of [0.02, 1.32] (lower bound off by 0.17), and Work engagement T2 (g=0.31, SE=0.10) reports [0.12, 0.45] instead of [0.11, 0.51] (upper bound off by 0.06). Additionally, Work engagement T2 (k=12, N=2860) reports Q=55.84, identical to two decimal places to the overall Table 2 Work engagement statistic (k=14, N=3692).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Absorption T3 row</span>
+          “T3b | 4 | 276 | 257 | 0.67 | 0.33 | 0.19–1.33 | 0.04 | 30.33 | 3 | 0.00 | 90.11”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 3, Work engagement T2 row</span>
+          “T2g | 12 | 1343 | 1517 | 0.31 | 0.10 | 0.12–0.45 | 0.00 | 55.84 | 11 | 0.00 | 80.30”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Work engagement row</span>
+          “Work engagementd | 14 | 1758 | 1934 | 0.29 | 0.09 | 0.12–0.46 | 0.00 | 55.84 | 13 | 0.00 | 76.72”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">for</span> name, g, se, lo, hi <span class="tok-kw">in</span> [
+    (<span class="tok-str">&#x27;Absorption T3&#x27;</span>, <span class="tok-num">0.67</span>, <span class="tok-num">0.33</span>, <span class="tok-num">0.19</span>, <span class="tok-num">1.33</span>),
+    (<span class="tok-str">&#x27;Work eng T2&#x27;</span>,   <span class="tok-num">0.31</span>, <span class="tok-num">0.10</span>, <span class="tok-num">0.12</span>, <span class="tok-num">0.45</span>),
+]:
+    lo_c, hi_c = g - <span class="tok-num">1.96</span>*se, g + <span class="tok-num">1.96</span>*se
+    <span class="tok-bi">print</span>(<span class="tok-str">f&#x27;{name:14s}: expected [{lo_c:.2f}, {hi_c:.2f}] vs reported [{lo:.2f}, {hi:.2f}]&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&#x27;Table 2 WE (k=14) Q=55.84 vs Table 3 WE T2 (k=12) Q=55.84 (diff=0.00)&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Absorption T3 : expected [0.02, 1.32] vs reported [0.19, 1.33]
+Work eng T2   : expected [0.11, 0.51] vs reported [0.12, 0.45]
+Table 2 WE (k=14) Q=55.84 vs Table 3 WE T2 (k=12) Q=55.84 (diff=0.00)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Table 3, two reported 95% confidence intervals are incompatible with their own point estimates and standard errors: Absorption T3 (g=0.67, SE=0.33) reports [0.19, 1.33] instead of [0.02, 1.32] (lower bound off by 0.17), and Work engagement T2 (g=0.31, SE=0.10) reports [0.12, 0.45] instead of [0.11, 0.51] (upper bound off by 0.06). Addi…" data-full="In Table 3, two reported 95% confidence intervals are incompatible with their own point estimates and standard errors: Absorption T3 (g=0.67, SE=0.33) reports [0.19, 1.33] instead of [0.02, 1.32] (lower bound off by 0.17), and Work engagement T2 (g=0.31, SE=0.10) reports [0.12, 0.45] instead of [0.11, 0.51] (upper bound off by 0.06). Additionally, Work engagement T2 (k=12, N=2860) reports Q=55.84, identical to two decimal places to the overall Table 2 Work engagement statistic (k=14, N=3692)." data-expanded="0">In Table 3, two reported 95% confidence intervals are incompatible with their own point estimates and standard errors: Absorption T3 (g=0.67, SE=0.33) reports [0.19, 1.33] instead of [0.02, 1.32] (lower bound off by 0.17), and Work engagement T2 (g=0.31, SE=0.10) reports [0.12, 0.45] instead of [0.11, 0.51] (upper bound off by 0.06). Addi…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Tables 2 and 3. Absorption T3 (g=0.67, SE=0.33) gives Wald 95% CI [0.02, 1.32] vs reported [0.19, 1.33]; Work engagement T2 (g=0.31, SE=0.10) gives [0.11, 0.51] vs reported [0.12, 0.45]; and Q=55.84 is duplicated identically across Table 2 (k=14) and Table 3 T2 (k=12)." data-full="Independently verified against Tables 2 and 3. Absorption T3 (g=0.67, SE=0.33) gives Wald 95% CI [0.02, 1.32] vs reported [0.19, 1.33]; Work engagement T2 (g=0.31, SE=0.10) gives [0.11, 0.51] vs reported [0.12, 0.45]; and Q=55.84 is duplicated identically across Table 2 (k=14) and Table 3 T2 (k=12)." data-expanded="0">Independently verified against Tables 2 and 3. Absorption T3 (g=0.67, SE=0.33) gives Wald 95% CI [0.02, 1.32] vs reported [0.19, 1.33]; Work engagement T2 (g=0.31, SE=0.10) gives [0.11, 0.51] vs reported [0.12, 0.45]; and Q=55.84 is duplicated identically across Table 2 (k=14) and Table 3 T2 (k=12).</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>3. Results text reports k=10, 9, and 6 for vigour, dedication, and absorption, while Table 2 lists k=11, 10, and 7 for the same N.</h2>
+        <p class="prose-p j-prose">The Results Demographics section states that 10 studies measured vigour (N=1501), 9 measured dedication (N=946), and 6 measured absorption (N=732). Table 2 lists the exact same total sample sizes (1501, 946, 732) but with k=11, k=10, and k=7 studies respectively—and its footnotes enumerate 11, 10, and 7 studies.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Demographics</span>
+          “Ten measured vigour (N = 1501), nine measured dedication (N = 946) and six measured absorption (N = 732).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Absorption row</span>
+          “Absorptiona | 7 | 360 | 372 | 0.78 | 0.23 | 0.33–1.22 | 0.00 | 43.45 | 6 | 0.00 | 86.19”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Dedication row</span>
+          “Dedicationb | 10 | 458 | 488 | 0.75 | 0.20 | 0.36–1.14 | 0.00 | 62.52 | 9 | 0.00 | 85.60”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">for</span> name, k_txt, k_tab, n_i, n_c, n_tot <span class="tok-kw">in</span> [
+    (<span class="tok-str">&#x27;Vigour&#x27;</span>, <span class="tok-num">10</span>, <span class="tok-num">11</span>, <span class="tok-num">708</span>, <span class="tok-num">793</span>, <span class="tok-num">1501</span>),
+    (<span class="tok-str">&#x27;Dedication&#x27;</span>, <span class="tok-num">9</span>, <span class="tok-num">10</span>, <span class="tok-num">458</span>, <span class="tok-num">488</span>, <span class="tok-num">946</span>),
+    (<span class="tok-str">&#x27;Absorption&#x27;</span>, <span class="tok-num">6</span>, <span class="tok-num">7</span>, <span class="tok-num">360</span>, <span class="tok-num">372</span>, <span class="tok-num">732</span>),
+]:
+    <span class="tok-kw">assert</span> n_i + n_c == n_tot
+    <span class="tok-bi">print</span>(<span class="tok-str">f&#x27;{name:10s}: text k={k_txt} vs Table 2 k={k_tab} (diff={k_tab-k_txt:+d}), N={n_i}+{n_c}={n_tot}&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Vigour    : text k=10 vs Table 2 k=11 (diff=+1), N=708+793=1501
+Dedication: text k=9 vs Table 2 k=10 (diff=+1), N=458+488=946
+Absorption: text k=6 vs Table 2 k=7 (diff=+1), N=360+372=732</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="The Results Demographics section states that 10 studies measured vigour (N=1501), 9 measured dedication (N=946), and 6 measured absorption (N=732). Table 2 lists the exact same total sample sizes (1501, 946, 732) but with k=11, k=10, and k=7 studies respectively—and its footnotes enumerate 11, 10, and 7 studies." data-full="The Results Demographics section states that 10 studies measured vigour (N=1501), 9 measured dedication (N=946), and 6 measured absorption (N=732). Table 2 lists the exact same total sample sizes (1501, 946, 732) but with k=11, k=10, and k=7 studies respectively—and its footnotes enumerate 11, 10, and 7 studies." data-expanded="0">The Results Demographics section states that 10 studies measured vigour (N=1501), 9 measured dedication (N=946), and 6 measured absorption (N=732). Table 2 lists the exact same total sample sizes (1501, 946, 732) but with k=11, k=10, and k=7 studies respectively—and its footnotes enumerate 11, 10, and 7 studies.</span>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Results Demographics and Table 2 footnotes. Both give identical total N (1501, 946, 732), while prose states k=10, 9, 6 and Table 2 lists and enumerates k=11, 10, 7." data-full="Independently verified against Results Demographics and Table 2 footnotes. Both give identical total N (1501, 946, 732), while prose states k=10, 9, 6 and Table 2 lists and enumerates k=11, 10, 7." data-expanded="0">Independently verified against Results Demographics and Table 2 footnotes. Both give identical total N (1501, 946, 732), while prose states k=10, 9, 6 and Table 2 lists and enumerates k=11, 10, 7.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">statcheck decision error</span>
+        </div>
+        <h2>4. Sensitivity Q-test reports Q(3)=4.641, p=0.10, which actually corresponds to df=2 (df=3 yields p=0.20).</h2>
+        <p class="prose-p j-prose">After removing the single-study &#x27;individual&#x27; category from the 4-group intervention style moderator test, only 3 groups remain, so the between-group Q-test has df = 3 - 1 = 2 (not 3). Computing chi2.sf(4.641, df=2) gives p=0.0982 (rounding to 0.10), whereas df=3 would give p=0.2001.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results - Intervention type as a moderator</span>
+          “This reduced the significance to borderline, Q(3) = 4.641, p = 0.10.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+Q = <span class="tok-num">4.641</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Q={Q}, df=2 -&gt; p={stats.chi2.sf(Q, 2):.4f}&#x27;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&#x27;Q={Q}, df=3 -&gt; p={stats.chi2.sf(Q, 3):.4f}&#x27;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Q=4.641, df=2 -&gt; p=0.0982
+Q=4.641, df=3 -&gt; p=0.2001</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="After removing the single-study &#x27;individual&#x27; category from the 4-group intervention style moderator test, only 3 groups remain, so the between-group Q-test has df = 3 - 1 = 2 (not 3). Computing chi2.sf(4.641, df=2) gives p=0.0982 (rounding to 0.10), whereas df=3 would give p=0.2001." data-full="After removing the single-study &#x27;individual&#x27; category from the 4-group intervention style moderator test, only 3 groups remain, so the between-group Q-test has df = 3 - 1 = 2 (not 3). Computing chi2.sf(4.641, df=2) gives p=0.0982 (rounding to 0.10), whereas df=3 would give p=0.2001." data-expanded="0">After removing the single-study &#x27;individual&#x27; category from the 4-group intervention style moderator test, only 3 groups remain, so the between-group Q-test has df = 3 - 1 = 2 (not 3). Computing chi2.sf(4.641, df=2) gives p=0.0982 (rounding to 0.10), whereas df=3 would give p=0.2001.</span>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Results text. Dropping the 1-study &#x27;individual&#x27; category leaves 3 categories (df=2). For Q=4.641, df=2 gives p=0.0982 (~0.10) while df=3 gives p=0.2001." data-full="Independently verified against Results text. Dropping the 1-study &#x27;individual&#x27; category leaves 3 categories (df=2). For Q=4.641, df=2 gives p=0.0982 (~0.10) while df=3 gives p=0.2001." data-expanded="0">Independently verified against Results text. Dropping the 1-study &#x27;individual&#x27; category leaves 3 categories (df=2). For Q=4.641, df=2 gives p=0.0982 (~0.10) while df=3 gives p=0.2001.</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: The CryoEM Method MicroED as a Powerful Tool for Small Molecule Structure Determination</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: The CryoEM Method MicroED as a Powerful Tool for Small Molecule Structure Determination</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1021_acscentsci_8b00760_92943162ae</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Christopher G. Jones, Michael W. Martynowycz, Johan Hattne, Tyler J. Fulton, Brian M. Stoltz, José A. Rodríguez, Hosea M. Nelson, Tamir Gonen</div><div class="meta-item"><span class="meta-label">Year</span>2018</div><div class="meta-item"><span class="meta-label">Venue</span>ACS Central Science</div><div class="meta-item"><span class="meta-label">Discipline</span>Life Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1021/acscentsci.8b00760</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC6276044</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_experimental</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Experimental demonstration of microcrystal electron diffraction (MicroED) for atomic-resolution (&lt;1 Å) structure determination of small organic molecules from powders, chromatographic residues, and heterogeneous mixtures.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:17:26 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[sec:abstract / sec:sec10]</span>: MicroED resolves atomic-resolution (&lt;1 Å) structures of small organic molecules from nanocrystals (~100 nm) with minimal sample preparation in minutes.<blockquote>From simple powders, with minimal sample preparation, we could collect high-quality MicroED data from nanocrystals (∼100 nm, ∼10–15 g) resulting in atomic resolution (&lt;1 Å) crystal structures in minutes.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[sec:sec10]</span>: The paper reports examining 11 commercial bioactives, all 11 yielding processable MicroED data (10 solved by direct methods and 1 by molecular replacement).<blockquote>Of the 11 different commercial bioactives examined, all 11 yielded processable MicroED data. Of those 11 compounds, 10 were amenable to rapid structure determination by direct methods,14 while one was determined by molecular replacement.15</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[sec:sec10]</span>: Of 4 compounds purified by flash column chromatography without crystallization, 2 yielded atomic-resolution structures at or below 1 Å (compounds 10 and 11; 50% success rate).<blockquote>Here, two of four compounds diffracted, yielding atomic resolution structures at or below 1 Å (10 and 11, Figure 2A,B).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[sec:sec10]</span>: MicroED identified and solved all 4 compounds (4, 6, 8, and 9) from a heterogeneous crushed mixture within the same grid square.<blockquote>After compound identification, atomic resolution structures could be rapidly determined for all small molecules present in the mixture (Figure 3).</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Text conflates 9 commercial bioactives with 11 total solved compounds</h3></div><div class="ticket-meta">ID: <code>tkt_dce1978b1d76</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> The Results and Discussion section enumerates 9 commercial bioactives (1 progesterone, 2 acetaminophen, 3 ibuprofen, 4 carbamazepine, 5 thiostrepton, 6 biotin, 7 ethisterone, 8 cinchonine, 9 brucine), yet immediately states &#x27;Of the 11 different commercial bioactives examined, all 11 yielded processable MicroED data. Of those 11 compounds, 10 were amenable to rapid structure determination by direct methods, while one was determined by molecular replacement.&#x27; The next paragraph introduces 2 chromatographically purified compounds numbered 10 and 11, and Accession Codes list exactly 11 deposited structures (1 PDB + 10 CCDC). Thus &#x27;11 commercial bioactives&#x27; overstates the commercial subset by 2 by conflating it with the total of 11 solved structures.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>sec:sec10</strong> (<code>text</code>)</div><blockquote>Of the 11 different commercial bioactives examined, all 11 yielded processable MicroED data. Of those 11 compounds, 10 were amenable to rapid structure determination by direct methods,14 while one was determined by molecular replacement.15</blockquote></div><div class="anchor-block"><div class="muted"><strong>sec:notes_7</strong> (<code>text</code>)</div><blockquote>MicroED density maps have been deposited to the PDB (thiostrepton, 6MXF), EMDB (EMD-9282, EMD-9284, EMD-9285, EMD-9286, EMD-9287, EMD-9288, EMD-9289, EMD-9290, EMD-9291, EMD-9292), and CCDC (1876036, 1876037, 1876038, 1876039, 1876040, 1876041, 1876042, 1876043, 1876044, 1876045).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Named commercial bioactives: 1–9 (count = 9). Chromatographically purified solved compounds: 10–11 (count = 2). Total solved = 9 + 2 = 11, matching deposited structures (1 PDB + 10 CCDC = 11). Taking &#x27;11 commercial bioactives&#x27; literally would imply 11 + 2 = 13 solved structures, contradicting both the numbering and the accession codes.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_microed_counts.py</code></pre><p><strong>Observed summary:</strong> 9 named commercial + 2 column-purified = 11 total solved, matching 1 PDB + 10 CCDC = 11 deposited structures (vs 13 implied by &#x27;11 commercial&#x27;).</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>The Results and Discussion section enumerates 9 commercial bioactives (1 progesterone, 2 acetaminophen, 3 ibuprofen, 4 carbamazepine, 5 thiostrepton, 6 biotin, 7 ethisterone, 8 cinchonine, 9 brucine), yet immediately states &#x27;Of the 11 different commercial bioactives examined, all 11 yielded processable MicroED data. Of those 11 compounds, 10 were amenable to rapid structure determination by direct methods, while one was determined by molecular replacement.&#x27; The next paragraph introduces 2 chromatographically purified compounds numbered 10 and 11, and Accession Codes list exactly 11 deposited structures (1 PDB + 10 CCDC). Thus &#x27;11 commercial bioactives&#x27; overstates the commercial subset by 2 by conflating it with the total of 11 solved structures.</p><div class="anchor-block"><div class="muted"><strong>sec:sec10</strong> (<code>text</code>)</div><blockquote>Of the 11 different commercial bioactives examined, all 11 yielded processable MicroED data. Of those 11 compounds, 10 were amenable to rapid structure determination by direct methods,14 while one was determined by molecular replacement.15</blockquote></div><div class="anchor-block"><div class="muted"><strong>sec:notes_7</strong> (<code>text</code>)</div><blockquote>MicroED density maps have been deposited to the PDB (thiostrepton, 6MXF), EMDB (EMD-9282, EMD-9284, EMD-9285, EMD-9286, EMD-9287, EMD-9288, EMD-9289, EMD-9290, EMD-9291, EMD-9292), and CCDC (1876036, 1876037, 1876038, 1876039, 1876040, 1876041, 1876042, 1876043, 1876044, 1876045).</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_microed_counts.py</code></pre><p><strong>Observed summary:</strong> 9 named commercial + 2 column-purified = 11 total solved, matching 1 PDB + 10 CCDC = 11 deposited structures (vs 13 implied by &#x27;11 commercial&#x27;).</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against the full manuscript and Accession Codes: the text names 9 commercial bioactives (compounds 1–9) and 2 chromatographically purified solved compounds (10–11), matching the 11 total deposited structures (1 PDB + 10 CCDC). Stating &#x27;Of the 11 different commercial bioactives examined, all 11 yielded processable MicroED data&#x27; conflates the 9 commercial compounds with the 11 total solved compounds. Confirmed as a minor internal counting discrepancy that does not affect the scientific validity of the MicroED structures.</p><div class="anchor-block"><div class="muted"><strong>sec:sec10</strong> (<code>text</code>)</div><blockquote>Of the 11 different commercial bioactives examined, all 11 yielded processable MicroED data.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_microed_counts.py</code></pre><p><strong>Observed summary:</strong> Confirmed 9 named commercial + 2 column-purified = 11 total = 1 PDB + 10 CCDC deposited structures.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

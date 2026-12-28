@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Beyond confidence: Development of a measure assessing the 5C psychological antecedents of vaccination</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Beyond confidence: Development of a measure assessing the 5C psychological antecedents of vaccination</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1371_journal_pone_0208601_bcd38d0e85</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Cornelia Betsch, Philipp Schmid, Dorothee Heinemeier, Lars Korn, Cindy Holtmann, Robert Böhm</div><div class="meta-item"><span class="meta-label">Year</span>2018</div><div class="meta-item"><span class="meta-label">Venue</span>PLoS ONE</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1371/journal.pone.0208601</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC6285469</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Three cross-sectional survey studies using exploratory common factor analysis (Varimax rotation), internal consistency (Cronbach&#x27;s alpha), convergent/discriminant Pearson correlations with validated psychological constructs, and stepwise/binary logistic regressions predicting self-reported vaccination behavior.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (3 passed, 1 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:51:09 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">3</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section Study 1 &gt; Results (sec:sec018, sec:sec019)]</span>: Study 1 (N = 1,445 across two German convenience samples) develops an initial 15-item, 4-factor scale explaining 65% of total variance with Cronbach&#x27;s alphas of .88 (confidence), .77 (constraints), .67 (complacency), and .75 (calculation), all correlating significantly with vaccination behavior and intention (r between -.14 and .84, all ps &lt; .01).<blockquote>In a final factor analysis (S3 Table, right) the four factors explained 65% of the total variance.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Section Study 2 &gt; Results (sec:sec032, sec:sec034); Table 3 (pone_0208601_t003)]</span>: Study 2 (N = 1,003 German sample representative of age, gender, and parenthood) refines confidence (alpha = .80), constraints (.81), complacency (.75), and calculation (.80) into 3-item sub-scales, finds collective responsibility unreliable (alpha = .47, reduced to 1 item), and validates a 5-item short scale yielding similar regression R^2 (.15) as the long scale.<blockquote>R2 for the full models were also similar (corrected R2 = .15 for the long and .15 for the short scale).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section Study 2 &gt; Predicting vaccination behavior: General vs. specific measurement of the 5Cs (sec:sec036); Table 4 (pone_0208601_t004)]</span>: In Study 2, general vs. vaccine-specific 5C wording yields comparable predictive power for MMR (Nagelkerke R^2 = .309 vs. .305, n = 144), HPV (.169 vs. .224, n = 154), and influenza (.352 vs. .579, n = 543) vaccinations.<blockquote>Overall, there was no general advantage for the specific scale. The amount of explained variance increased in two of the three cases (HPV, flu) when measured specifically but remained similar in the third case (MMR).</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section Study 3 &gt; Item analysis and validation (sec:sec048); Table 5 (pone_0208601_t005)]</span>: Study 3 (N = 350 US parents on MTurk) finalizes the 15-item English/German 5C scale with five 3-item sub-scales achieving Cronbach&#x27;s alphas of .85 (confidence), .76 (complacency), .85 (constraints), .78 (calculation), and .71 (collective responsibility).<blockquote>The sub-scale’s Cronbach’s α was .71; its correlation with communal orientation was r = -.17, p &lt; .001; for downplaying negative qualities (social desirability) r = -.32, p &lt; .001, and .09, ns, for emphasizing positive qualities.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract; Section Study 3 &gt; Comparison with existing measures (sec:sec049); Table 6 (pone_0208601_t006); Table 7 (pone_0208601_t007)]</span>: Across seven vaccine-hesitancy/acceptance measures in Study 3, the 5C scale consistently explains nearly the highest variance (Nagelkerke R^2) in binary logistic regressions predicting flu (21% vs max 22% for VCI), MMR (40% vs max 42% for VAS), and HPV (35% vs max 40% for VCI) vaccination uptake.<blockquote>In all cases the 5C scale consistently explained nearly as much variance (21% for flu, 40% for MMR and 35% for HPV).</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_c012585f700e</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:sec049</td><td>max_N=1445</td><td>min_analysis_N=97 (-1348, -93.3%)</td><td>Unexplained sample size drop from 1445 (sec:abstract) to 97 (sec:sec049): drop of 1348 observations (93.3%) with no nearby exclusion/attrition explanation. (N = 1,445 (sec:abstract) -&gt; n = 97 (sec:sec049))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 3)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 7 header vaccination percentages mismatch their own fractions by 5.0–5.7 pp, and 5C HPV Complacency OR mismatches exp(B)</h3></div><div class="ticket-meta">ID: <code>tkt_cbd066fd42c6</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Table 7 (Study 3 logistic regressions), all three column headers report vaccination percentages that disagree with the parenthetical fraction printed immediately beside them by 5.0 to 5.7 percentage points: Flu reports 48.0% (168 out of 317 = 53.00%; 168/350 = 48.00%), MMR reports 83.0% (268 out of 302 = 88.74%; 268/320 = 83.75%), and HPV reports 53.6% (52 out of 88 = 59.09%; 52/97 = 53.61%). Separately, in the 5C HPV regression row, Complacency reports B = 0.171 and OR = 1.231, but exp(0.171) = 1.186; the value 1.231 is identical to exp(0.208) = 1.231 in the Constraints row directly above it.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 7 header, Flu column</strong> (<code>table</code> &middot; <code>parsed/tables/pone_0208601_t007.json</code>)</div><blockquote>Own flu vaccinationn = 316 in the regression48.0% vaccinated (168 out of 317) / B</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7 header, MMR column</strong> (<code>table</code> &middot; <code>parsed/tables/pone_0208601_t007.json</code>)</div><blockquote>Child’s MMR vaccination(child ≥ 2 yrs) n = 301 in the regression83.0% vaccinated (268 out of 302) / B</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7 header, HPV column</strong> (<code>table</code> &middot; <code>parsed/tables/pone_0208601_t007.json</code>)</div><blockquote>Child’s HPV vaccination(child ≥ 11 yrs) n = 97,53.6% vaccinated (52 out of 88) / B</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, 5C Complacency row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Complacency | 0.155 | 0.12 | 1.167 |  | -0.343 | 0.211 | 0.710 |  | 0.171 | 0.280 | 1.231 |  |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Flu: 168/317 = 53.00% vs reported 48.0% (168/350 = 48.00%, diff -5.00 pp). MMR: 268/302 = 88.74% vs reported 83.0% (268/320 = 83.75%, diff -5.74 pp). HPV: 52/88 = 59.09% vs reported 53.6% (52/97 = 53.61%, diff -5.49 pp). Odds ratio check: for 5C HPV Constraints, B = 0.208 -&gt; exp(0.208) = 1.231 (matches reported 1.231). For 5C HPV Complacency, B = 0.171 -&gt; exp(0.171) = 1.186, not 1.231 (diff +0.045).</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;import math; print(round(168/317*100,2), round(268/302*100,2), round(52/88*100,2), round(math.exp(0.171),3), round(math.exp(0.208),3))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs &#x27;53.0 88.74 59.09 1.186 1.231&#x27;, contradicting Table 7&#x27;s 48.0%, 83.0%, 53.6%, and Complacency OR 1.231.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 7 (Study 3 logistic regressions), all three column headers report vaccination percentages that disagree with the parenthetical fraction printed immediately beside them by 5.0 to 5.7 percentage points: Flu reports 48.0% (168 out of 317 = 53.00%; 168/350 = 48.00%), MMR reports 83.0% (268 out of 302 = 88.74%; 268/320 = 83.75%), and HPV reports 53.6% (52 out of 88 = 59.09%; 52/97 = 53.61%). Separately, in the 5C HPV regression row, Complacency reports B = 0.171 and OR = 1.231, but exp(0.171) = 1.186; the value 1.231 is identical to exp(0.208) = 1.231 in the Constraints row directly above it.</p><div class="anchor-block"><div class="muted"><strong>Table 7 header, Flu column</strong> (<code>table</code> &middot; <code>parsed/tables/pone_0208601_t007.json</code>)</div><blockquote>Own flu vaccinationn = 316 in the regression48.0% vaccinated (168 out of 317) / B</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7 header, MMR column</strong> (<code>table</code> &middot; <code>parsed/tables/pone_0208601_t007.json</code>)</div><blockquote>Child’s MMR vaccination(child ≥ 2 yrs) n = 301 in the regression83.0% vaccinated (268 out of 302) / B</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7 header, HPV column</strong> (<code>table</code> &middot; <code>parsed/tables/pone_0208601_t007.json</code>)</div><blockquote>Child’s HPV vaccination(child ≥ 11 yrs) n = 97,53.6% vaccinated (52 out of 88) / B</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, 5C Complacency row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Complacency | 0.155 | 0.12 | 1.167 |  | -0.343 | 0.211 | 0.710 |  | 0.171 | 0.280 | 1.231 |  |</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;import math; print(round(168/317*100,2), round(268/302*100,2), round(52/88*100,2), round(math.exp(0.171),3), round(math.exp(0.208),3))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs &#x27;53.0 88.74 59.09 1.186 1.231&#x27;, contradicting Table 7&#x27;s 48.0%, 83.0%, 53.6%, and Complacency OR 1.231.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Table 7 headers and rows. All three parenthetical fractions contradict the adjacent reported vaccination percentages by 5.0-5.7 pp (168/317 = 53.00% vs 48.0%; 268/302 = 88.74% vs 83.0%; 52/88 = 59.09% vs 53.6%), likely due to dividing by total/eligible subgroup counts rather than valid-response denominators. In addition, 5C HPV Complacency reports B = 0.171 with OR = 1.231, whereas exp(0.171) = 1.186 (1.231 matches exp(0.208) from the Constraints row directly above it). No footnote explains these discrepancies.</p><div class="anchor-block"><div class="muted"><strong>Table 7 header, Flu column</strong> (<code>table</code> &middot; <code>parsed/tables/pone_0208601_t007.json</code>)</div><blockquote>Own flu vaccinationn = 316 in the regression48.0% vaccinated (168 out of 317) / B</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;import math; print(round(168/317*100,2), round(268/302*100,2), round(52/88*100,2), round(math.exp(0.171),3))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs &#x27;53.0 88.74 59.09 1.186&#x27;, confirming all four errors in Table 7.</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 7 omits Bonferroni significance asterisks on all six single-score flu regressions despite Wald p &lt;= 5.6e-6</h3></div><div class="ticket-meta">ID: <code>tkt_d22f92912b38</code> &middot; Violation: <code>statcheck_decision_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Table 7 marks coefficients surviving Bonferroni correction with &#x27;* significant at &lt; 0.001 which is the Bonferroni-corrected level of significance&#x27; (while the Discussion text cites 0.0015). In the Flu column, all six total-score comparator models (PACV, VCS, GVCI, VHS, VAS, VCI) lack the &#x27;*&#x27; marker even though their Wald statistics |B/SE| range from 4.54 to 5.98, corresponding to two-sided p-values between 2.17e-9 and 5.62e-6—all far below 0.001. Meanwhile, the 5C Confidence row and the same comparators&#x27; MMR/HPV rows carry &#x27;*&#x27; markers.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 7 footnote</strong> (<code>footnote</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>* significant at &lt; 0.001 which is the Bonferroni-corrected level of significance.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, PACV total-score row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| PACV | -0.079 | 0.017 | 0.924 | 0.13 | -0.133 | 0.028 | 0.876* | 0.27 | -0.086 | 0.031 | 0.918 | 0.18 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, VCI total-score row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| VCI | 0.778 | 0.130 | 2.178 | 0.21 | 0.857 | 0.168 | 2.356* | 0.28 | 0.961 | 0.253 | 2.615* | 0.34 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Under the Wald test z = B/SE (two-sided): PACV (-0.079/0.017 = -4.647, p = 3.37e-6), VCS (0.308/0.062 = 4.968, p = 6.77e-7), GVCI (0.731/0.161 = 4.540, p = 5.62e-6), VHS (0.827/0.155 = 5.335, p = 9.53e-8), VAS (-0.485/0.096 = -5.052, p = 4.37e-7), VCI (0.778/0.130 = 5.985, p = 2.17e-9). Every single one is &lt; 0.001 (and &lt; 0.0015), yet none carries the &#x27;*&#x27; marker in Table 7.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;import math; [print(m, round(b/se,3), f&#x27;{math.erfc(abs(b/se)/math.sqrt(2)):.2e}&#x27;) for m,b,se in [(&#x27;PACV&#x27;,-0.079,0.017),(&#x27;VCS&#x27;,0.308,0.062),(&#x27;GVCI&#x27;,0.731,0.161),(&#x27;VHS&#x27;,0.827,0.155),(&#x27;VAS&#x27;,-0.485,0.096),(&#x27;VCI&#x27;,0.778,0.130)]]&quot;</code></pre><p><strong>Observed summary:</strong> All six flu total-score Wald tests have two-sided p between 2.17e-9 and 5.62e-6, yet Table 7 omits the Bonferroni &#x27;*&#x27; marker on all six.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Table 7 marks coefficients surviving Bonferroni correction with &#x27;* significant at &lt; 0.001 which is the Bonferroni-corrected level of significance&#x27; (while the Discussion text cites 0.0015). In the Flu column, all six total-score comparator models (PACV, VCS, GVCI, VHS, VAS, VCI) lack the &#x27;*&#x27; marker even though their Wald statistics |B/SE| range from 4.54 to 5.98, corresponding to two-sided p-values between 2.17e-9 and 5.62e-6—all far below 0.001. Meanwhile, the 5C Confidence row and the same comparators&#x27; MMR/HPV rows carry &#x27;*&#x27; markers.</p><div class="anchor-block"><div class="muted"><strong>Table 7 footnote</strong> (<code>footnote</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>* significant at &lt; 0.001 which is the Bonferroni-corrected level of significance.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, PACV total-score row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| PACV | -0.079 | 0.017 | 0.924 | 0.13 | -0.133 | 0.028 | 0.876* | 0.27 | -0.086 | 0.031 | 0.918 | 0.18 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 7, VCI total-score row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| VCI | 0.778 | 0.130 | 2.178 | 0.21 | 0.857 | 0.168 | 2.356* | 0.28 | 0.961 | 0.253 | 2.615* | 0.34 |</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;import math; [print(m, round(b/se,3), f&#x27;{math.erfc(abs(b/se)/math.sqrt(2)):.2e}&#x27;) for m,b,se in [(&#x27;PACV&#x27;,-0.079,0.017),(&#x27;VCS&#x27;,0.308,0.062),(&#x27;GVCI&#x27;,0.731,0.161),(&#x27;VHS&#x27;,0.827,0.155),(&#x27;VAS&#x27;,-0.485,0.096),(&#x27;VCI&#x27;,0.778,0.130)]]&quot;</code></pre><p><strong>Observed summary:</strong> All six flu total-score Wald tests have two-sided p between 2.17e-9 and 5.62e-6, yet Table 7 omits the Bonferroni &#x27;*&#x27; marker on all six.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Table 7 and its footnote. All six single-score comparator models for Flu (PACV, VCS, GVCI, VHS, VAS, VCI) have Wald |B/SE| between 4.54 and 5.98 (two-sided p &lt;= 5.62e-6), far below both the footnote&#x27;s &#x27;&lt; 0.001&#x27; threshold and the text&#x27;s &#x27;.0015&#x27; threshold, yet none carries the Bonferroni asterisk &#x27;*&#x27;.</p><div class="anchor-block"><div class="muted"><strong>Table 7 footnote</strong> (<code>footnote</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>* significant at &lt; 0.001 which is the Bonferroni-corrected level of significance.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;import math; [print(m, f&#x27;{math.erfc(abs(b/se)/math.sqrt(2)):.2e}&#x27;) for m,b,se in [(&#x27;PACV&#x27;,-0.079,0.017),(&#x27;VCS&#x27;,0.308,0.062),(&#x27;GVCI&#x27;,0.731,0.161),(&#x27;VHS&#x27;,0.827,0.155),(&#x27;VAS&#x27;,-0.485,0.096),(&#x27;VCI&#x27;,0.778,0.130)]]&quot;</code></pre><p><strong>Observed summary:</strong> All six flu total-score Wald tests have two-sided p &lt;= 5.62e-6 yet omit &#x27;*&#x27; in Table 7.</p></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Study 3 collective responsibility vs. communal orientation reports r = -.17, p &lt; .001 (exact p = .0014) and reverses the predicted and Study 2 positive sign</h3></div><div class="ticket-meta">ID: <code>tkt_f585a65902e3</code> &middot; Violation: <code>statcheck_decision_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Study 3 (N = 350), the authors validate the newly finalized 3-item collective responsibility sub-scale by reporting &#x27;its correlation with communal orientation was r = -.17, p &lt; .001&#x27;. With N = 350 (df = 348), r = -0.17 yields t = -3.2182 and two-sided p = 0.00141, which exceeds 0.001. Moreover, the negative sign contradicts both Table 2&#x27;s hypothesis (&#x27;communal orientation (+)&#x27;) and Study 2&#x27;s reported correlation (r = 0.35, Table 3) without explanation—potentially reflecting a coding/directionality error or a weak reversed construct.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section Study 3 &gt; Results &gt; Item analysis and validation</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The sub-scale’s Cronbach’s α was .71; its correlation with communal orientation was r = -.17, p &lt; .001; for downplaying negative qualities (social desirability) r = -.32, p &lt; .001, and .09, ns, for emphasizing positive qualities.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Study 2), Collective responsibility row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| When everyone is vaccinated, I don’t have to get vaccinated, too. | communal orientation | n.a. | 0.35 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For Pearson correlation r = -0.17 with N = 350 (df = 348), t = r * sqrt((N - 2) / (1 - r^2)) = -0.17 * sqrt(348 / 0.9711) = -3.2182. The two-sided p-value is 0.00141 &gt; 0.001 (so p &lt; .001 is incorrect). Substantively, Table 2 hypothesizes a positive correlation with communal orientation and Study 2 reports r = +0.35, whereas Study 3 reports r = -0.17 with no discussion of the sign reversal.</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>/home/agent/auto-peer-review/.venv/bin/python -c &quot;import math; from scipy import stats; r,n=-0.17,350; t=r*math.sqrt((n-2)/(1-r**2)); print(round(t,4), round(2*stats.t.sf(abs(t),n-2),5))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs &#x27;-3.2182 0.00141&#x27;, refuting the reported p &lt; .001.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Study 3 (N = 350), the authors validate the newly finalized 3-item collective responsibility sub-scale by reporting &#x27;its correlation with communal orientation was r = -.17, p &lt; .001&#x27;. With N = 350 (df = 348), r = -0.17 yields t = -3.2182 and two-sided p = 0.00141, which exceeds 0.001. Moreover, the negative sign contradicts both Table 2&#x27;s hypothesis (&#x27;communal orientation (+)&#x27;) and Study 2&#x27;s reported correlation (r = 0.35, Table 3) without explanation—potentially reflecting a coding/directionality error or a weak reversed construct.</p><div class="anchor-block"><div class="muted"><strong>Section Study 3 &gt; Results &gt; Item analysis and validation</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The sub-scale’s Cronbach’s α was .71; its correlation with communal orientation was r = -.17, p &lt; .001; for downplaying negative qualities (social desirability) r = -.32, p &lt; .001, and .09, ns, for emphasizing positive qualities.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3 (Study 2), Collective responsibility row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| When everyone is vaccinated, I don’t have to get vaccinated, too. | communal orientation | n.a. | 0.35 |</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>/home/agent/auto-peer-review/.venv/bin/python -c &quot;import math; from scipy import stats; r,n=-0.17,350; t=r*math.sqrt((n-2)/(1-r**2)); print(round(t,4), round(2*stats.t.sf(abs(t),n-2),5))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs &#x27;-3.2182 0.00141&#x27;, refuting the reported p &lt; .001.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified. For r = -0.17 with N = 350 (df = 348), the exact two-sided t-test yields t = -3.2182 and p = 0.00141, exceeding the reported threshold of p &lt; .001. Moreover, the negative sign contradicts both Table 2&#x27;s hypothesis (&#x27;communal orientation (+)&#x27;) and Study 2 Table 3&#x27;s positive correlation (r = 0.35), with no explanation in the text, footnotes, or discussion. This directly weakens the Study 3 validation of the newly finalized collective responsibility sub-scale.</p><div class="anchor-block"><div class="muted"><strong>Section Study 3 &gt; Results &gt; Item analysis and validation</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The sub-scale’s Cronbach’s α was .71; its correlation with communal orientation was r = -.17, p &lt; .001; for downplaying negative qualities (social desirability) r = -.32, p &lt; .001, and .09, ns, for emphasizing positive qualities.</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>/home/agent/auto-peer-review/.venv/bin/python -c &quot;import math; from scipy import stats; r,n=-0.17,350; t=r*math.sqrt((n-2)/(1-r**2)); print(round(t,4), round(2*stats.t.sf(abs(t),n-2),5))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs &#x27;-3.2182 0.00141&#x27;, confirming exact p &gt; 0.001.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

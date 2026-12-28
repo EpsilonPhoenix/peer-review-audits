@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample size for binary logistic prediction models: Beyond events per variable criteria — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Sample size for binary logistic prediction models: Beyond events per variable criteria</h1>
+      <p class="article-submeta">Maarten van Smeden, Karel G.M. Moons, Joris A. H. de Groot, Gary S. Collins, Douglas G. Altman, Marinus J.C. Eijkemans, Johannes B. Reitsma · Statistical Methods in Medical Research (2018) · DOI: <a href="https://doi.org/10.1177/0962280218784726" target="_blank" rel="noopener">10.1177/0962280218784726</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">990 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_1177_0962280218784726_7f4465bc7d/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_10_1177_0962280218784726_7f4465bc7d/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. The illustrative sample-size example in Section 5.3 reports EPV = 20, whereas (400 × 0.25) / 8 = 12.5 (off by 60%).</h2>
+        <p class="prose-p j-prose">In Section 5.3 (New sample size criteria), the authors present a worked example with N = 400, P = 8 candidate predictors, and an expected event fraction of 1/4, and verify metamodel predictions of rMSPE = 0.065 (ML) and 0.053 (Ridge), MAPE = 0.045 (ML) and 0.038 (Ridge). Those four predictions accurately match Tables 4-5. However, the sentence concludes &#x27;even though for this example EPV = 20&#x27;. Using the paper&#x27;s own formula N = (EPV × P) / Pr(Y=1) from Section 3.2, N = 400 with P = 8 and Pr(Y=1) = 1/4 yields 100 events and EPV = 100 / 8 = 12.5 (reaching EPV = 20 would require N = 640).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.3 (New sample size criteria)</span>
+          “For instance, at a sample size of N = 400, with P = 8 candidate predictors and an expected event fraction of 1/4, the predicted out-of-sample rMPSE is 0.065 when ML model (without variable selection) is applied and 0.053 for Ridge regression; MAPE is 0.045 for the ML model and 0.038 for the Ridge regression.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.3 (New sample size criteria)</span>
+          “N = 400 may not be sufficient for accurate estimation of probability for high risk treatment decisions, even though for this example EPV = 20).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+<span class="tok-com"># Section 5.3 worked example: N=400, P=8, events fraction=1/4</span>
+N, P, ef = <span class="tok-num">400</span>, <span class="tok-num">8</span>, <span class="tok-num">0.25</span>
+epv_true = (N * ef) / P
+n_for_epv20 = (<span class="tok-num">20</span> * P) / ef
+lnN, lnef, lnP = math.log(N), math.log(ef), math.log(P)
+rmspe_ml = math.sqrt(math.exp(-<span class="tok-num">0.59</span> - <span class="tok-num">1.06</span>*lnN + <span class="tok-num">0.36</span>*lnef + <span class="tok-num">0.94</span>*lnP))
+rmspe_ridge = math.sqrt(math.exp(-<span class="tok-num">0.93</span> - <span class="tok-num">0.88</span>*lnN + <span class="tok-num">0.50</span>*lnef + <span class="tok-num">0.49</span>*lnP))
+mape_ml = math.exp(-<span class="tok-num">0.48</span> - <span class="tok-num">0.53</span>*lnN + <span class="tok-num">0.31</span>*lnef + <span class="tok-num">0.48</span>*lnP)
+mape_ridge = math.exp(-<span class="tok-num">0.61</span> - <span class="tok-num">0.45</span>*lnN + <span class="tok-num">0.36</span>*lnef + <span class="tok-num">0.26</span>*lnP)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;EPV_true={epv_true:.1f} (paper says 20); N needed for EPV=20 is {int(n_for_epv20)}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 4 rMSPE at N=400: ML={rmspe_ml:.4f}, Ridge={rmspe_ridge:.4f}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 5 MAPE  at N=400: ML={mape_ml:.4f}, Ridge={mape_ridge:.4f}&quot;</span>)
+<span class="tok-kw">assert</span> epv_true == <span class="tok-num">12.5</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">EPV_true=12.5 (paper says 20); N needed for EPV=20 is 640
+Table 4 rMSPE at N=400: ML=0.0644, Ridge=0.0530
+Table 5 MAPE  at N=400: ML=0.0456, Ridge=0.0382</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section 5.3 (New sample size criteria), the authors present a worked example with N = 400, P = 8 candidate predictors, and an expected event fraction of 1/4, and verify metamodel predictions of rMSPE = 0.065 (ML) and 0.053 (Ridge), MAPE = 0.045 (ML) and 0.038 (Ridge). Those four predictions accurately match Tables 4-5. However, the sen…" data-full="In Section 5.3 (New sample size criteria), the authors present a worked example with N = 400, P = 8 candidate predictors, and an expected event fraction of 1/4, and verify metamodel predictions of rMSPE = 0.065 (ML) and 0.053 (Ridge), MAPE = 0.045 (ML) and 0.038 (Ridge). Those four predictions accurately match Tables 4-5. However, the sentence concludes &#x27;even though for this example EPV = 20&#x27;. Using the paper&#x27;s own formula N = (EPV × P) / Pr(Y=1) from Section 3.2, N = 400 with P = 8 and Pr(Y=1) = 1/4 yields 100 events and EPV = 100 / 8 = 12.5 (reaching EPV = 20 would require N = 640)." data-expanded="0">In Section 5.3 (New sample size criteria), the authors present a worked example with N = 400, P = 8 candidate predictors, and an expected event fraction of 1/4, and verify metamodel predictions of rMSPE = 0.065 (ML) and 0.053 (Ridge), MAPE = 0.045 (ML) and 0.038 (Ridge). Those four predictions accurately match Tables 4-5. However, the sen…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified. For N=400, P=8, and event fraction 1/4, expected events = 100 and EPV = 100/8 = 12.5, not 20. The four predicted metamodel metrics (rMSPE 0.065/0.053, MAPE 0.045/0.038) match Tables 4-5 evaluated at N=400 (EPV=12.5), confirming that EPV=20 is a localized arithmetic error in the illustrative example. It does not aff…" data-full="Independently verified. For N=400, P=8, and event fraction 1/4, expected events = 100 and EPV = 100/8 = 12.5, not 20. The four predicted metamodel metrics (rMSPE 0.065/0.053, MAPE 0.045/0.038) match Tables 4-5 evaluated at N=400 (EPV=12.5), confirming that EPV=20 is a localized arithmetic error in the illustrative example. It does not affect the paper&#x27;s main simulation findings or metamodels." data-expanded="0">Independently verified. For N=400, P=8, and event fraction 1/4, expected events = 100 and EPV = 100/8 = 12.5, not 20. The four predicted metamodel metrics (rMSPE 0.065/0.053, MAPE 0.045/0.038) match Tables 4-5 evaluated at N=400 (EPV=12.5), confirming that EPV=20 is a localized arithmetic error in the illustrative example. It does not aff…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

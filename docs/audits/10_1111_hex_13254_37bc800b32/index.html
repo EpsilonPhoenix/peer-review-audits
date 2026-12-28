@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient‐reported outcome measures (PROMs): A review of generic and condition‐specific measures and a discussion of trends and issues — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Patient‐reported outcome measures (PROMs): A review of generic and condition‐specific measures and a discussion of trends and issues</h1>
+      <p class="article-submeta">Kate Churruca, Chiara Pomare, Louise A. Ellis, Janet C. Long, Suzanna B. Henderson, Lisa Ellen Murphy, Christopher J. Leahy, Jeffrey Braithwaite · Health Expectations (2021) · DOI: <a href="https://doi.org/10.1111/hex.13254" target="_blank" rel="noopener">10.1111/hex.13254</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">924 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. sample size drift</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2021_10_1111_hex_13254_37bc800b32/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2021_10_1111_hex_13254_37bc800b32/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2021_10_1111_hex_13254_37bc800b32/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Reconstructing the overall mean citations/year from Table 2 counts and Table 3 averages gives 44.46, which is 0.76 cites/year higher than the reported 43.7.</h2>
+        <p class="prose-p j-prose">Results report an overall average of 43.7 citations per year across the 315 validation papers. Weighting the 17 condition-group averages in Table 3 by their exact counts in Table 2 (sum = 315) yields 44.46 citations/year (rounding bound [44.41, 44.51] from 1-decimal rounding in Table 3), an excess of 0.76 citations/year (239.4 total cites/year) that cannot be explained by rounding. This could reflect missing citation data, unequal group-level denominators, or an undisclosed weighting/calculation difference (the underlying dataset Appendix S1 is external).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results (Section 3)</span>
+          “Overall, validation papers received an average of 43.7 cites per year, but there was a high degree of skewedness (min = 0, max = 1102.4, mdn = 11.3, SD = 108.1).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_prom_math.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Independent verification of Table 2 x Table 3 weighted mean and country percentages</span>
+<span class="tok-com"># Paper: Churruca et al. (2021), Health Expectations, 10.1111/hex.13254</span>
+
+t2_t3 = [
+    (<span class="tok-str">&quot;Musculoskeletal&quot;</span>, <span class="tok-num">42</span>, <span class="tok-num">28.4</span>),
+    (<span class="tok-str">&quot;Generic&quot;</span>, <span class="tok-num">39</span>, <span class="tok-num">54.7</span>),
+    (<span class="tok-str">&quot;Cancer&quot;</span>, <span class="tok-num">32</span>, <span class="tok-num">39.0</span>),
+    (<span class="tok-str">&quot;Gastrointestinal&quot;</span>, <span class="tok-num">30</span>, <span class="tok-num">14.2</span>),
+    (<span class="tok-str">&quot;Neurological&quot;</span>, <span class="tok-num">25</span>, <span class="tok-num">24.8</span>),
+    (<span class="tok-str">&quot;Mental health&quot;</span>, <span class="tok-num">23</span>, <span class="tok-num">254.1</span>),
+    (<span class="tok-str">&quot;Cardiovascular&quot;</span>, <span class="tok-num">22</span>, <span class="tok-num">16.7</span>),
+    (<span class="tok-str">&quot;Reproductive and maternal&quot;</span>, <span class="tok-num">20</span>, <span class="tok-num">24.5</span>),
+    (<span class="tok-str">&quot;Hearing and vision&quot;</span>, <span class="tok-num">15</span>, <span class="tok-num">15.0</span>),
+    (<span class="tok-str">&quot;Respiratory&quot;</span>, <span class="tok-num">14</span>, <span class="tok-num">34.7</span>),
+    (<span class="tok-str">&quot;Endocrine&quot;</span>, <span class="tok-num">13</span>, <span class="tok-num">11.5</span>),
+    (<span class="tok-str">&quot;Injuries and trauma&quot;</span>, <span class="tok-num">10</span>, <span class="tok-num">7.7</span>),
+    (<span class="tok-str">&quot;Infectious&quot;</span>, <span class="tok-num">10</span>, <span class="tok-num">8.7</span>),
+    (<span class="tok-str">&quot;Kidney and urinary&quot;</span>, <span class="tok-num">7</span>, <span class="tok-num">29.4</span>),
+    (<span class="tok-str">&quot;Skin&quot;</span>, <span class="tok-num">7</span>, <span class="tok-num">30.6</span>),
+    (<span class="tok-str">&quot;Oral&quot;</span>, <span class="tok-num">4</span>, <span class="tok-num">36.2</span>),
+    (<span class="tok-str">&quot;Blood and metabolic&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">47.0</span>),
+]
+
+total_n = <span class="tok-bi">sum</span>(n <span class="tok-kw">for</span> _, n, _ <span class="tok-kw">in</span> t2_t3)
+weighted_sum = <span class="tok-bi">sum</span>(n * mu <span class="tok-kw">for</span> _, n, mu <span class="tok-kw">in</span> t2_t3)
+weighted_mean = weighted_sum / total_n
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 2 sum: {total_n}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 2 x Table 3 weighted mean: {weighted_mean:.2f} (rounding bound +/- 0.05 -&gt; [{weighted_mean-0.05:.2f}, {weighted_mean+0.05:.2f}])&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Reported overall mean: 43.70 (diff = {weighted_mean - 43.70:+.2f} cites/yr, excess total = {weighted_sum - 43.70*total_n:.1f})&quot;</span>)
+
+<span class="tok-com"># Country percentages: compare N=315 vs N=314</span>
+countries = [(<span class="tok-str">&quot;USA&quot;</span>, <span class="tok-num">147</span>, <span class="tok-num">46.8</span>), (<span class="tok-str">&quot;UK&quot;</span>, <span class="tok-num">81</span>, <span class="tok-num">25.8</span>), (<span class="tok-str">&quot;Canada&quot;</span>, <span class="tok-num">29</span>, <span class="tok-num">9.2</span>), (<span class="tok-str">&quot;Australia&quot;</span>, <span class="tok-num">12</span>, <span class="tok-num">3.8</span>), (<span class="tok-str">&quot;Multi-country&quot;</span>, <span class="tok-num">33</span>, <span class="tok-num">10.5</span>)]
+<span class="tok-kw">for</span> name, n, rep <span class="tok-kw">in</span> countries:
+    p315 = n / <span class="tok-num">315</span> * <span class="tok-num">100</span>
+    p314 = n / <span class="tok-num">314</span> * <span class="tok-num">100</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name:13s}: n={n:3d} | n/315={p315:5.2f}% ({round(p315,1):4.1f}%) | n/314={p314:5.2f}% ({round(p314,1):4.1f}%) | reported={rep:4.1f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 2 sum: 315
+Table 2 x Table 3 weighted mean: 44.46 (rounding bound +/- 0.05 -&gt; [44.41, 44.51])
+Reported overall mean: 43.70 (diff = +0.76 cites/yr, excess total = 239.4)
+  USA          : n=147 | n/315=46.67% (46.7%) | n/314=46.82% (46.8%) | reported=46.8%
+  UK           : n= 81 | n/315=25.71% (25.7%) | n/314=25.80% (25.8%) | reported=25.8%
+  Canada       : n= 29 | n/315= 9.21% ( 9.2%) | n/314= 9.24% ( 9.2%) | reported= 9.2%
+  Australia    : n= 12 | n/315= 3.81% ( 3.8%) | n/314= 3.82% ( 3.8%) | reported= 3.8%
+  Multi-country: n= 33 | n/315=10.48% (10.5%) | n/314=10.51% (10.5%) | reported=10.5%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Results report an overall average of 43.7 citations per year across the 315 validation papers. Weighting the 17 condition-group averages in Table 3 by their exact counts in Table 2 (sum = 315) yields 44.46 citations/year (rounding bound [44.41, 44.51] from 1-decimal rounding in Table 3), an excess of 0.76 citations/year (239.4 total cites…" data-full="Results report an overall average of 43.7 citations per year across the 315 validation papers. Weighting the 17 condition-group averages in Table 3 by their exact counts in Table 2 (sum = 315) yields 44.46 citations/year (rounding bound [44.41, 44.51] from 1-decimal rounding in Table 3), an excess of 0.76 citations/year (239.4 total cites/year) that cannot be explained by rounding. This could reflect missing citation data, unequal group-level denominators, or an undisclosed weighting/calculation difference (the underlying dataset Appendix S1 is external)." data-expanded="0">Results report an overall average of 43.7 citations per year across the 315 validation papers. Weighting the 17 condition-group averages in Table 3 by their exact counts in Table 2 (sum = 315) yields 44.46 citations/year (rounding bound [44.41, 44.51] from 1-decimal rounding in Table 3), an excess of 0.76 citations/year (239.4 total cites…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified using Table 2 counts (sum = 315) and Table 3 group means. The weighted average is 44.46 citations/year (worst-case 1-decimal rounding interval [44.41, 44.51]), which exceeds the reported overall mean of 43.7 by 0.76 citations/year (239.4 total excess). No missing citation counts or alternative denominators are discl…" data-full="Independently verified using Table 2 counts (sum = 315) and Table 3 group means. The weighted average is 44.46 citations/year (worst-case 1-decimal rounding interval [44.41, 44.51]), which exceeds the reported overall mean of 43.7 by 0.76 citations/year (239.4 total excess). No missing citation counts or alternative denominators are disclosed in the text or Table 3. Confirmed minor reporting inconsistency; Appendix S1 is external." data-expanded="0">Independently verified using Table 2 counts (sum = 315) and Table 3 group means. The weighted average is 44.46 citations/year (worst-case 1-decimal rounding interval [44.41, 44.51]), which exceeds the reported overall mean of 43.7 by 0.76 citations/year (239.4 total excess). No missing citation counts or alternative denominators are discl…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">sample size drift</span>
+        </div>
+        <h2>2. All five reported country-of-origin percentages match N=314 rather than the stated N=315 included PROMs.</h2>
+        <p class="prose-p j-prose">Results report USA (n=147, 46.8%), UK (n=81, 25.8%), Canada (n=29, 9.2%), Australia (n=12, 3.8%), and multi-country (n=33, 10.5%). Using the stated total N=315 yields 46.7% for USA (147/315=46.67%) and 25.7% for UK (81/315=25.71%), whereas N=314 reproduces every single reported percentage exactly (46.8%, 25.8%, 9.2%, 3.8%, 10.5%). No missing country value is disclosed in the text.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Results (Section 3)</span>
+          “almost half had been developed in the United States of America (n = 147, 46.8%), followed by the United Kingdom (n = 81, 25.8%), Canada (n = 29, 9.2%) and Australia (n = 12, 3.8%). Thirty‐three (10.5%) PROMs had been simultaneously validated in multiple countries”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_prom_math.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Independent verification of Table 2 x Table 3 weighted mean and country percentages</span>
+<span class="tok-com"># Paper: Churruca et al. (2021), Health Expectations, 10.1111/hex.13254</span>
+
+t2_t3 = [
+    (<span class="tok-str">&quot;Musculoskeletal&quot;</span>, <span class="tok-num">42</span>, <span class="tok-num">28.4</span>),
+    (<span class="tok-str">&quot;Generic&quot;</span>, <span class="tok-num">39</span>, <span class="tok-num">54.7</span>),
+    (<span class="tok-str">&quot;Cancer&quot;</span>, <span class="tok-num">32</span>, <span class="tok-num">39.0</span>),
+    (<span class="tok-str">&quot;Gastrointestinal&quot;</span>, <span class="tok-num">30</span>, <span class="tok-num">14.2</span>),
+    (<span class="tok-str">&quot;Neurological&quot;</span>, <span class="tok-num">25</span>, <span class="tok-num">24.8</span>),
+    (<span class="tok-str">&quot;Mental health&quot;</span>, <span class="tok-num">23</span>, <span class="tok-num">254.1</span>),
+    (<span class="tok-str">&quot;Cardiovascular&quot;</span>, <span class="tok-num">22</span>, <span class="tok-num">16.7</span>),
+    (<span class="tok-str">&quot;Reproductive and maternal&quot;</span>, <span class="tok-num">20</span>, <span class="tok-num">24.5</span>),
+    (<span class="tok-str">&quot;Hearing and vision&quot;</span>, <span class="tok-num">15</span>, <span class="tok-num">15.0</span>),
+    (<span class="tok-str">&quot;Respiratory&quot;</span>, <span class="tok-num">14</span>, <span class="tok-num">34.7</span>),
+    (<span class="tok-str">&quot;Endocrine&quot;</span>, <span class="tok-num">13</span>, <span class="tok-num">11.5</span>),
+    (<span class="tok-str">&quot;Injuries and trauma&quot;</span>, <span class="tok-num">10</span>, <span class="tok-num">7.7</span>),
+    (<span class="tok-str">&quot;Infectious&quot;</span>, <span class="tok-num">10</span>, <span class="tok-num">8.7</span>),
+    (<span class="tok-str">&quot;Kidney and urinary&quot;</span>, <span class="tok-num">7</span>, <span class="tok-num">29.4</span>),
+    (<span class="tok-str">&quot;Skin&quot;</span>, <span class="tok-num">7</span>, <span class="tok-num">30.6</span>),
+    (<span class="tok-str">&quot;Oral&quot;</span>, <span class="tok-num">4</span>, <span class="tok-num">36.2</span>),
+    (<span class="tok-str">&quot;Blood and metabolic&quot;</span>, <span class="tok-num">2</span>, <span class="tok-num">47.0</span>),
+]
+
+total_n = <span class="tok-bi">sum</span>(n <span class="tok-kw">for</span> _, n, _ <span class="tok-kw">in</span> t2_t3)
+weighted_sum = <span class="tok-bi">sum</span>(n * mu <span class="tok-kw">for</span> _, n, mu <span class="tok-kw">in</span> t2_t3)
+weighted_mean = weighted_sum / total_n
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 2 sum: {total_n}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 2 x Table 3 weighted mean: {weighted_mean:.2f} (rounding bound +/- 0.05 -&gt; [{weighted_mean-0.05:.2f}, {weighted_mean+0.05:.2f}])&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Reported overall mean: 43.70 (diff = {weighted_mean - 43.70:+.2f} cites/yr, excess total = {weighted_sum - 43.70*total_n:.1f})&quot;</span>)
+
+<span class="tok-com"># Country percentages: compare N=315 vs N=314</span>
+countries = [(<span class="tok-str">&quot;USA&quot;</span>, <span class="tok-num">147</span>, <span class="tok-num">46.8</span>), (<span class="tok-str">&quot;UK&quot;</span>, <span class="tok-num">81</span>, <span class="tok-num">25.8</span>), (<span class="tok-str">&quot;Canada&quot;</span>, <span class="tok-num">29</span>, <span class="tok-num">9.2</span>), (<span class="tok-str">&quot;Australia&quot;</span>, <span class="tok-num">12</span>, <span class="tok-num">3.8</span>), (<span class="tok-str">&quot;Multi-country&quot;</span>, <span class="tok-num">33</span>, <span class="tok-num">10.5</span>)]
+<span class="tok-kw">for</span> name, n, rep <span class="tok-kw">in</span> countries:
+    p315 = n / <span class="tok-num">315</span> * <span class="tok-num">100</span>
+    p314 = n / <span class="tok-num">314</span> * <span class="tok-num">100</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name:13s}: n={n:3d} | n/315={p315:5.2f}% ({round(p315,1):4.1f}%) | n/314={p314:5.2f}% ({round(p314,1):4.1f}%) | reported={rep:4.1f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 2 sum: 315
+Table 2 x Table 3 weighted mean: 44.46 (rounding bound +/- 0.05 -&gt; [44.41, 44.51])
+Reported overall mean: 43.70 (diff = +0.76 cites/yr, excess total = 239.4)
+  USA          : n=147 | n/315=46.67% (46.7%) | n/314=46.82% (46.8%) | reported=46.8%
+  UK           : n= 81 | n/315=25.71% (25.7%) | n/314=25.80% (25.8%) | reported=25.8%
+  Canada       : n= 29 | n/315= 9.21% ( 9.2%) | n/314= 9.24% ( 9.2%) | reported= 9.2%
+  Australia    : n= 12 | n/315= 3.81% ( 3.8%) | n/314= 3.82% ( 3.8%) | reported= 3.8%
+  Multi-country: n= 33 | n/315=10.48% (10.5%) | n/314=10.51% (10.5%) | reported=10.5%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Results report USA (n=147, 46.8%), UK (n=81, 25.8%), Canada (n=29, 9.2%), Australia (n=12, 3.8%), and multi-country (n=33, 10.5%). Using the stated total N=315 yields 46.7% for USA (147/315=46.67%) and 25.7% for UK (81/315=25.71%), whereas N=314 reproduces every single reported percentage exactly (46.8%, 25.8%, 9.2%, 3.8%, 10.5%). No miss…" data-full="Results report USA (n=147, 46.8%), UK (n=81, 25.8%), Canada (n=29, 9.2%), Australia (n=12, 3.8%), and multi-country (n=33, 10.5%). Using the stated total N=315 yields 46.7% for USA (147/315=46.67%) and 25.7% for UK (81/315=25.71%), whereas N=314 reproduces every single reported percentage exactly (46.8%, 25.8%, 9.2%, 3.8%, 10.5%). No missing country value is disclosed in the text." data-expanded="0">Results report USA (n=147, 46.8%), UK (n=81, 25.8%), Canada (n=29, 9.2%), Australia (n=12, 3.8%), and multi-country (n=33, 10.5%). Using the stated total N=315 yields 46.7% for USA (147/315=46.67%) and 25.7% for UK (81/315=25.71%), whereas N=314 reproduces every single reported percentage exactly (46.8%, 25.8%, 9.2%, 3.8%, 10.5%). No miss…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified: all five reported country-of-origin percentages (46.8%, 25.8%, 9.2%, 3.8%, 10.5%) match denominator N=314 exactly (46.82%, 25.80%, 9.24%, 3.82%, 10.51%), whereas N=315 yields 46.7% for USA (147/315=46.67%) and 25.7% for UK (81/315=25.71%). No missing country value is disclosed. Minor denominator inconsistency with…" data-full="Independently verified: all five reported country-of-origin percentages (46.8%, 25.8%, 9.2%, 3.8%, 10.5%) match denominator N=314 exactly (46.82%, 25.80%, 9.24%, 3.82%, 10.51%), whereas N=315 yields 46.7% for USA (147/315=46.67%) and 25.7% for UK (81/315=25.71%). No missing country value is disclosed. Minor denominator inconsistency with no impact on qualitative conclusions." data-expanded="0">Independently verified: all five reported country-of-origin percentages (46.8%, 25.8%, 9.2%, 3.8%, 10.5%) match denominator N=314 exactly (46.82%, 25.80%, 9.24%, 3.82%, 10.51%), whereas N=315 yields 46.7% for USA (147/315=46.67%) and 25.7% for UK (81/315=25.71%). No missing country value is disclosed. Minor denominator inconsistency with…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

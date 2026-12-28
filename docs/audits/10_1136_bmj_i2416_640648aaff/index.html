@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediction models for cardiovascular disease risk in the general population: systematic review — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Biomedical &amp; Health</span></nav>
+    <header class="article-header">
+      <h1>Prediction models for cardiovascular disease risk in the general population: systematic review</h1>
+      <p class="article-submeta">Johanna AAG Damen, Lotty Hooft, Ewoud Schuit, Thomas P. A. Debray, Gary S. Collins, Ioanna Tzoulaki, Camille M. Lassale, George C.M. Siontis et al. (17 authors) · BMJ (2016) · DOI: <a href="https://doi.org/10.1136/bmj.i2416" target="_blank" rel="noopener">10.1136/bmj.i2416</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">2 flaws</span><span class="meta-chip">1,096 cites</span><span class="meta-chip">Parser: jats_xml</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2016_10_1136_bmj_i2416_640648aaff/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/health-sciences/general/2016_10_1136_bmj_i2416_640648aaff/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. In Table 4 (Framingham D&#x27;Agostino 2008, n=44), the &#x27;Other&#x27; age category is printed as 33 (25%), whereas 33/44 is exactly 75%, causing the category percentages to sum to 50% instead of 100%.</h2>
+        <p class="prose-p j-prose">In Table 4, the Age distribution for the Framingham D&#x27;Agostino 2008 model (n=44 validations) lists Same age range = 5 (11%), Young (&lt;50) = 3 (7%), Older (&gt;60) = 3 (7%), and Other = 33 (25%). The counts sum cleanly to 44, but 33/44 = 75.00% rather than 25% (the reported percentage sum is 50%, off by 50 percentage points). This appears to be a localized complement typo (100% - 75% = 25%) and does not affect the paper&#x27;s overall conclusions.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4, Age: Other row</span>
+          “Other | 79 (89) | 39 (53) | 51 (81) | 33 (25) | 18 (58) | 29 (97) | 0 (0)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># BMJ 2016 (Damen et al.): Table 4 percentage error, Table 1 vs Table 2 total, Abstract vs Results Europe count</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;=== Table 4: Framingham D&#x27;Agostino 2008 (n=44), Age row ===&quot;</span>)
+age_counts = {<span class="tok-str">&quot;Same age range&quot;</span>: (<span class="tok-num">5</span>, <span class="tok-num">11</span>), <span class="tok-str">&quot;Young (&lt;50)&quot;</span>: (<span class="tok-num">3</span>, <span class="tok-num">7</span>), <span class="tok-str">&quot;Older (&gt;60)&quot;</span>: (<span class="tok-num">3</span>, <span class="tok-num">7</span>), <span class="tok-str">&quot;Other&quot;</span>: (<span class="tok-num">33</span>, <span class="tok-num">25</span>)}
+n_dag = <span class="tok-num">44</span>
+<span class="tok-kw">for</span> label, (k, rep_pct) <span class="tok-kw">in</span> age_counts.items():
+    calc = <span class="tok-num">100</span> * k / n_dag
+    flag = <span class="tok-str">&quot; &lt;-- MISMATCH&quot;</span> <span class="tok-kw">if</span> <span class="tok-bi">round</span>(calc) != rep_pct <span class="tok-kw">else</span> <span class="tok-str">&quot;&quot;</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {label:&lt;16}: {k}/{n_dag} = {calc:5.2f}% (round {round(calc)}%) vs reported {rep_pct}%{flag}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  Sum of counts: {sum(k for k, _ in age_counts.values())} (matches n={n_dag})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;  Sum of reported %: {sum(p for _, p in age_counts.values())}% (should be ~100%)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">=== Table 4: Framingham D&#x27;Agostino 2008 (n=44), Age row ===
+  Same age range  : 5/44 = 11.36% (round 11%) vs reported 11%
+  Young (&lt;50)     : 3/44 =  6.82% (round 7%) vs reported 7%
+  Older (&gt;60)     : 3/44 =  6.82% (round 7%) vs reported 7%
+  Other           : 33/44 = 75.00% (round 75%) vs reported 25% &lt;-- MISMATCH
+  Sum of counts: 44 (matches n=44)
+  Sum of reported %: 50% (should be ~100%)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Table 4, the Age distribution for the Framingham D&#x27;Agostino 2008 model (n=44 validations) lists Same age range = 5 (11%), Young (&lt;50) = 3 (7%), Older (&gt;60) = 3 (7%), and Other = 33 (25%). The counts sum cleanly to 44, but 33/44 = 75.00% rather than 25% (the reported percentage sum is 50%, off by 50 percentage points). This appears to b…" data-full="In Table 4, the Age distribution for the Framingham D&#x27;Agostino 2008 model (n=44 validations) lists Same age range = 5 (11%), Young (&lt;50) = 3 (7%), Older (&gt;60) = 3 (7%), and Other = 33 (25%). The counts sum cleanly to 44, but 33/44 = 75.00% rather than 25% (the reported percentage sum is 50%, off by 50 percentage points). This appears to be a localized complement typo (100% - 75% = 25%) and does not affect the paper&#x27;s overall conclusions." data-expanded="0">In Table 4, the Age distribution for the Framingham D&#x27;Agostino 2008 model (n=44 validations) lists Same age range = 5 (11%), Young (&lt;50) = 3 (7%), Older (&gt;60) = 3 (7%), and Other = 33 (25%). The counts sum cleanly to 44, but 33/44 = 75.00% rather than 25% (the reported percentage sum is 50%, off by 50 percentage points). This appears to b…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified in Table 4. For Framingham D&#x27;Agostino 2008 (n=44), counts sum to 44 (5+3+3+33=44), yet Age &#x27;Other&#x27; is printed as 33 (25%) instead of 33 (75%), leaving the percentages summing to 50% rather than 100%. Clear localized complement typo; main conclusions unaffected." data-full="Independently verified in Table 4. For Framingham D&#x27;Agostino 2008 (n=44), counts sum to 44 (5+3+3+33=44), yet Age &#x27;Other&#x27; is printed as 33 (25%) instead of 33 (75%), leaving the percentages summing to 50% rather than 100%. Clear localized complement typo; main conclusions unaffected." data-expanded="0">Independently verified in Table 4. For Framingham D&#x27;Agostino 2008 (n=44), counts sum to 44 (5+3+3+33=44), yet Age &#x27;Other&#x27; is printed as 33 (25%) instead of 33 (75%), leaving the percentages summing to 50% rather than 100%. Clear localized complement typo; main conclusions unaffected.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>2. Table 1 uses a denominator of 474 external validations (making 277/474 round to 58%), whereas the Abstract, Results, and Table 2 sum to 473 (277/473 = 59%); Europe models are also reported as n=167 in the Abstract vs n=168 in Results.</h2>
+        <p class="prose-p j-prose">Two localized off-by-one discrepancies appear across the paper. First, the Abstract, Results, and Table 2 period totals (38 + 93 + 105 + 237 = 473) all report 473 external validations, whereas Table 1 reports a Total of 474 (and uses 474 as its denominator, giving 277/474 = 58.44% -&gt; 58% vs 277/473 = 58.56% -&gt; 59%). Second, the Abstract reports n=167 (46%) developed models from Europe, while the Results section reports n=168 (46%). Neither discrepancy alters any substantive conclusion.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 1, Total row</span>
+          “Total | 363 | 474”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 2, Validation Total row</span>
+          “Total | 38 | 93 | 105 | 237”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “Most models were developed in Europe (n=167, 46%)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2">t2_val_periods = [<span class="tok-num">38</span>, <span class="tok-num">93</span>, <span class="tok-num">105</span>, <span class="tok-num">237</span>]
+t2_sum = <span class="tok-bi">sum</span>(t2_val_periods)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Abstract / Results / Table 2 sum: {t2_val_periods} -&gt; {t2_sum}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Table 1 reported Total (Validation): 474 (diff = +{474 - t2_sum})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Calibration Any (n=277): 277/473 = {100*277/473:.2f}% (round 59%), 277/474 = {100*277/474:.2f}% (round 58%)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Europe models: Abstract n=167/363 = {100*167/363:.2f}%, Results n=168/363 = {100*168/363:.2f}%&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Abstract / Results / Table 2 sum: [38, 93, 105, 237] -&gt; 473
+Table 1 reported Total (Validation): 474 (diff = +1)
+Calibration Any (n=277): 277/473 = 58.56% (round 59%), 277/474 = 58.44% (round 58%)
+Europe models: Abstract n=167/363 = 46.01%, Results n=168/363 = 46.28%</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Two localized off-by-one discrepancies appear across the paper. First, the Abstract, Results, and Table 2 period totals (38 + 93 + 105 + 237 = 473) all report 473 external validations, whereas Table 1 reports a Total of 474 (and uses 474 as its denominator, giving 277/474 = 58.44% -&gt; 58% vs 277/473 = 58.56% -&gt; 59%). Second, the Abstract r…" data-full="Two localized off-by-one discrepancies appear across the paper. First, the Abstract, Results, and Table 2 period totals (38 + 93 + 105 + 237 = 473) all report 473 external validations, whereas Table 1 reports a Total of 474 (and uses 474 as its denominator, giving 277/474 = 58.44% -&gt; 58% vs 277/473 = 58.56% -&gt; 59%). Second, the Abstract reports n=167 (46%) developed models from Europe, while the Results section reports n=168 (46%). Neither discrepancy alters any substantive conclusion." data-expanded="0">Two localized off-by-one discrepancies appear across the paper. First, the Abstract, Results, and Table 2 period totals (38 + 93 + 105 + 237 = 473) all report 473 external validations, whereas Table 1 reports a Total of 474 (and uses 474 as its denominator, giving 277/474 = 58.44% -&gt; 58% vs 277/473 = 58.56% -&gt; 59%). Second, the Abstract r…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified across Abstract, Results, Table 1, and Table 2. Table 2 validation period totals sum to 473 (38+93+105+237=473), matching the Abstract and Results, whereas Table 1 reports Total=474 and divides by 474 (277/474=58.44%-&gt;58% vs 277/473=58.56%-&gt;59%). Europe models are n=167 in Abstract vs n=168 in Results. Genuine minor…" data-full="Independently verified across Abstract, Results, Table 1, and Table 2. Table 2 validation period totals sum to 473 (38+93+105+237=473), matching the Abstract and Results, whereas Table 1 reports Total=474 and divides by 474 (277/474=58.44%-&gt;58% vs 277/473=58.56%-&gt;59%). Europe models are n=167 in Abstract vs n=168 in Results. Genuine minor off-by-one discrepancies." data-expanded="0">Independently verified across Abstract, Results, Table 1, and Table 2. Table 2 validation period totals sum to 473 (38+93+105+237=473), matching the Abstract and Results, whereas Table 1 reports Total=474 and divides by 474 (277/474=58.44%-&gt;58% vs 277/473=58.56%-&gt;59%). Europe models are n=167 in Abstract vs n=168 in Results. Genuine minor…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Prediction models for cardiovascular disease risk in the general population: systematic review</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Prediction models for cardiovascular disease risk in the general population: systematic review</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1136_bmj_i2416_640648aaff</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Johanna AAG Damen, Lotty Hooft, Ewoud Schuit, Thomas P. A. Debray, Gary S. Collins, Ioanna Tzoulaki, Camille M. Lassale, George C.M. Siontis, Virginia Chiocchia, Corran Roberts, Michael Maia Schlüssel, Stephen Gerry, James A Black, Pauline Heus, Yvonne T. van der Schouw, Linda M. Peelen, Karel G.M. Moons</div><div class="meta-item"><span class="meta-label">Year</span>2016</div><div class="meta-item"><span class="meta-label">Venue</span>BMJ</div><div class="meta-item"><span class="meta-label">Discipline</span>Health Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1136/bmj.i2416</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC4868251</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Systematic review (Cochrane Prognosis Methods Group / CHARMS checklist) of multivariable CVD risk prediction model development and external validation studies (Medline and Embase to June 2013)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:53:54 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract and Results (sec:abstract, sec:results)]</span>: 212 articles met inclusion criteria (from 9,965 screened, 1,388 full-text), describing 363 developed prediction models (125 articles) and 473 external validations (136 articles).<blockquote>9965 references were screened, of which 212 articles were included in the review, describing the development of 363 prediction models and 473 external validations.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract (sec:abstract) and Study designs (sec:study_designs_and_study_populations)]</span>: Most models were developed in Europe (n=167, 46% in Abstract; n=168, 46% in Results) or the US and Canada (n=132, 36%).<blockquote>Most models were developed in Europe (n=167, 46%), predicted risk of fatal or non-fatal coronary heart disease (n=118, 33%) over a 10 year period (n=209, 58%).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract and External validation (sec:studies_describing_external_validation_of_a_pred)]</span>: Only 132 developed models (36%) were externally validated (231, 64% never validated), and 70 (19% of 363; 53% of 132) were validated by independent investigators.<blockquote>Only 132 developed models (36%) were externally validated and only 70 (19%) by independent investigators.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract, Table 1 (tbl1), Table 2 (tbl2)]</span>: In Table 1, discrimination and calibration were reported for 306 (65%) and 277 (58%) external validations out of a reported Total of 474 (Table 2 sums to 473).<blockquote>Model performance was heterogeneous and measures such as discrimination and calibration were reported for only 65% and 58% of the external validations, respectively.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Results and Table 4 (tbl4)]</span>: Table 4 summarizes validation characteristics for the seven most often (&gt;10 times) validated models (total 342 validations), including age range, sex, location, C statistic, and O:E ratio.<blockquote>For example, for the seven aforementioned models, 13% of the validation studies were performed in the same age range for which the model was originally developed.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_0f2b7aeadb5d</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:predictive_performance</td><td>max_N=325</td><td>min_analysis_N=12 (-313, -96.3%)</td><td>Unexplained sample size drop from 325 (sec:abstract) to 12 (sec:predictive_performance): drop of 313 observations (96.3%) with no nearby exclusion/attrition explanation. (n=325 (sec:abstract) -&gt; n=12 (sec:predictive_performance))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Table 4 reports 33/44 as 25% instead of 75% (complement error) for Framingham D&#x27;Agostino 2008 Age &#x27;Other&#x27;</h3></div><div class="ticket-meta">ID: <code>tkt_8aeead0d1a49</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Table 4, the Age distribution for the Framingham D&#x27;Agostino 2008 model (n=44 validations) lists Same age range = 5 (11%), Young (&lt;50) = 3 (7%), Older (&gt;60) = 3 (7%), and Other = 33 (25%). The counts sum cleanly to 44, but 33/44 = 75.00% rather than 25% (the reported percentage sum is 50%, off by 50 percentage points). This appears to be a localized complement typo (100% - 75% = 25%) and does not affect the paper&#x27;s overall conclusions.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 4, Age: Other row</strong> (<code>table</code> &middot; <code>parsed/tables/tbl4.json</code>)</div><blockquote>Other | 79 (89) | 39 (53) | 51 (81) | 33 (25) | 18 (58) | 29 (97) | 0 (0)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For Framingham D&#x27;Agostino 2008 (n=44): 5 + 3 + 3 + 33 = 44. Percentages: 5/44 = 11.36% (11%), 3/44 = 6.82% (7%), 3/44 = 6.82% (7%), 33/44 = 75.00% (reported as 25%, sum = 11+7+7+25 = 50% instead of 100%).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Table 4, the Age distribution for the Framingham D&#x27;Agostino 2008 model (n=44 validations) lists Same age range = 5 (11%), Young (&lt;50) = 3 (7%), Older (&gt;60) = 3 (7%), and Other = 33 (25%). The counts sum cleanly to 44, but 33/44 = 75.00% rather than 25% (the reported percentage sum is 50%, off by 50 percentage points). This appears to be a localized complement typo (100% - 75% = 25%) and does not affect the paper&#x27;s overall conclusions.</p><div class="anchor-block"><div class="muted"><strong>Table 4, Age: Other row</strong> (<code>table</code> &middot; <code>parsed/tables/tbl4.json</code>)</div><blockquote>Other | 79 (89) | 39 (53) | 51 (81) | 33 (25) | 18 (58) | 29 (97) | 0 (0)</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified in Table 4. For Framingham D&#x27;Agostino 2008 (n=44), counts sum to 44 (5+3+3+33=44), yet Age &#x27;Other&#x27; is printed as 33 (25%) instead of 33 (75%), leaving the percentages summing to 50% rather than 100%. Clear localized complement typo; main conclusions unaffected.</p><div class="anchor-block"><div class="muted"><strong>Table 4, Age: Other row</strong> (<code>table</code> &middot; <code>parsed/tables/tbl4.json</code>)</div><blockquote>Other | 79 (89) | 39 (53) | 51 (81) | 33 (25) | 18 (58) | 29 (97) | 0 (0)</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Minor count discrepancies: Table 1 total validations 474 vs 473 elsewhere, and Europe models n=167 vs n=168</h3></div><div class="ticket-meta">ID: <code>tkt_13683a43e55d</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Two localized off-by-one discrepancies appear across the paper. First, the Abstract, Results, and Table 2 period totals (38 + 93 + 105 + 237 = 473) all report 473 external validations, whereas Table 1 reports a Total of 474 (and uses 474 as its denominator, giving 277/474 = 58.44% -&gt; 58% vs 277/473 = 58.56% -&gt; 59%). Second, the Abstract reports n=167 (46%) developed models from Europe, while the Results section reports n=168 (46%). Neither discrepancy alters any substantive conclusion.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 1, Total row</strong> (<code>table</code> &middot; <code>parsed/tables/tbl1.json</code>)</div><blockquote>Total | 363 | 474</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Validation Total row</strong> (<code>table</code> &middot; <code>parsed/tables/tbl2.json</code>)</div><blockquote>Total | 38 | 93 | 105 | 237</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Most models were developed in Europe (n=167, 46%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results, Study designs and study populations</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>most originated from Europe (n=168, 46%)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 2 Validation period totals: 38 + 93 + 105 + 237 = 473 (matching Abstract and Results). Table 1 reports Total = 474 (+1). With n=277 reporting calibration: 277/473 = 58.56% (rounds to 59%) vs 277/474 = 58.44% (rounds to 58%). Europe models: Abstract n=167 (46.01%) vs Results n=168 (46.28%).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Two localized off-by-one discrepancies appear across the paper. First, the Abstract, Results, and Table 2 period totals (38 + 93 + 105 + 237 = 473) all report 473 external validations, whereas Table 1 reports a Total of 474 (and uses 474 as its denominator, giving 277/474 = 58.44% -&gt; 58% vs 277/473 = 58.56% -&gt; 59%). Second, the Abstract reports n=167 (46%) developed models from Europe, while the Results section reports n=168 (46%). Neither discrepancy alters any substantive conclusion.</p><div class="anchor-block"><div class="muted"><strong>Table 1, Total row</strong> (<code>table</code> &middot; <code>parsed/tables/tbl1.json</code>)</div><blockquote>Total | 363 | 474</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2, Validation Total row</strong> (<code>table</code> &middot; <code>parsed/tables/tbl2.json</code>)</div><blockquote>Total | 38 | 93 | 105 | 237</blockquote></div><div class="anchor-block"><div class="muted"><strong>Abstract</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Most models were developed in Europe (n=167, 46%)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Results, Study designs and study populations</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>most originated from Europe (n=168, 46%)</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified across Abstract, Results, Table 1, and Table 2. Table 2 validation period totals sum to 473 (38+93+105+237=473), matching the Abstract and Results, whereas Table 1 reports Total=474 and divides by 474 (277/474=58.44%-&gt;58% vs 277/473=58.56%-&gt;59%). Europe models are n=167 in Abstract vs n=168 in Results. Genuine minor off-by-one discrepancies.</p><div class="anchor-block"><div class="muted"><strong>Table 1, Total row</strong> (<code>table</code> &middot; <code>parsed/tables/tbl1.json</code>)</div><blockquote>Total | 363 | 474</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

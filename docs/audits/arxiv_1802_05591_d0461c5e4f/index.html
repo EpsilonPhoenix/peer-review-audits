@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Towards End-to-End Lane Detection: an Instance Segmentation Approach — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Towards End-to-End Lane Detection: an Instance Segmentation Approach</h1>
+      <p class="article-submeta">Davy Neven, Bert De Brabandere, Stamatios Georgoulis, Marc Proesmans, Luc Van Gool · IEEE Intelligent Vehicles Symposium (2018) · DOI: <a href="https://doi.org/10.1109/ivs.2018.8500547" target="_blank" rel="noopener">10.1109/ivs.2018.8500547</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,075 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_arxiv_1802_05591_d0461c5e4f/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_arxiv_1802_05591_d0461c5e4f/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. In Table 4, LaneNet&#x27;s forward pass (12 ms) and clustering (4.6 ms) sum to 16.6 ms (60.2 fps), not the reported 62.5 fps (which equals 1000 / 16.0 ms).</h2>
+        <p class="prose-p j-prose">Table 4 breaks down per-component runtime on an Nvidia 1080 Ti at 512x256: LaneNet forward pass = 12 ms and clustering = 4.6 ms (sum = 16.6 ms), H-Net forward pass = 0.4 ms and lane fitting = 2 ms (sum = 2.4 ms), total = 19.0 ms. H-Net (1000/2.4 = 416.7 fps, reported 416.6) and Total (1000/19.0 = 52.6 fps) are consistent, but LaneNet reports 62.5 fps (= 1000/16.0 ms) rather than 1000/16.6 = 60.24 fps — a localized minor arithmetic discrepancy (likely from dropping the .6 ms when computing fps).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 (LaneNet row)</span>
+          “| \multirow{2}{*}{LaneNet} | Forward pass | 12 | \multirow{2}{*}{62.5} |”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 4 (Clustering row)</span>
+          “| | Clustering | 4.6 | |”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table 4 runtime to FPS check</span>
+lanenet_ms = <span class="tok-num">12.0</span> + <span class="tok-num">4.6</span>
+hnet_ms = <span class="tok-num">0.4</span> + <span class="tok-num">2.0</span>
+total_ms = lanenet_ms + hnet_ms
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;LaneNet: {lanenet_ms:.1f} ms -&gt; {1000.0/lanenet_ms:.2f} fps (reported 62.5, which is 1000/16.0)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;H-Net:   {hnet_ms:.1f} ms -&gt; {1000.0/hnet_ms:.2f} fps (reported 416.6)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Total:   {total_ms:.1f} ms -&gt; {1000.0/total_ms:.2f} fps (reported 52.6)&quot;</span>)
+<span class="tok-kw">assert</span> <span class="tok-bi">abs</span>(<span class="tok-num">1000.0</span> / lanenet_ms - <span class="tok-num">62.5</span>) &gt; <span class="tok-num">2.0</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">LaneNet: 16.6 ms -&gt; 60.24 fps (reported 62.5, which is 1000/16.0)
+H-Net:   2.4 ms -&gt; 416.67 fps (reported 416.6)
+Total:   19.0 ms -&gt; 52.63 fps (reported 52.6)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Table 4 breaks down per-component runtime on an Nvidia 1080 Ti at 512x256: LaneNet forward pass = 12 ms and clustering = 4.6 ms (sum = 16.6 ms), H-Net forward pass = 0.4 ms and lane fitting = 2 ms (sum = 2.4 ms), total = 19.0 ms. H-Net (1000/2.4 = 416.7 fps, reported 416.6) and Total (1000/19.0 = 52.6 fps) are consistent, but LaneNet repo…" data-full="Table 4 breaks down per-component runtime on an Nvidia 1080 Ti at 512x256: LaneNet forward pass = 12 ms and clustering = 4.6 ms (sum = 16.6 ms), H-Net forward pass = 0.4 ms and lane fitting = 2 ms (sum = 2.4 ms), total = 19.0 ms. H-Net (1000/2.4 = 416.7 fps, reported 416.6) and Total (1000/19.0 = 52.6 fps) are consistent, but LaneNet reports 62.5 fps (= 1000/16.0 ms) rather than 1000/16.6 = 60.24 fps — a localized minor arithmetic discrepancy (likely from dropping the .6 ms when computing fps)." data-expanded="0">Table 4 breaks down per-component runtime on an Nvidia 1080 Ti at 512x256: LaneNet forward pass = 12 ms and clustering = 4.6 ms (sum = 16.6 ms), H-Net forward pass = 0.4 ms and lane fitting = 2 ms (sum = 2.4 ms), total = 19.0 ms. H-Net (1000/2.4 = 416.7 fps, reported 416.6) and Total (1000/19.0 = 52.6 fps) are consistent, but LaneNet repo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified from Table 4. LaneNet forward pass (12 ms) + clustering (4.6 ms) = 16.6 ms, which yields 1000 / 16.6 = 60.24 fps, not 62.5 fps (= 1000 / 16.0 ms). H-Net (2.4 ms -&gt; 416.67 fps) and Total (19.0 ms -&gt; 52.63 fps) are accurate. Confirmed minor arithmetic discrepancy." data-full="Independently verified from Table 4. LaneNet forward pass (12 ms) + clustering (4.6 ms) = 16.6 ms, which yields 1000 / 16.6 = 60.24 fps, not 62.5 fps (= 1000 / 16.0 ms). H-Net (2.4 ms -&gt; 416.67 fps) and Total (19.0 ms -&gt; 52.63 fps) are accurate. Confirmed minor arithmetic discrepancy." data-expanded="0">Independently verified from Table 4. LaneNet forward pass (12 ms) + clustering (4.6 ms) = 16.6 ms, which yields 1000 / 16.6 = 60.24 fps, not 62.5 fps (= 1000 / 16.0 ms). H-Net (2.4 ms -&gt; 416.67 fps) and Total (19.0 ms -&gt; 52.63 fps) are accurate. Confirmed minor arithmetic discrepancy.</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

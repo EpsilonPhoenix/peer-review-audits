@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: A systematic review of the use of the Consolidated Framework for Implementation Research</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: A systematic review of the use of the Consolidated Framework for Implementation Research</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1186_s13012_016_0437_z_d39746ec16</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>M. Alexis Kirk, Caitlin Kelley, Nicholas R. Yankey, Sarah Abigail Birken, Brenton Abadie, Laura J. Damschroder</div><div class="meta-item"><span class="meta-label">Year</span>2015</div><div class="meta-item"><span class="meta-label">Venue</span>Implementation Science</div><div class="meta-item"><span class="meta-label">Discipline</span>Health Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1186/s13012-016-0437-z</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC4869309</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>review_survey</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Systematic review of articles citing the 2009 Consolidated Framework for Implementation Research (CFIR) paper in Scopus and Web of Science (716 retrieved, 429 unique, 26 included).</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:57:54 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">2</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Results (p. 3) and Fig. 1]</span>: Of 429 unique articles citing the 2009 CFIR paper, 356 (82.9%) were excluded for non-meaningful use and 47 for being syntheses/protocols, leaving 26 included studies (6%).<blockquote>Three hundred fifty-six articles were excluded because they were non-meaningful uses of the CFIR (e.g., use of the CFIR as background or plans for future research in the discussion), and 47 were excluded because they were syntheses, study protocols, etc.; 26 articles (6 % of 429) were included in the final sample.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Results — Objective 1 and Table 2]</span>: Most included studies used mixed methods (n = 13) or qualitative (n = 10) designs, with only 3 purely quantitative; units of analysis are reported as organization (n = 12), provider (n = 11), programs (n = 2), departments (n = 2), and patient (n = 2).<blockquote>The unit of analysis was most often the organization in which implementation occurred (n = 12) or the providers involved in implementation (n = 11); other units of analysis included programs (n = 2), departments (n = 2), and patient (n = 2).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Results — Application of the CFIR in the methods and Table 3]</span>: In the Results text, 14 studies (54%) are reported as using CFIR for data analysis only, 3 for data collection only, and 6 for both.<blockquote>The majority of included studies (n = 14 (54 %)) used the CFIR to guide data analysis only. Three studies used the CFIR to guide data collection only, and six studies used the CFIR to guide both data collection and analysis.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Results — Investigation of outcomes using the CFIR]</span>: Most included articles (n = 15, 58%) did not investigate implementation outcomes, while 11 (42%) assessed outcomes (6 linking CFIR constructs to outcomes).<blockquote>The majority of articles (n = 15 (58 %)) did not investigate outcomes and focused primarily on descriptive objectives to identify barriers and facilitators of implementation.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 2)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Results text disagrees with every count in Table 3 (CFIR application in methods)</h3></div><div class="ticket-meta">ID: <code>tkt_701970c57756</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Under &#x27;Application of the CFIR in the methods&#x27;, the Results text states that 14 studies (54%) used CFIR for data analysis only, 3 for data collection only, and 6 for both. Summing across the three study-design rows in Table 3 (Qualitative n=10, Quantitative n=3, Mixed n=13) yields completely different totals for every category: Data collection = 1+1+4 = 6 (vs 3), Data analysis = 7+0+5 = 12 (46.2%, vs 14 / 54%), Both = 0+1+3 = 4 (vs 6), and Neither = 2+1+1 = 4 (vs implied 3).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results — Application of the CFIR in the methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The majority of included studies (n = 14 (54 %)) used the CFIR to guide data analysis only. Three studies used the CFIR to guide data collection only, and six studies used the CFIR to guide both data collection and analysis.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Qualitative: n = 10 | Data collection: 1 (10 %)Data analysis: 7 (70 %)Both: 0 (0 %)Neither: 2 (20 %) |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 3 column sums: collection 1+1+4=6 (text: 3); analysis 7+0+5=12 (text: 14); both 0+1+3=4 (text: 6); neither 2+1+1=4 (text sum 14+3+6=23 implies 3 neither). Every single category disagrees.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Under &#x27;Application of the CFIR in the methods&#x27;, the Results text states that 14 studies (54%) used CFIR for data analysis only, 3 for data collection only, and 6 for both. Summing across the three study-design rows in Table 3 (Qualitative n=10, Quantitative n=3, Mixed n=13) yields completely different totals for every category: Data collection = 1+1+4 = 6 (vs 3), Data analysis = 7+0+5 = 12 (46.2%, vs 14 / 54%), Both = 0+1+3 = 4 (vs 6), and Neither = 2+1+1 = 4 (vs implied 3).</p><div class="anchor-block"><div class="muted"><strong>Results — Application of the CFIR in the methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The majority of included studies (n = 14 (54 %)) used the CFIR to guide data analysis only. Three studies used the CFIR to guide data collection only, and six studies used the CFIR to guide both data collection and analysis.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 3</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Qualitative: n = 10 | Data collection: 1 (10 %)Data analysis: 7 (70 %)Both: 0 (0 %)Neither: 2 (20 %) |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Verified directly against Table 3: column sums are collection=6 (1+1+4), analysis=12 (7+0+5), both=4 (0+1+3), neither=4 (2+1+1), contradicting Results text (14 analysis, 3 collection, 6 both, implied 3 neither) in every category.</p><div class="anchor-block"><div class="muted"><strong>Results — Application of the CFIR in the methods</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The majority of included studies (n = 14 (54 %)) used the CFIR to guide data analysis only. Three studies used the CFIR to guide data collection only, and six studies used the CFIR to guide both data collection and analysis.</blockquote></div></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Unit-of-analysis counts in Results text disagree with Table 2 for Organization and Department</h3></div><div class="ticket-meta">ID: <code>tkt_2dd6cfdff815</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Under &#x27;Setting and unit of analysis&#x27;, the Results text states: &#x27;organization in which implementation occurred (n = 12) or the providers involved in implementation (n = 11); other units of analysis included programs (n = 2), departments (n = 2), and patient (n = 2).&#x27; Table 2&#x27;s summary row (and individual study rows) reports: Organization: 10, Provider: 10, Program: 2, Department: 1, Provider and patient: 1, Organization and patient: 1, NA: 1 — which yields Organization = 11 (not 12) and Department = 1 (not 2) when dual-unit studies are included.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Results — Setting and unit of analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The unit of analysis was most often the organization in which implementation occurred (n = 12) or the providers involved in implementation (n = 11); other units of analysis included programs (n = 2), departments (n = 2), and patient (n = 2).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2 summary row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Total n = 26 | NA | Qualitative: 10Quantitative : 3Mixed: 13 | Organization: 10Provider: 10Program: 2Department: 1Provider and patient: 1Organization and patient: 1NA: 1 | Pre: 2Post: 15During: 8Not specified: 1 |</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Table 2 counts (including dual units): Organization 10+1=11 (text: 12); Provider 10+1=11 (matches); Program 2 (matches); Department 1 (text: 2); Patient 1+1=2 (matches).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Under &#x27;Setting and unit of analysis&#x27;, the Results text states: &#x27;organization in which implementation occurred (n = 12) or the providers involved in implementation (n = 11); other units of analysis included programs (n = 2), departments (n = 2), and patient (n = 2).&#x27; Table 2&#x27;s summary row (and individual study rows) reports: Organization: 10, Provider: 10, Program: 2, Department: 1, Provider and patient: 1, Organization and patient: 1, NA: 1 — which yields Organization = 11 (not 12) and Department = 1 (not 2) when dual-unit studies are included.</p><div class="anchor-block"><div class="muted"><strong>Results — Setting and unit of analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The unit of analysis was most often the organization in which implementation occurred (n = 12) or the providers involved in implementation (n = 11); other units of analysis included programs (n = 2), departments (n = 2), and patient (n = 2).</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 2 summary row</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>| Total n = 26 | NA | Qualitative: 10Quantitative : 3Mixed: 13 | Organization: 10Provider: 10Program: 2Department: 1Provider and patient: 1Organization and patient: 1NA: 1 | Pre: 2Post: 15During: 8Not specified: 1 |</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Verified directly against Table 2 summary row: Organization appears 11 times (10 sole + 1 dual) rather than 12, and Department appears 1 time rather than 2.</p><div class="anchor-block"><div class="muted"><strong>Results — Setting and unit of analysis</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The unit of analysis was most often the organization in which implementation occurred (n = 12) or the providers involved in implementation (n = 11); other units of analysis included programs (n = 2), departments (n = 2), and patient (n = 2).</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

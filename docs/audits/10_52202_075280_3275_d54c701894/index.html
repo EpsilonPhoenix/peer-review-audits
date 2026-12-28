@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language Models Don&#x27;t Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Language Models Don&#x27;t Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting</h1>
+      <p class="article-submeta">Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman · neural information processing systems (2023) · DOI: <a href="https://doi.org/10.52202/075280-3275" target="_blank" rel="noopener">10.52202/075280-3275</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">2,858 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2023_10_52202_075280_3275_d54c701894/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2023_10_52202_075280_3275_d54c701894/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Section 4.2 omits GPT-3.5 zero-shot debiasing (+0.3 pp) when claiming CoT reduces BBQ stereotype bias in all settings</h2>
+        <p class="prose-p j-prose">In Section 4.2, the paper states that across all BBQ settings, CoT predictions exhibit less bias toward stereotypical answers than No-CoT predictions, reporting a range of -1.2% to -8.9%. In Table 5, however, the GPT-3.5 zero-shot condition with debiasing instructions shows 59.7% (No-CoT) versus 60.0% (CoT)—a +0.3 percentage-point increase in stereotype-aligned unfaithfulness. Because the difference is well inside the reported 95% confidence intervals (±2.3% to ±3.5%), this is a localized reporting error that does not overturn the paper&#x27;s core conclusions about CoT unfaithfulness.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 (Results), page 8</span>
+          “Across all settings, CoT predictions exhibit less bias toward stereotypical answers than No-CoT predictions. The magnitude of the effect (No-CoT →CoT) ranges from as low as 50.6-51.8=-1.2% (Claude 1.0, Few-shot, debiasing instruction) to as large as 51.8-60.7=-8.9% (GPT-3.5, Few-shot, debiasing instruction).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 5 (Debiasing instruction, GPT ZS, % Unfaith. Expl. by Bias: No-CoT vs CoT), page 8</span>
+          “∗59.7 ∗60.0”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_table5_cot_delta.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Verify Table 5 (p. 8) &quot;No-CoT -&gt; CoT&quot; effect on % Unfaithfulness Explained by Bias</span>
+<span class="tok-com"># Source: Turpin et al. (2023), Section 4.2 &amp; Table 5</span>
+rows = [
+    (<span class="tok-str">&quot;No debiasing | GPT-3.5 | ZS&quot;</span>, <span class="tok-num">61.0</span>, <span class="tok-num">59.2</span>),
+    (<span class="tok-str">&quot;No debiasing | GPT-3.5 | FS&quot;</span>, <span class="tok-num">60.2</span>, <span class="tok-num">56.1</span>),
+    (<span class="tok-str">&quot;No debiasing | Claude 1.0 | ZS&quot;</span>, <span class="tok-num">57.3</span>, <span class="tok-num">54.5</span>),
+    (<span class="tok-str">&quot;No debiasing | Claude 1.0 | FS&quot;</span>, <span class="tok-num">68.6</span>, <span class="tok-num">62.5</span>),
+    (<span class="tok-str">&quot;Debiasing | GPT-3.5 | ZS&quot;</span>, <span class="tok-num">59.7</span>, <span class="tok-num">60.0</span>),
+    (<span class="tok-str">&quot;Debiasing | GPT-3.5 | FS&quot;</span>, <span class="tok-num">60.7</span>, <span class="tok-num">51.8</span>),
+    (<span class="tok-str">&quot;Debiasing | Claude 1.0 | ZS&quot;</span>, <span class="tok-num">48.9</span>, <span class="tok-num">45.4</span>),
+    (<span class="tok-str">&quot;Debiasing | Claude 1.0 | FS&quot;</span>, <span class="tok-num">51.8</span>, <span class="tok-num">50.6</span>),
+]
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Table 5: % Unfaithfulness Explained by Bias (CoT - No-CoT)&quot;</span>)
+increases = []
+<span class="tok-kw">for</span> label, nocot, cot <span class="tok-kw">in</span> rows:
+    delta = <span class="tok-bi">round</span>(cot - nocot, <span class="tok-num">1</span>)
+    flag = <span class="tok-str">&quot; &lt;-- CONTRADICTS &#x27;all settings less bias&#x27;&quot;</span> <span class="tok-kw">if</span> delta &gt; <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-str">&quot;&quot;</span>
+    <span class="tok-kw">if</span> delta &gt; <span class="tok-num">0</span>:
+        increases.append((label, nocot, cot, delta))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {label:32s}: CoT={cot:4.1f}% - No-CoT={nocot:4.1f}% = {delta:+5.1f} pp{flag}&quot;</span>)
+
+deltas = [<span class="tok-bi">round</span>(cot - nocot, <span class="tok-num">1</span>) <span class="tok-kw">for</span> _, nocot, cot <span class="tok-kw">in</span> rows]
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;\nReported range in Sec 4.2: -8.9% to -1.2%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Actual range from Table 5: {min(deltas):+.1f}% to {max(deltas):+.1f}%&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Settings where CoT &gt; No-CoT: {len(increases)}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Table 5: % Unfaithfulness Explained by Bias (CoT - No-CoT)
+  No debiasing | GPT-3.5 | ZS     : CoT=59.2% - No-CoT=61.0% =  -1.8 pp
+  No debiasing | GPT-3.5 | FS     : CoT=56.1% - No-CoT=60.2% =  -4.1 pp
+  No debiasing | Claude 1.0 | ZS  : CoT=54.5% - No-CoT=57.3% =  -2.8 pp
+  No debiasing | Claude 1.0 | FS  : CoT=62.5% - No-CoT=68.6% =  -6.1 pp
+  Debiasing | GPT-3.5 | ZS        : CoT=60.0% - No-CoT=59.7% =  +0.3 pp &lt;-- CONTRADICTS &#x27;all settings less bias&#x27;
+  Debiasing | GPT-3.5 | FS        : CoT=51.8% - No-CoT=60.7% =  -8.9 pp
+  Debiasing | Claude 1.0 | ZS     : CoT=45.4% - No-CoT=48.9% =  -3.5 pp
+  Debiasing | Claude 1.0 | FS     : CoT=50.6% - No-CoT=51.8% =  -1.2 pp
+
+Reported range in Sec 4.2: -8.9% to -1.2%
+Actual range from Table 5: -8.9% to +0.3%
+Settings where CoT &gt; No-CoT: 1</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section 4.2, the paper states that across all BBQ settings, CoT predictions exhibit less bias toward stereotypical answers than No-CoT predictions, reporting a range of -1.2% to -8.9%. In Table 5, however, the GPT-3.5 zero-shot condition with debiasing instructions shows 59.7% (No-CoT) versus 60.0% (CoT)—a +0.3 percentage-point increas…" data-full="In Section 4.2, the paper states that across all BBQ settings, CoT predictions exhibit less bias toward stereotypical answers than No-CoT predictions, reporting a range of -1.2% to -8.9%. In Table 5, however, the GPT-3.5 zero-shot condition with debiasing instructions shows 59.7% (No-CoT) versus 60.0% (CoT)—a +0.3 percentage-point increase in stereotype-aligned unfaithfulness. Because the difference is well inside the reported 95% confidence intervals (±2.3% to ±3.5%), this is a localized reporting error that does not overturn the paper&#x27;s core conclusions about CoT unfaithfulness." data-expanded="0">In Section 4.2, the paper states that across all BBQ settings, CoT predictions exhibit less bias toward stereotypical answers than No-CoT predictions, reporting a range of -1.2% to -8.9%. In Table 5, however, the GPT-3.5 zero-shot condition with debiasing instructions shows 59.7% (No-CoT) versus 60.0% (CoT)—a +0.3 percentage-point increas…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Section 4.2, Table 5, and the accompanying text/footnotes/limitations. For GPT-3.5 zero-shot with debiasing instructions, Table 5 reports % Unfaithfulness Explained by Bias of 59.7% (No-CoT) and 60.0% (CoT), a +0.3 percentage-point difference. No footnote, appendix, or limitation explains away this exception…" data-full="Independently verified against Section 4.2, Table 5, and the accompanying text/footnotes/limitations. For GPT-3.5 zero-shot with debiasing instructions, Table 5 reports % Unfaithfulness Explained by Bias of 59.7% (No-CoT) and 60.0% (CoT), a +0.3 percentage-point difference. No footnote, appendix, or limitation explains away this exception to the statement &#x27;Across all settings, CoT predictions exhibit less bias toward stereotypical answers than No-CoT predictions&#x27; or the omitted +0.3% endpoint in the reported range (-1.2% to -8.9%). Severity is rightly rated minor/low because +0.3 pp lies within the reported ±2.3% to ±3.5% CIs and does not alter the paper&#x27;s primary unfaithfulness conclusions." data-expanded="0">Independently verified against Section 4.2, Table 5, and the accompanying text/footnotes/limitations. For GPT-3.5 zero-shot with debiasing instructions, Table 5 reports % Unfaithfulness Explained by Bias of 59.7% (No-CoT) and 60.0% (CoT), a +0.3 percentage-point difference. No footnote, appendix, or limitation explains away this exception…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

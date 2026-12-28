@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>End-to-End Incremental Learning — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>End-to-End Incremental Learning</h1>
+      <p class="article-submeta">Francisco M. Castro, Manuel J. Marín-Jiménez, Nicolás Guil, Cordelia Schmid, Karteek Alahari · Lecture notes in computer science (2018) · DOI: <a href="https://doi.org/10.1007/978-3-030-01258-8_15" target="_blank" rel="noopener">10.1007/978-3-030-01258-8_15</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">1,631 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. statcheck decision error</a></li><li><a href="#flaw-2">2. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_arxiv_1807_09536_73c006ca52/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2018_arxiv_1807_09536_73c006ca52/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">statcheck decision error</span>
+        </div>
+        <h2>1. The CIFAR-100 paired t-test at 50 classes reports p=0.9886, which is mathematically impossible for a two-sided test (must be &lt;=0.033) and actually masks a significant iCaRL win (two-sided p=0.0228).</h2>
+        <p class="prose-p j-prose">In the CIFAR-100 fixed memory experiment (n=5 runs, Table 1(a)), Our-CNN scores 60.8 ± 0.3 vs iCaRL 61.8 ± 0.4 at 50 classes/step (difference -1.0 pp), yet the authors report p = 0.9886 and conclude &#x27;both methods show similar performance&#x27;. Across all mathematically possible paired correlations r in [-1, 1], SD_diff &lt;= 0.3 + 0.4 = 0.7, forcing |t| &gt;= 3.194 and a two-sided p &lt;= 0.0331. The value p = 0.9886 can only arise from an undisclosed one-sided test (H1: Our-CNN &gt; iCaRL), implying t = -3.598, a two-sided p = 0.0228 favoring iCaRL, and also pushing 20 classes/step above the claimed p &lt; 0.01 threshold (two-sided p = 2 * 0.0077 = 0.0154).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Evaluation on CIFAR-100, Fixed memory size</span>
+          “To highlight the statistical significance of our method&#x27;s performance compared to iCaRL, we performed a paired $t$-test on the results obtained for CIFAR-100. The corresponding $p$-values are $0.00005$, $0.0005$, $0.003$, $0.0077$, $0.9886$ for $2$, $5$, $10$, $20$, and $50$ classes respectively, which shows that the improvement of our method over iCaRL is statistically significant ($p &lt; 0.01$) in all cases, except for $50$ classes where both methods show similar performance.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+<span class="tok-com"># Table 1(a) CIFAR-100 fixed memory (n=5, df=4)</span>
+cases = [
+    (<span class="tok-num">2</span>,  <span class="tok-num">63.8</span>, <span class="tok-num">1.9</span>, <span class="tok-num">54.1</span>, <span class="tok-num">2.5</span>, <span class="tok-num">0.00005</span>),
+    (<span class="tok-num">5</span>,  <span class="tok-num">63.4</span>, <span class="tok-num">1.6</span>, <span class="tok-num">57.8</span>, <span class="tok-num">2.6</span>, <span class="tok-num">0.0005</span>),
+    (<span class="tok-num">10</span>, <span class="tok-num">63.6</span>, <span class="tok-num">1.3</span>, <span class="tok-num">60.5</span>, <span class="tok-num">1.6</span>, <span class="tok-num">0.003</span>),
+    (<span class="tok-num">20</span>, <span class="tok-num">63.7</span>, <span class="tok-num">1.1</span>, <span class="tok-num">62.0</span>, <span class="tok-num">1.2</span>, <span class="tok-num">0.0077</span>),
+    (<span class="tok-num">50</span>, <span class="tok-num">60.8</span>, <span class="tok-num">0.3</span>, <span class="tok-num">61.8</span>, <span class="tok-num">0.4</span>, <span class="tok-num">0.9886</span>),
+]
+df = <span class="tok-num">4</span>
+<span class="tok-kw">for</span> cls, m1, s1, m2, s2, p_rep <span class="tok-kw">in</span> cases:
+    diff = m1 - m2
+    sd_max = s1 + s2
+    p_2s_upper = <span class="tok-num">2</span> * stats.t.sf(<span class="tok-bi">abs</span>(diff) / (sd_max / math.sqrt(<span class="tok-num">5</span>)), df)
+    t_imp_1s = stats.t.isf(p_rep, df)
+    p_2s_imp = <span class="tok-num">2</span> * <span class="tok-bi">min</span>(p_rep, <span class="tok-num">1.0</span> - p_rep)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;cls={cls:2d}: diff={diff:+.1f}, p_rep={p_rep}, 2s_max_possible={p_2s_upper:.5f}, implied_1s_t={t_imp_1s:.3f}, implied_2s_p={p_2s_imp:.5f}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">cls= 2: diff=+9.7, p_rep=5e-05, 2s_max_possible=0.00788, implied_1s_t=15.544, implied_2s_p=0.00010
+cls= 5: diff=+5.6, p_rep=0.0005, 2s_max_possible=0.04068, implied_1s_t=8.610, implied_2s_p=0.00100
+cls=10: diff=+3.1, p_rep=0.003, 2s_max_possible=0.07514, implied_1s_t=5.321, implied_2s_p=0.00600
+cls=20: diff=+1.7, p_rep=0.0077, 2s_max_possible=0.17373, implied_1s_t=4.056, implied_2s_p=0.01540
+cls=50: diff=-1.0, p_rep=0.9886, 2s_max_possible=0.03308, implied_1s_t=-3.598, implied_2s_p=0.02280</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In the CIFAR-100 fixed memory experiment (n=5 runs, Table 1(a)), Our-CNN scores 60.8 ± 0.3 vs iCaRL 61.8 ± 0.4 at 50 classes/step (difference -1.0 pp), yet the authors report p = 0.9886 and conclude &#x27;both methods show similar performance&#x27;. Across all mathematically possible paired correlations r in [-1, 1], SD_diff &lt;= 0.3 + 0.4 = 0.7, for…" data-full="In the CIFAR-100 fixed memory experiment (n=5 runs, Table 1(a)), Our-CNN scores 60.8 ± 0.3 vs iCaRL 61.8 ± 0.4 at 50 classes/step (difference -1.0 pp), yet the authors report p = 0.9886 and conclude &#x27;both methods show similar performance&#x27;. Across all mathematically possible paired correlations r in [-1, 1], SD_diff &lt;= 0.3 + 0.4 = 0.7, forcing |t| &gt;= 3.194 and a two-sided p &lt;= 0.0331. The value p = 0.9886 can only arise from an undisclosed one-sided test (H1: Our-CNN &gt; iCaRL), implying t = -3.598, a two-sided p = 0.0228 favoring iCaRL, and also pushing 20 classes/step above the claimed p &lt; 0.01 threshold (two-sided p = 2 * 0.0077 = 0.0154)." data-expanded="0">In the CIFAR-100 fixed memory experiment (n=5 runs, Table 1(a)), Our-CNN scores 60.8 ± 0.3 vs iCaRL 61.8 ± 0.4 at 50 classes/step (difference -1.0 pp), yet the authors report p = 0.9886 and conclude &#x27;both methods show similar performance&#x27;. Across all mathematically possible paired correlations r in [-1, 1], SD_diff &lt;= 0.3 + 0.4 = 0.7, for…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified using the correlation bounds |s1 - s2| &lt;= SD_diff &lt;= s1 + s2 for paired n=5 (df=4). At 50 classes/step (60.8±0.3 vs 61.8±0.4), the two-sided p-value cannot exceed 0.0331 under any pairing. Reporting p=0.9886 therefore necessarily reflects an undisclosed one-sided test (H1: Our-CNN &gt; iCaRL), giving two-sided p=0.0228…" data-full="Independently verified using the correlation bounds |s1 - s2| &lt;= SD_diff &lt;= s1 + s2 for paired n=5 (df=4). At 50 classes/step (60.8±0.3 vs 61.8±0.4), the two-sided p-value cannot exceed 0.0331 under any pairing. Reporting p=0.9886 therefore necessarily reflects an undisclosed one-sided test (H1: Our-CNN &gt; iCaRL), giving two-sided p=0.0228 in favor of iCaRL rather than &#x27;similar performance&#x27;, and doubling p=0.0077 at 20 classes/step gives two-sided p=0.0154 &gt; 0.01. No footnote or appendix clarifies one-sided testing." data-expanded="0">Independently verified using the correlation bounds |s1 - s2| &lt;= SD_diff &lt;= s1 + s2 for paired n=5 (df=4). At 50 classes/step (60.8±0.3 vs 61.8±0.4), the two-sided p-value cannot exceed 0.0331 under any pairing. Reporting p=0.9886 therefore necessarily reflects an undisclosed one-sided test (H1: Our-CNN &gt; iCaRL), giving two-sided p=0.0228…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. Equation (3) describes pdist and qdist as raising softmax probabilities to 1/T without stating that they must be renormalized to sum to 1.</h2>
+        <p class="prose-p j-prose">In Section 3.2 (Deep network, Cross-distilled loss function), the paper defines pdist_i and qdist_i as &#x27;obtained by raising p_i and q_i to the exponent 1/T, as described in Hinton et al. (2014)&#x27;. Raising a probability vector to 1/T (with T=2) without dividing by the partition function sum_j p_j^(1/T) violates the probability simplex (sum != 1), unlike Hinton et al.&#x27;s temperature-scaled softmax exp(z_j/T) / sum_k exp(z_k/T).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Our Model, Deep network (Cross-distilled loss function)</span>
+          “They are obtained by raising $p_i$ and $q_i$ to the exponent $1/T$, as described in \cite{hinton2014nips}, where $T$ is the distillation parameter.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-kw">import</span> math
+<span class="tok-com"># Distillation exponentiation without renormalization (T=2, C=10)</span>
+p = [<span class="tok-num">0.91</span>] + [<span class="tok-num">0.01</span>] * <span class="tok-num">9</span>
+T = <span class="tok-num">2.0</span>
+p_unnorm = [x ** (<span class="tok-num">1.0</span> / T) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> p]
+Z = <span class="tok-bi">sum</span>(p_unnorm)
+p_norm = [x / Z <span class="tok-kw">for</span> x <span class="tok-kw">in</span> p_unnorm]
+ce_unnorm = -<span class="tok-bi">sum</span>(a * math.log(b) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(p_unnorm, p_unnorm))
+ce_norm = -<span class="tok-bi">sum</span>(a * math.log(b) <span class="tok-kw">for</span> a, b <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(p_unnorm, p_norm))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;sum(p_i^(1/2)) = {Z:.4f} (expected 1.0)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Unnormalized CE at q=p: {ce_unnorm:.4f}, at normalized q: {ce_norm:.4f}&quot;</span>)
+<span class="tok-kw">assert</span> Z &gt; <span class="tok-num">1.5</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">sum(p_i^(1/2)) = 1.8539 (expected 1.0)
+Unnormalized CE at q=p: 2.1173, at normalized q: 3.2618</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section 3.2 (Deep network, Cross-distilled loss function), the paper defines pdist_i and qdist_i as &#x27;obtained by raising p_i and q_i to the exponent 1/T, as described in Hinton et al. (2014)&#x27;. Raising a probability vector to 1/T (with T=2) without dividing by the partition function sum_j p_j^(1/T) violates the probability simplex (sum…" data-full="In Section 3.2 (Deep network, Cross-distilled loss function), the paper defines pdist_i and qdist_i as &#x27;obtained by raising p_i and q_i to the exponent 1/T, as described in Hinton et al. (2014)&#x27;. Raising a probability vector to 1/T (with T=2) without dividing by the partition function sum_j p_j^(1/T) violates the probability simplex (sum != 1), unlike Hinton et al.&#x27;s temperature-scaled softmax exp(z_j/T) / sum_k exp(z_k/T)." data-expanded="0">In Section 3.2 (Deep network, Cross-distilled loss function), the paper defines pdist_i and qdist_i as &#x27;obtained by raising p_i and q_i to the exponent 1/T, as described in Hinton et al. (2014)&#x27;. Raising a probability vector to 1/T (with T=2) without dividing by the partition function sum_j p_j^(1/T) violates the probability simplex (sum…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Verified verbatim in Section 3.2. Raising softmax probabilities p_i, q_i to 1/T without explicitly renormalizing produces unnormalized vectors summing to Z &gt; 1 for T &gt; 1, which differs from Hinton et al. (2014)&#x27;s temperature-scaled softmax exp(z_j/T)/sum_k exp(z_k/T). Remains a minor notational/mathematical error that likely reflects shor…" data-full="Verified verbatim in Section 3.2. Raising softmax probabilities p_i, q_i to 1/T without explicitly renormalizing produces unnormalized vectors summing to Z &gt; 1 for T &gt; 1, which differs from Hinton et al. (2014)&#x27;s temperature-scaled softmax exp(z_j/T)/sum_k exp(z_k/T). Remains a minor notational/mathematical error that likely reflects shorthand rather than the actual MatConvNet implementation." data-expanded="0">Verified verbatim in Section 3.2. Raising softmax probabilities p_i, q_i to 1/T without explicitly renormalizing produces unnormalized vectors summing to Z &gt; 1 for T &gt; 1, which differs from Hinton et al. (2014)&#x27;s temperature-scaled softmax exp(z_j/T)/sum_k exp(z_k/T). Remains a minor notational/mathematical error that likely reflects shor…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A New Typology Design of Performance Metrics to Measure Errors in Machine Learning Regression Algorithms — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>A New Typology Design of Performance Metrics to Measure Errors in Machine Learning Regression Algorithms</h1>
+      <p class="article-submeta">Alexei Botchkarev · Interdisciplinary Journal of Information, Knowledge, and Management (2019) · DOI: <a href="https://doi.org/10.28945/4184" target="_blank" rel="noopener">10.28945/4184</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">5 flaws</span><span class="meta-chip">1,505 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 5</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. math derivation error</a></li><li><a href="#flaw-2">2. math derivation error</a></li><li><a href="#flaw-3">3. math derivation error</a></li><li><a href="#flaw-4">4. math derivation error</a></li><li><a href="#flaw-5">5. math derivation error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_10_28945_4184_74a4ad99ba/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_10_28945_4184_74a4ad99ba/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>1. Four squared-percentage error formulas in Appendix 2 omit the square on 100 (or put 100 inside the square root), off by 10x to 100x.</h2>
+        <p class="prose-p j-prose">In Appendix 2 (page 34, PDF raw visual check confirmed), MSPE and MdSPE multiply squared relative errors (|e_j|/|A_j|)^2 by 100 instead of 100^2 = 10,000, yielding values 100x smaller than squared percentage errors. Similarly, RMSPE and RMdSPE place 100 inside the square root rather than outside, yielding 10 * sqrt(...) instead of 100 * sqrt(...) — a 10x error relative to percentage units.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix 2, p. 34 (MSPE row)</span>
+          “MSPE = 100 2 n n ∑(|ej| |Aj|) j”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix 2, p. 34 (RMSPE &amp; RMdSPE rows)</span>
+          “100 n ∑(|ej| RMSPE = √ |Aj|) j 2 j=1,n(|ej| RMdSPE = √100 ∗Md |Aj|)”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+<span class="tok-com"># Appendix 2, p. 34: MSPE, MdSPE, RMSPE, RMdSPE scaling factor check</span>
+A = [<span class="tok-num">100.0</span>, <span class="tok-num">100.0</span>, <span class="tok-num">100.0</span>]
+P = [<span class="tok-num">110.0</span>, <span class="tok-num">110.0</span>, <span class="tok-num">110.0</span>]  <span class="tok-com"># uniform 10% error</span>
+rel = [<span class="tok-bi">abs</span>(a - p) / <span class="tok-bi">abs</span>(a) <span class="tok-kw">for</span> a, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(A, P)]
+mspe_paper = (<span class="tok-num">100.0</span> / <span class="tok-bi">len</span>(rel)) * <span class="tok-bi">sum</span>(r**<span class="tok-num">2</span> <span class="tok-kw">for</span> r <span class="tok-kw">in</span> rel)
+mspe_true = (<span class="tok-num">1.0</span> / <span class="tok-bi">len</span>(rel)) * <span class="tok-bi">sum</span>((<span class="tok-num">100.0</span> * r)**<span class="tok-num">2</span> <span class="tok-kw">for</span> r <span class="tok-kw">in</span> rel)
+rmspe_paper = math.sqrt((<span class="tok-num">100.0</span> / <span class="tok-bi">len</span>(rel)) * <span class="tok-bi">sum</span>(r**<span class="tok-num">2</span> <span class="tok-kw">for</span> r <span class="tok-kw">in</span> rel))
+rmspe_true = <span class="tok-num">100.0</span> * math.sqrt((<span class="tok-num">1.0</span> / <span class="tok-bi">len</span>(rel)) * <span class="tok-bi">sum</span>(r**<span class="tok-num">2</span> <span class="tok-kw">for</span> r <span class="tok-kw">in</span> rel))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Uniform 10% error (|e|/|A| = 0.10)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;MSPE paper={mspe_paper:.2f}, true={mspe_true:.2f} (ratio={mspe_true/mspe_paper:.0f}x)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;RMSPE paper={rmspe_paper:.2f}, true={rmspe_true:.2f} (ratio={rmspe_true/rmspe_paper:.0f}x)&quot;</span>)
+<span class="tok-kw">assert</span> <span class="tok-bi">abs</span>(mspe_true / mspe_paper - <span class="tok-num">100.0</span>) &lt; <span class="tok-num">1e-9</span>
+<span class="tok-kw">assert</span> <span class="tok-bi">abs</span>(rmspe_true / rmspe_paper - <span class="tok-num">10.0</span>) &lt; <span class="tok-num">1e-9</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Uniform 10% error (|e|/|A| = 0.10)
+MSPE paper=1.00, true=100.00 (ratio=100x)
+RMSPE paper=1.00, true=10.00 (ratio=10x)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Appendix 2 (page 34, PDF raw visual check confirmed), MSPE and MdSPE multiply squared relative errors (|e_j|/|A_j|)^2 by 100 instead of 100^2 = 10,000, yielding values 100x smaller than squared percentage errors. Similarly, RMSPE and RMdSPE place 100 inside the square root rather than outside, yielding 10 * sqrt(...) instead of 100 * s…" data-full="In Appendix 2 (page 34, PDF raw visual check confirmed), MSPE and MdSPE multiply squared relative errors (|e_j|/|A_j|)^2 by 100 instead of 100^2 = 10,000, yielding values 100x smaller than squared percentage errors. Similarly, RMSPE and RMdSPE place 100 inside the square root rather than outside, yielding 10 * sqrt(...) instead of 100 * sqrt(...) — a 10x error relative to percentage units." data-expanded="0">In Appendix 2 (page 34, PDF raw visual check confirmed), MSPE and MdSPE multiply squared relative errors (|e_j|/|A_j|)^2 by 100 instead of 100^2 = 10,000, yielding values 100x smaller than squared percentage errors. Similarly, RMSPE and RMdSPE place 100 inside the square root rather than outside, yielding 10 * sqrt(...) instead of 100 * s…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently confirmed in the rendered source PDF (Appendix 2, p. 34). MSPE and MdSPE multiply squared relative errors by 100 instead of 100^2 = 10,000, and RMSPE and RMdSPE place 100 inside the square root instead of outside. No footnote or appendix caveat explains or corrects this scaling error." data-full="Independently confirmed in the rendered source PDF (Appendix 2, p. 34). MSPE and MdSPE multiply squared relative errors by 100 instead of 100^2 = 10,000, and RMSPE and RMdSPE place 100 inside the square root instead of outside. No footnote or appendix caveat explains or corrects this scaling error." data-expanded="0">Independently confirmed in the rendered source PDF (Appendix 2, p. 34). MSPE and MdSPE multiply squared relative errors by 100 instead of 100^2 = 10,000, and RMSPE and RMdSPE place 100 inside the square root instead of outside. No footnote or appendix caveat explains or corrects this scaling error.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>2. Appendix 2 defines Manhattan Distance (L1-norm) as the signed sum of errors sum(e_j) instead of sum(|e_j|), allowing errors to cancel to zero.</h2>
+        <p class="prose-p j-prose">In Appendix 2 (page 30, confirmed visually in the source PDF), Manhattan Distance (City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j = e_j and written as MD = sum(e_j) without absolute values. Because positive and negative errors cancel, this formula is not a norm or distance metric and equals zero whenever errors balance.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix 2, p. 30 (MD row)</span>
+          “MD Manhattan Distance (City Block, L1-norm, Taxicab norm) MD= ∑ ej”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_2.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="2">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-2"><span class="tok-com"># Appendix 2, p. 30: Manhattan Distance omits absolute value</span>
+A = [<span class="tok-num">10.0</span>, <span class="tok-num">20.0</span>, <span class="tok-num">30.0</span>]
+P = [<span class="tok-num">15.0</span>, <span class="tok-num">15.0</span>, <span class="tok-num">30.0</span>]
+e = [a - p <span class="tok-kw">for</span> a, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(A, P)]
+md_paper = <span class="tok-bi">sum</span>(e)
+md_true = <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(x) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> e)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;A={A}, P={P}, e={e}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;MD (paper formula sum(e_j)) = {md_paper}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;MD (true L1 norm sum(|e_j|)) = {md_true}&quot;</span>)
+<span class="tok-kw">assert</span> md_paper == <span class="tok-num">0.0</span> <span class="tok-kw">and</span> md_true == <span class="tok-num">10.0</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">A=[10.0, 20.0, 30.0], P=[15.0, 15.0, 30.0], e=[-5.0, 5.0, 0.0]
+MD (paper formula sum(e_j)) = 0.0
+MD (true L1 norm sum(|e_j|)) = 10.0</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Appendix 2 (page 30, confirmed visually in the source PDF), Manhattan Distance (City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j = e_j and written as MD = sum(e_j) without absolute values. Because positive and negative errors cancel, this formula is not a norm or distance metric and equals zero whenever e…" data-full="In Appendix 2 (page 30, confirmed visually in the source PDF), Manhattan Distance (City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j = e_j and written as MD = sum(e_j) without absolute values. Because positive and negative errors cancel, this formula is not a norm or distance metric and equals zero whenever errors balance." data-expanded="0">In Appendix 2 (page 30, confirmed visually in the source PDF), Manhattan Distance (City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j = e_j and written as MD = sum(e_j) without absolute values. Because positive and negative errors cancel, this formula is not a norm or distance metric and equals zero whenever e…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently confirmed in the rendered source PDF (Appendix 2, p. 30). Manhattan Distance (explicitly labeled City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j and printed as MD = sum(e_j) without absolute values. That expression fails norm axioms and cancels opposing errors to zero." data-full="Independently confirmed in the rendered source PDF (Appendix 2, p. 30). Manhattan Distance (explicitly labeled City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j and printed as MD = sum(e_j) without absolute values. That expression fails norm axioms and cancels opposing errors to zero." data-expanded="0">Independently confirmed in the rendered source PDF (Appendix 2, p. 30). Manhattan Distance (explicitly labeled City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j and printed as MD = sum(e_j) without absolute values. That expression fails norm axioms and cancels opposing errors to zero.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-3">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>3. The paper describes D4 = ln(P_j/A_j) as symmetric under swapping actual and predicted values, when swapping actually negates its sign.</h2>
+        <p class="prose-p j-prose">In the section on logarithmic quotient error (page 12), the paper states that D4 = ln(P_j/A_j) is symmetric with respect to swapping actual and predicted values. In fact, ln(A_j/P_j) = -ln(P_j/A_j): it is antisymmetric (skew-symmetric). Only the absolute log quotient error D5 = |ln(P_j/A_j)| is invariant (symmetric) under swapping A_j and P_j.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Methods of determining a point distance, D (p. 12)</span>
+          “The error is symmetric (to the change of actual and predicted values in the formula) and dimensionless (e.g. Tornqvist et al, 1985; Tofallis, 2015).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_3.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="3">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-3"><span class="tok-kw">import</span> math
+<span class="tok-com"># p. 12: D4 = ln(P/A) is antisymmetric, not symmetric</span>
+A, P = <span class="tok-num">10.0</span>, <span class="tok-num">20.0</span>
+d4_ap = math.log(P / A)
+d4_pa = math.log(A / P)
+d5_ap = <span class="tok-bi">abs</span>(math.log(P / A))
+d5_pa = <span class="tok-bi">abs</span>(math.log(A / P))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;A={A}, P={P}: D4(A,P)={d4_ap:.6f}, D4(P,A)={d4_pa:.6f}, equal={d4_ap==d4_pa}, negated={abs(d4_ap+d4_pa)&lt;1e-12}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;D5(A,P)={d5_ap:.6f}, D5(P,A)={d5_pa:.6f}, equal={d5_ap==d5_pa}&quot;</span>)
+<span class="tok-kw">assert</span> d4_ap != d4_pa <span class="tok-kw">and</span> <span class="tok-bi">abs</span>(d4_ap + d4_pa) &lt; <span class="tok-num">1e-12</span> <span class="tok-kw">and</span> d5_ap == d5_pa</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">A=10.0, P=20.0: D4(A,P)=0.693147, D4(P,A)=-0.693147, equal=False, negated=True
+D5(A,P)=0.693147, D5(P,A)=0.693147, equal=True</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In the section on logarithmic quotient error (page 12), the paper states that D4 = ln(P_j/A_j) is symmetric with respect to swapping actual and predicted values. In fact, ln(A_j/P_j) = -ln(P_j/A_j): it is antisymmetric (skew-symmetric). Only the absolute log quotient error D5 = |ln(P_j/A_j)| is invariant (symmetric) under swapping A_j and…" data-full="In the section on logarithmic quotient error (page 12), the paper states that D4 = ln(P_j/A_j) is symmetric with respect to swapping actual and predicted values. In fact, ln(A_j/P_j) = -ln(P_j/A_j): it is antisymmetric (skew-symmetric). Only the absolute log quotient error D5 = |ln(P_j/A_j)| is invariant (symmetric) under swapping A_j and P_j." data-expanded="0">In the section on logarithmic quotient error (page 12), the paper states that D4 = ln(P_j/A_j) is symmetric with respect to swapping actual and predicted values. In fact, ln(A_j/P_j) = -ln(P_j/A_j): it is antisymmetric (skew-symmetric). Only the absolute log quotient error D5 = |ln(P_j/A_j)| is invariant (symmetric) under swapping A_j and…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Confirmed verbatim on p. 12. Although the cited literature sometimes refers to log-ratios as symmetric in magnitude, D4 = ln(P_j/A_j) is mathematically antisymmetric (skew-symmetric): swapping A_j and P_j negates its sign. Only D5 = |ln(P_j/A_j)| is invariant under swapping A_j and P_j. Remains a minor precision issue." data-full="Confirmed verbatim on p. 12. Although the cited literature sometimes refers to log-ratios as symmetric in magnitude, D4 = ln(P_j/A_j) is mathematically antisymmetric (skew-symmetric): swapping A_j and P_j negates its sign. Only D5 = |ln(P_j/A_j)| is invariant under swapping A_j and P_j. Remains a minor precision issue." data-expanded="0">Confirmed verbatim on p. 12. Although the cited literature sometimes refers to log-ratios as symmetric in magnitude, D4 = ln(P_j/A_j) is mathematically antisymmetric (skew-symmetric): swapping A_j and P_j negates its sign. Only D5 = |ln(P_j/A_j)| is invariant under swapping A_j and P_j. Remains a minor precision issue.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-4">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>4. Appendix 3 defines MRAE Option 2 as sum(|e_j|) / (n * sum(|A_j - A_bar|)), causing it to shrink toward 0 as sample size n grows.</h2>
+        <p class="prose-p j-prose">In Appendix 3 (page 37, visually confirmed in the PDF), the alternative formula for Mean Relative Absolute Error (MRAE, Option 2) divides the sum of absolute errors by n times the sum of absolute deviations from the mean, which equals RAE_Option2 / n. For constant error magnitude, this quantity decays as O(1/n) rather than measuring an average relative error.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix 3, p. 37 (MRAE Option 2)</span>
+          “Option 2 ∑ | ej| n j=1 n∑ |Aj−A̅| n j=1 MRAE=”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_4.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="4">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-4"><span class="tok-com"># Appendix 3, p. 37: MRAE Option 2 shrinks as 1/n</span>
+<span class="tok-kw">for</span> n <span class="tok-kw">in</span> [<span class="tok-num">4</span>, <span class="tok-num">40</span>, <span class="tok-num">400</span>]:
+    A = [<span class="tok-num">10.0</span> <span class="tok-kw">if</span> i % <span class="tok-num">2</span> == <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-num">20.0</span> <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n)]
+    P = [<span class="tok-num">12.0</span> <span class="tok-kw">if</span> i % <span class="tok-num">2</span> == <span class="tok-num">0</span> <span class="tok-kw">else</span> <span class="tok-num">22.0</span> <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(n)]  <span class="tok-com"># constant |e|=2</span>
+    a_bar = <span class="tok-bi">sum</span>(A) / n
+    rae_opt2 = <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(a - p) <span class="tok-kw">for</span> a, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(A, P)) / <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(a - a_bar) <span class="tok-kw">for</span> a <span class="tok-kw">in</span> A)
+    mrae_opt2 = <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(a - p) <span class="tok-kw">for</span> a, p <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(A, P)) / (n * <span class="tok-bi">sum</span>(<span class="tok-bi">abs</span>(a - a_bar) <span class="tok-kw">for</span> a <span class="tok-kw">in</span> A))
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;n={n:3d}: RAE_opt2={rae_opt2:.4f}, MRAE_opt2_paper={mrae_opt2:.6f} (= RAE_opt2 / n)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">n=  4: RAE_opt2=0.4000, MRAE_opt2_paper=0.100000 (= RAE_opt2 / n)
+n= 40: RAE_opt2=0.4000, MRAE_opt2_paper=0.010000 (= RAE_opt2 / n)
+n=400: RAE_opt2=0.4000, MRAE_opt2_paper=0.001000 (= RAE_opt2 / n)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Appendix 3 (page 37, visually confirmed in the PDF), the alternative formula for Mean Relative Absolute Error (MRAE, Option 2) divides the sum of absolute errors by n times the sum of absolute deviations from the mean, which equals RAE_Option2 / n. For constant error magnitude, this quantity decays as O(1/n) rather than measuring an av…" data-full="In Appendix 3 (page 37, visually confirmed in the PDF), the alternative formula for Mean Relative Absolute Error (MRAE, Option 2) divides the sum of absolute errors by n times the sum of absolute deviations from the mean, which equals RAE_Option2 / n. For constant error magnitude, this quantity decays as O(1/n) rather than measuring an average relative error." data-expanded="0">In Appendix 3 (page 37, visually confirmed in the PDF), the alternative formula for Mean Relative Absolute Error (MRAE, Option 2) divides the sum of absolute errors by n times the sum of absolute deviations from the mean, which equals RAE_Option2 / n. For constant error magnitude, this quantity decays as O(1/n) rather than measuring an av…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently confirmed in the rendered source PDF (Appendix 3, p. 37). MRAE Option 2 places an extra factor of n in the denominator (sum(|e_j|) / (n * sum(|A_j - A_bar|))), turning it into RAE / n, which shrinks as O(1/n) with constant error magnitude. No alternative convention justifies that factor." data-full="Independently confirmed in the rendered source PDF (Appendix 3, p. 37). MRAE Option 2 places an extra factor of n in the denominator (sum(|e_j|) / (n * sum(|A_j - A_bar|))), turning it into RAE / n, which shrinks as O(1/n) with constant error magnitude. No alternative convention justifies that factor." data-expanded="0">Independently confirmed in the rendered source PDF (Appendix 3, p. 37). MRAE Option 2 places an extra factor of n in the denominator (sum(|e_j|) / (n * sum(|A_j - A_bar|))), turning it into RAE / n, which shrinks as O(1/n) with constant error magnitude. No alternative convention justifies that factor.</span>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-5">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">math derivation error</span>
+        </div>
+        <h2>5. In Appendix 2, GRMSE is defined as the 2n-th root of the product of squared errors, which simplifies identically to GMAE.</h2>
+        <p class="prose-p j-prose">In Appendix 2 (page 34, visually confirmed in the PDF), Geometric Root Mean Squared Error (GRMSE) is listed as a distinct squared-error metric, (prod_{j=1}^n e_j^2)^{1/(2n)}. For all real errors e_j, (e_j^2)^{1/(2n)} = |e_j|^{1/n}, so GRMSE is mathematically identical to GMAE and does not exhibit squared-error outlier sensitivity.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix 2, p. 34 (GRMSE row)</span>
+          “GRMSE= √∏ ej 2 n 2n j=1”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_5.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="5">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-5"><span class="tok-kw">import</span> math
+<span class="tok-com"># Appendix 2, p. 34: GRMSE == GMAE algebraically</span>
+e = [-<span class="tok-num">3.0</span>, <span class="tok-num">5.0</span>, -<span class="tok-num">7.0</span>, <span class="tok-num">2.0</span>]
+n = <span class="tok-bi">len</span>(e)
+grmse = math.prod(x**<span class="tok-num">2</span> <span class="tok-kw">for</span> x <span class="tok-kw">in</span> e) ** (<span class="tok-num">1.0</span> / (<span class="tok-num">2</span> * n))
+gmae = math.prod(<span class="tok-bi">abs</span>(x) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> e) ** (<span class="tok-num">1.0</span> / n)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;e={e}, GRMSE={grmse:.10f}, GMAE={gmae:.10f}, diff={abs(grmse-gmae):.2e}&quot;</span>)
+<span class="tok-kw">assert</span> <span class="tok-bi">abs</span>(grmse - gmae) &lt; <span class="tok-num">1e-12</span></code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">e=[-3.0, 5.0, -7.0, 2.0], GRMSE=3.8067540958, GMAE=3.8067540958, diff=0.00e+00</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Appendix 2 (page 34, visually confirmed in the PDF), Geometric Root Mean Squared Error (GRMSE) is listed as a distinct squared-error metric, (prod_{j=1}^n e_j^2)^{1/(2n)}. For all real errors e_j, (e_j^2)^{1/(2n)} = |e_j|^{1/n}, so GRMSE is mathematically identical to GMAE and does not exhibit squared-error outlier sensitivity." data-full="In Appendix 2 (page 34, visually confirmed in the PDF), Geometric Root Mean Squared Error (GRMSE) is listed as a distinct squared-error metric, (prod_{j=1}^n e_j^2)^{1/(2n)}. For all real errors e_j, (e_j^2)^{1/(2n)} = |e_j|^{1/n}, so GRMSE is mathematically identical to GMAE and does not exhibit squared-error outlier sensitivity." data-expanded="0">In Appendix 2 (page 34, visually confirmed in the PDF), Geometric Root Mean Squared Error (GRMSE) is listed as a distinct squared-error metric, (prod_{j=1}^n e_j^2)^{1/(2n)}. For all real errors e_j, (e_j^2)^{1/(2n)} = |e_j|^{1/n}, so GRMSE is mathematically identical to GMAE and does not exhibit squared-error outlier sensitivity.</span>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently confirmed in the rendered source PDF (Appendix 2, p. 34). By basic laws of exponents for real errors, (prod e_j^2)^{1/(2n)} simplifies identically to (prod |e_j|)^{1/n} = GMAE. Listing GRMSE under D3 as a distinct squared-error metric is mathematically redundant." data-full="Independently confirmed in the rendered source PDF (Appendix 2, p. 34). By basic laws of exponents for real errors, (prod e_j^2)^{1/(2n)} simplifies identically to (prod |e_j|)^{1/n} = GMAE. Listing GRMSE under D3 as a distinct squared-error metric is mathematically redundant." data-expanded="0">Independently confirmed in the rendered source PDF (Appendix 2, p. 34). By basic laws of exponents for real errors, (prod e_j^2)^{1/(2n)} simplifies identically to (prod |e_j|)^{1/n} = GMAE. Listing GRMSE under D3 as a distinct squared-error metric is mathematically redundant.</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

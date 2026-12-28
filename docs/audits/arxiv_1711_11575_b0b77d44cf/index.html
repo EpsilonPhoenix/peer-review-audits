@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relation Networks for Object Detection — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>Relation Networks for Object Detection</h1>
+      <p class="article-submeta">Han Hu, Jiayuan Gu, Zheng Zhang, Jifeng Dai, Yichen Wei · IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings (2017) · DOI: <a href="https://doi.org/10.1109/cvpr.2018.00378" target="_blank" rel="noopener">10.1109/cvpr.2018.00378</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,711 cites</span><span class="meta-chip">Parser: latex</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 1</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1711_11575_b0b77d44cf/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2017_arxiv_1711_11575_b0b77d44cf/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2017_arxiv_1711_11575_b0b77d44cf/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. Reported 0.3B FLOPs for the duplicate removal network is 4.6x–6.0x higher than Eq. (8) evaluated at the stated N=100.</h2>
+        <p class="prose-p j-prose">Section 4.2 states the duplicate removal relation module uses d_f=128, d_k=64, d_g=64, N_r=16, and N=100 and reports 0.33M parameters and about 0.3B FLOPs. Evaluating Eq. (8) at N=100 yields only 0.0498B FLOPs (0.0646B adding W_f, W_fR, and W_s), whereas N=300 gives 0.2808B (0.3253B with projections)—consistent with Table 5&#x27;s +0.3B delta for Faster R-CNN and DCN, though FPN adds only +0.4B despite using N=1000 proposals (which would give 2.47B under Eq. 8). Similarly, Eq. (7) gives 0.280M parameters for the RM alone (0.428M with W_f, W_fR, and W_s) versus the reported 0.33M.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 4.2 (Relation for Duplicate Removal)</span>
+          “In our approach, the relation module parameters are set as $d_f=128, d_k=64, d_g=64, N_r=16, N=100$. Using larger values no longer increases accuracy. The duplicate removal network has 0.33 million parameters and about 0.3 billion FLOPs.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3 (Object Relation Module), Eq. (8)</span>
+          “O(Comp.)=N d_f (2N_rd_k+d_f)+N^2N_r(d_g+d_k+d_f/N_r+1).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 3 (Object Relation Module), Eq. (7)</span>
+          “O(Space)=N_r(2d_f d_k+d_g)+d_f^2.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_complexity.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-com"># Eq. (7): O(Space) = N_r * (2 * d_f * d_k + d_g) + d_f^2</span>
+<span class="tok-com"># Eq. (8): O(Comp.) = N * d_f * (2 * N_r * d_k + d_f) + N^2 * N_r * (d_g + d_k + d_f / N_r + 1)</span>
+<span class="tok-kw">def</span> rm_params(Nr, df, dk, dg):
+    <span class="tok-kw">return</span> Nr * (<span class="tok-num">2</span> * df * dk + dg) + df * df
+
+<span class="tok-kw">def</span> rm_flops(N, Nr, df, dk, dg):
+    <span class="tok-kw">return</span> N * df * (<span class="tok-num">2</span> * Nr * dk + df) + (N * N) * Nr * (dg + dk + df / Nr + <span class="tok-num">1</span>)
+
+<span class="tok-com"># Instance recognition RM (Section 4.1): df=1024, dk=64, dg=64, Nr=16</span>
+ir_p = rm_params(<span class="tok-num">16</span>, <span class="tok-num">1024</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>)
+ir_f_300 = rm_flops(<span class="tok-num">300</span>, <span class="tok-num">16</span>, <span class="tok-num">1024</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>)
+ir_f_1000 = rm_flops(<span class="tok-num">1000</span>, <span class="tok-num">16</span>, <span class="tok-num">1024</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;IR RM params (Eq 7): {ir_p:,} ({ir_p/1e6:.3f}M) | reported: ~3M (Table 2 delta/2 = {(44.0-38.0)/2:.1f}M)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;IR RM FLOPs N=300 (Eq 8): {ir_f_300:,.0f} ({ir_f_300/1e9:.3f}B) | reported: ~1.2B (Table 2 delta/2 = {(82.6-80.2)/2:.1f}B)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;IR RM FLOPs N=1000 (Eq 8): {ir_f_1000:,.0f} ({ir_f_1000/1e9:.3f}B) | Table 5 FPN delta/2 = {(157.8-145.8)/2:.1f}B&quot;</span>)
+
+<span class="tok-com"># Duplicate removal RM (Section 4.2): df=128, dk=64, dg=64, Nr=16, N=100</span>
+dr_p = rm_params(<span class="tok-num">16</span>, <span class="tok-num">128</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>)
+proj_p = <span class="tok-num">1024</span> * <span class="tok-num">128</span> + <span class="tok-num">128</span> * <span class="tok-num">128</span> + <span class="tok-num">128</span> * <span class="tok-num">5</span>  <span class="tok-com"># W_f + W_fR + W_s (5 IoU thresholds)</span>
+dr_f_100 = rm_flops(<span class="tok-num">100</span>, <span class="tok-num">16</span>, <span class="tok-num">128</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>)
+dr_f_300 = rm_flops(<span class="tok-num">300</span>, <span class="tok-num">16</span>, <span class="tok-num">128</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>)
+dr_f_1000 = rm_flops(<span class="tok-num">1000</span>, <span class="tok-num">16</span>, <span class="tok-num">128</span>, <span class="tok-num">64</span>, <span class="tok-num">64</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;DR RM params (Eq 7): {dr_p:,} ({dr_p/1e6:.3f}M) | +proj(W_f,W_fR,W_s): {(dr_p+proj_p)/1e6:.3f}M | reported: 0.33M&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;DR RM FLOPs N=100 (Eq 8): {dr_f_100:,.0f} ({dr_f_100/1e9:.4f}B) | +proj: {(dr_f_100+100*proj_p)/1e9:.4f}B | reported: ~0.3B&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;DR RM FLOPs N=300 (Eq 8): {dr_f_300:,.0f} ({dr_f_300/1e9:.4f}B) | +proj: {(dr_f_300+300*proj_p)/1e9:.4f}B | Table 5 FRCNN/DCN e2e delta: 0.3B&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;DR RM FLOPs N=1000 (Eq 8): {dr_f_1000:,.0f} ({dr_f_1000/1e9:.4f}B) | Table 5 FPN e2e delta: 0.4B&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Ratio reported / Eq8(N=100): {0.3 / (dr_f_100/1e9):.2f}x&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Ratio reported / (Eq8(N=100)+proj): {0.3 / ((dr_f_100+100*proj_p)/1e9):.2f}x&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">IR RM params (Eq 7): 3,146,752 (3.147M) | reported: ~3M (Table 2 delta/2 = 3.0M)
+IR RM FLOPs N=300 (Eq 8): 1,221,638,400 (1.222B) | reported: ~1.2B (Table 2 delta/2 = 1.2B)
+IR RM FLOPs N=1000 (Eq 8): 6,233,728,000 (6.234B) | Table 5 FPN delta/2 = 6.0B
+DR RM params (Eq 7): 279,552 (0.280M) | +proj(W_f,W_fR,W_s): 0.428M | reported: 0.33M
+DR RM FLOPs N=100 (Eq 8): 49,772,800 (0.0498B) | +proj: 0.0646B | reported: ~0.3B
+DR RM FLOPs N=300 (Eq 8): 280,838,400 (0.2808B) | +proj: 0.3253B | Table 5 FRCNN/DCN e2e delta: 0.3B
+DR RM FLOPs N=1000 (Eq 8): 2,470,528,000 (2.4705B) | Table 5 FPN e2e delta: 0.4B
+Ratio reported / Eq8(N=100): 6.03x
+Ratio reported / (Eq8(N=100)+proj): 4.65x</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Section 4.2 states the duplicate removal relation module uses d_f=128, d_k=64, d_g=64, N_r=16, and N=100 and reports 0.33M parameters and about 0.3B FLOPs. Evaluating Eq. (8) at N=100 yields only 0.0498B FLOPs (0.0646B adding W_f, W_fR, and W_s), whereas N=300 gives 0.2808B (0.3253B with projections)—consistent with Table 5&#x27;s +0.3B delta…" data-full="Section 4.2 states the duplicate removal relation module uses d_f=128, d_k=64, d_g=64, N_r=16, and N=100 and reports 0.33M parameters and about 0.3B FLOPs. Evaluating Eq. (8) at N=100 yields only 0.0498B FLOPs (0.0646B adding W_f, W_fR, and W_s), whereas N=300 gives 0.2808B (0.3253B with projections)—consistent with Table 5&#x27;s +0.3B delta for Faster R-CNN and DCN, though FPN adds only +0.4B despite using N=1000 proposals (which would give 2.47B under Eq. 8). Similarly, Eq. (7) gives 0.280M parameters for the RM alone (0.428M with W_f, W_fR, and W_s) versus the reported 0.33M." data-expanded="0">Section 4.2 states the duplicate removal relation module uses d_f=128, d_k=64, d_g=64, N_r=16, and N=100 and reports 0.33M parameters and about 0.3B FLOPs. Evaluating Eq. (8) at N=100 yields only 0.0498B FLOPs (0.0646B adding W_f, W_fR, and W_s), whereas N=300 gives 0.2808B (0.3253B with projections)—consistent with Table 5&#x27;s +0.3B delta…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Eq. (7), Eq. (8), Section 4.1, Section 4.2, Table 2, Table 5, and Appendix A1. Eq. (8) matches the paper&#x27;s stated FLOP convention on the instance recognition RM (N=300: 1.222B vs reported ~1.2B; Table 2 delta/2 = 1.2B; FPN N=1000: 6.234B vs Table 5 delta/2 = 6.0B). On the duplicate removal network (df=128, d…" data-full="Independently verified against Eq. (7), Eq. (8), Section 4.1, Section 4.2, Table 2, Table 5, and Appendix A1. Eq. (8) matches the paper&#x27;s stated FLOP convention on the instance recognition RM (N=300: 1.222B vs reported ~1.2B; Table 2 delta/2 = 1.2B; FPN N=1000: 6.234B vs Table 5 delta/2 = 6.0B). On the duplicate removal network (df=128, dk=64, dg=64, Nr=16, N=100), Eq. (8) gives only 0.0498B FLOPs (0.0646B with projections), 4.65x–6.03x below the reported ~0.3B. Appendix A1 does not resolve the discrepancy (N=300 would yield 0.281B/0.325B, matching Faster R-CNN/DCN +0.3B in Table 5, while FPN N=1000 would yield 2.47B vs +0.4B). Confirmed as a genuine minor reporting inconsistency that does not affect the paper&#x27;s accuracy claims." data-expanded="0">Independently verified against Eq. (7), Eq. (8), Section 4.1, Section 4.2, Table 2, Table 5, and Appendix A1. Eq. (8) matches the paper&#x27;s stated FLOP convention on the instance recognition RM (N=300: 1.222B vs reported ~1.2B; Table 2 delta/2 = 1.2B; FPN N=1000: 6.234B vs Table 5 delta/2 = 6.0B). On the duplicate removal network (df=128, d…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

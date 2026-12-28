@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do environmental, social, and governance activities improve corporate financial performance? — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>Do environmental, social, and governance activities improve corporate financial performance?</h1>
+      <p class="article-submeta">Jun Xie, Wataru Nozawa, Michiyuki Yagi, Hidemichi Fujii, Shunsuke Managi · Business Strategy and the Environment (2018) · DOI: <a href="https://doi.org/10.1002/bse.2224" target="_blank" rel="noopener">10.1002/bse.2224</a></p>
+      <div class="badge-row"><span class="badge badge-major">major</span><span class="meta-chip">2 flaws</span><span class="meta-chip">1,569 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MAJOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 2</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li><li><a href="#flaw-2">2. citation misrepresentation</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2018_10_1002_bse_2224_5f3f407a9d/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2018_10_1002_bse_2224_5f3f407a9d/forensics.json" target="_blank" rel="noopener">forensics.json</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-major">major</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. In Table 6 (p. 30), the standard-error rows for CEO Duality and Audit Committee Meetings are transposed, causing three stark coefficient-to-star contradictions (e.g., Audit Committee Meetings ROA shows -0.001*** with SE 0.003, z = -0.33, p = 0.74).</h2>
+        <p class="prose-p j-prose">Table 6 (PDF page 31, printed p. 30) reports three impossible coefficient/SE/star combinations across two adjacent rows. As printed, CEO Duality shows Efficiency = -0.015* (SE = 0.001; z = -15.00, p &lt; 1e-49, should be ***) and Market Value = -0.014 (SE = 0.004; z = -3.50, p = 0.0005, should be ***), while Audit Committee Meetings shows ROA = -0.001*** (SE = 0.003; z = -0.33, p = 0.7389, should have no stars). Directly inspecting the raw PDF page confirms this is in the published manuscript, not a parsing artifact. Swapping the two adjacent SE rows — (0.001, 0.000, 0.004) and (0.009, 0.003, 0.029) — restores exact star consistency for all six cells in both rows.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6, CEO Duality row (printed p. 30)</span>
+          “CEO Duality | (0.001) | (0.000) | (0.004)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Table 6, Audit Committee Meetings row (printed p. 30)</span>
+          “Audit Committee Meetings | (0.009) | (0.003) | (0.029)”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 5.3, Governance Activities (p. 17)</span>
+          “We also observed that audit committee meetings have a significant but extremely weak negative relationship with ROA.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_flaw_1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Table 6 (PDF p. 30 / page 31): CEO Duality and Audit Committee Meetings SE row swap</span>
+<span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> norm
+
+<span class="tok-kw">def</span> stars(z):
+    p = <span class="tok-num">2</span> * (<span class="tok-num">1</span> - norm.cdf(<span class="tok-bi">abs</span>(z)))
+    <span class="tok-kw">return</span> p, (<span class="tok-str">&quot;***&quot;</span> <span class="tok-kw">if</span> p &lt; <span class="tok-num">0.01</span> <span class="tok-kw">else</span> (<span class="tok-str">&quot;**&quot;</span> <span class="tok-kw">if</span> p &lt; <span class="tok-num">0.05</span> <span class="tok-kw">else</span> (<span class="tok-str">&quot;*&quot;</span> <span class="tok-kw">if</span> p &lt; <span class="tok-num">0.10</span> <span class="tok-kw">else</span> <span class="tok-str">&quot;&quot;</span>)))
+
+as_printed = [
+    (<span class="tok-str">&quot;CEO Duality - Efficiency&quot;</span>, -<span class="tok-num">0.015</span>, <span class="tok-str">&quot;*&quot;</span>, <span class="tok-num">0.001</span>),
+    (<span class="tok-str">&quot;CEO Duality - Market Value&quot;</span>, -<span class="tok-num">0.014</span>, <span class="tok-str">&quot;&quot;</span>, <span class="tok-num">0.004</span>),
+    (<span class="tok-str">&quot;Audit Committee - ROA&quot;</span>, -<span class="tok-num">0.001</span>, <span class="tok-str">&quot;***&quot;</span>, <span class="tok-num">0.003</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;=== AS PRINTED (Table 6, p. 30) ===&quot;</span>)
+<span class="tok-kw">for</span> name, b, rep, se <span class="tok-kw">in</span> as_printed:
+    p, exp = stars(b / se)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name:&lt;28}: b={b:+.3f}{rep:&lt;3} se={se:.3f} -&gt; z={b/se:+.2f}, p={p:.4g} (expected &#x27;{exp}&#x27;)&quot;</span>)
+
+swapped = [
+    (<span class="tok-str">&quot;CEO Duality - Efficiency&quot;</span>, -<span class="tok-num">0.015</span>, <span class="tok-str">&quot;*&quot;</span>, <span class="tok-num">0.009</span>),
+    (<span class="tok-str">&quot;CEO Duality - ROA&quot;</span>, <span class="tok-num">0.009</span>, <span class="tok-str">&quot;***&quot;</span>, <span class="tok-num">0.003</span>),
+    (<span class="tok-str">&quot;CEO Duality - Market Value&quot;</span>, -<span class="tok-num">0.014</span>, <span class="tok-str">&quot;&quot;</span>, <span class="tok-num">0.029</span>),
+    (<span class="tok-str">&quot;Audit Committee - Efficiency&quot;</span>, <span class="tok-num">0.001</span>, <span class="tok-str">&quot;&quot;</span>, <span class="tok-num">0.001</span>),
+    (<span class="tok-str">&quot;Audit Committee - Market Value&quot;</span>, -<span class="tok-num">0.005</span>, <span class="tok-str">&quot;&quot;</span>, <span class="tok-num">0.004</span>),
+]
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;=== IF SE ROWS ARE SWAPPED ===&quot;</span>)
+<span class="tok-kw">for</span> name, b, rep, se <span class="tok-kw">in</span> swapped:
+    p, exp = stars(b / se)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;  {name:&lt;28}: b={b:+.3f}{rep:&lt;3} se={se:.3f} -&gt; z={b/se:+.2f}, p={p:.4g} (expected &#x27;{exp}&#x27;, match={rep==exp})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;  Audit Committee - ROA: b=-0.001*** with printed se=0.000 (&lt;0.000388 =&gt; |z|&gt;2.576, p&lt;0.01)&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">=== AS PRINTED (Table 6, p. 30) ===
+  CEO Duality - Efficiency    : b=-0.015*   se=0.001 -&gt; z=-15.00, p=0 (expected &#x27;***&#x27;)
+  CEO Duality - Market Value  : b=-0.014    se=0.004 -&gt; z=-3.50, p=0.0004653 (expected &#x27;***&#x27;)
+  Audit Committee - ROA       : b=-0.001*** se=0.003 -&gt; z=-0.33, p=0.7389 (expected &#x27;&#x27;)
+=== IF SE ROWS ARE SWAPPED ===
+  CEO Duality - Efficiency    : b=-0.015*   se=0.009 -&gt; z=-1.67, p=0.09558 (expected &#x27;*&#x27;, match=True)
+  CEO Duality - ROA           : b=+0.009*** se=0.003 -&gt; z=+3.00, p=0.0027 (expected &#x27;***&#x27;, match=True)
+  CEO Duality - Market Value  : b=-0.014    se=0.029 -&gt; z=-0.48, p=0.6293 (expected &#x27;&#x27;, match=True)
+  Audit Committee - Efficiency: b=+0.001    se=0.001 -&gt; z=+1.00, p=0.3173 (expected &#x27;&#x27;, match=True)
+  Audit Committee - Market Value: b=-0.005    se=0.004 -&gt; z=-1.25, p=0.2113 (expected &#x27;&#x27;, match=True)
+  Audit Committee - ROA: b=-0.001*** with printed se=0.000 (&lt;0.000388 =&gt; |z|&gt;2.576, p&lt;0.01)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Table 6 (PDF page 31, printed p. 30) reports three impossible coefficient/SE/star combinations across two adjacent rows. As printed, CEO Duality shows Efficiency = -0.015* (SE = 0.001; z = -15.00, p &lt; 1e-49, should be ***) and Market Value = -0.014 (SE = 0.004; z = -3.50, p = 0.0005, should be ***), while Audit Committee Meetings shows RO…" data-full="Table 6 (PDF page 31, printed p. 30) reports three impossible coefficient/SE/star combinations across two adjacent rows. As printed, CEO Duality shows Efficiency = -0.015* (SE = 0.001; z = -15.00, p &lt; 1e-49, should be ***) and Market Value = -0.014 (SE = 0.004; z = -3.50, p = 0.0005, should be ***), while Audit Committee Meetings shows ROA = -0.001*** (SE = 0.003; z = -0.33, p = 0.7389, should have no stars). Directly inspecting the raw PDF page confirms this is in the published manuscript, not a parsing artifact. Swapping the two adjacent SE rows — (0.001, 0.000, 0.004) and (0.009, 0.003, 0.029) — restores exact star consistency for all six cells in both rows." data-expanded="0">Table 6 (PDF page 31, printed p. 30) reports three impossible coefficient/SE/star combinations across two adjacent rows. As printed, CEO Duality shows Efficiency = -0.015* (SE = 0.001; z = -15.00, p &lt; 1e-49, should be ***) and Market Value = -0.014 (SE = 0.004; z = -3.50, p = 0.0005, should be ***), while Audit Committee Meetings shows RO…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified directly against raw PDF page 31 (printed p. 30). Table 6 reports impossible coefficient/SE/star combinations in CEO Duality and Audit Committee Meetings, and swapping the two adjacent standard-error rows ((0.001, 0.000, 0.004) and (0.009, 0.003, 0.029)) restores exact star consistency across all 6 cells. Because th…" data-full="Independently verified directly against raw PDF page 31 (printed p. 30). Table 6 reports impossible coefficient/SE/star combinations in CEO Duality and Audit Committee Meetings, and swapping the two adjacent standard-error rows ((0.001, 0.000, 0.004) and (0.009, 0.003, 0.029)) restores exact star consistency across all 6 cells. Because the paper relies on Table 6 for its governance conclusions (including interpreting CEO duality and audit committee meetings), this is a genuine major reporting error." data-expanded="0">Independently verified directly against raw PDF page 31 (printed p. 30). Table 6 reports impossible coefficient/SE/star combinations in CEO Duality and Audit Committee Meetings, and swapping the two adjacent standard-error rows ((0.001, 0.000, 0.004) and (0.009, 0.003, 0.029)) restores exact star consistency across all 6 cells. Because th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      <section class="flaw-card" id="flaw-2">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">citation misrepresentation</span>
+        </div>
+        <h2>2. The paper cites &#x27;John, 1992&#x27; for a positive CSR-CFP empirical link, but its bibliography lists &#x27;John C. 1992. Misery&#x27;s Child. Social Semiotics 2: 73-92&#x27;, an unrelated humanities paper.</h2>
+        <p class="prose-p j-prose">In Section 1 (Introduction), the authors cite John (1992) twice among empirical studies supporting a positive link between corporate social responsibility and corporate financial performance. However, the corresponding entry in the reference list is &#x27;John C. 1992. Misery&#x27;s Child. Social Semiotics 2 : 73–92. DOI: 10.1080/10350339209360349&#x27;, which is an unrelated semiotics paper.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 1, Introduction (p. 2-3)</span>
+          “The majority of empirical studies show a positive linkage between CFP and CSR (Deng et al., 2013; John, 1992; Margolis et al., 2009; Orlitzky et al., 2003).”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · References (p. 21)</span>
+          “John C. 1992. Misery’s Child. Social Semiotics 2 : 73–92. DOI: 10.1080/10350339209360349”
+        </blockquote>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="In Section 1 (Introduction), the authors cite John (1992) twice among empirical studies supporting a positive link between corporate social responsibility and corporate financial performance. However, the corresponding entry in the reference list is &#x27;John C. 1992. Misery&#x27;s Child. Social Semiotics 2 : 73–92. DOI: 10.1080/10350339209360349&#x27;…" data-full="In Section 1 (Introduction), the authors cite John (1992) twice among empirical studies supporting a positive link between corporate social responsibility and corporate financial performance. However, the corresponding entry in the reference list is &#x27;John C. 1992. Misery&#x27;s Child. Social Semiotics 2 : 73–92. DOI: 10.1080/10350339209360349&#x27;, which is an unrelated semiotics paper." data-expanded="0">In Section 1 (Introduction), the authors cite John (1992) twice among empirical studies supporting a positive link between corporate social responsibility and corporate financial performance. However, the corresponding entry in the reference list is &#x27;John C. 1992. Misery&#x27;s Child. Social Semiotics 2 : 73–92. DOI: 10.1080/10350339209360349&#x27;…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified in Introduction (p. 2-3) and References (p. 21). The sole bibliography entry matching &#x27;John, 1992&#x27; is &#x27;John C. 1992. Misery&#x27;s Child. Social Semiotics 2 : 73-92&#x27;, which is unrelated to CSR/CFP empirical research. Minor citation/reference error." data-full="Independently verified in Introduction (p. 2-3) and References (p. 21). The sole bibliography entry matching &#x27;John, 1992&#x27; is &#x27;John C. 1992. Misery&#x27;s Child. Social Semiotics 2 : 73-92&#x27;, which is unrelated to CSR/CFP empirical research. Minor citation/reference error." data-expanded="0">Independently verified in Introduction (p. 2-3) and References (p. 21). The sole bibliography entry matching &#x27;John, 1992&#x27; is &#x27;John C. 1992. Misery&#x27;s Child. Social Semiotics 2 : 73-92&#x27;, which is unrelated to CSR/CFP empirical research. Minor citation/reference error.</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

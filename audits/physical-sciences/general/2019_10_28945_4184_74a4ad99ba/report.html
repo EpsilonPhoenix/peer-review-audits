@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: A New Typology Design of Performance Metrics to Measure Errors in Machine Learning Regression Algorithms</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: A New Typology Design of Performance Metrics to Measure Errors in Machine Learning Regression Algorithms</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_28945_4184_74a4ad99ba</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Alexei Botchkarev</div><div class="meta-item"><span class="meta-label">Year</span>2019</div><div class="meta-item"><span class="meta-label">Venue</span>Interdisciplinary Journal of Information, Knowledge, and Management</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.28945/4184</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1809.03006</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Conceptual / qualitative literature review and morphological typology design (no empirical experiments or causal identification)</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:47:46 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">5</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Performance Metrics Framework]</span>: The proposed performance metrics framework organizes regression, forecasting, and prognostics metrics into four categories: primary metrics, extended metrics, composite metrics, and hybrid sets of metrics.<blockquote>we propose a framework of metrics which includes four (4) categories: primary metrics, extended metrics, composite metrics, and hybrid sets of metrics.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Primary Metrics Typology; Visualising Typology; Concluding Remarks]</span>: Primary metrics are governed by a three-component morphological typology and generic formula m = G_z { N_z [ D_z(A_j, P_j) ] }: point distance (D), normalization (N), and aggregation (G), which covers over 40 commonly used primary metrics.<blockquote>The suggested typology has been shown to cover most of the commonly used primary metrics – total of over 40.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Literature Review, Table 1]</span>: Surveys over 25 years show a shift from MSE/RMSE (34% in 1982 to 6-10% in 1995-2007) toward MAPE (15% in 1982 to 44-52% in 1995-2007), while MAE remained second in all surveys.<blockquote>In the 1980s, the prevalence of the MSE/RMSE was quite clear with 34 percent – almost twice as high as of the other two metrics. However, in the 1990s, MAPE moved in the leading position and kept it in the 2000s with over 40 percent.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Methods of determining a point distance, D (Logarithmic quotient error)]</span>: Logarithmic quotient error D4 = ln(P_j/A_j) is claimed to be symmetric with respect to swapping actual and predicted values and dimensionless.<blockquote>The error is symmetric (to the change of actual and predicted values in the formula) and dimensionless (e.g. Tornqvist et al, 1985; Tofallis, 2015).</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Appendix 2; Appendix 3]</span>: Mathematical definitions of over 40 primary, extended, and composite metrics are compiled in Appendix 2 and alternative definitions for RAE, MRAE, RSE, and RRSE are given in Appendix 3.<blockquote>Table 3 demonstrates that 40 primary metrics have been conveniently ordered and organized by their components shedding light on the properties of the metrics.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 5)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">MSPE, MdSPE, RMSPE, and RMdSPE misplace the percentage scaling factor 100</h3></div><div class="ticket-meta">ID: <code>tkt_f7ebf3a23542</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Appendix 2 (page 34, PDF raw visual check confirmed), MSPE and MdSPE multiply squared relative errors (|e_j|/|A_j|)^2 by 100 instead of 100^2 = 10,000, yielding values 100x smaller than squared percentage errors. Similarly, RMSPE and RMdSPE place 100 inside the square root rather than outside, yielding 10 * sqrt(...) instead of 100 * sqrt(...) — a 10x error relative to percentage units.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Appendix 2, p. 34 (MSPE row)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>MSPE = 100
+2
+n
+n ∑(|ej|
+|Aj|)
+j</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix 2, p. 34 (RMSPE &amp; RMdSPE rows)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>100
+n ∑(|ej|
+RMSPE = √
+|Aj|)
+j
+2
+j=1,n(|ej|
+RMdSPE = √100 ∗Md
+|Aj|)</blockquote></div><h4>Math / Logic Trace</h4><pre><code>If every observation has a 10% relative error (|e_j|/|A_j| = 0.10), the true percentage error is 10%. Thus MSPE = mean(10^2) = 100 and RMSPE = sqrt(100) = 10%. Using the paper&#x27;s Appendix 2 formulas gives MSPE = 100 * 0.10^2 = 1.00 (100x too small) and RMSPE = sqrt(100 * 0.10^2) = 1.00 (10x too small). The same factor-of-100 and factor-of-10 errors affect MdSPE and RMdSPE.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Appendix 2 (page 34, PDF raw visual check confirmed), MSPE and MdSPE multiply squared relative errors (|e_j|/|A_j|)^2 by 100 instead of 100^2 = 10,000, yielding values 100x smaller than squared percentage errors. Similarly, RMSPE and RMdSPE place 100 inside the square root rather than outside, yielding 10 * sqrt(...) instead of 100 * sqrt(...) — a 10x error relative to percentage units.</p><div class="anchor-block"><div class="muted"><strong>Appendix 2, p. 34 (MSPE row)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>MSPE = 100
+2
+n
+n ∑(|ej|
+|Aj|)
+j</blockquote></div><div class="anchor-block"><div class="muted"><strong>Appendix 2, p. 34 (RMSPE &amp; RMdSPE rows)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>100
+n ∑(|ej|
+RMSPE = √
+|Aj|)
+j
+2
+j=1,n(|ej|
+RMdSPE = √100 ∗Md
+|Aj|)</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently confirmed in the rendered source PDF (Appendix 2, p. 34). MSPE and MdSPE multiply squared relative errors by 100 instead of 100^2 = 10,000, and RMSPE and RMdSPE place 100 inside the square root instead of outside. No footnote or appendix caveat explains or corrects this scaling error.</p></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Manhattan Distance (MD) formula omits absolute value bars</h3></div><div class="ticket-meta">ID: <code>tkt_0b0779c82136</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Appendix 2 (page 30, confirmed visually in the source PDF), Manhattan Distance (City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j = e_j and written as MD = sum(e_j) without absolute values. Because positive and negative errors cancel, this formula is not a norm or distance metric and equals zero whenever errors balance.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Appendix 2, p. 30 (MD row)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>MD
+Manhattan Distance (City
+Block, L1-norm, Taxicab
+norm)
+MD= ∑ ej</blockquote></div><h4>Math / Logic Trace</h4><pre><code>By definition, the L1 (Manhattan / Taxicab) distance between vectors A and P is sum_{j=1}^n |A_j - P_j| = sum |e_j|. Omitting absolute value bars yields sum(e_j), which violates non-negativity and identity of indiscernibles. For A = [10, 20, 30] and P = [15, 15, 30], e = [-5, 5, 0], so the paper&#x27;s formula returns MD = 0 instead of 10.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Appendix 2 (page 30, confirmed visually in the source PDF), Manhattan Distance (City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j = e_j and written as MD = sum(e_j) without absolute values. Because positive and negative errors cancel, this formula is not a norm or distance metric and equals zero whenever errors balance.</p><div class="anchor-block"><div class="muted"><strong>Appendix 2, p. 30 (MD row)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>MD
+Manhattan Distance (City
+Block, L1-norm, Taxicab
+norm)
+MD= ∑ ej</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently confirmed in the rendered source PDF (Appendix 2, p. 30). Manhattan Distance (explicitly labeled City Block, L1-norm, Taxicab norm) is grouped under signed error D1 = A_j - P_j and printed as MD = sum(e_j) without absolute values. That expression fails norm axioms and cancels opposing errors to zero.</p></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">D4 = ln(P_j / A_j) is antisymmetric, not symmetric</h3></div><div class="ticket-meta">ID: <code>tkt_b28521d5b5d8</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In the section on logarithmic quotient error (page 12), the paper states that D4 = ln(P_j/A_j) is symmetric with respect to swapping actual and predicted values. In fact, ln(A_j/P_j) = -ln(P_j/A_j): it is antisymmetric (skew-symmetric). Only the absolute log quotient error D5 = |ln(P_j/A_j)| is invariant (symmetric) under swapping A_j and P_j.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Methods of determining a point distance, D (p. 12)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The error is symmetric (to the
+change of actual and predicted values in the formula) and dimensionless (e.g. Tornqvist et al,
+1985; Tofallis, 2015).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For any A_j &gt; 0, P_j &gt; 0 with A_j != P_j, D4(P_j, A_j) = ln(A_j/P_j) = -ln(P_j/A_j) = -D4(A_j, P_j) != D4(A_j, P_j). Thus D4 is antisymmetric rather than symmetric in the sense of leaving the result unchanged when A_j and P_j are swapped (unlike D5 = |ln(P_j/A_j)|).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In the section on logarithmic quotient error (page 12), the paper states that D4 = ln(P_j/A_j) is symmetric with respect to swapping actual and predicted values. In fact, ln(A_j/P_j) = -ln(P_j/A_j): it is antisymmetric (skew-symmetric). Only the absolute log quotient error D5 = |ln(P_j/A_j)| is invariant (symmetric) under swapping A_j and P_j.</p><div class="anchor-block"><div class="muted"><strong>Methods of determining a point distance, D (p. 12)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>The error is symmetric (to the
+change of actual and predicted values in the formula) and dimensionless (e.g. Tornqvist et al,
+1985; Tofallis, 2015).</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Confirmed verbatim on p. 12. Although the cited literature sometimes refers to log-ratios as symmetric in magnitude, D4 = ln(P_j/A_j) is mathematically antisymmetric (skew-symmetric): swapping A_j and P_j negates its sign. Only D5 = |ln(P_j/A_j)| is invariant under swapping A_j and P_j. Remains a minor precision issue.</p></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-medium">MEDIUM</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">MRAE Option 2 in Appendix 3 introduces an erroneous 1/n factor</h3></div><div class="ticket-meta">ID: <code>tkt_00bdd4dfc12e</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Appendix 3 (page 37, visually confirmed in the PDF), the alternative formula for Mean Relative Absolute Error (MRAE, Option 2) divides the sum of absolute errors by n times the sum of absolute deviations from the mean, which equals RAE_Option2 / n. For constant error magnitude, this quantity decays as O(1/n) rather than measuring an average relative error.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Appendix 3, p. 37 (MRAE Option 2)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Option 2
+∑
+| ej|
+n
+j=1
+n∑
+|Aj−A̅|
+n
+j=1
+MRAE=</blockquote></div><h4>Math / Logic Trace</h4><pre><code>When both numerator and denominator are already sums over j=1..n, their ratio sum(|e_j|)/sum(|A_j - A_bar|) is already equivalent to mean(|e_j|)/mean(|A_j - A_bar|), because the two 1/n factors cancel. Including an extra 1/n in the denominator produces RAE / n, which depends arbitrarily on sample size n (e.g., 0.10 at n=4, 0.01 at n=40, 0.001 at n=400 for constant |e|=2).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Appendix 3 (page 37, visually confirmed in the PDF), the alternative formula for Mean Relative Absolute Error (MRAE, Option 2) divides the sum of absolute errors by n times the sum of absolute deviations from the mean, which equals RAE_Option2 / n. For constant error magnitude, this quantity decays as O(1/n) rather than measuring an average relative error.</p><div class="anchor-block"><div class="muted"><strong>Appendix 3, p. 37 (MRAE Option 2)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Option 2
+∑
+| ej|
+n
+j=1
+n∑
+|Aj−A̅|
+n
+j=1
+MRAE=</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently confirmed in the rendered source PDF (Appendix 3, p. 37). MRAE Option 2 places an extra factor of n in the denominator (sum(|e_j|) / (n * sum(|A_j - A_bar|))), turning it into RAE / n, which shrinks as O(1/n) with constant error magnitude. No alternative convention justifies that factor.</p></div></details></article><article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">GRMSE formula is algebraically identical to GMAE</h3></div><div class="ticket-meta">ID: <code>tkt_8cea4fbeea46</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Appendix 2 (page 34, visually confirmed in the PDF), Geometric Root Mean Squared Error (GRMSE) is listed as a distinct squared-error metric, (prod_{j=1}^n e_j^2)^{1/(2n)}. For all real errors e_j, (e_j^2)^{1/(2n)} = |e_j|^{1/n}, so GRMSE is mathematically identical to GMAE and does not exhibit squared-error outlier sensitivity.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Appendix 2, p. 34 (GRMSE row)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>GRMSE= √∏
+ej
+2
+n
+2n
+j=1</blockquote></div><h4>Math / Logic Trace</h4><pre><code>By the laws of exponents for real e_j, (prod_{j=1}^n e_j^2)^{1/(2n)} = (prod_{j=1}^n |e_j|^2)^{1/(2n)} = (prod_{j=1}^n |e_j|)^{2/(2n)} = (prod_{j=1}^n |e_j|)^{1/n} = GMAE. Thus GRMSE as written is an exact algebraic duplicate of GMAE.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Appendix 2 (page 34, visually confirmed in the PDF), Geometric Root Mean Squared Error (GRMSE) is listed as a distinct squared-error metric, (prod_{j=1}^n e_j^2)^{1/(2n)}. For all real errors e_j, (e_j^2)^{1/(2n)} = |e_j|^{1/n}, so GRMSE is mathematically identical to GMAE and does not exhibit squared-error outlier sensitivity.</p><div class="anchor-block"><div class="muted"><strong>Appendix 2, p. 34 (GRMSE row)</strong> (<code>appendix</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>GRMSE= √∏
+ej
+2
+n
+2n
+j=1</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently confirmed in the rendered source PDF (Appendix 2, p. 34). By basic laws of exponents for real errors, (prod e_j^2)^{1/(2n)} simplifies identically to (prod |e_j|)^{1/n} = GMAE. Listing GRMSE under D3 as a distinct squared-error metric is mathematically redundant.</p></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

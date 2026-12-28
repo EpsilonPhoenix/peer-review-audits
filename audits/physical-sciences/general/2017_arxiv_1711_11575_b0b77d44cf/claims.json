@@ -1,0 +1,91 @@
+{
+  "paper_type": "methodological",
+  "discipline": "Computer Vision / Object Detection",
+  "identification_strategy": "Controlled ablation and benchmark evaluation on COCO (80k train + 35k val training split; 5k minival and test-dev evaluation)",
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "Adding the proposed object relation module (RM) to the 2fc instance recognition head improves Faster R-CNN ResNet-50 mAP on COCO minival from 29.6 to 31.9 (+2.3 mAP) with default parameters (Nr=16, r1=1, r2=1), and up to 32.8 mAP (+3.2) with {r1,r2}={4,4}.",
+      "location": "Section 4.1 (Relation for Instance Recognition), Table 1",
+      "supporting_tables": [
+        "table_1",
+        "table_2"
+      ],
+      "supporting_stats": [
+        "2fc baseline mAP: 29.6",
+        "ours (none geometric) mAP: 30.3; unary: 31.1; ours: 31.9",
+        "Nr={1,2,4,8,16,32} mAP: {30.5, 30.6, 31.3, 31.7, 31.9, 31.7}",
+        "{r1,r2}={1,0},{0,1},{1,1},{2,2},{4,4} mAP: {31.7, 31.4, 31.9, 32.5, 32.8}"
+      ],
+      "exact_quote": "Using more relations steadily improves the accuracy. The improvement saturates at $N_r=16$, where +2.3 mAP gain is achieved."
+    },
+    {
+      "claim_id": "C2",
+      "text": "The mAP improvement from the object relation module cannot be explained by increased parameter count or depth alone: matched-complexity wider 2fc (1432-d), deeper 3fc, residual blocks, and global context baselines achieve 29.0–29.9 mAP vs 31.9 mAP for 2fc+RM {1,1}.",
+      "location": "Section 4.1 (Relation for Instance Recognition), Table 2",
+      "supporting_tables": [
+        "table_2"
+      ],
+      "supporting_stats": [
+        "(a) 2fc (1024): 29.6 mAP, 38.0M params, 80.2B FLOPS",
+        "(b) 2fc (1432): 29.7 mAP, 44.1M params, 82.0B FLOPS",
+        "(c) 3fc (1024): 29.0 mAP, 39.0M params, 80.5B FLOPS",
+        "(d) 2fc+res {1,1}: 29.9 mAP, 44.0M params, 82.1B FLOPS",
+        "(f) 2fc+RM {1,1}: 31.9 mAP, 44.0M params, 82.6B FLOPS",
+        "(i) 2fc+res {2,2}: 29.8 mAP, 50.0M params, 84.0B FLOPS",
+        "(j) 2fc+RM {2,2}: 32.5 mAP, 50.0M params, 84.9B FLOPS"
+      ],
+      "exact_quote": "The comparison indicates that the relation module is effective and the effect is beyond increasing network capacity."
+    },
+    {
+      "claim_id": "C3",
+      "text": "Each instance-recognition relation module (df=1024, dk=64, dg=64, Nr=16) adds about 3M parameters and 1.2B FLOPs (<2% overhead for Faster R-CNN/DCN, ~8% for FPN), while the duplicate removal network (df=128, dk=64, dg=64, Nr=16, N=100) has 0.33M parameters and ~0.3B FLOPs.",
+      "location": "Section 3 (Eq. 7-8), Section 4.1 (Complexity), Section 4.2, Table 5",
+      "supporting_tables": [
+        "table_2",
+        "table_5"
+      ],
+      "supporting_stats": [
+        "Table 2 delta (f)-(a): 44.0M-38.0M = 6.0M params, 82.6B-80.2B = 2.4B FLOPS for 2 modules",
+        "Table 5 FPN delta: 145.8B -> 157.8B (+12.0B, +8.2%) -> 158.2B",
+        "Duplicate removal network: 0.33M params, ~0.3B FLOPs"
+      ],
+      "exact_quote": "When $N_r=16$, a module has about 3 million parameters and 1.2 billion FLOPs, as from Eq. (\\ref{eq.space_complexity}) and (\\ref{eq.compute_complexity})."
+    },
+    {
+      "claim_id": "C4",
+      "text": "The learned duplicate removal network surpasses NMS and SoftNMS on COCO minival (30.5 mAP with multi-threshold eta in [0.5, 0.9] vs 29.6 best NMS and 30.2 best SoftNMS), and end-to-end training further improves accuracy to 31.0 mAP (+0.5).",
+      "location": "Section 4.2 (Relation for Duplicate Removal), Section 4.3, Table 3, Table 4",
+      "supporting_tables": [
+        "table_3",
+        "table_4"
+      ],
+      "supporting_stats": [
+        "NMS best mAP: 29.6 (Nt=0.5, 0.6); best mAP50: 52.1 (Nt=0.4)",
+        "SoftNMS best mAP: 30.2 (sigma=0.4, 0.6); best mAP50: 52.3 (sigma=0.2)",
+        "ours (eta=0.5): 30.3 mAP, 51.9 mAP50, 31.5 mAP75",
+        "ours (eta=0.75): 30.1 mAP, 49.0 mAP50, 32.7 mAP75",
+        "ours (eta in [0.5,0.9]): 30.5 mAP, 50.2 mAP50, 32.4 mAP75",
+        "ours (e2e, eta in [0.5,0.9]): 31.0 mAP, 51.4 mAP50, 32.8 mAP75"
+      ],
+      "exact_quote": "Our final mAP accuracy is better than NMS and SoftNMS, establishing the new state-of-the-art."
+    },
+    {
+      "claim_id": "C5",
+      "text": "With stronger ResNet-101 backbones and OHEM, adding RM and end-to-end duplicate removal consistently improves Faster R-CNN, FPN, and DCN on COCO minival and test-dev (e.g., Faster R-CNN test-dev 32.7 -> 35.2 -> 35.4; FPN 37.2 -> 38.3 -> 38.9; DCN 38.1 -> 38.8 -> 39.0).",
+      "location": "Section 4.3 (End-to-End Object Detection), Table 5",
+      "supporting_tables": [
+        "table_5"
+      ],
+      "supporting_stats": [
+        "Faster R-CNN minival mAP: 32.2 -> 34.7 -> 35.2; test-dev: 32.7 -> 35.2 -> 35.4",
+        "FPN minival mAP: 36.8 -> 38.1 -> 38.8; test-dev: 37.2 -> 38.3 -> 38.9",
+        "DCN minival mAP: 37.5 -> 38.1 -> 38.5; test-dev: 38.1 -> 38.8 -> 39.0"
+      ],
+      "exact_quote": "Using faster RCNN with ResNet-101, by replacing the 2fc head with 2fc+RM head in Table \\ref{table.exp_feature_enhance_module_structure} (default parameters), our approach improves by 2.5 mAP on COCO minival. Further using duplicate removal network with end2end training, the accuracy improves further by 0.5 mAP."
+    }
+  ],
+  "tables_summary": "5 LaTeX tables: table_1 (RM ablation: geometric feature, Nr, {r1,r2}), table_2 (matched-complexity head baselines with mAP/mAP50/mAP75/params/FLOPS), table_3 (duplicate removal input feature ablation), table_4 (NMS vs SoftNMS vs learned duplicate removal vs e2e), table_5 (system-level ResNet-101 Faster R-CNN, FPN, DCN on COCO minival and test-dev).",
+  "replication_notes": "No replication files bundled in workspace; abstract/introduction cite https://github.com/msracver/Relation-Networks-for-Object-Detection.",
+  "recommended_subpackets": []
+}

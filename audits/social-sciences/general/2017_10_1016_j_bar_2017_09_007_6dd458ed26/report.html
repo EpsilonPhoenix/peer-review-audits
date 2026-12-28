@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: The impact of environmental, social, and governance disclosure on firm value: The role of CEO power</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: The impact of environmental, social, and governance disclosure on firm value: The role of CEO power</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1016_j_bar_2017_09_007_6dd458ed26</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Yiwei Li, Mengfeng Gong, Xiu‐Ye Zhang, Lenny S. C. Koh</div><div class="meta-item"><span class="meta-label">Year</span>2017</div><div class="meta-item"><span class="meta-label">Venue</span>The British Accounting Review</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1016/j.bar.2017.09.007</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Panel OLS regression with industry and year fixed effects on FTSE 350 firms (2,415 firm-year observations), supplemented by 2SLS instrumental-variables estimation and Heckman two-stage selection correction.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (3 passed, 1 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:54:22 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">27</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 4.2 (p. 18-19) and Table 2 Panel A]</span>: ESG disclosure score is positively and significantly associated with firm value (Tobin&#x27;s Q) in OLS (coef = 0.016, t = 8.729, p &lt; 0.01), and authors claim a 1 SD increase leads to a 17.872% (0.016 * 11.170) increase in Tobin&#x27;s Q.<blockquote>The estimated coefficient of ESG is 0.016 and is statistically significant at 1% level</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 4.2 (p. 19-20) and Table 2 Panels B and C]</span>: Environmental (ENV) and social (SOC) disclosure scores are each positively and significantly associated with firm value (Tobin&#x27;s Q), indicating the ESG effect is not solely driven by governance.<blockquote>when an environmental disclosure score is used as our test variable, the coefficient on ENV is positive and significant (t-statistics = 5.394), suggesting that our results are not driven by the governance component.</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4.2 / Table 3 Panel A (p. 21-22)]</span>: Higher CEO power positively moderates (strengthens) the relationship between ESG disclosure and Tobin&#x27;s Q; authors claim a 1 SD increase raises Tobin&#x27;s Q by 13.404% for low CEO power and 26.808% for high CEO power.<blockquote>a one standard deviation increase in the ESG disclosure leads to a 13.404% increase (0.012*11.170) in the value of Tobin’s Q for firms with lower CEO power, and a one standard deviation increase in the ESG disclosure leads to a 26.808% increase (0.012*11.170+0.012*11.170) in the value of Tobin’s Q for firms with higher CEO power.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract and Sections 4.2, 5, 6]</span>: Findings for ESG, ENV, and SOC disclosure and the moderating role of CEO power are robust to 2SLS instrumental variables and Heckman two-stage estimation procedures.<blockquote>The results are robust to the use of an instrumental variable approach, and the Heckman two-stage estimation procedure.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Section 5 Sensitivity Test / Table 4 (pp. 26-27)]</span>: ESG disclosure is also positively associated with firm profitability measured by return on assets (ROA).<blockquote>We find a positive association between ESG disclosure level and firm value, suggesting that improved transparency and accountability and enhanced stakeholder trust play a role in boosting firm value.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (27)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_062492209682</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_8</td><td>coef=2.088, se=10.848, stars=&#x27;***&#x27;</td><td>|t|=0.19, p=0.8474</td><td>Regression cell mismatch in table_8 (Constant, 0.009***): coef=2.088, se=10.848 implies |t|=0.19 (p=0.8474), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.8473 &gt; 0.01); psych: overclaimed_stars (p_min=0.8473 &gt; 0.001)). (Constant [0.009***]: 2.088***
+(10.848))</td></tr><tr><td><code>flg_074e71e48888</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_14</td><td>coef=0.446, se=17.969, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9802</td><td>Regression cell mismatch in table_14 (LNTA, ESG_DUM): coef=0.446, se=17.969 implies |t|=0.02 (p=0.9802), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9802 &gt; 0.01); psych: overclaimed_stars (p_min=0.9802 &gt; 0.001)). (LNTA [ESG_DUM]: 0.446*** / (17.969))</td></tr><tr><td><code>flg_07d139266274</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_2</td><td>coef=2.097, se=11.249, stars=&#x27;***&#x27;</td><td>|t|=0.19, p=0.8521</td><td>Regression cell mismatch in table_2 (Constant, (1)
+OLS): coef=2.097, se=11.249 implies |t|=0.19 (p=0.8521), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.8521 &gt; 0.01); psych: overclaimed_stars (p_min=0.8521 &gt; 0.001)). (Constant [(1)
+OLS]: 2.097***
+(11.249))</td></tr><tr><td><code>flg_1006004ea1f0</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_13</td><td>coef=0.078, se=3.544, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9824</td><td>Regression cell mismatch in table_13 (Constant, (-4.185)
+0.056***): coef=0.078, se=3.544 implies |t|=0.02 (p=0.9824), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9823 &gt; 0.01); psych: overclaimed_stars (p_min=0.9823 &gt; 0.001)). (Constant [(-4.185)
+0.056***]: 0.078***
+(3.544))</td></tr><tr><td><code>flg_16e78786b118</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_14</td><td>coef=0.070, se=3.560, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9843</td><td>Regression cell mismatch in table_14 (PPE, ESG_DUM): coef=0.070, se=3.560 implies |t|=0.02 (p=0.9843), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9842 &gt; 0.01); psych: overclaimed_stars (p_min=0.9842 &gt; 0.001)). (PPE [ESG_DUM]: 0.070*** / (3.560))</td></tr><tr><td><code>flg_19a6910e4d86</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_13</td><td>coef=0.072, se=3.263, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9824</td><td>Regression cell mismatch in table_13 (Constant, (-4.156)
+0.056***): coef=0.072, se=3.263 implies |t|=0.02 (p=0.9824), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9823 &gt; 0.01); psych: overclaimed_stars (p_min=0.9823 &gt; 0.001)). (Constant [(-4.156)
+0.056***]: 0.072***
+(3.263))</td></tr><tr><td><code>flg_1fb649087258</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_11</td><td>coef=0.125, se=6.905, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9856</td><td>Regression cell mismatch in table_11 (Constant, (2)
+2SLS): coef=0.125, se=6.905 implies |t|=0.02 (p=0.9856), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9855 &gt; 0.01); psych: overclaimed_stars (p_min=0.9855 &gt; 0.001)). (Constant [(2)
+2SLS]: 0.125***
+(6.905))</td></tr><tr><td><code>flg_352f68959eb8</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_13</td><td>coef=0.076, se=4.118, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9853</td><td>Regression cell mismatch in table_13 (Constant, (-4.724)
+0.056***): coef=0.076, se=4.118 implies |t|=0.02 (p=0.9853), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9852 &gt; 0.01); psych: overclaimed_stars (p_min=0.9852 &gt; 0.001)). (Constant [(-4.724)
+0.056***]: 0.076***
+(4.118))</td></tr><tr><td><code>flg_382f571dd0d1</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_9</td><td>coef=0.082, se=4.569, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9857</td><td>Regression cell mismatch in table_9 (Constant, (5)
+2SLS): coef=0.082, se=4.569 implies |t|=0.02 (p=0.9857), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9856 &gt; 0.01); psych: overclaimed_stars (p_min=0.9856 &gt; 0.001)). (Constant [(5)
+2SLS]: 0.082***
+(4.569))</td></tr><tr><td><code>flg_3f1b3d55fbdf</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_11</td><td>coef=0.127, se=6.456, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9843</td><td>Regression cell mismatch in table_11 (Constant, (5)
+2SLS): coef=0.127, se=6.456 implies |t|=0.02 (p=0.9843), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9842 &gt; 0.01); psych: overclaimed_stars (p_min=0.9842 &gt; 0.001)). (Constant [(5)
+2SLS]: 0.127***
+(6.456))</td></tr><tr><td><code>flg_419c0eeb1bb8</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_13</td><td>coef=0.072, se=3.245, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9823</td><td>Regression cell mismatch in table_13 (Constant, (-4.143)
+0.056***): coef=0.072, se=3.245 implies |t|=0.02 (p=0.9823), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9822 &gt; 0.01); psych: overclaimed_stars (p_min=0.9822 &gt; 0.001)). (Constant [(-4.143)
+0.056***]: 0.072***
+(3.245))</td></tr><tr><td><code>flg_67665520f580</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_2</td><td>coef=0.007, se=5.394, stars=&#x27;***&#x27;</td><td>|t|=0.00, p=0.9990</td><td>Regression cell mismatch in table_2 (ENV
+ENV_DUM, (1)
+OLS): coef=0.007, se=5.394 implies |t|=0.00 (p=0.9990), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9989 &gt; 0.01); psych: overclaimed_stars (p_min=0.9989 &gt; 0.001)). (ENV
+ENV_DUM [(1)
+OLS]: 0.007***
+(5.394))</td></tr><tr><td><code>flg_6c034ee74593</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_4</td><td>coef=2.001, se=10.513, stars=&#x27;***&#x27;</td><td>|t|=0.19, p=0.8490</td><td>Regression cell mismatch in table_4 (Constant, (1)
+OLS): coef=2.001, se=10.513 implies |t|=0.19 (p=0.8490), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.8490 &gt; 0.01); psych: overclaimed_stars (p_min=0.8490 &gt; 0.001)). (Constant [(1)
+OLS]: 2.001***
+(10.513))</td></tr><tr><td><code>flg_6d2f86defcd2</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_7</td><td>coef=2.273, se=11.984, stars=&#x27;***&#x27;</td><td>|t|=0.19, p=0.8496</td><td>Regression cell mismatch in table_7 (Constant, (2)
+2SLS): coef=2.273, se=11.984 implies |t|=0.19 (p=0.8496), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.8495 &gt; 0.01); psych: overclaimed_stars (p_min=0.8495 &gt; 0.001)). (Constant [(2)
+2SLS]: 2.273***
+(11.984))</td></tr><tr><td><code>flg_6eadf55efc6a</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_9</td><td>coef=0.017, se=3.461, stars=&#x27;***&#x27;</td><td>|t|=0.00, p=0.9961</td><td>Regression cell mismatch in table_9 (ESG_DUM, (6)
+HECKMAN): coef=0.017, se=3.461 implies |t|=0.00 (p=0.9961), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9960 &gt; 0.01); psych: overclaimed_stars (p_min=0.9960 &gt; 0.001)). (ESG_DUM [(6)
+HECKMAN]: 0.017***
+(3.461))</td></tr><tr><td><code>flg_7db5a0f7054d</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_8</td><td>coef=2.077, se=9.979, stars=&#x27;***&#x27;</td><td>|t|=0.21, p=0.8351</td><td>Regression cell mismatch in table_8 (Constant, 0.012***): coef=2.077, se=9.979 implies |t|=0.21 (p=0.8351), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.8351 &gt; 0.01); psych: overclaimed_stars (p_min=0.8351 &gt; 0.001)). (Constant [0.012***]: 2.077***
+(9.979))</td></tr><tr><td><code>flg_838e52d68232</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_11</td><td>coef=0.119, se=6.814, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9861</td><td>Regression cell mismatch in table_11 (Constant, (1)
+OLS): coef=0.119, se=6.814 implies |t|=0.02 (p=0.9861), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9860 &gt; 0.01); psych: overclaimed_stars (p_min=0.9860 &gt; 0.001)). (Constant [(1)
+OLS]: 0.119***
+(6.814))</td></tr><tr><td><code>flg_8c75cf8ef1d0</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_9</td><td>coef=0.021, se=5.440, stars=&#x27;***&#x27;</td><td>|t|=0.00, p=0.9969</td><td>Regression cell mismatch in table_9 (ESG_DUM, (3)
+HECKMAN): coef=0.021, se=5.440 implies |t|=0.00 (p=0.9969), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9968 &gt; 0.01); psych: overclaimed_stars (p_min=0.9968 &gt; 0.001)). (ESG_DUM [(3)
+HECKMAN]: 0.021***
+(5.440))</td></tr><tr><td><code>flg_8ef45d030d7f</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_9</td><td>coef=0.077, se=3.576, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9828</td><td>Regression cell mismatch in table_9 (Constant, (1)
+OLS): coef=0.077, se=3.576 implies |t|=0.02 (p=0.9828), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9827 &gt; 0.01); psych: overclaimed_stars (p_min=0.9827 &gt; 0.001)). (Constant [(1)
+OLS]: 0.077***
+(3.576))</td></tr><tr><td><code>flg_c518e9e53833</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_11</td><td>coef=0.121, se=7.008, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9862</td><td>Regression cell mismatch in table_11 (Constant, (4)
+OLS): coef=0.121, se=7.008 implies |t|=0.02 (p=0.9862), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9862 &gt; 0.01); psych: overclaimed_stars (p_min=0.9862 &gt; 0.001)). (Constant [(4)
+OLS]: 0.121***
+(7.008))</td></tr><tr><td><code>flg_c51ac5b93f6d</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_9</td><td>coef=0.082, se=3.865, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9831</td><td>Regression cell mismatch in table_9 (Constant, (4)
+OLS): coef=0.082, se=3.865 implies |t|=0.02 (p=0.9831), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9830 &gt; 0.01); psych: overclaimed_stars (p_min=0.9830 &gt; 0.001)). (Constant [(4)
+OLS]: 0.082***
+(3.865))</td></tr><tr><td><code>flg_c5223cd361fb</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_5</td><td>coef=0.199, se=1.677, stars=&#x27;*&#x27;</td><td>|t|=0.12, p=0.9055</td><td>Regression cell mismatch in table_5 (LEVERAGE, (3)
+HECKMAN): coef=0.199, se=1.677 implies |t|=0.12 (p=0.9055), inconsistent with reported stars &#x27;*&#x27; (econ: overclaimed_stars (p_min=0.9053 &gt; 0.1); psych: overclaimed_stars (p_min=0.9053 &gt; 0.05)). (LEVERAGE [(3)
+HECKMAN]: 0.199*
+(1.677))</td></tr><tr><td><code>flg_cf1881dfa068</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_4</td><td>coef=2.000, se=10.565, stars=&#x27;***&#x27;</td><td>|t|=0.19, p=0.8499</td><td>Regression cell mismatch in table_4 (Constant, (2)
+2SLS): coef=2.000, se=10.565 implies |t|=0.19 (p=0.8499), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.8498 &gt; 0.01); psych: overclaimed_stars (p_min=0.8498 &gt; 0.001)). (Constant [(2)
+2SLS]: 2.000***
+(10.565))</td></tr><tr><td><code>flg_cfbd569e7139</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_7</td><td>coef=2.164, se=11.530, stars=&#x27;***&#x27;</td><td>|t|=0.19, p=0.8511</td><td>Regression cell mismatch in table_7 (Constant, (1)
+OLS): coef=2.164, se=11.530 implies |t|=0.19 (p=0.8511), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.8511 &gt; 0.01); psych: overclaimed_stars (p_min=0.8511 &gt; 0.001)). (Constant [(1)
+OLS]: 2.164***
+(11.530))</td></tr><tr><td><code>flg_d9aa6decc85c</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_11</td><td>coef=0.065, se=3.027, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9829</td><td>Regression cell mismatch in table_11 (ENV_DUM*CEO POWER
+LAMBDA, (3)
+HECKMAN): coef=0.065, se=3.027 implies |t|=0.02 (p=0.9829), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9827 &gt; 0.01); psych: overclaimed_stars (p_min=0.9827 &gt; 0.001)). (ENV_DUM*CEO POWER
+LAMBDA [(3)
+HECKMAN]: 0.065***
+(3.027))</td></tr><tr><td><code>flg_e3a1d635c785</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_9</td><td>coef=0.047, se=2.501, stars=&#x27;**&#x27;</td><td>|t|=0.02, p=0.9850</td><td>Regression cell mismatch in table_9 (LAMBDA, (3)
+HECKMAN): coef=0.047, se=2.501 implies |t|=0.02 (p=0.9850), inconsistent with reported stars &#x27;**&#x27; (econ: overclaimed_stars (p_min=0.9848 &gt; 0.05); psych: overclaimed_stars (p_min=0.9848 &gt; 0.01)). (LAMBDA [(3)
+HECKMAN]: 0.047**
+(2.501))</td></tr><tr><td><code>flg_ff291c909735</code></td><td><code>table_math</code></td><td><span class="badge sev-high">HIGH</span></td><td>table:table_9</td><td>coef=0.077, se=3.593, stars=&#x27;***&#x27;</td><td>|t|=0.02, p=0.9829</td><td>Regression cell mismatch in table_9 (Constant, (2)
+2SLS): coef=0.077, se=3.593 implies |t|=0.02 (p=0.9829), inconsistent with reported stars &#x27;***&#x27; (econ: overclaimed_stars (p_min=0.9828 &gt; 0.01); psych: overclaimed_stars (p_min=0.9828 &gt; 0.001)). (Constant [(2)
+2SLS]: 0.077***
+(3.593))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Economic magnitudes misreport level changes in Tobin&#x27;s Q as percentages (overstated by 1.791x)</h3></div><div class="ticket-meta">ID: <code>tkt_9ef4ba335069</code> &middot; Violation: <code>math_derivation_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Because the dependent variable is Tobin&#x27;s Q in levels (mean = 1.791, Table 1), the product beta * SD(ESG) measures the absolute change in Tobin&#x27;s Q units, not a percentage change. In Section 4.2, the authors multiply beta * SD(ESG) by 100 and report it as a percentage increase in Tobin&#x27;s Q: (1) Table 2 Panel A (beta = 0.016): 0.016 * 11.170 = 0.17872 units is reported as 17.872%, vs 9.98% of mean Tobin&#x27;s Q; (2) Table 3 Panel A low CEO power (beta = 0.012): 0.13404 units is reported as 13.404%, vs 7.48%; and (3) high CEO power (beta = 0.024): 0.26808 units is reported as 26.808%, vs 14.97%. Every reported percentage magnitude is inflated by a factor of 1.791x.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 4.2 (p. 18)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>we find that a one standard deviation increase in the ESG disclosure leads to a 17.872% (0.016*11.170) increase in the value of Tobin’s Q.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2 / Table 3 discussion (p. 21)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>a one standard deviation increase in the ESG disclosure leads to a 13.404% increase (0.012*11.170) in the value of Tobin’s Q for firms with lower CEO power, and a one standard deviation increase in the ESG disclosure leads to a 26.808% increase (0.012*11.170+0.012*11.170) in the value of Tobin’s Q for firms with higher CEO power.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 (p. 17)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Tobin’s Q has a mean of 1.791 (median = 1.471).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>Tobin&#x27;s Q is in levels with mean 1.791 (Table 1). Main ESG: 0.016 * 11.170 = 0.17872 units -&gt; 0.17872 / 1.791 = 9.98% (reported 17.872%, ratio 1.791x). Low CEO power: 0.012 * 11.170 = 0.13404 units -&gt; 0.13404 / 1.791 = 7.48% (reported 13.404%, ratio 1.791x). High CEO power: (0.012+0.012) * 11.170 = 0.26808 units -&gt; 0.26808 / 1.791 = 14.97% (reported 26.808%, ratio 1.791x).</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Because the dependent variable is Tobin&#x27;s Q in levels (mean = 1.791, Table 1), the product beta * SD(ESG) measures the absolute change in Tobin&#x27;s Q units, not a percentage change. In Section 4.2, the authors multiply beta * SD(ESG) by 100 and report it as a percentage increase in Tobin&#x27;s Q: (1) Table 2 Panel A (beta = 0.016): 0.016 * 11.170 = 0.17872 units is reported as 17.872%, vs 9.98% of mean Tobin&#x27;s Q; (2) Table 3 Panel A low CEO power (beta = 0.012): 0.13404 units is reported as 13.404%, vs 7.48%; and (3) high CEO power (beta = 0.024): 0.26808 units is reported as 26.808%, vs 14.97%. Every reported percentage magnitude is inflated by a factor of 1.791x.</p><div class="anchor-block"><div class="muted"><strong>Section 4.2 (p. 18)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>we find that a one standard deviation increase in the ESG disclosure leads to a 17.872% (0.016*11.170) increase in the value of Tobin’s Q.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.2 / Table 3 discussion (p. 21)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>a one standard deviation increase in the ESG disclosure leads to a 13.404% increase (0.012*11.170) in the value of Tobin’s Q for firms with lower CEO power, and a one standard deviation increase in the ESG disclosure leads to a 26.808% increase (0.012*11.170+0.012*11.170) in the value of Tobin’s Q for firms with higher CEO power.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 4.1 (p. 17)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>Tobin’s Q has a mean of 1.791 (median = 1.471).</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Table 1 (mean Tobin&#x27;s Q = 1.791, SD(ESG) = 11.170) and Section 4.2. The dependent variable is Tobin&#x27;s Q in levels, not log(Tobin&#x27;s Q), so beta * SD(ESG) is a level change in Tobin&#x27;s Q units. Reporting 0.17872, 0.13404, and 0.26808 as 17.872%, 13.404%, and 26.808% omits division by mean Tobin&#x27;s Q (1.791), overstating all three percentage magnitudes by 1.791x (true: 9.98%, 7.48%, and 14.97%).</p><div class="anchor-block"><div class="muted"><strong>Section 4.2 (p. 18)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>we find that a one standard deviation increase in the ESG disclosure leads to a 17.872% (0.016*11.170) increase in the value of Tobin’s Q.</blockquote></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

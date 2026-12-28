@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Practical Guide to Counterfactual Estimators for Causal Inference with Time‐Series Cross‐Sectional Data — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>A Practical Guide to Counterfactual Estimators for Causal Inference with Time‐Series Cross‐Sectional Data</h1>
+      <p class="article-submeta">Licheng Liu, Ye Wang, Yiqing Xu · American Journal of Political Science (2022) · DOI: <a href="https://doi.org/10.1111/ajps.12723" target="_blank" rel="noopener">10.1111/ajps.12723</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">624 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2022_10_1111_ajps_12723_02181a4c33/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/econometrics/2022_10_1111_ajps_12723_02181a4c33/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/econometrics/2022_10_1111_ajps_12723_02181a4c33/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. In Appendix B&#x27;s 3x4 illustrative example (Table A1), the grand mean is printed as 5/6 instead of 1/3 and the accompanying text says 12 untreated cells instead of 8, although the downstream TWFE weights correctly use 1/3.</h2>
+        <p class="prose-p j-prose">Table A1 presents a 3-unit by 4-period binary treatment matrix (12 total observations: 4 treated, 8 untreated). The bottom-right grand mean cell prints 5/6 (0.8333), whereas the true grand mean is 4/12 = 1/3 (0.3333)—both the average of row means (0, 1/4, 3/4) and the average of column means (0, 1/3, 1/3, 2/3) equal 1/3. Immediately below the table, the text writes &#x27;We have 4 treated observations, (2, 4), (3, 2), (3, 3), and (3, 4), and 12 untreated ones.&#x27; (4 + 12 = 16 &gt; 12). However, the TWFE weights derived in the next sentence (1/2, 3/10, 3/10, -1/10) are exact when computed with the true grand mean 1/3, so this is a localized minor reporting error that does not affect the paper&#x27;s methodological results.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix B, below Table A1</span>
+          “We have 4 treated observations, (2, 4), (3, 2), (3, 3), and (3, 4), and 12 untreated ones.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Appendix B, Table A1</span>
+          “Table A1. Treatment Status”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_table_a1.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1">D = [
+    [<span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>],
+    [<span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>],
+    [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>],
+]
+N, T = <span class="tok-bi">len</span>(D), <span class="tok-bi">len</span>(D[<span class="tok-num">0</span>])
+total_cells = N * T
+n_treated = <span class="tok-bi">sum</span>(<span class="tok-bi">sum</span>(row) <span class="tok-kw">for</span> row <span class="tok-kw">in</span> D)
+n_untreated = total_cells - n_treated
+row_means = [<span class="tok-bi">sum</span>(row) / T <span class="tok-kw">for</span> row <span class="tok-kw">in</span> D]
+col_means = [<span class="tok-bi">sum</span>(D[i][t] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(N)) / N <span class="tok-kw">for</span> t <span class="tok-kw">in</span> <span class="tok-bi">range</span>(T)]
+grand_mean = n_treated / total_cells
+
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Grid: {N}x{T} = {total_cells} total cells&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Treated: {n_treated}, Untreated: {n_untreated} (paper states 12 untreated)&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Row means: {row_means}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Col means: {[round(c, 4) for c in col_means]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;True grand mean: {grand_mean:.6f} (1/3) vs Table A1 printed 5/6 = {5/6:.6f}&quot;</span>)
+
+treated_cells = [(<span class="tok-num">1</span>, <span class="tok-num">3</span>), (<span class="tok-num">2</span>, <span class="tok-num">1</span>), (<span class="tok-num">2</span>, <span class="tok-num">2</span>), (<span class="tok-num">2</span>, <span class="tok-num">3</span>)]
+eps = {(i + <span class="tok-num">1</span>, t + <span class="tok-num">1</span>): D[i][t] - row_means[i] - col_means[t] + grand_mean <span class="tok-kw">for</span> i, t <span class="tok-kw">in</span> treated_cells}
+eps_sum = <span class="tok-bi">sum</span>(eps.values())
+weights = {k: <span class="tok-bi">round</span>(v / eps_sum, <span class="tok-num">4</span>) <span class="tok-kw">for</span> k, v <span class="tok-kw">in</span> eps.items()}
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;TWFE weights using true grand mean 1/3: {weights}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Reported TWFE weights: {(2, 4): 0.5, (3, 2): 0.3, (3, 3): 0.3, (3, 4): -0.1}&quot;</span>)
+
+<span class="tok-kw">assert</span> <span class="tok-bi">abs</span>(grand_mean - <span class="tok-num">5</span> / <span class="tok-num">6</span>) &gt; <span class="tok-num">0.49</span>
+<span class="tok-kw">assert</span> n_untreated == <span class="tok-num">8</span> <span class="tok-kw">and</span> n_untreated != <span class="tok-num">12</span>
+<span class="tok-kw">assert</span> weights == {(<span class="tok-num">2</span>, <span class="tok-num">4</span>): <span class="tok-num">0.5</span>, (<span class="tok-num">3</span>, <span class="tok-num">2</span>): <span class="tok-num">0.3</span>, (<span class="tok-num">3</span>, <span class="tok-num">3</span>): <span class="tok-num">0.3</span>, (<span class="tok-num">3</span>, <span class="tok-num">4</span>): -<span class="tok-num">0.1</span>}
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;VERIFIED: Grand mean printed as 5/6 (true 1/3) and untreated count stated as 12 (true 8); TWFE weights match 1/3.&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">Grid: 3x4 = 12 total cells
+Treated: 4, Untreated: 8 (paper states 12 untreated)
+Row means: [0.0, 0.25, 0.75]
+Col means: [0.0, 0.3333, 0.3333, 0.6667]
+True grand mean: 0.333333 (1/3) vs Table A1 printed 5/6 = 0.833333
+TWFE weights using true grand mean 1/3: {(2, 4): 0.5, (3, 2): 0.3, (3, 3): 0.3, (3, 4): -0.1}
+Reported TWFE weights: {(2, 4): 0.5, (3, 2): 0.3, (3, 3): 0.3, (3, 4): -0.1}
+VERIFIED: Grand mean printed as 5/6 (true 1/3) and untreated count stated as 12 (true 8); TWFE weights match 1/3.</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Table A1 presents a 3-unit by 4-period binary treatment matrix (12 total observations: 4 treated, 8 untreated). The bottom-right grand mean cell prints 5/6 (0.8333), whereas the true grand mean is 4/12 = 1/3 (0.3333)—both the average of row means (0, 1/4, 3/4) and the average of column means (0, 1/3, 1/3, 2/3) equal 1/3. Immediately below…" data-full="Table A1 presents a 3-unit by 4-period binary treatment matrix (12 total observations: 4 treated, 8 untreated). The bottom-right grand mean cell prints 5/6 (0.8333), whereas the true grand mean is 4/12 = 1/3 (0.3333)—both the average of row means (0, 1/4, 3/4) and the average of column means (0, 1/3, 1/3, 2/3) equal 1/3. Immediately below the table, the text writes &#x27;We have 4 treated observations, (2, 4), (3, 2), (3, 3), and (3, 4), and 12 untreated ones.&#x27; (4 + 12 = 16 &gt; 12). However, the TWFE weights derived in the next sentence (1/2, 3/10, 3/10, -1/10) are exact when computed with the true grand mean 1/3, so this is a localized minor reporting error that does not affect the paper&#x27;s methodological results." data-expanded="0">Table A1 presents a 3-unit by 4-period binary treatment matrix (12 total observations: 4 treated, 8 untreated). The bottom-right grand mean cell prints 5/6 (0.8333), whereas the true grand mean is 4/12 = 1/3 (0.3333)—both the average of row means (0, 1/4, 3/4) and the average of column means (0, 1/3, 1/3, 2/3) equal 1/3. Immediately below…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Appendix B Table A1 and its accompanying paragraph. The 3x4 binary matrix has 12 total cells (4 treated, 8 untreated) and grand mean 4/12 = 1/3, not 5/6; the text states 12 untreated observations instead of 8. Because the derived TWFE weights (1/2, 3/10, 3/10, -1/10) match the true grand mean 1/3 exactly, th…" data-full="Independently verified against Appendix B Table A1 and its accompanying paragraph. The 3x4 binary matrix has 12 total cells (4 treated, 8 untreated) and grand mean 4/12 = 1/3, not 5/6; the text states 12 untreated observations instead of 8. Because the derived TWFE weights (1/2, 3/10, 3/10, -1/10) match the true grand mean 1/3 exactly, this is confirmed as a localized minor reporting error that does not affect the paper&#x27;s methodological conclusions." data-expanded="0">Independently verified against Appendix B Table A1 and its accompanying paragraph. The 3x4 binary matrix has 12 total cells (4 treated, 8 untreated) and grand mean 4/12 = 1/3, not 5/6; the text states 12 untreated observations instead of 8. Because the derived TWFE weights (1/2, 3/10, 3/10, -1/10) match the true grand mean 1/3 exactly, th…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

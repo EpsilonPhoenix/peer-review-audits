@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMSum Corpus: A Human-annotated Dialogue Dataset for Abstractive Summarization — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Earth &amp; Physical Sciences</span></nav>
+    <header class="article-header">
+      <h1>SAMSum Corpus: A Human-annotated Dialogue Dataset for Abstractive Summarization</h1>
+      <p class="article-submeta">Bogdan Gliwa, Iwona Mochol, Maciej Biesek, Aleksander Wawer · Workshop on New Frontiers in Summarization (NewSum) (2019) · DOI: <a href="https://doi.org/10.18653/v1/d19-5409" target="_blank" rel="noopener">10.18653/v1/d19-5409</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">1,035 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. sample size drift</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_10_18653_v1_d19_5409_3437dd0ba6/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/physical-sciences/general/2019_10_18653_v1_d19_5409_3437dd0ba6/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/physical-sciences/general/2019_10_18653_v1_d19_5409_3437dd0ba6/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">sample size drift</span>
+        </div>
+        <h2>1. Section 6 text states &#x27;150 news and 100 dialogues&#x27;, whereas Table 6 and the Pearson correlation p-values in Table 7 prove N=100 news and N=150 dialogues.</h2>
+        <p class="prose-p j-prose">Section 6 prose reports that summaries were manually evaluated for &#x27;150 news and 100 dialogues&#x27;. However, Table 6 lists NEWS = 100 examples (50 Fast Abs RL + 50 DynamicConv) and DIALOGUES = 150 examples (50 Fast Abs RL + 50 Fast Abs RL Enhanced + 50 DynamicConv + GPT-2 emb.). Recomputing exact two-sided Pearson correlation p-values for Table 7 confirms N=100 was used for NEWS (e.g., r=0.47 gives p=8.07e-7 vs reported 1e-6; N=150 would give 1.29e-9) and N=150 was used for DIALOGUES (e.g., r=0.30 gives p=1.92e-4 vs reported 1.84e-4; N=100 would give 2.43e-3).</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Section 6 (Linguistic verification of summaries)</span>
+          “models for 150 news and 100 dialogues.”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_samsum.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-kw">import</span> math
+
+<span class="tok-kw">def</span> betacf(a, b, x):
+    qab, qap, qam = a + b, a + <span class="tok-num">1.0</span>, a - <span class="tok-num">1.0</span>
+    c, d = <span class="tok-num">1.0</span>, <span class="tok-num">1.0</span> - qab * x / qap
+    d = <span class="tok-num">1.0</span> / (d <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(d) &gt; <span class="tok-num">1e-30</span> <span class="tok-kw">else</span> <span class="tok-num">1e-30</span>)
+    h = d
+    <span class="tok-kw">for</span> m <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">1</span>, <span class="tok-num">200</span>):
+        m2 = <span class="tok-num">2</span> * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = <span class="tok-num">1.0</span> / (<span class="tok-num">1.0</span> + aa * d <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(<span class="tok-num">1.0</span> + aa * d) &gt; <span class="tok-num">1e-30</span> <span class="tok-kw">else</span> <span class="tok-num">1e-30</span>)
+        c = <span class="tok-num">1.0</span> + aa / c <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(<span class="tok-num">1.0</span> + aa / c) &gt; <span class="tok-num">1e-30</span> <span class="tok-kw">else</span> <span class="tok-num">1e-30</span>
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = <span class="tok-num">1.0</span> / (<span class="tok-num">1.0</span> + aa * d <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(<span class="tok-num">1.0</span> + aa * d) &gt; <span class="tok-num">1e-30</span> <span class="tok-kw">else</span> <span class="tok-num">1e-30</span>)
+        c = <span class="tok-num">1.0</span> + aa / c <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(<span class="tok-num">1.0</span> + aa / c) &gt; <span class="tok-num">1e-30</span> <span class="tok-kw">else</span> <span class="tok-num">1e-30</span>
+        del_ = d * c
+        h *= del_
+        <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(del_ - <span class="tok-num">1.0</span>) &lt; <span class="tok-num">1e-14</span>:
+            <span class="tok-kw">break</span>
+    <span class="tok-kw">return</span> h
+
+<span class="tok-kw">def</span> betainc(a, b, x):
+    bt = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(<span class="tok-num">1.0</span> - x))
+    <span class="tok-kw">return</span> bt * betacf(a, b, x) / a <span class="tok-kw">if</span> x &lt; (a + <span class="tok-num">1.0</span>) / (a + b + <span class="tok-num">2.0</span>) <span class="tok-kw">else</span> <span class="tok-num">1.0</span> - bt * betacf(b, a, <span class="tok-num">1.0</span> - x) / b
+
+<span class="tok-kw">def</span> pearson_p(r, n):
+    df = n - <span class="tok-num">2</span>
+    t2 = (r * r * df) / (<span class="tok-num">1.0</span> - r * r)
+    <span class="tok-kw">return</span> betainc(df / <span class="tok-num">2.0</span>, <span class="tok-num">0.5</span>, df / (df + t2))
+
+rows = [
+    (<span class="tok-str">&quot;NEWS R-1&quot;</span>, <span class="tok-num">0.47</span>, <span class="tok-num">1e-6</span>, <span class="tok-num">100</span>, <span class="tok-num">150</span>),
+    (<span class="tok-str">&quot;NEWS R-2&quot;</span>, <span class="tok-num">0.44</span>, <span class="tok-num">6e-6</span>, <span class="tok-num">100</span>, <span class="tok-num">150</span>),
+    (<span class="tok-str">&quot;NEWS R-L&quot;</span>, <span class="tok-num">0.48</span>, <span class="tok-num">1e-6</span>, <span class="tok-num">100</span>, <span class="tok-num">150</span>),
+    (<span class="tok-str">&quot;DIAL R-1&quot;</span>, <span class="tok-num">0.32</span>, <span class="tok-num">7.7e-5</span>, <span class="tok-num">150</span>, <span class="tok-num">100</span>),
+    (<span class="tok-str">&quot;DIAL R-2&quot;</span>, <span class="tok-num">0.30</span>, <span class="tok-num">1.84e-4</span>, <span class="tok-num">150</span>, <span class="tok-num">100</span>),
+    (<span class="tok-str">&quot;DIAL R-L&quot;</span>, <span class="tok-num">0.32</span>, <span class="tok-num">8.1e-5</span>, <span class="tok-num">150</span>, <span class="tok-num">100</span>),
+]
+<span class="tok-kw">for</span> label, r, rep_p, n_tab6, n_prose <span class="tok-kw">in</span> rows:
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;{label}: r={r:.2f} | rep_p={rep_p:.2e} | p(Table6 N={n_tab6})={pearson_p(r, n_tab6):.2e} | p(Prose N={n_prose})={pearson_p(r, n_prose):.2e}&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">NEWS R-1: r=0.47 | rep_p=1.00e-06 | p(Table6 N=100)=8.07e-07 | p(Prose N=150)=1.29e-09
+NEWS R-2: r=0.44 | rep_p=6.00e-06 | p(Table6 N=100)=4.64e-06 | p(Prose N=150)=1.76e-08
+NEWS R-L: r=0.48 | rep_p=1.00e-06 | p(Table6 N=100)=4.34e-07 | p(Prose N=150)=5.12e-10
+DIAL R-1: r=0.32 | rep_p=7.70e-05 | p(Table6 N=150)=6.56e-05 | p(Prose N=100)=1.17e-03
+DIAL R-2: r=0.30 | rep_p=1.84e-04 | p(Table6 N=150)=1.92e-04 | p(Prose N=100)=2.43e-03
+DIAL R-L: r=0.32 | rep_p=8.10e-05 | p(Table6 N=150)=6.56e-05 | p(Prose N=100)=1.17e-03</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Section 6 prose reports that summaries were manually evaluated for &#x27;150 news and 100 dialogues&#x27;. However, Table 6 lists NEWS = 100 examples (50 Fast Abs RL + 50 DynamicConv) and DIALOGUES = 150 examples (50 Fast Abs RL + 50 Fast Abs RL Enhanced + 50 DynamicConv + GPT-2 emb.). Recomputing exact two-sided Pearson correlation p-values for Ta…" data-full="Section 6 prose reports that summaries were manually evaluated for &#x27;150 news and 100 dialogues&#x27;. However, Table 6 lists NEWS = 100 examples (50 Fast Abs RL + 50 DynamicConv) and DIALOGUES = 150 examples (50 Fast Abs RL + 50 Fast Abs RL Enhanced + 50 DynamicConv + GPT-2 emb.). Recomputing exact two-sided Pearson correlation p-values for Table 7 confirms N=100 was used for NEWS (e.g., r=0.47 gives p=8.07e-7 vs reported 1e-6; N=150 would give 1.29e-9) and N=150 was used for DIALOGUES (e.g., r=0.30 gives p=1.92e-4 vs reported 1.84e-4; N=100 would give 2.43e-3)." data-expanded="0">Section 6 prose reports that summaries were manually evaluated for &#x27;150 news and 100 dialogues&#x27;. However, Table 6 lists NEWS = 100 examples (50 Fast Abs RL + 50 DynamicConv) and DIALOGUES = 150 examples (50 Fast Abs RL + 50 Fast Abs RL Enhanced + 50 DynamicConv + GPT-2 emb.). Recomputing exact two-sided Pearson correlation p-values for Ta…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified against Table 6 and Table 7: Table 6 reports NEWS = 100 (50+50) and DIALOGUES = 150 (50+50+50), and all six two-sided Pearson correlation p-values in Table 7 match NEWS N=100 (e.g., r=0.47 -&gt; 8.07e-7 vs 1e-6; r=0.44 -&gt; 4.64e-6 vs 6e-6) and DIALOGUES N=150 (e.g., r=0.30 -&gt; 1.92e-4 vs 1.84e-4). Section 6 prose transpo…" data-full="Independently verified against Table 6 and Table 7: Table 6 reports NEWS = 100 (50+50) and DIALOGUES = 150 (50+50+50), and all six two-sided Pearson correlation p-values in Table 7 match NEWS N=100 (e.g., r=0.47 -&gt; 8.07e-7 vs 1e-6; r=0.44 -&gt; 4.64e-6 vs 6e-6) and DIALOGUES N=150 (e.g., r=0.30 -&gt; 1.92e-4 vs 1.84e-4). Section 6 prose transposes the two sample sizes (&#x27;150 news and 100 dialogues&#x27;). Confirmed minor reporting error with no effect on the core dataset or empirical findings." data-expanded="0">Independently verified against Table 6 and Table 7: Table 6 reports NEWS = 100 (50+50) and DIALOGUES = 150 (50+50+50), and all six two-sided Pearson correlation p-values in Table 7 match NEWS N=100 (e.g., r=0.47 -&gt; 8.07e-7 vs 1e-6; r=0.44 -&gt; 4.64e-6 vs 6e-6) and DIALOGUES N=150 (e.g., r=0.30 -&gt; 1.92e-4 vs 1.84e-4). Section 6 prose transpo…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

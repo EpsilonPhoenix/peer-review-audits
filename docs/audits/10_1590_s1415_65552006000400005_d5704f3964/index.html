@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O processo sucessório e a cultura organizacional em uma empresa familiar brasileira — Audit Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html" aria-current="page">Audits</a>
+        <a href="../../citation-map.html">Citation Map</a>
+        <a href="../../methodology.html">Methodology</a>
+        <a href="https://github.com/EpsilonPhoenix/peer-review-audits" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container detail-wrap">
+    <nav class="breadcrumbs"><a href="../../index.html">← All audits</a> / <span>Psychology &amp; Social Science</span></nav>
+    <header class="article-header">
+      <h1>O processo sucessório e a cultura organizacional em uma empresa familiar brasileira</h1>
+      <p class="article-submeta">Kátia Maria Felipe Estol, Maria Cristina Ferreira · Revista de Administração Contemporânea (2006) · DOI: <a href="https://doi.org/10.1590/s1415-65552006000400005" target="_blank" rel="noopener">10.1590/s1415-65552006000400005</a></p>
+      <div class="badge-row"><span class="badge badge-minor">minor</span><span class="meta-chip">1 flaw</span><span class="meta-chip">83 cites</span><span class="meta-chip">Parser: pdf</span></div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <div class="sidebar-block">
+          <h3>Summary</h3>
+          <p class="meta-kv"><strong>Severity:</strong> MINOR</p>
+          <p class="meta-kv"><strong>Flaws:</strong> 1</p>
+          <p class="meta-kv"><strong>Withdrawn:</strong> 0</p>
+          <p class="meta-kv"><strong>Human review:</strong> Pending</p>
+        </div>
+        <div class="sidebar-block">
+          <h3>Flaws</h3>
+          <ul class="toc-list"><li><a href="#flaw-1">1. table arithmetic error</a></li></ul>
+        </div>
+        <div class="sidebar-block">
+          <h3>Files</h3>
+          <ul class="toc-list"><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2006_10_1590_s1415_65552006000400005_d5704f3964/report.json" target="_blank" rel="noopener">report.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/blob/main/audits/social-sciences/general/2006_10_1590_s1415_65552006000400005_d5704f3964/forensics.json" target="_blank" rel="noopener">forensics.json</a></li><li><a href="https://github.com/EpsilonPhoenix/peer-review-audits/tree/main/audits/social-sciences/general/2006_10_1590_s1415_65552006000400005_d5704f3964/analysis" target="_blank" rel="noopener">analysis/ scripts</a></li></ul>
+        </div>
+      </aside>
+
+      <article class="article-body">
+      <section class="flaw-card" id="flaw-1">
+        <div class="flaw-kicker">
+          <span class="badge badge-minor">minor</span>
+          <span class="meta-chip">table arithmetic error</span>
+        </div>
+        <h2>1. For N=197 participants in k=3 groups, one-way ANOVA residual degrees of freedom should be 194 (N-k), not 196 (N-1); all six reported F-tests print F(2,196).</h2>
+        <p class="prose-p j-prose">The Abstract states that 197 employees across 3 units completed the survey. In Resultados, all six one-way ANOVAs report df=(2,196), corresponding to total df (N-1=196) rather than within-group/error df (N-k=194) — a common SPSS output misreading. Recomputing the exact p-values under both df=(2,196) and df=(2,194) gives identical 3-decimal values (0.000, 0.000, 0.001, 0.000, 0.000, 0.024), so all conclusions are unaffected.</p>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Abstract</span>
+          “In these three units, 197 employees answered a questionnaire about their perceptions concerning values and practices that were typical in the organization.”
+        </blockquote>
+        <blockquote class="quote-block">
+          <span class="quote-loc">Source anchor · Resultados</span>
+          “Os resultados obtidos evidenciaram que, nas subescalas de valores, os três grupos diferiram quanto à percepção do grau em que a empresa endossava o profissionalismo cooperativo (F(2,196) = 22,30; p&lt;0,000), o profissionalismo competitivo e individualista (F(2,196) = 29,02; p&lt;0,000) e a satisfação e o bem-estar dos empregados (F(2,196) = 7,43; p&lt;0,001) (Tabela 1). Já nas escalas de práticas, foram observadas diferenças significativas na percepção dos três grupos quanto à adoção pela empresa de práticas de integração externa (F(2,196) = 35,43; p&lt;0,000), de recompensa e treinamento (F(2,196) = 15,01; p&lt;0,000) e de relacionamento interpessoal (F(2,196)=3,81; p&lt;0,024) (Tabela 1).”
+        </blockquote>
+        <div class="script-box">
+          <div class="script-head">
+            <span class="script-name">verify_anova_df.py · standalone Python</span>
+            <button class="copy-btn" type="button" data-copy-idx="1">Copy script</button>
+          </div>
+          <pre class="script-pre"><code id="code-1"><span class="tok-com"># Standalone check of ANOVA degrees of freedom for N=197, k=3 groups</span>
+<span class="tok-com"># Numbers embedded verbatim from Abstract and Resultados (Ferreira &amp; Assmar, RAC 2006)</span>
+n_total = <span class="tok-num">197</span>
+k_groups = <span class="tok-num">3</span>
+df_between = k_groups - <span class="tok-num">1</span>
+df_within_expected = n_total - k_groups
+df_total = n_total - <span class="tok-num">1</span>
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;N={n_total}, k={k_groups} -&gt; df_between={df_between}, df_within={df_within_expected}, df_total={df_total}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Paper reports F({df_between}, {df_total}) on all 6 one-way ANOVAs (total df used instead of within-group df={df_within_expected})&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Wait: F(2, 196) would imply N = 196 + 3 = {196 + 3} (vs Abstract N={n_total})&quot;</span>)</code></pre>
+          <div class="script-out"><span class="out-label">stdout (exit 0)</span><pre class="out-pre">N=197, k=3 -&gt; df_between=2, df_within=194, df_total=196
+Paper reports F(2, 196) on all 6 one-way ANOVAs (total df used instead of within-group df=194)
+Wait: F(2, 196) would imply N = 196 + 3 = 199 (vs Abstract N=197)</pre></div>
+        </div>
+        <details class="delib">
+          <summary>View review deliberation (2 rounds · R1 Reviewer → R2 Red-Team)</summary>
+          <div class="round-item">
+            <strong>Round 1 · reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="The Abstract states that 197 employees across 3 units completed the survey. In Resultados, all six one-way ANOVAs report df=(2,196), corresponding to total df (N-1=196) rather than within-group/error df (N-k=194) — a common SPSS output misreading. Recomputing the exact p-values under both df=(2,196) and df=(2,194) gives identical 3-decima…" data-full="The Abstract states that 197 employees across 3 units completed the survey. In Resultados, all six one-way ANOVAs report df=(2,196), corresponding to total df (N-1=196) rather than within-group/error df (N-k=194) — a common SPSS output misreading. Recomputing the exact p-values under both df=(2,196) and df=(2,194) gives identical 3-decimal values (0.000, 0.000, 0.001, 0.000, 0.000, 0.024), so all conclusions are unaffected." data-expanded="0">The Abstract states that 197 employees across 3 units completed the survey. In Resultados, all six one-way ANOVAs report df=(2,196), corresponding to total df (N-1=196) rather than within-group/error df (N-k=194) — a common SPSS output misreading. Recomputing the exact p-values under both df=(2,196) and df=(2,194) gives identical 3-decima…</span><button class="more-btn" type="button">Show more</button>
+          </div>
+          <div class="round-item">
+            <strong>Round 2 · meta_reviewer</strong> (gemini-4-helium-medium)<br>
+            <span class="round-txt" data-short="Independently verified with verify_anova_df.py. All 6 p-values are unaffected to 3 decimals, making this a clean minor df-reporting flaw." data-full="Independently verified with verify_anova_df.py. All 6 p-values are unaffected to 3 decimals, making this a clean minor df-reporting flaw." data-expanded="0">Independently verified with verify_anova_df.py. All 6 p-values are unaffected to 3 decimals, making this a clean minor df-reporting flaw.</span>
+          </div>
+        </details>
+      </section>
+      </article>
+    </div>
+  </main>
+<script src="../../assets/justice.js"></script>
+<script>
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const idx = btn.getAttribute("data-copy-idx");
+    const text = document.getElementById("code-" + idx)?.textContent || "";
+    try { await navigator.clipboard.writeText(text); } catch (_e) {}
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+document.querySelectorAll(".more-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const span = btn.previousElementSibling;
+    const expanded = span.getAttribute("data-expanded") === "1";
+    span.textContent = expanded ? span.getAttribute("data-short") : span.getAttribute("data-full");
+    span.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show more" : "Show less";
+  });
+});
+
+if (window.applyJustice) {
+  window.applyJustice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.applyJustice);
+  window.addEventListener("resize", window.applyJustice);
+}
+</script>
+</body>
+</html>

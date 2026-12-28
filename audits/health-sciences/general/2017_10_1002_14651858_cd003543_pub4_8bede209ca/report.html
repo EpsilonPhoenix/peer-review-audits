@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Interventions to improve antibiotic prescribing practices for hospital inpatients</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Interventions to improve antibiotic prescribing practices for hospital inpatients</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1002_14651858_cd003543_pub4_8bede209ca</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Peter G Davey, Charis Marwick, Claire Scott, Esmita Charani, Kirsty McNeil, Erwin M. Brown, Ian Malcolm Gould, Craig Robert Ramsay, Susan Michie</div><div class="meta-item"><span class="meta-label">Year</span>2017</div><div class="meta-item"><span class="meta-label">Venue</span>Cochrane Database of Systematic Reviews</div><div class="meta-item"><span class="meta-label">Discipline</span>Health Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1002/14651858.cd003543.pub4</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC6464541</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>meta_analysis</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Cochrane systematic review and meta-analysis / meta-regression of 221 studies (58 RCTs and 163 non-randomised studies: NRT, CBA, ITS, case-control, cohort, qualitative) evaluating antibiotic prescribing interventions in hospital inpatients using GRADE certainty assessment.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 22:04:05 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">22</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract &gt; Main results]</span>: The review includes 221 studies (58 RCTs and 163 non-randomised studies), predominantly from North America (96) and Europe (87), followed by Asia (19), South America (8), Australia (8), and East Asia (3).<blockquote>This review includes 221 studies (58 RCTs, and 163 NRS).</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract &gt; Main results]</span>: Interventions increase compliance with antibiotic prescribing policy by a risk difference of 15% (95% CI 14% to 16%; 29 RCTs; 23,394 participants; high-certainty evidence), from 43% to 58%.<blockquote>RD 15%, 95% confidence interval (CI) 14% to 16%; 23,394 participants; high-certainty evidence</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Abstract &gt; Main results]</span>: Duration of antibiotic treatment decreases by 1.95 days (95% CI 2.22 to 1.67; 14 RCTs; 3,318 participants; high-certainty evidence) from 11.0 days.<blockquote>The duration of antibiotic treatment decreased by 1.95 days (95% CI 2.22 to 1.67; 14 RCTs; 3318 participants; high-certainty evidence) from 11.0 days.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Abstract &gt; Main results]</span>: Mortality risk is similar between intervention and control groups (11% in both arms; RD 0%, 95% CI -1% to 0%; 28 RCTs; 15,827 participants; moderate-certainty evidence), and length of stay probably decreases by 1.12 days (95% CI 0.7 to 1.54; 15 RCTs; 3,834 participants; moderate-certainty evidence).<blockquote>Antibiotic stewardship interventions probably reduce length of stay by 1.12 days (95% CI 0.7 to 1.54 days; 15 RCTs; 3834 participants; moderate-certainty evidence).</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Abstract &gt; Main results (Heterogeneity of intervention effect)]</span>: Effect-modifier analyses of 29 RCTs and 91 ITS studies show enablement and restriction are independently associated with larger effect sizes; feedback appeared in 4/23 (17%) enabling RCTs and 20/43 (47%) enabling ITS studies, and enablement appeared in 13/29 (45%) restrictive ITS studies.<blockquote>Feedback was included in 4 (17%) of 23 RCTs and 20 (47%) of 43 ITS studies of enabling interventions and was associated with greater intervention effect.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (22)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_be7973fc1d27</code></td><td><code>prompt_injection</code></td><td><span class="badge sev-critical">CRITICAL</span></td><td>pdf:page_2</td><td>—</td><td>—</td><td>Concealed PDF text containing reviewer/prompt keywords detected (white_text) (Interventions to improve antibiotic prescribing practices for hospital inpatients (Review))</td></tr><tr><td><code>flg_dce9700d35ad</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:results_3</td><td>max_N=17728</td><td>min_analysis_N=100 (-17628, -99.4%)</td><td>Unexplained sample size drop from 17728 (sec:methods_61) to 100 (sec:results_3): drop of 17628 observations (99.4%) with no nearby exclusion/attrition explanation. (17,728 patients (sec:methods_61) -&gt; 100 participants (sec:results_3))</td></tr><tr><td><code>flg_07bf35de02d3</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_385</td><td>expected 100%</td><td>128.20%</td><td>Percentage column &#x27;col_17&#x27; in table_385 sums to 128.20% instead of 100% (tolerance ±0.25%). (Column &#x27;col_17&#x27; percentages (5 rows))</td></tr><tr><td><code>flg_17dbda016daf</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_374</td><td>expected 100%</td><td>127.70%</td><td>Percentage column &#x27;col_18&#x27; in table_374 sums to 127.70% instead of 100% (tolerance ±0.40%). (Column &#x27;col_18&#x27; percentages (8 rows))</td></tr><tr><td><code>flg_2fe426422df9</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_384</td><td>expected 100%</td><td>109.60%</td><td>Percentage column &#x27;col_23&#x27; in table_384 sums to 109.60% instead of 100% (tolerance ±0.45%). (Column &#x27;col_23&#x27; percentages (9 rows))</td></tr><tr><td><code>flg_32fb99a76c24</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_387</td><td>expected 100%</td><td>200.00%</td><td>Percentage column &#x27;col_22&#x27; in table_387 sums to 200.00% instead of 100% (tolerance ±0.40%). (Column &#x27;col_22&#x27; percentages (8 rows))</td></tr><tr><td><code>flg_3c79775303bc</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_377</td><td>expected 100%</td><td>200.10%</td><td>Percentage column &#x27;col_18&#x27; in table_377 sums to 200.10% instead of 100% (tolerance ±0.25%). (Column &#x27;col_18&#x27; percentages (5 rows))</td></tr><tr><td><code>flg_449c7aa5c57d</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_369</td><td>expected 100%</td><td>67.50%</td><td>Percentage column &#x27;col_22&#x27; in table_369 sums to 67.50% instead of 100% (tolerance ±1.00%). (Column &#x27;col_22&#x27; percentages (20 rows))</td></tr><tr><td><code>flg_4c921a28c90e</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_388</td><td>expected 100%</td><td>43.30%</td><td>Percentage column &#x27;col_17&#x27; in table_388 sums to 43.30% instead of 100% (tolerance ±0.80%). (Column &#x27;col_17&#x27; percentages (16 rows))</td></tr><tr><td><code>flg_52aa545e3719</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_386</td><td>expected 100%</td><td>7.90%</td><td>Percentage column &#x27;col_21&#x27; in table_386 sums to 7.90% instead of 100% (tolerance ±0.15%). (Column &#x27;col_21&#x27; percentages (3 rows))</td></tr><tr><td><code>flg_65c4935036ef</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_376</td><td>expected 100%</td><td>135.30%</td><td>Percentage column &#x27;col_11&#x27; in table_376 sums to 135.30% instead of 100% (tolerance ±0.10%). (Column &#x27;col_11&#x27; percentages (2 rows))</td></tr><tr><td><code>flg_7e01beb887f9</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_379</td><td>expected 100%</td><td>42.50%</td><td>Percentage column &#x27;col_13&#x27; in table_379 sums to 42.50% instead of 100% (tolerance ±0.20%). (Column &#x27;col_13&#x27; percentages (4 rows))</td></tr><tr><td><code>flg_814e33e33a0f</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_370</td><td>expected 100%</td><td>17.40%</td><td>Percentage column &#x27;col_16&#x27; in table_370 sums to 17.40% instead of 100% (tolerance ±0.25%). (Column &#x27;col_16&#x27; percentages (5 rows))</td></tr><tr><td><code>flg_8321f6a74582</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_380</td><td>expected 100%</td><td>42.20%</td><td>Percentage column &#x27;col_19&#x27; in table_380 sums to 42.20% instead of 100% (tolerance ±0.80%). (Column &#x27;col_19&#x27; percentages (16 rows))</td></tr><tr><td><code>flg_a62f764b646e</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_378</td><td>expected 100%</td><td>39.00%</td><td>Percentage column &#x27;col_20&#x27; in table_378 sums to 39.00% instead of 100% (tolerance ±1.05%). (Column &#x27;col_20&#x27; percentages (21 rows))</td></tr><tr><td><code>flg_afd57eef5020</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_371</td><td>expected 100%</td><td>65.00%</td><td>Percentage column &#x27;col_20&#x27; in table_371 sums to 65.00% instead of 100% (tolerance ±0.80%). (Column &#x27;col_20&#x27; percentages (16 rows))</td></tr><tr><td><code>flg_b620e721d52d</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_375</td><td>expected 100%</td><td>129.30%</td><td>Percentage column &#x27;col_19&#x27; in table_375 sums to 129.30% instead of 100% (tolerance ±0.35%). (Column &#x27;col_19&#x27; percentages (7 rows))</td></tr><tr><td><code>flg_bb38404f725b</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_373</td><td>expected 100%</td><td>88.30%</td><td>Percentage column &#x27;col_20&#x27; in table_373 sums to 88.30% instead of 100% (tolerance ±0.60%). (Column &#x27;col_20&#x27; percentages (12 rows))</td></tr><tr><td><code>flg_e06c05781fcd</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_382</td><td>expected 100%</td><td>53.10%</td><td>Percentage column &#x27;col_22&#x27; in table_382 sums to 53.10% instead of 100% (tolerance ±0.25%). (Column &#x27;col_22&#x27; percentages (5 rows))</td></tr><tr><td><code>flg_f0bbd8867a33</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_381</td><td>expected 100%</td><td>30.20%</td><td>Percentage column &#x27;col_13&#x27; in table_381 sums to 30.20% instead of 100% (tolerance ±0.20%). (Column &#x27;col_13&#x27; percentages (4 rows))</td></tr><tr><td><code>flg_fea387128c71</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_372</td><td>expected 100%</td><td>16.00%</td><td>Percentage column &#x27;col_14&#x27; in table_372 sums to 16.00% instead of 100% (tolerance ±0.25%). (Column &#x27;col_14&#x27; percentages (5 rows))</td></tr><tr><td><code>flg_ff9ea6a4049d</code></td><td><code>table_math</code></td><td><span class="badge sev-medium">MEDIUM</span></td><td>table:table_389</td><td>expected 100%</td><td>125.10%</td><td>Percentage column &#x27;col_18&#x27; in table_389 sums to 125.10% instead of 100% (tolerance ±0.35%). (Column &#x27;col_18&#x27; percentages (7 rows))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 0)</h2>
+<p class="muted">No confirmed flaws (<code>CONSENSUS_FLAW</code>).</p>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Inherited Trust and Growth</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Inherited Trust and Growth</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1257_aer_100_5_2060_1ee8b2b3c8</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Yann Algan, Pierre Cahuc</div><div class="meta-item"><span class="meta-label">Year</span>2010</div><div class="meta-item"><span class="meta-label">Venue</span>American Economic Review</div><div class="meta-item"><span class="meta-label">Discipline</span>Social Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1257/aer.100.5.2060</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>empirical_observational</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Two-period within-country fixed effects panel regression (1935 and 2000) using inherited trust of second-, third-, and fourth-generation US immigrants (GSS 1977-2004, N=11,026) as a time-varying proxy for inherited trust in source countries.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:57:30 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Table I]</span>: Inherited trust of US immigrants&#x27; descendants varies significantly across source countries and over time (1935 vs 2000), estimated on N=11,026 GSS observations across 24 source countries plus Africa.<blockquote>Swedish ancestors - 1935 : Reference</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Table 6]</span>: Within-country changes in inherited trust between 1935 and 2000 are strongly positively associated with income per capita (Table 6, N=48 or N=46 excluding Africa), with coefficients between 23,930.95*** and 41,007.70***.<blockquote>Inherited trust in 1935 and 2000</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Table 11]</span>: The positive effect of inherited trust on income per capita persists after adding cultural controls in Table 11 (N=46, R2=0.87-0.90), including inherited attitudes toward work, business confidence, government intervention, and gender division of work.<blockquote>Table 11—Inherited Trust and Income Per Capita in 1935 and 2000: Additional Controls (I)</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Table 12]</span>: The positive effect of inherited trust on income per capita persists after adding preschool enrollment, nonreligious share, and religious fractionalization in Table 12 (N=46, R2=0.68-0.83).<blockquote>Table 12—Inherited Trust and Income Per Capita in 1935 and 2000: Additional Controls (II)</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_eb50757fc1ef</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:results</td><td>max_N=11026</td><td>min_analysis_N=10 (-11016, -99.9%)</td><td>Unexplained sample size drop from 11026 (table:table_i) to 10 (sec:results): drop of 11016 observations (99.9%) with no nearby exclusion/attrition explanation. (Observations [] = 11026 (table:table_i) -&gt; 10 observations (sec:results))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-high">HIGH</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Severe significance star mismatches in Tables 11 and 12 (e.g., t=0.25 marked **, t=-1.40 marked **, t=-1.06 marked *)</h3></div><div class="ticket-meta">ID: <code>tkt_4684bb62bfac</code> &middot; Violation: <code>statcheck_decision_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Checking reported coef/SE ratios against significance stars in Tables 11 and 12 (both N=46 with country fixed effects) reveals multiple impossible star assignments using the normal approximation as a lower bound on two-tailed t-distribution p-values: (1) Table 12 Col (2), Initial income per capita 1870 and 1930: 0.24** (SE 0.95), t = +0.253, p &gt;= 0.8006; (2) Table 11 Col (2), Political institutions 1930 and 2000: -134.57** (SE 95.97), t = -1.402, p &gt;= 0.1609; (3) Table 11 Col (3), Political institutions 1930 and 2000: -120.21* (SE 113.74), t = -1.057, p &gt;= 0.2906; (4) Table 11 Col (5), Inherited trust 1935 and 2000: 31,429.61* (SE 10,778.15), t = +2.916, p_normal = 0.0035 (under-starred as * rather than **). These errors distort control significance in Tables 11 and 12, though the core positive inherited-trust finding remains statistically significant in all specifications.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 12</strong> (<code>table</code>)</div><blockquote>Table 12—Inherited Trust and Income Per Capita in 1935 and 2000: Additional Controls (II)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 11, Col (2), Political institutions in 1930 and 2000</strong> (<code>table</code>)</div><blockquote>−134.57**</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 11, Col (3), Political institutions in 1930 and 2000</strong> (<code>table</code>)</div><blockquote>−120.21*</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For any finite df, the two-tailed t-distribution p-value exceeds the standard normal two-tailed p-value erfc(|t|/sqrt(2)). Computing t = coef / SE: Table 12 Col (2) Initial income: 0.24 / 0.95 = +0.253 -&gt; p_normal = 0.8006 (reported **, p&lt;0.05). Table 11 Col (2) Political institutions: -134.57 / 95.97 = -1.402 -&gt; p_normal = 0.1609 (reported **, p&lt;0.05). Table 11 Col (3) Political institutions: -120.21 / 113.74 = -1.057 -&gt; p_normal = 0.2906 (reported *, p&lt;0.10). Table 11 Col (5) Inherited trust: 31429.61 / 10778.15 = +2.916 -&gt; p_normal = 0.0035 (reported *).</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_star_mismatches.py</code></pre><p><strong>Observed summary:</strong> 3 over-starred (p_normal = 0.8006, 0.1609, 0.2906) and 1 under-starred (t=2.916, p_normal=0.0035) coefficients in Tables 11 and 12.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Checking reported coef/SE ratios against significance stars in Tables 11 and 12 (both N=46 with country fixed effects) reveals multiple impossible star assignments using the normal approximation as a lower bound on two-tailed t-distribution p-values: (1) Table 12 Col (2), Initial income per capita 1870 and 1930: 0.24** (SE 0.95), t = +0.253, p &gt;= 0.8006; (2) Table 11 Col (2), Political institutions 1930 and 2000: -134.57** (SE 95.97), t = -1.402, p &gt;= 0.1609; (3) Table 11 Col (3), Political institutions 1930 and 2000: -120.21* (SE 113.74), t = -1.057, p &gt;= 0.2906; (4) Table 11 Col (5), Inherited trust 1935 and 2000: 31,429.61* (SE 10,778.15), t = +2.916, p_normal = 0.0035 (under-starred as * rather than **). These errors distort control significance in Tables 11 and 12, though the core positive inherited-trust finding remains statistically significant in all specifications.</p><div class="anchor-block"><div class="muted"><strong>Table 12</strong> (<code>table</code>)</div><blockquote>Table 12—Inherited Trust and Income Per Capita in 1935 and 2000: Additional Controls (II)</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 11, Col (2), Political institutions in 1930 and 2000</strong> (<code>table</code>)</div><blockquote>−134.57**</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 11, Col (3), Political institutions in 1930 and 2000</strong> (<code>table</code>)</div><blockquote>−120.21*</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_star_mismatches.py</code></pre><p><strong>Observed summary:</strong> 3 over-starred (p_normal = 0.8006, 0.1609, 0.2906) and 1 under-starred (t=2.916, p_normal=0.0035) coefficients in Tables 11 and 12.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Tables 11 and 12. Even under the standard normal lower bound (exact finite-df t-distribution p-values are strictly larger), three control coefficients are clearly over-starred (Table 12 Col 2 Initial income: 0.24/0.95 = 0.253, p_normal = 0.8006, marked **; Table 11 Col 2 Political institutions: -134.57/95.97 = -1.402, p_normal = 0.1609, marked **; Table 11 Col 3 Political institutions: -120.21/113.74 = -1.057, p_normal = 0.2906, marked *), and Table 11 Col 5 Inherited trust (31,429.61/10,778.15 = 2.916, p_normal = 0.0035) is under-starred as *. No footnote indicates non-standard star thresholds or one-tailed tests. Core positive inherited-trust conclusion remains intact, making this a major reporting flaw in Tables 11 and 12.</p><div class="anchor-block"><div class="muted"><strong>Table 12</strong> (<code>table</code>)</div><blockquote>Table 12—Inherited Trust and Income Per Capita in 1935 and 2000: Additional Controls (II)</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 verify_star_mismatches.py</code></pre><p><strong>Observed summary:</strong> Confirmed 3 over-starred (p_normal = 0.8006, 0.1609, 0.2906) and 1 under-starred (t=2.916) coefficients in Tables 11 and 12.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

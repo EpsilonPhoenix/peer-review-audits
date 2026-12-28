@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: From Recognition to Cognition: Visual Commonsense Reasoning</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: From Recognition to Cognition: Visual Commonsense Reasoning</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>arxiv_1811_10830_499a47141b</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Rowan Zellers, Yonatan Bisk, Ali Farhadi, Yejin Choi</div><div class="meta-item"><span class="meta-label">Year</span>2018</div><div class="meta-item"><span class="meta-label">Venue</span>IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1109/cvpr.2019.00688</code></div><div class="meta-item"><span class="meta-label">arXiv ID</span><code>1811.10830</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Dataset construction via crowdsourcing and maximum-weight bipartite matching (Adversarial Matching), evaluated through held-out movie-split benchmarks comparing text-only baselines, VQA baselines (with GloVe and BERT), the proposed R2C model, ablations, and human performance.</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>4 total (3 passed, 1 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:53:04 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Abstract; Section Task Overview; Table 3 (table_3)]</span>: The VCR dataset consists of 290k multiple-choice QA problems derived from 110k movie scenes (212,923 train, 26,534 val, 25,263 test questions plus one held-out blind fold), with each correct answer recycled three times as a negative to give 25% chance accuracy.<blockquote>Next, we introduce a new dataset, \datasetname, consisting of 290k multiple choice QA problems derived from 110k movie scenes.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Abstract; Section Introduction; Table 1 (table_1)]</span>: R2C outperforms all text-only and VQA baselines on VCR, achieving 65.1% (Q-&gt;A), 67.3% (QA-&gt;R), and 44.0% (Q-&gt;AR) on the test set (63.8%, 67.2%, 43.1% on val), compared to ~45% for VQA baselines and 91.0%/93.0%/85.0% for humans.<blockquote>Experimental results show that while humans find \datasetname easy (over 90% accuracy), state-of-the-art vision models struggle ($\sim$45%).</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Table 2 (table_2)]</span>: Validation ablations of R2C show that removing query contextualization lowers Q-&gt;AR from 43.1% to 21.5%, removing vision lowers it to 33.8%, replacing BERT with GloVe lowers it to 18.3%, and removing the reasoning LSTM lowers it to 42.2%.<blockquote>Removing the visual features during grounding, or using GloVe embeddings rather than BERT, lowers performance significantly, by 10% and 25% respectively.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Appendix Section VQA baselines with BERT; Table 6 (table_6)]</span>: Augmenting VQA baselines with BERT embeddings improves them on VCR, yet R2C still outperforms the strongest BERT-augmented baseline (MLB+BERT, 40.6% Q-&gt;AR) by 2.5 percentage points (43.1% Q-&gt;AR).<blockquote>From the results, we find that while BERT also helps the baselines, our model \modelname benefits even more, with a 2.5% overall boost in the holistic $Q \rightarrow AR$ setting.</blockquote></li><li><strong><code>C5</code></strong> <span class="muted">[Table 5 (table_5)]</span>: Adversarial Matching minimizes answer-only bias: a response-only BERT model scores just 27.6% (Q-&gt;A) and 26.3% (QA-&gt;R) on VCR val (vs. 25.0% chance), compared to 33.8%-45.8% (vs. 20.0% chance) on TVQA, MovieQA, PororoQA, and TGIFQA.<blockquote>These results suggest that many multiple choice QA datasets suffer from annotation artifacts, while \evaluationname helps produce a dataset with minimial biases; moreover, providing extra text-only information (like subtitles) greatly boosts performance.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (0)</h2>
+<p class="muted">No deterministic forensic flags recorded.</p>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Cross-table discrepancy for MUTAN (GloVe) validation Q-&gt;AR accuracy: 14.6 in Table 1 vs. 14.1 in Table 6</h3></div><div class="ticket-meta">ID: <code>tkt_239815125bd2</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> Comparing the validation-set results for the four GloVe-based VQA baselines across Table 1 (main results) and Table 6 (Appendix GloVe vs. BERT comparison), RevisitedVQA (39.4/34.0/13.5), BottomUpTopDown (42.8/25.1/10.7), and MLB (45.5/36.1/17.0) agree identically. However, MUTAN reports identical Q-&gt;A (44.4) and QA-&gt;R (32.0) in both tables, yet reports Q-&gt;AR = 14.6 in Table 1 versus Q-&gt;AR = 14.1 in Table 6 (a 0.5 pp discrepancy; note MUTAN&#x27;s Test Q-&gt;AR in Table 1 is also 14.6, suggesting a possible transcription error). This localized error does not affect any headline claims or R2C comparisons.</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Table 1, MUTAN row (Val vs Test)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | MUTAN \cite{Ben-younes_2017_ICCV} | 44.4 | 45.5 | 32.0 | 32.2 | 14.6 | 14.6 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 6 (Appendix), MUTAN row (GloVe vs BERT)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>MUTAN | 44.4 | 61.0 | 32.0 | 64.4 | 14.1 | 39.3</blockquote></div><h4>Math / Logic Trace</h4><pre><code>For the same MUTAN (GloVe) model on the VCR validation split: Table 1 reports (Q-&gt;A, QA-&gt;R, Q-&gt;AR) = (44.4, 32.0, 14.6), while Table 6 reports (44.4, 32.0, 14.1). Difference: 14.6 - 14.1 = 0.5 pp. Under independence, Q-&gt;A * QA-&gt;R = 0.444 * 0.320 = 14.21%, closer to 14.1%, while Table 1&#x27;s Test Q-&gt;AR is also 14.6, consistent with a transcription error between Table 1 Val and Test (or Table 6).</code></pre><h4>Reproducible Verification Command</h4><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;t1=(44.4,32.0,14.6); t6=(44.4,32.0,14.1); print(&#x27;T1:&#x27;,t1,&#x27;T6:&#x27;,t6,&#x27;diff:&#x27;,round(t1[2]-t6[2],2),&#x27;indep_prod:&#x27;,round(44.4*32.0/100,2))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs 0.5 pp mismatch between Table 1 Val (14.6) and Table 6 GloVe Val (14.1) for MUTAN.</p></div><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>Comparing the validation-set results for the four GloVe-based VQA baselines across Table 1 (main results) and Table 6 (Appendix GloVe vs. BERT comparison), RevisitedVQA (39.4/34.0/13.5), BottomUpTopDown (42.8/25.1/10.7), and MLB (45.5/36.1/17.0) agree identically. However, MUTAN reports identical Q-&gt;A (44.4) and QA-&gt;R (32.0) in both tables, yet reports Q-&gt;AR = 14.6 in Table 1 versus Q-&gt;AR = 14.1 in Table 6 (a 0.5 pp discrepancy; note MUTAN&#x27;s Test Q-&gt;AR in Table 1 is also 14.6, suggesting a possible transcription error). This localized error does not affect any headline claims or R2C comparisons.</p><div class="anchor-block"><div class="muted"><strong>Table 1, MUTAN row (Val vs Test)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>|  | MUTAN \cite{Ben-younes_2017_ICCV} | 44.4 | 45.5 | 32.0 | 32.2 | 14.6 | 14.6 |</blockquote></div><div class="anchor-block"><div class="muted"><strong>Table 6 (Appendix), MUTAN row (GloVe vs BERT)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>MUTAN | 44.4 | 61.0 | 32.0 | 64.4 | 14.1 | 39.3</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;t1=(44.4,32.0,14.6); t6=(44.4,32.0,14.1); print(&#x27;T1:&#x27;,t1,&#x27;T6:&#x27;,t6,&#x27;diff:&#x27;,round(t1[2]-t6[2],2),&#x27;indep_prod:&#x27;,round(44.4*32.0/100,2))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs 0.5 pp mismatch between Table 1 Val (14.6) and Table 6 GloVe Val (14.1) for MUTAN.</p></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified against Table 1 and Table 6. For MUTAN (GloVe) on the VCR validation split, both tables report Q-&gt;A = 44.4 and QA-&gt;R = 32.0, yet Table 1 reports Q-&gt;AR = 14.6 while Table 6 reports Q-&gt;AR = 14.1 (0.5 pp mismatch; Table 1 Test is also 14.6). All three other VQA baselines match identically between Table 1 Val and Table 6 GloVe. Correctly classified as a minor localized discrepancy with no effect on any headline claim or R2C comparison.</p><div class="anchor-block"><div class="muted"><strong>Table 6 (Appendix), MUTAN row (GloVe vs BERT)</strong> (<code>table</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>MUTAN | 44.4 | 61.0 | 32.0 | 64.4 | 14.1 | 39.3</blockquote></div><div class="verification-block"><div class="muted">Working dir: <code>analysis</code> &middot; Expected exit code: <code>0</code></div><pre><code>python3 -c &quot;print(round(14.6-14.1,2), round(44.4*32.0/100,2))&quot;</code></pre><p><strong>Observed summary:</strong> Outputs &#x27;0.5 14.21&#x27;, confirming the 0.5 pp cross-table mismatch between Table 1 Val and Table 6 GloVe.</p></div></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>

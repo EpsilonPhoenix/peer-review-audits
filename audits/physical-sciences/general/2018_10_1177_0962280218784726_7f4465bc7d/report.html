@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Report: Sample size for binary logistic prediction models: Beyond events per variable criteria</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1f2b;
+  --muted: #5a6578;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --code-bg: #eef2f6;
+  --accent: #0969da;
+  --sev-critical-bg: #ffebe9;
+  --sev-critical-fg: #a40e26;
+  --sev-high-bg: #fff1e5;
+  --sev-high-fg: #9a3412;
+  --sev-medium-bg: #fff8c5;
+  --sev-medium-fg: #7d4e00;
+  --sev-low-bg: #ddf4ff;
+  --sev-low-fg: #0550ae;
+  --sev-info-bg: #eaeef2;
+  --sev-info-fg: #424a53;
+  --verdict-flaw-bg: #ffebe9;
+  --verdict-flaw-fg: #a40e26;
+  --verdict-deadlock-bg: #fff8c5;
+  --verdict-deadlock-fg: #7d4e00;
+  --verdict-withdrawn-bg: #eaeef2;
+  --verdict-withdrawn-fg: #424a53;
+  --verdict-progress-bg: #ddf4ff;
+  --verdict-progress-fg: #0550ae;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --surface: #161b22;
+    --border: #30363d;
+    --code-bg: #1f2630;
+    --accent: #58a6ff;
+    --sev-critical-bg: #490b15;
+    --sev-critical-fg: #ff9492;
+    --sev-high-bg: #4a2109;
+    --sev-high-fg: #ffb37c;
+    --sev-medium-bg: #3e2f06;
+    --sev-medium-fg: #f2cc60;
+    --sev-low-bg: #0c2d6b;
+    --sev-low-fg: #79c0ff;
+    --sev-info-bg: #21262d;
+    --sev-info-fg: #b1bac4;
+    --verdict-flaw-bg: #490b15;
+    --verdict-flaw-fg: #ff9492;
+    --verdict-deadlock-bg: #3e2f06;
+    --verdict-deadlock-fg: #f2cc60;
+    --verdict-withdrawn-bg: #21262d;
+    --verdict-withdrawn-fg: #b1bac4;
+    --verdict-progress-bg: #0c2d6b;
+    --verdict-progress-fg: #79c0ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1020px; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; margin-top: 1.6rem; margin-bottom: 0.65rem; }
+h1 {
+  font-size: 1.85rem;
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+h3 { font-size: 1.1rem; }
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.meta-item { font-size: 0.92rem; }
+.meta-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.kpi-value { font-size: 1.5rem; font-weight: 700; display: block; }
+.kpi-label { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sev-critical { background: var(--sev-critical-bg); color: var(--sev-critical-fg); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high-fg); }
+.sev-medium { background: var(--sev-medium-bg); color: var(--sev-medium-fg); }
+.sev-low { background: var(--sev-low-bg); color: var(--sev-low-fg); }
+.sev-info { background: var(--sev-info-bg); color: var(--sev-info-fg); }
+.verdict-flaw { background: var(--verdict-flaw-bg); color: var(--verdict-flaw-fg); }
+.verdict-deadlock { background: var(--verdict-deadlock-bg); color: var(--verdict-deadlock-fg); }
+.verdict-withdrawn { background: var(--verdict-withdrawn-bg); color: var(--verdict-withdrawn-fg); }
+.verdict-progress { background: var(--verdict-progress-bg); color: var(--verdict-progress-fg); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--surface); font-weight: 600; }
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.ticket-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ticket-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.ticket-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+blockquote {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+}
+code { background: var(--code-bg); padding: 0.1rem 0.3rem; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.8rem;
+}
+pre code { background: transparent; padding: 0; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin: 0.85rem 0;
+}
+.position-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+}
+details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  background: var(--bg);
+}
+summary { cursor: pointer; font-weight: 600; }
+.transition-item {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit Report: Sample size for binary logistic prediction models: Beyond events per variable criteria</h1>
+<section>
+<h2>Executive Summary</h2>
+<div class="meta-grid"><div class="meta-item"><span class="meta-label">Paper ID</span><code>10_1177_0962280218784726_7f4465bc7d</code></div><div class="meta-item"><span class="meta-label">Status</span><code>completed</code></div><div class="meta-item"><span class="meta-label">Authors</span>Maarten van Smeden, Karel G.M. Moons, Joris A. H. de Groot, Gary S. Collins, Douglas G. Altman, Marinus J.C. Eijkemans, Johannes B. Reitsma</div><div class="meta-item"><span class="meta-label">Year</span>2018</div><div class="meta-item"><span class="meta-label">Venue</span>Statistical Methods in Medical Research</div><div class="meta-item"><span class="meta-label">Discipline</span>Physical Sciences</div><div class="meta-item"><span class="meta-label">DOI</span><code>10.1177/0962280218784726</code></div><div class="meta-item"><span class="meta-label">PMCID</span><code>PMC6710621</code></div><div class="meta-item"><span class="meta-label">Paper Type</span><code>methodological</code></div><div class="meta-item"><span class="meta-label">Identification Strategy</span>Full-factorial Monte Carlo simulation study (4,032 scenarios × 5,000 runs = 20,160,000 datasets) summarized with Gaussian Ridge linear metamodels</div><div class="meta-item"><span class="meta-label">Models Used</span><code>extractor</code>: <code>gemini-4-helium-medium</code><br><code>reviewer</code>: <code>gemini-4-helium-medium</code><br><code>meta_reviewer</code>: <code>gemini-4-helium-medium</code></div><div class="meta-item"><span class="meta-label">Submissions</span>3 total (3 passed, 0 failed)</div><div class="meta-item"><span class="meta-label">Generated At</span>2026-12-28 21:51:23 UTC</div></div>
+<div class="kpi-strip"><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Confirmed Flaws</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Deadlocked</span></div><div class="kpi-card"><span class="kpi-value">0</span><span class="kpi-label">Withdrawn</span></div><div class="kpi-card"><span class="kpi-value">1</span><span class="kpi-label">Deterministic Flags</span></div></div>
+<h3>Extracted Load-Bearing Claims</h3><ul><li><strong><code>C1</code></strong> <span class="muted">[Section 4.3, Tables 4-6]</span>: EPV alone explains only 28.5%-43.2% of variance in ln(MSPE) and ln(MAPE) and &lt;1.0% in ln(Brier), whereas the simplified three-parameter metamodel (N, events fraction, P) explains 93.5%-99.2% of variance in ln(MSPE)/ln(MAPE) and &gt;92.0% in ln(Brier).<blockquote>Using only EPV as covariate in the metamodel yielded
+R2 between 28.5% and 43.2% for the ln(MSPE) and
+ln(MAPE) outcomes.</blockquote></li><li><strong><code>C2</code></strong> <span class="muted">[Section 3.2, Tables 1-3]</span>: The full-factorial simulation evaluates 4,032 unique scenarios across 5,000 replicates each (20,160,000 development datasets total) comparing 9 binary logistic regression modeling strategies (ML, Firth, HS, Lasso, Ridge, MLp, MLAIC, Firthp, FirthAIC).<blockquote>In total, 4032 unique simulation scenarios were investigated. For each of these
+scenarios, 5000 simulation runs were executed using the following steps:</blockquote></li><li><strong><code>C3</code></strong> <span class="muted">[Section 4.3, Tables 7-8]</span>: For discrimination loss (ΔAUC) and calibration slope (CS), the 8-covariate metamodel achieves R^2 between 49.6% and 84.8%, the 3-covariate simplified model achieves 19.0%-70.0%, and EPV-only achieves 18.0%-63.3%.<blockquote>Similarly, for the
+simplified metamodel with three covariates, R2 was
+between 70.0% and 19.0%. R2 dropped even further for
+metamodels with EPV as the only predictor, R2 was
+between 63.3% and 18.0%.</blockquote></li><li><strong><code>C4</code></strong> <span class="muted">[Section 5.3]</span>: In the worked sample-size example with N=400, P=8 candidate predictors, and events fraction 1/4, the metamodels predict out-of-sample rMSPE of 0.065 (ML) and 0.053 (Ridge), and MAPE of 0.045 (ML) and 0.038 (Ridge), while stating EPV = 20.<blockquote>For
+instance, at a sample size of N = 400, with
+P = 8 candidate predictors and an expected event fraction of
+1/4, the predicted out-of-sample rMPSE is 0.065 when ML model (without variable
+selection) is applied and 0.053 for Ridge regression; MAPE is 0.045 for the ML
+model and 0.038 for the Ridge regression.</blockquote></li></ul>
+</section>
+<section>
+<h2>Deterministic Forensics (1)</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag ID</th><th>Check</th><th>Severity</th><th>Location</th><th>Reported</th><th>Computed</th><th>Match / Message</th></tr></thead><tbody><tr><td><code>flg_fa1689438cc1</code></td><td><code>sample_drift</code></td><td><span class="badge sev-high">HIGH</span></td><td>sec:sec25_0962280218784726</td><td>max_N=400</td><td>min_analysis_N=10 (-390, -97.5%)</td><td>Unexplained sample size drop from 400 (sec:sec26_0962280218784726) to 10 (sec:sec25_0962280218784726): drop of 390 observations (97.5%) with no nearby exclusion/attrition explanation. (N = 400 (sec:sec26_0962280218784726) -&gt; N=10 (sec:sec25_0962280218784726))</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Confirmed Flaws (<code>CONSENSUS_FLAW</code> &mdash; 1)</h2>
+<article class="ticket-card"><div class="ticket-header"><span class="badge sev-low">LOW</span> <span class="badge verdict-flaw">CONSENSUS_FLAW</span> <h3 class="ticket-title">Section 5.3 worked example states EPV = 20 when N=400, P=8, event fraction=1/4 yields EPV = 12.5</h3></div><div class="ticket-meta">ID: <code>tkt_18c3989bcfd6</code> &middot; Violation: <code>table_arithmetic_error</code> &middot; Opened by: <code>reviewer</code> / <code>gemini-4-helium-medium</code></div><p><strong>Summary:</strong> In Section 5.3 (New sample size criteria), the authors present a worked example with N = 400, P = 8 candidate predictors, and an expected event fraction of 1/4, and verify metamodel predictions of rMSPE = 0.065 (ML) and 0.053 (Ridge), MAPE = 0.045 (ML) and 0.038 (Ridge). Those four predictions accurately match Tables 4-5. However, the sentence concludes &#x27;even though for this example EPV = 20&#x27;. Using the paper&#x27;s own formula N = (EPV × P) / Pr(Y=1) from Section 3.2, N = 400 with P = 8 and Pr(Y=1) = 1/4 yields 100 events and EPV = 100 / 8 = 12.5 (reaching EPV = 20 would require N = 640).</p><h4>Evidence Anchors</h4><div class="anchor-block"><div class="muted"><strong>Section 5.3 (New sample size criteria)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>For
+instance, at a sample size of N = 400, with
+P = 8 candidate predictors and an expected event fraction of
+1/4, the predicted out-of-sample rMPSE is 0.065 when ML model (without variable
+selection) is applied and 0.053 for Ridge regression; MAPE is 0.045 for the ML
+model and 0.038 for the Ridge regression.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3 (New sample size criteria)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>N = 400 may not be sufficient for accurate estimation of
+probability for high risk treatment decisions, even though for this example
+EPV = 20).</blockquote></div><h4>Math / Logic Trace</h4><pre><code>By the paper&#x27;s definition in Section 3.2, EPV = (N × Pr(Y=1)) / P. Substituting N=400, Pr(Y=1)=1/4, and P=8 gives expected events = 400 × 0.25 = 100 and EPV = 100 / 8 = 12.5 (not 20). To obtain EPV = 20 with P=8 and event fraction 1/4 requires N = (20 × 8) / 0.25 = 640. The metamodel predictions (rMSPE ML=0.0644, Ridge=0.0530; MAPE ML=0.0456, Ridge=0.0382) were indeed evaluated at N=400 (EPV=12.5), so the error is localized to the stated EPV value.</code></pre><details><summary>Deliberation Transcript (2 transition(s), R1&ndash;R4)</summary><div class="transition-item"><div><strong>R1</strong> &mdash; <code>reviewer</code> (<code>gemini-4-helium-medium</code>): <code>NEW</code> &rarr; <code>PROPOSED</code></div><p>In Section 5.3 (New sample size criteria), the authors present a worked example with N = 400, P = 8 candidate predictors, and an expected event fraction of 1/4, and verify metamodel predictions of rMSPE = 0.065 (ML) and 0.053 (Ridge), MAPE = 0.045 (ML) and 0.038 (Ridge). Those four predictions accurately match Tables 4-5. However, the sentence concludes &#x27;even though for this example EPV = 20&#x27;. Using the paper&#x27;s own formula N = (EPV × P) / Pr(Y=1) from Section 3.2, N = 400 with P = 8 and Pr(Y=1) = 1/4 yields 100 events and EPV = 100 / 8 = 12.5 (reaching EPV = 20 would require N = 640).</p><div class="anchor-block"><div class="muted"><strong>Section 5.3 (New sample size criteria)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>For
+instance, at a sample size of N = 400, with
+P = 8 candidate predictors and an expected event fraction of
+1/4, the predicted out-of-sample rMPSE is 0.065 when ML model (without variable
+selection) is applied and 0.053 for Ridge regression; MAPE is 0.045 for the ML
+model and 0.038 for the Ridge regression.</blockquote></div><div class="anchor-block"><div class="muted"><strong>Section 5.3 (New sample size criteria)</strong> (<code>text</code> &middot; <code>parsed/paper.md</code>)</div><blockquote>N = 400 may not be sufficient for accurate estimation of
+probability for high risk treatment decisions, even though for this example
+EPV = 20).</blockquote></div></div><div class="transition-item"><div><strong>R2</strong> &mdash; <code>meta_reviewer</code> (<code>gemini-4-helium-medium</code>): <code>PROPOSED</code> &rarr; <code>CONSENSUS_FLAW</code></div><p>Independently verified. For N=400, P=8, and event fraction 1/4, expected events = 100 and EPV = 100/8 = 12.5, not 20. The four predicted metamodel metrics (rMSPE 0.065/0.053, MAPE 0.045/0.038) match Tables 4-5 evaluated at N=400 (EPV=12.5), confirming that EPV=20 is a localized arithmetic error in the illustrative example. It does not affect the paper&#x27;s main simulation findings or metamodels.</p></div></details></article>
+</section>
+<section>
+<h2>Human Adjudication Needed (<code>DEADLOCKED</code> &mdash; 0)</h2>
+<p class="muted">No deadlocked tickets requiring human adjudication.</p>
+</section>
+
+<section>
+<h2>Withdrawn Appendix (<code>WITHDRAWN</code> &mdash; 0)</h2>
+<p class="muted">No withdrawn tickets.</p>
+</section>
+</main>
+</body>
+</html>
